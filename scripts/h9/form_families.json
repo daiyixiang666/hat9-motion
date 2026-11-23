@@ -18,7 +18,8 @@
   "map":       "地图",
   "shape":     "图形动效 · abstract shape animation",
   "annotate":  "标注 · marks drawn over something (scribble, strike-through)",
-  "breather":  "呼吸页 · pauses, chapter cards, suspense"
+  "breather":  "呼吸页 · pauses, chapter cards, suspense",
+  "voicetype": "跟口播 · the spoken sentence itself, each word placed as the recording says it (follows the voice, not a slogan page)"
  },
  "beside_when_presenter": ["card", "side", "bubble", "split", "pip"],
  "fx": {
@@ -89,7 +90,12 @@
   "zoom_scale": "chart", "small_multiples": "chart", "stamp_press": "annotate",
   "glyph_sphere": "number", "cube_number": "metaphor", "wire_resolve": "card",
   "card_wall": "montage", "tilt_board": "montage", "time_budget": "chart", "run_clock": "chart",
-  "doc_edit": "doc", "wave_align": "ui", "qc_sheet": "ui", "pair_check": "compare"
+  "doc_edit": "doc", "wave_align": "ui", "qc_sheet": "ui", "pair_check": "compare",
+  "versus_slam": "compare", "myth_bust": "compare", "tiny_vs_giant": "chart", "price_tag_flip": "metaphor", "blank_fill": "slogan", "receipt_zoom": "doc",
+  "fly_through": "structure", "stack_explode": "structure", "device_spin": "ui", "crane_reveal": "metaphor", "depth_split": "compare", "scale_ladder": "chart",
+  "blueprint_draw": "structure", "xray_scan": "chart", "spotlight_stage": "slogan", "glass_number": "number", "emboss_foil": "slogan", "heat_map": "chart",
+  "shatter_swap": "number", "coin_pile": "metaphor", "balance_scale": "compare", "paper_fold": "doc", "rope_pull": "metaphor", "domino_cost": "structure",
+  "word_ride": "voicetype", "karaoke_fill": "voicetype", "stack_slam": "voicetype", "split_flap": "ui", "emphasis_cam": "voicetype", "echo_words": "voicetype"
  },
  "scenes": {
   "statement": "slogan", "title": "slogan", "quote": "doc", "number": "number", "compare": "compare", "outro": "card"
@@ -127,7 +133,7 @@
  },
  "number_hero": {
   "_doc": "Beats whose picture is one hero number with a small caption beside / under it; two adjacent ones trip number-repeat (P1) in forms.py. Decided from what each effect draws. fx = always; scenes = core scenes; when = only if the params say so (all conditions must hold; a missing param takes its default; \"present\": true means the param is given). Left out on purpose: icon_unit, scale_compare, one_to_many, then_now, formula (the picture is the icons / grid / equation, the number is a label) and the clock dial (the hand is the picture).",
-  "fx": ["key_card", "side_stat", "odometer", "number_pages", "scan_field", "mosaic_number", "seat_swarm", "glass", "orbit_number", "glyph_sphere"],
+  "fx": ["key_card", "side_stat", "odometer", "number_pages", "scan_field", "mosaic_number", "seat_swarm", "glass", "orbit_number", "glyph_sphere", "blank_fill", "versus_slam", "glass_number", "shatter_swap"],
   "scenes": ["number"],
   "when": [
    {"fx": "dial", "all": [{"param": "mode", "default": "gauge", "is": "gauge"}, {"param": "show_value", "default": true, "is": true}]},

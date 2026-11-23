@@ -1,0 +1,482 @@
+{
+ "base": ".",
+ "note": "fx5 hooks：versus_slam / myth_bust / tiny_vs_giant / price_tag_flip / blank_fill / receipt_zoom — 最少参数、典型、极长文字、极端数值、带图、最多条目",
+ "beat": 4.5,
+ "beats": [
+  {
+   "fx": "versus_slam",
+   "a": {
+    "value": 1
+   },
+   "b": {
+    "value": 2
+   },
+   "line": "最少参数。"
+  },
+  {
+   "fx": "versus_slam",
+   "scale": true,
+   "title": "全球门店数",
+   "a": {
+    "value": "46,479",
+    "unit": "家",
+    "label": "蜜雪冰城"
+   },
+   "b": {
+    "value": "43,477",
+    "unit": "家",
+    "label": "麦当劳"
+   },
+   "line": "典型，按比例。"
+  },
+  {
+   "fx": "versus_slam",
+   "scale": true,
+   "a": {
+    "value": "1,234,567,890",
+    "unit": "次",
+    "label": "这是一个故意写得非常非常长的标签，用来测试两行之后会不会省略"
+   },
+   "b": {
+    "value": "12",
+    "unit": "次",
+    "label": "很短"
+   },
+   "line": "极端比例，极长文字。"
+  },
+  {
+   "fx": "versus_slam",
+   "hl": "a",
+   "a": {
+    "value": "¥4",
+    "label": "一杯",
+    "media": "assets/previews/reel_16x9.jpg"
+   },
+   "b": {
+    "value": "44.5",
+    "unit": "亿",
+    "label": "一年净利润",
+    "media": "assets/previews/flat_9x16.jpg"
+   },
+   "line": "带图。"
+  },
+  {
+   "fx": "myth_bust",
+   "myth": "越贵越好",
+   "fact": "*不一定*",
+   "line": "最少参数。"
+  },
+  {
+   "fx": "myth_bust",
+   "myth": "蜜雪冰城靠收加盟费赚钱",
+   "fact": "加盟和相关服务只占它收入的 *2.5%*",
+   "line": "典型。"
+  },
+  {
+   "fx": "myth_bust",
+   "myth": "这是一句故意写得非常非常长的常见误解，用来测试三行之后会不会缩小字号或者省略而不是溢出卡片的边界",
+   "fact": "真实情况同样写得很长很长：它百分之九十七点五的收入来自卖给加盟店的原料、包材和设备，*而不是加盟费*，这句话还要再长一点",
+   "verdict": "不对",
+   "verdict_sub": "",
+   "kicker": "",
+   "line": "极长文字。"
+  },
+  {
+   "fx": "tiny_vs_giant",
+   "small": {
+    "value": "6.2 亿",
+    "label": "加盟和相关服务"
+   },
+   "big": {
+    "value": "242.1 亿",
+    "label": "卖给加盟店的商品和设备"
+   },
+   "line": "典型。"
+  },
+  {
+   "fx": "tiny_vs_giant",
+   "small": {
+    "value": "¥4",
+    "label": "一杯柠檬水"
+   },
+   "big": {
+    "value": "248.3 亿",
+    "label": "2024 年收入"
+   },
+   "line": "比例断开。"
+  },
+  {
+   "fx": "tiny_vs_giant",
+   "small": {
+    "value": 90
+   },
+   "big": {
+    "value": 100
+   },
+   "line": "几乎一样大，最少参数。"
+  },
+  {
+   "fx": "tiny_vs_giant",
+   "small": {
+    "value": "1,000",
+    "label": "这个标签故意写得特别特别特别长，测试会不会省略",
+    "media": "assets/previews/minimal_16x9.jpg"
+   },
+   "big": {
+    "value": "2,500,000",
+    "label": "这个标签也故意写得特别特别特别长，测试会不会省略掉",
+    "media": "assets/previews/hud_16x9.jpg"
+   },
+   "line": "带图，长标签。"
+  },
+  {
+   "fx": "price_tag_flip",
+   "object": "柠檬水",
+   "price": "¥4",
+   "real": "¥1",
+   "line": "最少参数。"
+  },
+  {
+   "fx": "price_tag_flip",
+   "object": "一杯故意把名字写得非常非常长的冰鲜柠檬水，测试会不会省略",
+   "price": "¥ 4,000,000",
+   "price_label": "这是一个非常长的正面标签文字",
+   "real": "3 小时 20 分钟",
+   "real_label": "这是一个非常长的背面标签文字，测试省略",
+   "line": "极长文字，非数字。"
+  },
+  {
+   "fx": "price_tag_flip",
+   "object": "一杯冰鲜柠檬水",
+   "media": "assets/previews/editorial_9x16.jpg",
+   "price": "¥4",
+   "real": "44.5 亿",
+   "real_label": "2024 年净利润",
+   "note": "蜜雪集团 2024 年度业绩公告",
+   "line": "带图，带备注。"
+  },
+  {
+   "fx": "blank_fill",
+   "text": "有 ____ 个",
+   "value": 3,
+   "line": "最少参数。"
+  },
+  {
+   "fx": "blank_fill",
+   "text": "这句话故意写得很长很长，用来测试换行和重新排版，一杯四块钱的柠檬水背后是一年 ____ 元的收入规模，后面还有很多很多字",
+   "value": "24,830,000,000",
+   "note": "蜜雪集团 2024 年度业绩公告",
+   "line": "极长文字，超大数。"
+  },
+  {
+   "fx": "blank_fill",
+   "text": "蜜雪冰城全球有____家门店",
+   "value": 46479,
+   "guesses": [
+    "1 万",
+    "2 万",
+    "3 万",
+    "5 万"
+   ],
+   "line": "四个猜测。"
+  },
+  {
+   "fx": "blank_fill",
+   "text": "{}的收入来自卖给加盟店的商品和设备",
+   "value": "97.5%",
+   "line": "空在句首。"
+  },
+  {
+   "fx": "receipt_zoom",
+   "rows": [
+    [
+     "原料",
+     "¥2.10"
+    ],
+    [
+     "包材",
+     "¥0.40"
+    ],
+    [
+     "设备折旧",
+     "¥0.30"
+    ]
+   ],
+   "hl": 0,
+   "line": "最少行数。"
+  },
+  {
+   "fx": "receipt_zoom",
+   "title": "scripts/h9/fx 每个文件的行数，这一行标题故意写得很长",
+   "rows": [
+    {
+     "label": "scripts/h9/fx/_av.py（插件效果源文件，按行数统计）",
+     "value": "304 行"
+    },
+    {
+     "label": "scripts/h9/fx/_cite.py（插件效果源文件，按行数统计）",
+     "value": "90 行"
+    },
+    {
+     "label": "scripts/h9/fx/_docs2.py（插件效果源文件，按行数统计）",
+     "value": "231 行"
+    },
+    {
+     "label": "scripts/h9/fx/_dt.py（插件效果源文件，按行数统计）",
+     "value": "96 行"
+    },
+    {
+     "label": "scripts/h9/fx/_fit.py（插件效果源文件，按行数统计）",
+     "value": "113 行"
+    },
+    {
+     "label": "scripts/h9/fx/_fx2.py（插件效果源文件，按行数统计）",
+     "value": "428 行"
+    },
+    {
+     "label": "scripts/h9/fx/_genre.py（插件效果源文件，按行数统计）",
+     "value": "87 行"
+    },
+    {
+     "label": "scripts/h9/fx/_geo.py（插件效果源文件，按行数统计）",
+     "value": "16 行"
+    },
+    {
+     "label": "scripts/h9/fx/_kinfo.py（插件效果源文件，按行数统计）",
+     "value": "411 行"
+    },
+    {
+     "label": "scripts/h9/fx/_media.py（插件效果源文件，按行数统计）",
+     "value": "111 行"
+    },
+    {
+     "label": "scripts/h9/fx/_metaphor.py（插件效果源文件，按行数统计）",
+     "value": "599 行"
+    },
+    {
+     "label": "scripts/h9/fx/_pace.py（插件效果源文件，按行数统计）",
+     "value": "131 行"
+    },
+    {
+     "label": "scripts/h9/fx/_screens.py（插件效果源文件，按行数统计）",
+     "value": "169 行"
+    },
+    {
+     "label": "scripts/h9/fx/_social.py（插件效果源文件，按行数统计）",
+     "value": "82 行"
+    },
+    {
+     "label": "scripts/h9/fx/_struct.py（插件效果源文件，按行数统计）",
+     "value": "138 行"
+    },
+    {
+     "label": "scripts/h9/fx/_text2.py（插件效果源文件，按行数统计）",
+     "value": "192 行"
+    },
+    {
+     "label": "scripts/h9/fx/_ui.py（插件效果源文件，按行数统计）",
+     "value": "187 行"
+    },
+    {
+     "label": "scripts/h9/fx/_w3.py（插件效果源文件，按行数统计）",
+     "value": "308 行"
+    },
+    {
+     "label": "scripts/h9/fx/action_card.py（插件效果源文件，按行数统计）",
+     "value": "252 行"
+    },
+    {
+     "label": "scripts/h9/fx/app_flow.py（插件效果源文件，按行数统计）",
+     "value": "239 行"
+    },
+    {
+     "label": "scripts/h9/fx/area_overlay.py（插件效果源文件，按行数统计）",
+     "value": "153 行"
+    },
+    {
+     "label": "scripts/h9/fx/audio_quote.py（插件效果源文件，按行数统计）",
+     "value": "109 行"
+    },
+    {
+     "label": "scripts/h9/fx/bar_race.py（插件效果源文件，按行数统计）",
+     "value": "154 行"
+    },
+    {
+     "label": "scripts/h9/fx/bars.py（插件效果源文件，按行数统计）",
+     "value": "135 行"
+    },
+    {
+     "label": "scripts/h9/fx/bars_csv.py（插件效果源文件，按行数统计）",
+     "value": "29 行"
+    },
+    {
+     "label": "scripts/h9/fx/beat_cut.py（插件效果源文件，按行数统计）",
+     "value": "90 行"
+    },
+    {
+     "label": "scripts/h9/fx/black_slam.py（插件效果源文件，按行数统计）",
+     "value": "108 行"
+    },
+    {
+     "label": "scripts/h9/fx/breather.py（插件效果源文件，按行数统计）",
+     "value": "91 行"
+    },
+    {
+     "label": "scripts/h9/fx/card_fan.py（插件效果源文件，按行数统计）",
+     "value": "171 行"
+    },
+    {
+     "label": "scripts/h9/fx/card_wall.py（插件效果源文件，按行数统计）",
+     "value": "372 行"
+    },
+    {
+     "label": "scripts/h9/fx/chapter_bar.py（插件效果源文件，按行数统计）",
+     "value": "101 行"
+    },
+    {
+     "label": "scripts/h9/fx/chapter_breather.py（插件效果源文件，按行数统计）",
+     "value": "69 行"
+    },
+    {
+     "label": "scripts/h9/fx/chat.py（插件效果源文件，按行数统计）",
+     "value": "133 行"
+    },
+    {
+     "label": "scripts/h9/fx/china_map.py（插件效果源文件，按行数统计）",
+     "value": "344 行"
+    },
+    {
+     "label": "scripts/h9/fx/chip_cycle.py（插件效果源文件，按行数统计）",
+     "value": "325 行"
+    },
+    {
+     "label": "scripts/h9/fx/choose_one.py（插件效果源文件，按行数统计）",
+     "value": "122 行"
+    },
+    {
+     "label": "scripts/h9/fx/cite_article.py（插件效果源文件，按行数统计）",
+     "value": "140 行"
+    },
+    {
+     "label": "scripts/h9/fx/cite_paper.py（插件效果源文件，按行数统计）",
+     "value": "135 行"
+    },
+    {
+     "label": "scripts/h9/fx/cite_pdf.py（插件效果源文件，按行数统计）",
+     "value": "164 行"
+    },
+    {
+     "label": "scripts/h9/fx/cite_post.py（插件效果源文件，按行数统计）",
+     "value": "129 行"
+    },
+    {
+     "label": "scripts/h9/fx/cite_quote.py（插件效果源文件，按行数统计）",
+     "value": "90 行"
+    },
+    {
+     "label": "scripts/h9/fx/cite_stack.py（插件效果源文件，按行数统计）",
+     "value": "119 行"
+    },
+    {
+     "label": "scripts/h9/fx/cite_video.py（插件效果源文件，按行数统计）",
+     "value": "132 行"
+    },
+    {
+     "label": "scripts/h9/fx/clip_style.py（插件效果源文件，按行数统计）",
+     "value": "166 行"
+    },
+    {
+     "label": "scripts/h9/fx/code.py（插件效果源文件，按行数统计）",
+     "value": "261 行"
+    },
+    {
+     "label": "scripts/h9/fx/cold_open.py（插件效果源文件，按行数统计）",
+     "value": "91 行"
+    },
+    {
+     "label": "scripts/h9/fx/combo.py（插件效果源文件，按行数统计）",
+     "value": "119 行"
+    },
+    {
+     "label": "scripts/h9/fx/comment_thread.py（插件效果源文件，按行数统计）",
+     "value": "139 行"
+    },
+    {
+     "label": "scripts/h9/fx/converge.py（插件效果源文件，按行数统计）",
+     "value": "119 行"
+    },
+    {
+     "label": "scripts/h9/fx/countdown.py（插件效果源文件，按行数统计）",
+     "value": "81 行"
+    },
+    {
+     "label": "scripts/h9/fx/cursor.py（插件效果源文件，按行数统计）",
+     "value": "172 行"
+    },
+    {
+     "label": "scripts/h9/fx/danmaku.py（插件效果源文件，按行数统计）",
+     "value": "92 行"
+    },
+    {
+     "label": "scripts/h9/fx/deal_card.py（插件效果源文件，按行数统计）",
+     "value": "198 行"
+    },
+    {
+     "label": "scripts/h9/fx/decision_tree.py（插件效果源文件，按行数统计）",
+     "value": "146 行"
+    },
+    {
+     "label": "scripts/h9/fx/dial.py（插件效果源文件，按行数统计）",
+     "value": "401 行"
+    },
+    {
+     "label": "scripts/h9/fx/dialogue.py（插件效果源文件，按行数统计）",
+     "value": "156 行"
+    },
+    {
+     "label": "scripts/h9/fx/doc_flip.py（插件效果源文件，按行数统计）",
+     "value": "132 行"
+    },
+    {
+     "label": "scripts/h9/fx/doc_photo.py（插件效果源文件，按行数统计）",
+     "value": "146 行"
+    },
+    {
+     "label": "scripts/h9/fx/doc_pick.py（插件效果源文件，按行数统计）",
+     "value": "100 行"
+    },
+    {
+     "label": "scripts/h9/fx/donut.py（插件效果源文件，按行数统计）",
+     "value": "85 行"
+    }
+   ],
+   "hl": -1,
+   "total": {
+    "label": "合计",
+    "value": "很多行"
+   },
+   "headline": "最后一个文件的名字故意写得很长很长很长很长很长很长",
+   "line": "最多行数，长名目。"
+  },
+  {
+   "fx": "receipt_zoom",
+   "title": "2024 年收入构成",
+   "rows": [
+    {
+     "label": "商品和设备",
+     "value": "242.1 亿元"
+    },
+    {
+     "label": "加盟和相关服务",
+     "value": "6.2 亿元",
+     "hl": true
+    },
+    {
+     "label": "全年收入",
+     "value": "248.3 亿元"
+    }
+   ],
+   "line": "典型。"
+  }
+ ]
+}

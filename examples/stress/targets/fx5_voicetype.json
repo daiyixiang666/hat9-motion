@@ -1,0 +1,31 @@
+{
+ "base": ".",
+ "note": "fx5 voice_type：word_ride / karaoke_fill / stack_slam / split_flap / emphasis_cam / echo_words — 无口播时按字数估时；一个词、中英数字混排（3,938 / 97.5% / AI）、40+ 字长句、指定 emphasis、rows 最多 6 行和超长标签",
+ "durations": [7],
+ "beats": [
+  {"fx": "word_ride", "line": "一杯四块钱的柠檬水，一年净赚四十四亿多。"},
+  {"fx": "word_ride", "text": "爆了。", "line": "一个词。"},
+  {"fx": "word_ride", "text": "用 AI 做一条视频，平均 3,938 帧，只有 2.5% 要返工。", "emphasis": ["AI", "3,938"], "line": "中英数字混排。"},
+  {"fx": "word_ride", "text": "二零二四年中国游戏市场的实际销售收入是三千二百五十七亿元，其中国产游戏在国内赚了两千六百多亿，在海外又赚了一百八十五亿美元。", "line": "40 字以上长句。"},
+  {"fx": "karaoke_fill", "line": "看懂谁在赚钱，比看懂谁在卖货更重要。"},
+  {"fx": "karaoke_fill", "text": "好。", "line": "一个词。"},
+  {"fx": "karaoke_fill", "text": "GPU 的毛利率是 75%，每卖 100 块就有 75 块是毛利，Nvidia 的护城河是 CUDA。", "line": "中英数字混排。"},
+  {"fx": "karaoke_fill", "text": "二零二四年中国游戏市场的实际销售收入是三千二百五十七亿元，其中国产游戏在国内赚了两千六百多亿，在海外又赚了一百八十五亿美元，玩家六亿七千四百万。", "line": "40 字以上长句，滚动。"},
+  {"fx": "stack_slam", "line": "卖得越多，原料走得越多，所以它不怕便宜。"},
+  {"fx": "stack_slam", "text": "不怕。", "line": "一个词。"},
+  {"fx": "stack_slam", "text": "第一，3,938 帧；第二，97.5% 的收入；第三，AI 只做脏活；第四，人做判断；第五，交付。", "line": "五段、数字混排。"},
+  {"fx": "stack_slam", "text": "二零二四年中国游戏市场的实际销售收入是三千二百五十七亿元其中国产游戏在国内赚了两千六百多亿在海外又赚了一百八十五亿美元", "line": "没有停顿的 40 字以上长句。"},
+  {"fx": "split_flap", "rows": [{"label": "国内", "value": "2607亿元"}, {"label": "海外", "value": "185.57亿美元"}], "line": "两行。"},
+  {"fx": "split_flap", "text": "D2 次日 09:30 登机", "line": "只有 text。"},
+  {"fx": "split_flap", "rows": [{"label": "第1名", "value": "哪吒2"}, {"label": "第2名", "value": "唐探1900"}, {"label": "第3名", "value": "封神2"}, {"label": "第4名", "value": "射雕"}, {"label": "第5名", "value": "熊出没"}, {"label": "第6名", "value": "蛟龙行动"}], "line": "最多 6 行。"},
+  {"fx": "split_flap", "rows": [{"label": "一个故意写得非常长的标签名字", "value": "3,938"}, {"label": "价格", "value": "$1,299.99"}], "line": "超长标签、美元价格。"},
+  {"fx": "emphasis_cam", "line": "但它真正的生意，不是卖奶茶。"},
+  {"fx": "emphasis_cam", "text": "对。", "line": "一个词。"},
+  {"fx": "emphasis_cam", "text": "用 AI 做一条视频，平均 3,938 帧，只有 2.5% 要返工。", "emphasis": "3,938|2.5%", "line": "中英数字混排。"},
+  {"fx": "emphasis_cam", "text": "二零二四年中国游戏市场的实际销售收入是三千二百五十七亿元，其中国产游戏在国内赚了两千六百多亿，在海外又赚了一百八十五亿美元。", "line": "40 字以上长句。"},
+  {"fx": "echo_words", "line": "大作负责名气，小游戏负责现金流。"},
+  {"fx": "echo_words", "text": "嗯。", "line": "一个词。"},
+  {"fx": "echo_words", "text": "GPU 的毛利率是 75%，每卖 100 块就有 75 块是毛利。", "line": "中英数字混排。"},
+  {"fx": "echo_words", "text": "二零二四年中国游戏市场的实际销售收入是三千二百五十七亿元，其中国产游戏在国内赚了两千六百多亿，在海外又赚了一百八十五亿美元。", "line": "40 字以上长句。"}
+ ]
+}

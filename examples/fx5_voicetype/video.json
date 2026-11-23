@@ -1,0 +1,20 @@
+{
+ "meta": {
+  "title": "三千二百亿的游戏账本",
+  "aspect": "16:9",
+  "style": "reel",
+  "voice": "assets/audio/voice.mp3",
+  "words": "assets/audio/words.json",
+  "tail": 1.8,
+  "section": "跟着人声的字",
+  "src": "《2024年中国游戏产业报告》· 中国音数协游戏工委"
+ },
+ "beats": [
+  {"scene": "fx", "fx": "word_ride", "t": 0},
+  {"scene": "fx", "fx": "emphasis_cam", "t": "@其中"},
+  {"scene": "fx", "fx": "split_flap", "t": "@自己研发", "rows": [{"label": "自研游戏", "value": "海外"}, {"label": "实际销售收入", "value": "185.57亿美元"}]},
+  {"scene": "fx", "fx": "karaoke_fill", "t": "@玩家"},
+  {"scene": "fx", "fx": "stack_slam", "t": "@但这一年"},
+  {"scene": "fx", "fx": "echo_words", "t": "@大作负责"}
+ ]
+}

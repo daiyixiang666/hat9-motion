@@ -1,0 +1,448 @@
+{
+ "base": ".",
+ "note": "fx5 camera：fly_through / stack_explode / device_spin / crane_reveal / depth_split / scale_ladder — 最少参数、典型、极长文字、最多条目、极端数字、非数字值",
+ "durations": [
+  7
+ ],
+ "beats": [
+  {
+   "fx": "fly_through",
+   "items": [
+    "一",
+    "二",
+    "三",
+    "四",
+    "五"
+   ],
+   "value": 7,
+   "line": "最少参数：五张文字卡。"
+  },
+  {
+   "fx": "fly_through",
+   "items": [
+    {
+     "text": "reel",
+     "media": "assets/previews/reel_16x9.jpg"
+    },
+    {
+     "text": "minimal",
+     "media": "assets/previews/minimal_16x9.jpg"
+    },
+    {
+     "text": "riso",
+     "media": "assets/previews/riso_16x9.jpg"
+    },
+    {
+     "text": "zine",
+     "media": "assets/previews/zine_16x9.jpg"
+    },
+    {
+     "text": "papercut",
+     "media": "assets/previews/papercut_16x9.jpg"
+    },
+    {
+     "text": "sketch",
+     "media": "assets/previews/sketch_16x9.jpg"
+    },
+    {
+     "text": "pixel",
+     "media": "assets/previews/pixel_16x9.jpg"
+    },
+    {
+     "text": "hud",
+     "media": "assets/previews/hud_16x9.jpg"
+    }
+   ],
+   "value": "26",
+   "unit": "种风格",
+   "label": "每一种都有横竖屏示例",
+   "line": "典型：八张图卡，停在二十六。"
+  },
+  {
+   "fx": "fly_through",
+   "items": [
+    {
+     "text": "一个非常非常长的卡片标签，用来测试会不会省略而不是溢出",
+     "media": "assets/previews/reel_9x16.jpg"
+    },
+    {
+     "text": "一个非常非常长的卡片标签，用来测试会不会省略而不是溢出",
+     "media": "assets/previews/minimal_9x16.jpg"
+    },
+    {
+     "text": "一个非常非常长的卡片标签，用来测试会不会省略而不是溢出",
+     "media": "assets/previews/riso_9x16.jpg"
+    },
+    {
+     "text": "一个非常非常长的卡片标签，用来测试会不会省略而不是溢出",
+     "media": "assets/previews/zine_9x16.jpg"
+    },
+    {
+     "text": "一个非常非常长的卡片标签，用来测试会不会省略而不是溢出",
+     "media": "assets/previews/papercut_9x16.jpg"
+    },
+    {
+     "text": "一个非常非常长的卡片标签，用来测试会不会省略而不是溢出",
+     "media": "assets/previews/sketch_9x16.jpg"
+    },
+    {
+     "text": "一个非常非常长的卡片标签，用来测试会不会省略而不是溢出",
+     "media": "assets/previews/pixel_9x16.jpg"
+    },
+    {
+     "text": "一个非常非常长的卡片标签，用来测试会不会省略而不是溢出",
+     "media": "assets/previews/hud_9x16.jpg"
+    },
+    {
+     "text": "一个非常非常长的卡片标签，用来测试会不会省略而不是溢出",
+     "media": "assets/previews/editorial_9x16.jpg"
+    },
+    {
+     "text": "一个非常非常长的卡片标签，用来测试会不会省略而不是溢出",
+     "media": "assets/previews/ink_9x16.jpg"
+    },
+    {
+     "text": "一个非常非常长的卡片标签，用来测试会不会省略而不是溢出",
+     "media": "assets/previews/flat_9x16.jpg"
+    },
+    {
+     "text": "一个非常非常长的卡片标签，用来测试会不会省略而不是溢出",
+     "media": "assets/previews/vapor_9x16.jpg"
+    }
+   ],
+   "value": "1,234,567,890",
+   "unit": "一个很长很长的单位名称",
+   "label": "一行非常非常长的说明文字，用来测试两行之内能不能放下，放不下就省略",
+   "title": "同时还有一个标题也写得很长很长",
+   "line": "十二张卡、极长文字、超大数字。"
+  },
+  {
+   "fx": "fly_through",
+   "items": [
+    "很长的纯文字卡片内容第一张写满三行看看会怎样",
+    "第二张",
+    "第三张",
+    "第四张",
+    "第五张",
+    "第六张"
+   ],
+   "title": "一句话当终点，不是数字",
+   "line": "终点是标题不是数字。"
+  },
+  {
+   "fx": "stack_explode",
+   "layers": [
+    "上层",
+    "中层",
+    "下层"
+   ],
+   "line": "最少参数：三层，没有数值。"
+  },
+  {
+   "fx": "stack_explode",
+   "title": "一杯奶茶的成本",
+   "object": "bill",
+   "unit": " 元",
+   "layers": [
+    {
+     "label": "原料",
+     "value": 3.2
+    },
+    {
+     "label": "人工",
+     "value": 2.1
+    },
+    {
+     "label": "房租",
+     "value": 1.5
+    },
+    {
+     "label": "包装",
+     "value": 0.6
+    }
+   ],
+   "line": "典型：账单四层。"
+  },
+  {
+   "fx": "stack_explode",
+   "object": "phone",
+   "unit": "万",
+   "layers": [
+    {
+     "label": "一个非常非常长的层名字测试省略",
+     "value": 1
+    },
+    {
+     "label": "二",
+     "value": 9999
+    },
+    {
+     "label": "三",
+     "value": 5
+    },
+    {
+     "label": "四",
+     "value": 300
+    },
+    {
+     "label": "五",
+     "value": 42
+    },
+    {
+     "label": "六",
+     "value": 7
+    },
+    {
+     "label": "第七层也很长很长很长",
+     "value": 12345
+    }
+   ],
+   "title": "七层、极端数值差、长名字，标题也很长很长很长很长",
+   "line": "七层，数值差一万倍。"
+  },
+  {
+   "fx": "stack_explode",
+   "object": "disc",
+   "layers": [
+    {
+     "label": "A",
+     "value": 0
+    },
+    {
+     "label": "B",
+     "value": 50
+    },
+    {
+     "label": "C",
+     "value": 50
+    }
+   ],
+   "line": "圆盘，有一层是零。"
+  },
+  {
+   "fx": "device_spin",
+   "media": "assets/previews/reel_9x16.jpg",
+   "line": "最少参数：手机。"
+  },
+  {
+   "fx": "device_spin",
+   "device": "laptop",
+   "media": "assets/previews/riso_16x9.jpg",
+   "title": "横屏示例长这样",
+   "line": "笔记本。"
+  },
+  {
+   "fx": "device_spin",
+   "device": "tablet",
+   "media": "assets/previews/hud_9x16.jpg",
+   "title": "一个非常非常长的标题，看看两行之内放不放得下，会不会压到设备",
+   "line": "平板、长标题。"
+  },
+  {
+   "fx": "crane_reveal",
+   "count": 2,
+   "line": "最少：两个格子。"
+  },
+  {
+   "fx": "crane_reveal",
+   "count": 2400,
+   "kind": "table",
+   "label": "¥4",
+   "unit": "个格子里的一个",
+   "title": "一张表有多大",
+   "line": "典型：两千四百格。"
+  },
+  {
+   "fx": "crane_reveal",
+   "count": 2000000,
+   "kind": "page",
+   "label": "你",
+   "unit": "一个非常非常长的单位说明文字",
+   "title": "两百万个字里的一个字，标题也写得很长很长",
+   "pick": 1999999,
+   "line": "上限：两百万。"
+  },
+  {
+   "fx": "crane_reveal",
+   "count": 54,
+   "kind": "wall",
+   "label": "动效库",
+   "media": [
+    "assets/previews/reel_16x9.jpg",
+    "assets/previews/minimal_16x9.jpg",
+    "assets/previews/riso_16x9.jpg",
+    "assets/previews/zine_16x9.jpg",
+    "assets/previews/papercut_16x9.jpg",
+    "assets/previews/sketch_16x9.jpg",
+    "assets/previews/pixel_16x9.jpg",
+    "assets/previews/hud_16x9.jpg",
+    "assets/previews/editorial_16x9.jpg",
+    "assets/previews/ink_16x9.jpg",
+    "assets/previews/flat_16x9.jpg",
+    "assets/previews/vapor_16x9.jpg"
+   ],
+   "unit": "张封面",
+   "line": "墙，带图片。"
+  },
+  {
+   "fx": "depth_split",
+   "items": [
+    {
+     "label": "A",
+     "value": 1
+    },
+    {
+     "label": "B",
+     "value": 2
+    }
+   ],
+   "line": "最少：两项。"
+  },
+  {
+   "fx": "depth_split",
+   "title": "三种风格各有多少示例",
+   "unit": " 张",
+   "items": [
+    {
+     "label": "动效库",
+     "value": 12,
+     "media": "assets/previews/reel_16x9.jpg"
+    },
+    {
+     "label": "水墨国风",
+     "value": 31,
+     "media": "assets/previews/ink_16x9.jpg"
+    },
+    {
+     "label": "像素复古",
+     "value": 8,
+     "media": "assets/previews/pixel_16x9.jpg"
+    }
+   ],
+   "line": "典型：三项带图。"
+  },
+  {
+   "fx": "depth_split",
+   "unit": "亿",
+   "items": [
+    {
+     "label": "一个非常非常长的选项名字",
+     "value": "123,456,789"
+    },
+    {
+     "label": "乙",
+     "value": 0.5
+    },
+    {
+     "label": "丙",
+     "value": 64
+    },
+    {
+     "label": "丁",
+     "value": 6
+    }
+   ],
+   "title": "四项、超大数字、长名字",
+   "line": "四项。"
+  },
+  {
+   "fx": "depth_split",
+   "items": [
+    {
+     "label": "更便宜",
+     "value": "低"
+    },
+    {
+     "label": "更贵",
+     "value": "高"
+    }
+   ],
+   "winner": 1,
+   "line": "不是数字，指定赢家。"
+  },
+  {
+   "fx": "depth_split",
+   "lower_wins": true,
+   "unit": " 秒",
+   "items": [
+    {
+     "label": "甲",
+     "value": 12
+    },
+    {
+     "label": "乙",
+     "value": 4
+    },
+    {
+     "label": "丙",
+     "value": 9
+    }
+   ],
+   "line": "越小越好。"
+  },
+  {
+   "fx": "scale_ladder",
+   "steps": [
+    1,
+    10
+   ],
+   "line": "最少：两级。"
+  },
+  {
+   "fx": "scale_ladder",
+   "title": "成片里有多少帧",
+   "unit": "帧",
+   "steps": [
+    {
+     "value": 1,
+     "label": "一帧"
+    },
+    {
+     "value": 30,
+     "label": "一秒"
+    },
+    {
+     "value": 1800,
+     "label": "一分钟"
+    },
+    {
+     "value": 108000,
+     "label": "一小时"
+    }
+   ],
+   "line": "典型：四级。"
+  },
+  {
+   "fx": "scale_ladder",
+   "unit": "个非常长的单位",
+   "title": "六级、一级一万倍、非整数倍，标题也很长很长很长",
+   "steps": [
+    {
+     "value": 1,
+     "label": "一个非常非常非常长的级别名字"
+    },
+    {
+     "value": 2.5,
+     "label": "二"
+    },
+    {
+     "value": 25000,
+     "label": "三"
+    },
+    {
+     "value": 250000,
+     "label": "四"
+    },
+    {
+     "value": "2,500,000",
+     "label": "五"
+    },
+    {
+     "value": 1000000000.0,
+     "label": "六"
+    }
+   ],
+   "line": "六级、非整数倍。"
+  }
+ ]
+}

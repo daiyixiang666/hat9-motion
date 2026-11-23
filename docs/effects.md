@@ -1488,6 +1488,276 @@ a tilted moving wall of real thumbnails under a headline (16:9 and 9:16 composed
 - 参数：`sub`, `text`, `tilt`, `title`, `value`
 - 人气：—
 
+### `versus_slam` — 两相对撞 Versus Slam
+
+<img src="../assets/previews/fx/versus_slam.webp" width="480" alt="versus_slam">
+
+two slabs fly in from opposite sides (left/right in 16:9, top/bottom in 9:16) and slam together at the cue: a white-hot shock line on the seam, a ring wave, shards and a camera jolt; they recoil and keep grinding. Each slab holds a big value, a short label and optional media. scale: true adds a solid block per slab whose AREA is the true value (anchored on the seam). The beat ends with the stressed slab's value isolated.
+
+- 参数：`hl`, `scale`, `scale_label`, `title`
+- 人气：—
+
+### `myth_bust` — 破除误解 Myth Bust
+
+<img src="../assets/previews/fx/myth_bust.webp" width="480" alt="myth_bust">
+
+the common belief sits as a clean statement on a card; at the cue a verdict die (default 错) stamps across it, the card cracks from the impact, greys, splits along the crack and falls away; the real fact pushes up from underneath on a bigger accent plate (verdict_sub, default 其实相反, as its kicker). It ends with the fact's stressed words (*…*) isolated.
+
+- 参数：`fact`, `kicker`, `myth`, `verdict`, `verdict_sub`
+- 人气：—
+
+### `tiny_vs_giant` — 以小见大 Tiny vs Giant
+
+<img src="../assets/previews/fx/tiny_vs_giant.webp" width="480" alt="tiny_vs_giant">
+
+tight on the small thing (a block with its number), one continuous camera move out — the scale eases logarithmically while the camera tracks the small one into its final place — reveals the giant beside it, both drawn with AREA proportional to the value. The small one stays visible as a ringed dot with a leader to its label; the giant carries a grid of small-sized cells. When the small one would be under 3 px, the scale is broken on purpose: a break mark sits on the ground between them and the ratio shows as "×1,112,500,000".
+
+- 参数：`note`
+- 人气：—
+
+### `price_tag_flip` — 价签翻面 Price Tag Flip
+
+<img src="../assets/previews/fx/price_tag_flip.webp" width="480" alt="price_tag_flip">
+
+an object card (the user's picture, or its name on a drawn card) with a price tag on a string, swinging as a damped pendulum (a pure function of time). At the cue the tag flips over to the real number (cost / margin / tax / time …), grows heavy, the string snaps taut and the card tilts under the weight (a damped spring; how far follows log10 of real ÷ price when both are numbers). It ends with the tag's number isolated.
+
+- 参数：`image`, `media`, `note`, `object`, `price`, `price_label`, `real`, `real_label`
+- 人气：—
+
+### `blank_fill` — 填空揭晓 Blank Fill
+
+<img src="../assets/previews/fx/blank_fill.webp" width="480" alt="blank_fill">
+
+a sentence with a blank (____ or {} in `text`). For ~0.8 s the slot ticks through digit noise and question marks (or the user's own `guesses`, each struck out); never invented plausible numbers. Then the true value drops into the blank with a hit, the slot widens to its size and the whole sentence re-flows glyph by glyph around it. It ends with the value isolated.
+
+- 参数：`guesses`, `note`, `text`, `value`
+- 人气：—
+
+### `receipt_zoom` — 单据放大 Receipt Zoom
+
+<img src="../assets/previews/fx/receipt_zoom.webp" width="480" alt="receipt_zoom">
+
+a long receipt (or table) built only from the user's rows; the document scrolls under a loupe, which reads along to the one shocking row and magnifies it (a real second copy of the document inside the lens, kept in register). At the cue the rest blurs, the row lights up and lifts out of the lens, flying up to become the headline (label + value, the value in the accent); the document recedes and keeps scrolling.
+
+- 参数：`headline`, `hl`, `rows`, `title`, `total`
+- 人气：—
+
+### `fly_through` — 穿梭长廊 Fly Through
+
+<img src="../assets/previews/fx/fly_through.webp" width="480" alt="fly_through">
+
+the camera flies forward down a corridor of 5–12 floating cards (pictures or labels) at staggered depths on both sides (9:16: above and below, the lower ones bleeding off the bottom edge), every card blurred by its distance from the focal plane, and arrives on the final number / title, which locks into focus exactly on the cue word.
+
+- 参数：`skeleton`, `title`, `unit`, `value`
+- 人气：—
+
+### `device_spin` — 设备入镜 Device Spin
+
+<img src="../assets/previews/fx/device_spin.webp" width="480" alt="device_spin">
+
+an unbranded phone / tablet / laptop — a real extruded body, glass glare that slides as it turns, a contact shadow — rotates in from an angle with the user's picture or clip playing on its screen, then the camera pushes into the screen until the screen content fills the frame (the next beat can carry on inside it).
+
+- 参数：`device`, `focus`, `image`, `media`, `title`, `video`
+- 人气：—
+
+### `stack_explode` — 分层爆炸 Stack Explode
+
+<img src="../assets/previews/fx/stack_explode.webp" width="480" alt="stack_explode">
+
+one flat object (a card, a bill, a phone, a disc) lifts off its floor and separates into 3–7 extruded layers along its normal while the camera orbits 24° around it; every layer's thickness follows its true value, and each gets a leader line to its label and value. 9:16: the layers explode upward, the floor and the object's shadow run off the bottom edge.
+
+- 参数：`image`, `layers`, `media`, `object`, `skeleton`, `title`, `unit`
+- 人气：—
+
+### `depth_split` — 纵深对比 Depth Split
+
+<img src="../assets/previews/fx/depth_split.webp" width="480" alt="depth_split">
+
+the frame splits into 2–4 panels standing at different depths; each panel's number breaks out of its frame toward the lens (it lives on its own plane in front), so the drifting camera opens real parallax between subject and panel. Each panel carries a bar at the true scale of its value. On the cue the panels re-order by value and the winner comes forward into focus while the others step back and soften.
+
+- 参数：`lower_wins`, `title`, `unit`, `winner`
+- 人气：—
+
+### `crane_reveal` — 升镜揭示 Crane Reveal
+
+<img src="../assets/previews/fx/crane_reveal.webp" width="480" alt="crane_reveal">
+
+starts macro on one detail — a cell of a table, a word of a page, a tile of a wall — holds a beat, then the camera cranes up and back to reveal all N of them with that first one still marked; a counter runs "1 / (cells in view)" and lands on "1 / N" exactly as the whole board comes into view. Every one of the N cells is drawn (canvas, crisp at every zoom); the board tilts away as the camera rises.
+
+- 参数：`count`, `kind`, `pick`, `title`, `unit`
+- 人气：—
+
+### `scale_ladder` — 数量级阶梯 Scale Ladder
+
+<img src="../assets/previews/fx/scale_ladder.webp" width="480" alt="scale_ladder">
+
+one continuous zoom-out through orders of magnitude — the object shrinks into one unit of the next arrangement, that arrangement into one unit of the next (1 → 10 → 100 → 10,000 …), the camera never cuts. Every unit of every level is really there (canvas, crisp at any zoom); the original stays marked all the way down; each rung shows its true count, ending on the total on the cue word.
+
+- 参数：`image`, `media`, `steps`, `title`, `unit`
+- 人气：—
+
+### `blueprint_draw` — 图纸成真 Blueprint Draw
+
+<img src="../assets/previews/fx/blueprint_draw.webp" width="480" alt="blueprint_draw">
+
+a technical drawing builds itself on grid paper — construction lines shoot across the sheet at the object's edges, the outline draws (a box, the user's SVG path, or a picture's silhouette) at the TRUE proportions of the user's measurements, dimension arrows grow and carry the user's numbers; then on the cue a light sweeps across and the outline becomes a solid, lit object casting a shadow on the paper. 16:9: drawing left, title and a spec list on the right. 9:16: title on top, the drawing below with the height written along its dimension line; the paper and construction lines run past the bottom edge.
+
+- 参数：`color`, `image`, `media`, `path`, `radius`, `title`
+- 人气：—
+
+### `xray_scan` — 透视扫描 X-ray Scan
+
+<img src="../assets/previews/fx/xray_scan.webp" width="480" alt="xray_scan">
+
+a scan bar passes down an object (the user's picture, or a card with its name and total); behind the bar the surface turns into its inside — an X-ray view cut into bands whose heights are the TRUE shares of 1–6 components, each with its own hatching. Each component's label (value as given + computed share) pops out as the bar reaches it. On the cue the X-ray window narrows on to one component and the bar parks on it. 16:9: object left, labels in a column on the right with leaders. 9:16: object left 60 %, labels stacked on the right.
+
+- 参数：`focus`, `image`, `media`, `name`, `title`, `total`, `unit`
+- 人气：—
+
+### `spotlight_stage` — 聚光舞台 Spotlight Stage
+
+<img src="../assets/previews/fx/spotlight_stage.webp" width="480" alt="spotlight_stage">
+
+a dark stage. A hard-edged spot with a volumetric cone and drifting dust strikes off to one side, searches across and lands on the subject (a number, a card or a picture on a plinth) on the cue; the subject's floor shadow swings with the light. Then smaller lights come up one by one on the supporting items, each with its own shadow. 16:9: subject centre stage, items standing on the floor left and right. 9:16: subject on a plinth upstage, items in a front row; the lit floor runs past the bottom edge.
+
+- 参数：`subject`, `title`
+- 人气：—
+
+### `glass_number` — 玻璃数字 Glass Number
+
+<img src="../assets/previews/fx/glass_number.webp" width="480" alt="glass_number">
+
+a huge number of thick refractive glass over a moving field (the user's picture, or soft blobs of the style colours under a fine grid). The glass bends the field at its edges (displacement from the glyph's own bevel, split into red / green / blue for a chromatic edge), its bevel catches an orbiting light, and it throws a caustic on the ground behind. It condenses out of the field, the light flashes across it on the cue, and it can count up exactly. 16:9: number centred on the frame, caption under it. 9:16: caption on top, the number standing on a glass floor with its reflection running down to the bottom edge.
+
+- 参数：`dec`, `from`, `image`, `kicker`, `media`, `note`, `text`, `unit`, `value`
+- 人气：—
+
+### `emboss_foil` — 压印烫金 Emboss Foil
+
+<img src="../assets/previews/fx/emboss_foil.webp" width="480" alt="emboss_foil">
+
+a plate of material (paper, leather, metal) under a brass die. The die comes down (its shadow sharpening as it nears), presses — the plate gives, the frame jolts — and lifts; the words are left debossed into the material, under a foil carrier sheet that peels away to show the foil. The foil then catches a light that keeps travelling while the plate tilts slowly. Registration marks sit in the plate corners. 16:9: a landscape plate in the middle of the frame. 9:16: a tall plate from under the header down past the bottom edge, the words in its upper half.
+
+- 参数：`foil`, `marks`, `sub`, `text`, `value`
+- 人气：—
+
+### `heat_map` — 热力图 Heat Map
+
+<img src="../assets/previews/fx/heat_map.webp" width="480" alt="heat_map">
+
+a thermal field whose values diffuse in — they bloom out of a blur and settle on a TRUE colour scale with a legend (0 → max of the data). The hottest cell pulses and gets a callout on the cue. Three inputs: `values` (a grid, with row / column labels), `points` (heat sources at x / y over a picture or map: each spreads as it diffuses, its peak is its value), `days` (a calendar of 52 weeks × 7 days that fills week by week, with the weekly totals as a ridge under it). 16:9: field wide, legend and callout around it. 9:16: the calendar folds into two half-years; the weekly ridge runs off the bottom edge.
+
+- 参数：`cols`, `days`, `end`, `focus`, `image`, `legend`, `media`, `points`, `radius`, `rows`, `title`, `unit`, `values`
+- 人气：—
+
+### `shatter_swap` — 碎裂换数 Shatter Swap
+
+<img src="../assets/previews/fx/shatter_swap.webp" width="480" alt="shatter_swap">
+
+the old number is a slab of material. An impact cracks it (the cracks run along the real fracture lines, outward from the impact point), a second impact shatters it: every shard carries its own piece of the old text, has thickness, flies off with gravity, spins in 3D, bounces once and comes to rest as rubble on the floor. The new number rises from behind on its own plate and lands on the cue word.
+
+- 参数：`from`, `from_label`, `impact`, `note`, `title`, `to`, `to_label`
+- 人气：—
+
+### `coin_pile` — 堆币成山 Coin Pile
+
+<img src="../assets/previews/fx/coin_pile.webp" width="480" alt="coin_pile">
+
+units (coins / boxes / people) fall with gravity and stack into 1–3 piles whose heights ARE the values (one unit = `per`, stated in a legend chip; a remainder is a thinner last unit). The piles race at the same pace, so the biggest finishes last — on the cue word. Each pile's counter rides on its top; every landing jolts the stack; the camera tilts back a little as the piles grow. 9:16: the piles stand on the bottom edge.
+
+- 参数：`hl`, `icon`, `legend`, `title`, `unit`
+- 人气：—
+
+### `balance_scale` — 天平称重 Balance Scale
+
+<img src="../assets/previews/fx/balance_scale.webp" width="480" alt="balance_scale">
+
+a beam balance. Weights of true value (block area ∝ value) drop one by one on to the two pans; every landing kicks the beam, which swings with damped oscillation to the angle of the true ratio (tilt = 16° × (b − a) / (a + b)); a needle on the dial reads it. At the end the difference is stated.
+
+- 参数：`a`, `a_at`, `a_value`, `b`, `b_at`, `b_value`, `result`, `title`, `unit`
+- 人气：—
+
+### `paper_fold` — 折纸展开 Paper Fold
+
+<img src="../assets/previews/fx/paper_fold.webp" width="480" alt="paper_fold">
+
+a folded packet (paper back colour showing) arrives and flips to its cover panel, the folds drop open into a hanging zig-zag (9:16, downward past the bottom edge) or a standing folding screen (16:9, to the right), then each fold flattens in turn on its cue, revealing that panel's content; hinge shading follows each panel's real angle. Nested hinges: every panel turns about the edge of the one before it.
+
+- 参数：`fold_back`, `items`, `kind`, `note`, `panels`, `seal`, `title`
+- 人气：—
+
+### `rope_pull` — 拔河比例 Rope Pull
+
+<img src="../assets/previews/fx/rope_pull.webp" width="480" alt="rope_pull">
+
+a tug of war over a ground ruler. The rope's centre flag is dragged — strain (the rope trembles, nobody gains), then a pull with a slip past the mark and back — to each step's true share; the ruler reads a's share to the left of 50 and b's to the right. Teams lean harder while they gain, their feet slide and kick up dust. With `steps` (2021 → 2024 …) it is pulled back and forth to each year's value.
+
+- 参数：`a`, `at`, `b`, `share`, `step_label`, `steps`, `title`
+- 人气：—
+
+### `domino_cost` — 连锁代价 Domino Cost
+
+<img src="../assets/previews/fx/domino_cost.webp" width="480" alt="domino_cost">
+
+a causal chain of dominoes whose heights are the true values (each labelled with its value on the face). A ball tips the first; each knocks the next (a real chain: every domino leans on its neighbour, tall ones fall slower); the camera tracks the falling one and zooms out as they grow, a ticker names the link (前一环 → 这一环). The last and tallest lands on the cue word, then the camera pulls back over the whole chain.
+
+- 参数：`title`, `total`, `unit`
+- 人气：—
+
+### `word_ride` — 跟读海报 Word Ride
+
+<img src="../assets/previews/fx/word_ride.webp" width="480" alt="word_ride">
+
+every word appears exactly as it is spoken, sized by its weight (emphasis 2–3× larger, function words small), in a justified poster block of mixed sizes that fills the frame; the camera eases so the current word is always the visual centre; emphasised words take the stressed colour, draw an underline and hit. After the last word the camera pulls back to the whole poster. 9:16: block y 300–1350 (x ≤ 960), an accent slab rises from the bottom edge with the spoken share, the hot word huge in outline inside it.
+
+- 参数：`toks`
+- 人气：—
+
+### `emphasis_cam` — 一镜跟读 Emphasis Cam
+
+<img src="../assets/previews/fx/emphasis_cam.webp" width="480" alt="emphasis_cam">
+
+the sentence is one long line on a ribbon; the camera travels along it with the speech (the reading point moves through each word across its spoken duration), punches in on every emphasis word (scale + a slight roll + a motion-blur trail) and pulls back in the pauses; as the camera arrives the emphasis word transforms — underline draws, stroke thickens, colour changes. The whole sentence is printed small as a map with the spoken part lit. 16:9: ribbon at y ≈ 470, map under it (y ≥ 780). 9:16: ribbon at y ≈ 700, map in y 1120–1340 (x ≤ 960), the current emphasis word huge in outline bleeding off the bottom edge.
+
+- 参数：`toks`
+- 人气：—
+
+### `split_flap` — 机场翻牌 Split Flap
+
+<img src="../assets/previews/fx/split_flap.webp" width="480" alt="split_flap">
+
+an airport departures board. Every character cell flips through characters (a seeded, deterministic number of flips, faster then slowing) and settles on its character exactly when that word is spoken; a mechanical tick on each settle. `rows` = label / value pairs (prices, dates, rankings): the value settles on its spoken word (numbers matched by value), the label just before it (or when it is said). Without rows the sentence itself is set on the board, word by word. 16:9: one board line per row, label cells left, value cells right, the board centred in y 150–900. 9:16: label line over a big value line per row from y 300; the board keeps going under y 1350 with idle blank flaps and runs off the bottom edge.
+
+- 参数：`emphasis`, `loose`, `rows`, `toks`
+- 人气：—
+
+### `karaoke_fill` — 卡拉 OK 填色 Karaoke Fill
+
+<img src="../assets/previews/fx/karaoke_fill.webp" width="480" alt="karaoke_fill">
+
+the whole sentence set large in outline; the fill sweeps through each word across exactly its spoken duration (glyph by glyph where the words file has per-glyph times — a continuous wipe with a soft lit edge, not word jumps); the word being spoken lifts a little and a glow follows it; 2–3 lines visible, the block scrolls a line at a time. 16:9: up to 3 lines centred in y 150–900 with a thin live voice strip under them. 9:16: 3 lines in y 300–1350 (x ≤ 960), the live voice waveform fills the bottom and bleeds off the edge.
+
+- 参数：`source`, `toks`
+- 人气：—
+
+### `stack_slam` — 叠字塔 Stack Slam
+
+<img src="../assets/previews/fx/stack_slam.webp" width="480" alt="stack_slam">
+
+the sentence is split at the pauses measured in the word times; each phrase slams in as a full-width line on its first word (from 2.3× with blur, a squash on contact and a jolt through the tower), pushing the earlier lines up and shrinking them; inside a line each word turns from ghost to ink as it is spoken. The last phrase lands biggest on the cue (`at`, default: when it starts). 16:9: the newest line sits on a floor at y ≈ 860, older lines rise and bleed off the top. 9:16: the newest line sits on y 1330, a stack of strata (one per phrase, thickness ∝ its spoken length) fills the bottom and runs off the edge; lines fade out before they reach the top 260 px.
+
+- 参数：`at`, `toks`
+- 人气：—
+
+### `echo_words` — 回声成句 Echo Words
+
+<img src="../assets/previews/fx/echo_words.webp" width="480" alt="echo_words">
+
+each word leaves the voice — out of a live waveform of the actual recording at the frame edge — at the moment it is spoken and flies on a curve to its place in a growing paragraph, trailing echoes whose number and length follow how loud that word was said (its duration when there is no recording); it lands with a ripple and a thin line ties it to the word before (a constellation). The camera stays close on the newest words, then pulls back to show the whole sentence; key words stay lit, the rest dim. 16:9: waveform as a vertical strip on the left edge, paragraph in x 330–1800 / y 150–900. 9:16: paragraph in y 300–1300 (x ≤ 960), waveform across the bottom bleeding off the edge, words rising out of it.
+
+- 参数：`line`, `toks`
+- 人气：—
+
 ## 转场
 
 写在下一个 beat 上：`"tr": "zoomin"`。
@@ -1511,3 +1781,11 @@ a tilted moving wall of real thumbnails under a headline (16:9 and 9:16 composed
 | `shape_match` | <img src="../assets/previews/fx/tr_shape_match.webp" width="240"> | 形状匹配 · Shape Match（A 拍的形状盖满全屏，再收成 B 拍对应的形状） |
 | `paper_tear` | <img src="../assets/previews/fx/tr_paper_tear.webp" width="240"> | 撕纸 · Paper Tear（两张纸合拢，再沿斜线撕开） |
 | `anchor_match` | <img src="../assets/previews/fx/tr_anchor_match.webp" width="240"> | 锚点匹配 · Anchor Match（只留下同一个数字 / 元素，飞到下一拍的位置并换上新样子） |
+| `through_glyph` | <img src="../assets/previews/fx/tr_through_glyph.webp" width="240"> | 穿字而过 · Through Glyph（镜头钻进上一拍标题里一个字的字腔，字腔撑满全屏就是下一拍） |
+| `object_wipe` | <img src="../assets/previews/fx/tr_object_wipe.webp" width="240"> | 借物擦除 · Object Wipe（画面里已有的卡片 / 图 / 标题放大铺满，它的形状就是露出下一拍的遮罩） |
+| `chart_morph` | <img src="../assets/previews/fx/tr_chart_morph.webp" width="240"> | 图形变形 · Chart Morph（上一拍的主图形逐点变成下一拍的主图形：圆环变柱子、柱子变卡片） |
+| `grid_flip` | <img src="../assets/previews/fx/tr_grid_flip.webp" width="240"> | 翻牌墙 · Grid Flip（画面切成方块，从重点处一波波三维翻过来，背面是下一拍） |
+| `liquid_mask` | <img src="../assets/previews/fx/tr_liquid_mask.webp" width="240"> | 液态遮罩 · Liquid Mask（带水珠的黏稠液面扫过，把下一拍带进来，方向跟上一拍最后的运动） |
+| `slice_shuffle` | <img src="../assets/previews/fx/tr_slice_shuffle.webp" width="240"> | 切片错位 · Slice Shuffle（画面切成条，各自按不同速度和方向滑走，再拼成下一拍） |
+| `page_peel` | <img src="../assets/previews/fx/tr_page_peel.webp" width="240"> | 揭页 · Page Peel（上一拍像贴纸一样从角上揭起，卷起的背面和投影，露出下面的下一拍） |
+| `focus_pull` | <img src="../assets/previews/fx/tr_focus_pull.webp" width="240"> | 虚焦转场 · Focus Pull（上一拍虚成同色的光斑，光斑漂移后重新聚成清晰的下一拍） |

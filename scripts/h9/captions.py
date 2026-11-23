@@ -456,6 +456,22 @@ def _mentions_video(obj):
     return False
 
 
+SAFE_V_BOTTOM = 470    # 9:16 subtitle band of the shared pages (reel: y 1388–1452), above the platform's bottom 400 px
+
+
+def places_v_caption(S):
+    """True when a style places its 9:16 subtitle in the CSS it always loads (a caption rule or a --cap-bottom of its
+    own) or its caption token already clears the platform's bottom bar."""
+    css = S.get("css") or ""
+    if ".clip.cap" in css or "--cap-bottom" in css:
+        return True
+    tok = str((S.get("tokens") or {}).get("cap-bottom", "0")).replace("px", "").strip()
+    try:
+        return float(tok) >= 400
+    except ValueError:
+        return True
+
+
 def has_footage(video):
     """True when real footage can sit under the captions: a video presenter or any video clip in the beats."""
     meta = video.get("meta", {})
@@ -531,6 +547,11 @@ def build(X, D, fix=None, maxlen=None):
         X.css("cap-user", css)
     if not user and not pre and mode == "reading" and X.portrait and has_footage(X.v) and X.S.get("caption_plate", True) is not False:
         X.css("cap-auto", FOOTAGE_PLATE)
+    elif not user and not pre and X.portrait and not places_v_caption(X.S):
+        # a style whose 9:16 caption rule comes with its own scenes (press): a film of shared effects only would
+        # otherwise drop the subtitle to the style's 16:9 bottom (≈ 60 px, under the platform's bottom bar)
+        # put first among the page's rules, so a style scene that sets its own 9:16 position (same or higher specificity) still wins
+        X.css_parts = {"cap-safe-v": "#root.v { --cap-bottom:%dpx; }" % SAFE_V_BOTTOM, **X.css_parts}
     fix = fix or {}
     hl = meta.get("caption_hl", [])
     f = 1 / X.fps

@@ -1,5 +1,18 @@
 # 更新记录
 
+## 0.22.0 · 2026-11-22
+- 新效果 30 个、新转场 8 种，每个都有配方卡和横竖屏预览，横屏和竖屏各自构图；表示数值的长度、面积、角度、高度都按真实数值算。
+- 开场钩子（画廊分类「钩子」）：`versus_slam` 两相对撞 · `myth_bust` 破除误解 · `tiny_vs_giant` 以小见大 · `price_tag_flip` 价签翻面 · `blank_fill` 填空揭晓 · `receipt_zoom` 单据放大，给片子的前 3 秒用。
+- 跟口播（新分类）：`word_ride` 跟读海报 · `karaoke_fill` 卡拉 OK 填色 · `stack_slam` 叠字塔 · `split_flap` 机场翻牌 · `emphasis_cam` 一镜跟读 · `echo_words` 回声成句。字按真实录音逐词落下（有 `meta.voice` 时量录音，没有时按逐字时间）；有录音、这句又没有数据时用它们，不要再上一屏全屏大字。
+- 镜头 · 空间：`fly_through` 穿梭长廊 · `stack_explode` 分层爆炸 · `device_spin` 设备入镜 · `crane_reveal` 升镜揭示 · `depth_split` 纵深对比 · `scale_ladder` 数量级阶梯。
+- 光影质感：`blueprint_draw` 图纸成真 · `xray_scan` 透视扫描 · `spotlight_stage` 聚光舞台 · `glass_number` 玻璃数字 · `emboss_foil` 压印烫金 · `heat_map` 热力图。
+- 物理：`shatter_swap` 碎裂换数 · `coin_pile` 堆币成山 · `balance_scale` 天平称重 · `paper_fold` 折纸展开 · `rope_pull` 拔河比例 · `domino_cost` 连锁代价。
+- 内容转场：`through_glyph` 穿字而过 · `chart_morph` 图形变形 · `grid_flip` 翻牌墙 · `object_wipe` 借物擦除 · `slice_shuffle` 切片错位 · `page_peel` 揭页 · `liquid_mask` 液态遮罩 · `focus_pull` 虚焦。借两拍画面里的东西完成，转场期间两拍同时可见；下一拍第一个 `"@词"` 不会被盖住。可选 `tr_dur`（0.3–1.2 秒）、`tr_dir`（`liquid_mask` 的方向）、`tr_anchor`（`chart_morph` / `object_wipe` 拿来变形的元素），见 `references/video-json.md`。
+- 字幕：片子有逐字时间时，效果页不再在画面中间多画一行同样的字幕，只留按时间走的字幕；只用了共享效果、风格又没有自己的竖屏字幕位置时（如 `press`），竖屏字幕放在平台界面上方的安全带里。没有逐字时间的片子不变。
+- 画廊分类：「镜头」改名「镜头 · 空间」、「质感」改名「光影质感」，原有效果留在里面。
+- `brief check` 认识 30 个新效果（不再报 form-unknown，不把它们 5–8 秒的拍当成「撑太久」）；`stress.py` 的目标可以自己写 `tr`（之前一律硬切）；`catalog.py --add=<示例,…>` 只读这几条示例，把新效果加进已有的目录，不动已有条目。
+- 示例六条：《前三秒的钩子》（`examples/fx5_hooks/`，`press`，竖屏）、《镜头和空间》（`fx5_camera`）、《光影和质感》（`fx5_light`）、《这个仓库自己的几个数》（`fx5_physics`，竖屏）、《三千二百亿的游戏账本》（`fx5_voicetype`，带配音）、《八种内容转场》（`fx5_transitions`，接在讲流程示例上），横竖屏都能出，每条的数字出处见各自的 `SOURCES.md`。
+
 ## 0.21.0 · 2026-11-21
 - 画面跟着真实配音走：只要有配音文件，每一拍和每个关键词的时间都从这段录音里量出来（`scripts/h9/voicesync.py`），不再用「每秒几个字」的估算；换了配音会自动重新对时间。没有配音时的估算把数字、英文和标点停顿都算进去，并标记为估算，之后加上配音会重排。
 - 新检查（`brief check` 和渲染关卡）：`voice-sync` 配音和画面时间对不上、`voice-cut` 话没说完画面就结束、`cue-early` 画面比说话早 120 毫秒以上、`cue-scaled` 落在词上的动作被整拍加速挤早，都会拦住并指出是哪一拍。

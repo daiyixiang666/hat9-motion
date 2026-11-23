@@ -1,0 +1,47 @@
+{
+ "base": ".",
+ "note": "fx5 physics：shatter_swap / coin_pile / balance_scale / paper_fold / rope_pull / domino_cost — 最少参数、典型、极长文字、最多条目、极大极小数、非整数、缺可选参数",
+ "beat": 7,
+ "beats": [
+  {"fx": "shatter_swap", "from": "188", "to": "205", "line": "最少参数。"},
+  {"fx": "shatter_swap", "from": "1,234,567,890", "to": "9,876,543,210", "label": "这是一个非常非常长的说明文字，用来测试会不会缩小而不是溢出", "from_label": "去年同期的旧口径数据", "to_label": "今年按新口径重新统计", "note": "这一句备注同样写得特别长，看它会不会换行并且留在安全区里面", "impact": "left", "line": "极长文字，极大数字。"},
+  {"fx": "shatter_swap", "from": "做视频一定要露脸，不露脸没人看", "to": "不露脸的账号一样能做起来", "impact": [0.3, 0.7], "line": "说法换说法。"},
+  {"fx": "shatter_swap", "from": "0.5%", "to": "12%", "label": "转化率", "impact": "center", "title": "一次改版之后", "line": "带标题。"},
+
+  {"fx": "coin_pile", "piles": [{"label": "全年", "value": 7}], "line": "一堆，最少参数。"},
+  {"fx": "coin_pile", "title": "三种渠道一年的收入对比", "unit": "元", "piles": [{"label": "一个特别特别长的渠道名字", "value": 46479}, {"label": "第二个渠道也很长很长", "value": 12000}, {"label": "第三", "value": 350}], "line": "三堆，极长名字，自动换算单位。"},
+  {"fx": "coin_pile", "icon": "box", "unit": "吨", "piles": [{"label": "A 仓", "value": 2.5}, {"label": "B 仓", "value": 0.75}], "line": "小数，箱子。"},
+  {"fx": "coin_pile", "icon": "person", "unit": "人", "piles": [{"label": "报名", "value": 230}, {"label": "到场", "value": 87}, {"label": "留下", "value": 12}], "per": 2, "line": "人群，per 指定。"},
+  {"fx": "coin_pile", "unit": "万", "per": 1, "legend": "1 枚 = 1 万元", "piles": [{"label": "第一年", "value": 3}, {"label": "第二年", "value": 9}, {"label": "第三年", "value": 27}], "line": "自定义图例。"},
+
+  {"fx": "balance_scale", "a": "左边", "b": "右边", "a_value": 3, "b_value": 5, "line": "最少参数。"},
+  {"fx": "balance_scale", "a": "一个特别长的左边名字", "b": "右边的名字也写得很长很长", "unit": "克", "a_items": [{"label": "苹果", "value": 180}, {"label": "香蕉", "value": 120}, {"label": "橙子", "value": 150}, {"label": "葡萄", "value": 60}, {"label": "一个很长很长的名字", "value": 30}], "b_items": [{"label": "西瓜", "value": 560}, {"label": "梨", "value": 1}, {"label": "李子", "value": 2}, {"label": "枣", "value": 3}, {"label": "杏", "value": 4}], "line": "每边最多五个。"},
+  {"fx": "balance_scale", "a": "甲", "b": "乙", "a_items": [{"label": "一", "value": 5}], "b_items": [{"label": "二", "value": 5}], "line": "一样重。"},
+  {"fx": "balance_scale", "a": "小", "b": "大", "unit": "元", "a_value": 1, "b_value": 1000, "title": "差一千倍", "line": "悬殊。"},
+
+  {"fx": "paper_fold", "panels": ["第一折", "第二折"], "line": "两折，最少参数。"},
+  {"fx": "paper_fold", "kind": "list", "title": "一张价目单", "panels": [
+    {"title": "主食", "lines": ["米饭|2 元", "面条|8 元", "饺子（十个，猪肉白菜馅）|18 元"]},
+    {"title": "小菜", "lines": ["拍黄瓜|6 元", "花生米|5 元"]},
+    {"title": "饮料", "lines": ["豆浆|3 元", "可乐|4 元", "一个名字非常非常长的饮料|12 元"]},
+    {"title": "汤", "lines": ["紫菜蛋花汤|5 元"]},
+    {"title": "甜品", "lines": ["双皮奶|9 元"]},
+    {"title": "备注：价格以店内为准，这一行标题故意写得很长", "lines": ["打包加收 1 元"]}], "line": "六折，价目单，极长。"},
+  {"fx": "paper_fold", "kind": "map", "panels": [{"title": "出发", "lines": ["东门"]}, {"title": "换乘", "lines": ["二号线"]}, {"title": "到达", "lines": ["西站"]}], "line": "地图。"},
+  {"fx": "paper_fold", "kind": "contract", "seal": "已核对", "fold_back": true, "panels": [
+    {"title": "甲乙双方", "lines": ["这一段正文写得很长很长，用来测试多行文字会不会自动缩小并且不会溢出纸面"]},
+    {"title": "第一条", "lines": ["交付时间", "验收标准"]},
+    {"title": "签字", "lines": ["以下空白"], "media": "assets/previews/reel_16x9.jpg"}], "line": "合同，盖章，收回。"},
+
+  {"fx": "rope_pull", "a": "甲", "b": "乙", "share": 63, "line": "最少参数。"},
+  {"fx": "rope_pull", "a": "一个特别特别长的左边队名", "b": "右边队名同样写得很长很长", "title": "六年的份额变化", "steps": [
+    {"label": "2019", "share": 50}, {"label": "2020", "share": 0}, {"label": "2021", "share": 100}, {"label": "2022", "share": 37.5}, {"label": "2023", "share": 62.5}, {"label": "2024", "share": 51}], "line": "六步，到两端。"},
+  {"fx": "rope_pull", "a": "竖屏", "b": "横屏", "steps": [{"label": "第一年", "share": 41}, {"label": "第二年", "share": 58}], "line": "两步。"},
+
+  {"fx": "domino_cost", "items": [{"label": "起因", "value": 1}, {"label": "结果", "value": 3}], "line": "两环，最少参数。"},
+  {"fx": "domino_cost", "title": "一环扣一环", "unit": "元", "items": [
+    {"label": "原材料涨价，这个原因写得很长很长", "value": 1}, {"label": "加工费", "value": 2.5}, {"label": "运费", "value": 6}, {"label": "批发价", "value": 20},
+    {"label": "门店进价", "value": 60}, {"label": "零售价", "value": 180}, {"label": "最后落到每个顾客身上的这一笔", "value": 500}], "line": "七环，跨度五百倍。"},
+  {"fx": "domino_cost", "unit": "%", "items": [{"label": "利率", "value": 0.25}, {"label": "月供", "value": 3.2}, {"label": "消费", "value": 7.5}], "line": "小数。"}
+ ]
+}

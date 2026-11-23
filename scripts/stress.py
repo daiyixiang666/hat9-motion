@@ -286,7 +286,7 @@ def compose(target, variants, d):
         else:
             b = {"scene": name, **v}
         b["t"] = round(t, 2); b["d"] = d
-        if beats: b["tr"] = "hard"
+        if beats and "tr" not in v: b["tr"] = "hard"
         beats.append(b); t += d
     style = "reel" if kind == "" else kind
     meta = {"title": f"stress · {target}", "duration": round(t, 2), "style": style, "section": "压力测试", "case": "stress", "src": "压力测试数据", **TMETA.get(target, {})}

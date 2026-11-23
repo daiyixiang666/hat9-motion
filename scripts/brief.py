@@ -61,7 +61,10 @@ TEMPLATE = """# 需求单：{title}
 """
 
 VISUAL_SCENES = {"compare", "number"}       # these always carry a picture or a chart
-MOVING_FX_CATS = {"音视频", "屏幕", "素材", "节奏", "流程"}   # effects that play footage, cut inside themselves or keep moving on a hold (the process kit)
+MOVING_FX_CATS = {"音视频", "屏幕", "素材", "节奏", "流程", "钩子", "跟口播"}   # effects that play footage, cut inside themselves or keep moving on a hold (the process kit, hooks, voice-timed type)
+MOVING_FX = {"fly_through", "stack_explode", "device_spin", "crane_reveal", "depth_split", "scale_ladder",     # 0.22 camera / light / physics effects:
+             "blueprint_draw", "xray_scan", "spotlight_stage", "glass_number", "emboss_foil", "heat_map",      # their motion runs for the whole beat (5–8 s)
+             "shatter_swap", "coin_pile", "balance_scale", "paper_fold", "rope_pull", "domino_cost"}
 
 
 def catalog():
@@ -80,7 +83,7 @@ def text_only(b, cats):
 def moving(b, cats):
     if b.get("cuts") or b.get("video"):
         return True
-    return b.get("scene") == "fx" and cats.get(b.get("fx")) in MOVING_FX_CATS
+    return b.get("scene") == "fx" and (cats.get(b.get("fx")) in MOVING_FX_CATS or b.get("fx") in MOVING_FX)
 
 
 def build(vpath, style, aspect):

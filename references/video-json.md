@@ -42,6 +42,10 @@
 | `chapter: true` | 这里换章节：用风格的招牌转场；否则是句间剪辑（多为硬切） |
 | `tr: "flash"` | 强制指定这一刀的转场 / 剪辑（新的四种：`whip_carry` 甩镜带物、`shape_match` 形状匹配、`paper_tear` 撕纸、`paint_wipe` 三笔刷屏） |
 | `tr: "anchor_match"` + `tr_anchor` | 锚点匹配：上一拍里带 `data-anchor` 的元素（或 `tr_anchor` 写的名字 / CSS 选择器，都没有时取字号最大的文字）飞到下一拍同名元素的位置，其余画面换掉；`glyph_sphere`、`wire_resolve` 的重点数字自带 `data-anchor="value"`，见 `references/effects/anchor_match.md` |
+| `tr: "grid_flip"` 等内容转场 | 0.22 新增八种，借两拍画面里的东西完成，两拍在转场期间同时可见：`through_glyph` 穿字而过 · `chart_morph` 图形变形 · `grid_flip` 翻牌墙 · `object_wipe` 借物擦除 · `slice_shuffle` 切片错位 · `page_peel` 揭页 · `liquid_mask` 液态遮罩 · `focus_pull` 虚焦。下一拍的第一个 `"@词"` 不会被转场盖住。配方卡 `references/effects/<id>.md` |
+| `tr_dur` | 内容转场的时长，0.3–1.2 秒（默认：`slice_shuffle` 0.5、`object_wipe` `liquid_mask` `focus_pull` 0.6、`chart_morph` 0.65、`through_glyph` `page_peel` 0.7、`grid_flip` 0.8）；超出范围会报错 |
+| `tr_dir` | 只对 `liquid_mask`：`left` / `right` / `up` / `down`，液面扫来的方向（默认跟上一拍最后的运动方向） |
+| `tr_anchor` | 对 `chart_morph`、`object_wipe`（以及 `anchor_match`）：上一拍里拿来变形 / 放大的那个元素，写 `data-anchor` 的名字或 CSS 选择器；不写时自动挑画面上最主要的形状 |
 | `marks: [...]` | 指哪说哪：在画面元素上画圈、下划线、箭头、方框、删除线、荧光笔，见下 |
 
 ```json

@@ -5,9 +5,9 @@
 **一条口播，变成 AE 级动效成片。**<br>
 Turn a voiceover into AE-grade motion graphics — 16:9 and 9:16, from one prompt.
 
-[▶ 看成片](#成片示例) · [🎛 在线看全部 205 个动效](https://daiyixiang666.github.io/hat9-motion/gallery/) · [⚡ 60 秒出第一条](#60-秒出第一条) · [🤖 交给 AI 用](#安装) · [📖 效果目录](docs/effects.md)
+[▶ 看成片](#成片示例) · [🎛 在线看全部 243 个动效](https://daiyixiang666.github.io/hat9-motion/gallery/) · [⚡ 60 秒出第一条](#60-秒出第一条) · [🤖 交给 AI 用](#安装) · [📖 效果目录](docs/effects.md)
 
-![MIT](https://img.shields.io/badge/license-MIT-black) ![横竖屏](https://img.shields.io/badge/16%3A9%20%2B%209%3A16-✓-ff6a2b) ![零 key](https://img.shields.io/badge/API%20key-0-green) ![HyperFrames](https://img.shields.io/badge/render-HyperFrames%200.8.191-555) ![version](https://img.shields.io/badge/version-0.21.0-blue)
+![MIT](https://img.shields.io/badge/license-MIT-black) ![横竖屏](https://img.shields.io/badge/16%3A9%20%2B%209%3A16-✓-ff6a2b) ![零 key](https://img.shields.io/badge/API%20key-0-green) ![HyperFrames](https://img.shields.io/badge/render-HyperFrames%200.8.191-555) ![version](https://img.shields.io/badge/version-0.22.0-blue)
 
 <a href="https://daiyixiang666.github.io/hat9-motion/gallery/"><img src="assets/previews/wall.webp" width="1000" alt="16 种风格的示例成片同时在播：上面两排横屏 16:9，下面一排竖屏 9:16"></a>
 
@@ -73,6 +73,12 @@ Turn a voiceover into AE-grade motion graphics — 16:9 and 9:16, from one promp
 ## 什么素材都能放
 
 文字长短、条数多少、图片几张、横的竖的、视频、PDF、网址、表格，都能直接放进去，每种情况都有专门设计过的动效。完整清单和参数范围见 [`references/inputs.md`](references/inputs.md)；所有效果都过了压力测试（`scripts/stress.py`），横竖屏各跑一遍。
+
+**前三秒、跟着人声、有分量的数字**
+
+| | | |
+|---|---|---|
+| <img src="assets/previews/fx/word_ride.webp" width="260" alt="跟读海报"><br>**一句话跟着人声长出来**<br><sub>每个词在说出口那一帧落下，排成海报</sub> | <img src="assets/previews/fx/emboss_foil.webp" width="260" alt="压印烫金"><br>**一个郑重的定论**<br><sub>压模压下：凹印 + 烫金 + 扫光</sub> | <img src="assets/previews/fx/shatter_swap.webp" width="260" alt="碎裂换数"><br>**一个数从 A 变成 B**<br><sub>旧数碎成带字的碎片，新数升起</sub> |
 
 **讲流程：横屏竖屏各一套**
 
@@ -142,7 +148,7 @@ Turn a voiceover into AE-grade motion graphics — 16:9 and 9:16, from one promp
 |---|---|
 | **26 种风格** | `press` 财经刊 · `minimal` 极简讲述 · `poster` 瑞士海报 · `zine` 拼贴杂志 · `screen` AI 工具台 · `hud` 暗场 · `atlas` 地图纪录 · `doc` 实拍纪录 · `papercut` 剪纸 · `sketch` 手绘白板 · `ink` 水墨国风 · `flat` 扁平插画 · `pixel` 像素复古 · `iso3d` 等距微缩 · `chrome3d` Y2K 镀铬 · `riso` 孔版印刷 · `yuefen` 月份牌国货 · `editorial` 影像杂志 · `title` 片头字幕 · `bauhaus` 包豪斯构成 · `thread` 一线长卷 · `teleshop` 电视购物 · `vapor` 蒸汽波桌面 · `studio` 三维影棚 · `clay` 陶土影棚 · `reel` 动效库 |
 | **60 款字体** | 黑体、宋体、书法、手写、像素、展示字……按场景挑，[字体样张](https://daiyixiang666.github.io/hat9-motion/gallery/fonts.html) |
-| **205 个动效** | 188 个效果 + 17 种转场：字效、物理、镜头、质感、数据图表、地图、引用、截图录屏、文档、音视频、社交人物、结构、片子类型、讲流程、不说话的时刻……换风格时动效跟着换皮。[在线画廊](https://daiyixiang666.github.io/hat9-motion/gallery/)里每个动效用最合适的风格演示，可以按风格筛选 |
+| **243 个动效** | 218 个效果 + 25 种转场：开场钩子、跟口播的字、字效、物理、镜头空间、光影质感、数据图表、地图、引用、截图录屏、文档、音视频、社交人物、结构、片子类型、讲流程、不说话的时刻……换风格时动效跟着换皮。[在线画廊](https://daiyixiang666.github.io/hat9-motion/gallery/)里每个动效用最合适的风格演示，可以按风格筛选 |
 | **交付** | 16:9 / 9:16 / 1:1 / 4:5 / 3:4、平台字幕预设、AI 生成标识、品牌包、系列片头、多语言、三比例封面、导出剪辑软件（FCPXML）、长片分章渲染 |
 | **什么素材都能放** | 长短文字、1 到几百张图、视频、PDF、论文、新闻、聊天记录、评论区、录屏、长截图、网址、表格，见[下文](#什么素材都能放) |
 | **给 AI 的说明** | `SKILL.md`（Claude Code 等）· `AGENTS.md`（Codex / Cursor）· `llms.txt` |
@@ -151,8 +157,9 @@ Turn a voiceover into AE-grade motion graphics — 16:9 and 9:16, from one promp
 | **声音和真实界面** | 配乐旁放 `.beats.json` 就自动卡拍，片中快切 `"fx": "montage"`，说话时配乐压低，渲染自动 -14 LUFS；讲产品用 `scripts/ui_capture.py 网址` 抓真实界面组件，配 `ui_lift` 出框，不编界面 |
 | **同一个重点，换着载体说** | 数字可以贴在主体旁、做成信息卡、拼成作品墙、变成仪表或钟、滚成日志；主体（录屏 / 卡通形象 / 真人）常驻画面并换位置，相机或浏览器外框按章节换模式名和底色；`review` 会拦住连续的全屏大字。见 [`references/presenter.md`](references/presenter.md)、[`references/device.md`](references/device.md) |
 | **命令行** | `scripts/hat9.py`：自检、一键出片、分镜、渲染 |
+| **钩子 · 跟口播 · 内容转场** | 前三秒的六个钩子（两相对撞、破除误解、以小见大、价签翻面、填空揭晓、单据放大）；六种跟着真实录音逐词走的字（跟读海报、卡拉 OK 填色、叠字塔、机场翻牌、一镜跟读、回声成句）；镜头空间、光影质感、物理各六个新效果；八种借画面内容完成的转场（穿字而过、图形变形、翻牌墙、借物擦除、切片错位、揭页、液态遮罩、虚焦）。横屏竖屏各自构图，示例在 `examples/fx5_*` |
 | **讲流程的片子** | 「我做一条视频分六步」：`meta.nav` 整章常驻一排步骤、当前步骤高亮，`beat.pin` 把清单里的这一条钉在左上角；八个流程效果（作品墙、组件墙、用时圆环、运行时钟、改稿窗口、声画对齐、逐帧检查、前后对照）横屏和竖屏各自排版，不是一版缩放。见 [`references/nav.md`](references/nav.md) |
-| **27 条示例** | `examples/` 里的源文件，改文字就能出自己的片 |
+| **33 条示例** | `examples/` 里的源文件，改文字就能出自己的片 |
 
 ## 你说 → 会发生什么
 
@@ -219,7 +226,7 @@ python3 scripts/hat9.py render work/video.json --aspect 16:9 --preview
 | 环节 | 不花钱的默认 | 可以换成 |
 |---|---|---|
 | 配音 | 系统语音 / 本地 TTS / 静音按字数估时 | 你自己的录音（推荐） |
-| 画面 | 205 个代码动效（188 效果 + 17 转场）+ 你的图片、视频、PDF、截图、表格、录音 | 任意生图工具的图片（你自己决定，付费接口会先问你） |
+| 画面 | 243 个代码动效（218 效果 + 25 转场）+ 你的图片、视频、PDF、截图、表格、录音 | 任意生图工具的图片（你自己决定，付费接口会先问你） |
 | 音效 | `scripts/sfx.py` 现场合成，19 种 | — |
 | 背景音乐 | `scripts/music.py` 现场合成（鼓、贝斯、拨弦、铺底，转场处加重音） | 你自己的授权音乐 |
 | 字体 | 思源黑体 / 宋体、得意黑、霞鹜文楷等 OFL 字体 | — |
@@ -257,7 +264,7 @@ scripts/h9/aefx.py  AE 动效库（每个效果一个函数）  scripts/build.py
 gallery/            在线画廊（index.html · effects.json · llms.txt）
 references/effects/ 每个效果一张配方卡             references/           格式、动效规矩、句型→画面、出图规则
 styles/             press 财经刊 · screen AI 工具台 · atlas 地图纪录 · doc 实拍纪录 · poster 瑞士海报 · reel 动效库 · hud 暗场 · studio 三维影棚 · clay 陶土影棚 …（共 26 种）
-examples/           每种风格一条成片（mixue · screen · atlas · doc · poster · hud · reel · studio · clay …，共 26 条）· fx4（讲流程套件）· aefx（动效在真实口播里）· stress（素材压力测试）· demo（旧版）
+examples/           每种风格一条成片（mixue · screen · atlas · doc · poster · hud · reel · studio · clay …，共 26 条）· fx4（讲流程套件）· fx5_hooks / camera / light / physics / voicetype / transitions（0.22 新效果和转场）· aefx（动效在真实口播里）· stress（素材压力测试）· demo（旧版）
 ```
 
 ## FAQ
@@ -284,6 +291,7 @@ examples/           每种风格一条成片（mixue · screen · atlas · doc �
 
 ## 更新
 
+- **0.22.0** 30 个新效果和 8 种内容转场：开场钩子、跟口播的字（按真实录音逐词落下）、镜头空间、光影质感、物理；有逐字时间的片子效果页不再重复画一行字幕，只用了共享效果的竖屏片字幕也在安全区里；示例 `examples/fx5_*`。
 - **0.21.0** 声画同步：有配音时画面时间一律从这段录音里量，画面不再比人声早；音效落在动作落地的那一帧，数字滚动和打字逐下出声；音效变体从 31 种到 63 种、按人声自动定音量，新开关 `meta.sfx_level`。
 - **0.20.0** 讲流程的片子：步骤导航 `meta.nav`、钉住的标题 `beat.pin`，八个流程效果 `card_wall` `tilt_board` `time_budget` `run_clock` `doc_edit` `wave_align` `qc_sheet` `pair_check`，横竖屏各自构图；示例 `examples/fx4/`。
 - **0.19.0** `hud` `reel` `studio` `clay` 按竖屏重做，各带第一条示例成片：`hud` 七种黄铜仪器、`reel` 新场景 `rank` `split` `trend`、`studio` 香槟金属 + 白瓷 + 每站重新取景、`clay` 陶土小人把每句话演出来；示例成片 26 条。

@@ -1,0 +1,230 @@
+{
+ "meta": {
+  "title": "镜头和空间：六个三维镜头效果",
+  "aspect": "16:9",
+  "style": "reel",
+  "silent": true,
+  "words": "assets/audio/words.json",
+  "duration": 35.5,
+  "channel": "示例频道",
+  "mascot_mode": "off",
+  "caption_preset": "xiaohongshu"
+ },
+ "beats": [
+  {
+   "scene": "fx",
+   "fx": "fly_through",
+   "t": 0.0,
+   "d": 6.0,
+   "topic": "仓库里有什么",
+   "items": [
+    {
+     "text": "动效库",
+     "media": "../../assets/previews/reel_16x9.jpg"
+    },
+    {
+     "text": "极简讲述",
+     "media": "../../assets/previews/minimal_16x9.jpg"
+    },
+    {
+     "text": "孔版印刷",
+     "media": "../../assets/previews/riso_16x9.jpg"
+    },
+    {
+     "text": "拼贴杂志",
+     "media": "../../assets/previews/zine_16x9.jpg"
+    },
+    {
+     "text": "层叠剪纸",
+     "media": "../../assets/previews/papercut_16x9.jpg"
+    },
+    {
+     "text": "手绘白板",
+     "media": "../../assets/previews/sketch_16x9.jpg"
+    },
+    {
+     "text": "像素复古",
+     "media": "../../assets/previews/pixel_16x9.jpg"
+    },
+    {
+     "text": "暗场仪表盘",
+     "media": "../../assets/previews/hud_16x9.jpg"
+    },
+    {
+     "text": "影像杂志",
+     "media": "../../assets/previews/editorial_16x9.jpg"
+    },
+    {
+     "text": "水墨国风",
+     "media": "../../assets/previews/ink_16x9.jpg"
+    }
+   ],
+   "value": "26",
+   "unit": "种风格",
+   "label": "每一种都有横竖屏示例",
+   "at": "@26"
+  },
+  {
+   "scene": "fx",
+   "fx": "device_spin",
+   "t": 6.0,
+   "d": 5.0,
+   "device": "phone",
+   "media": "../../assets/previews/reel_9x16.jpg",
+   "title": "竖屏示例",
+   "at": "@屏幕"
+  },
+  {
+   "scene": "fx",
+   "fx": "stack_explode",
+   "t": 11.0,
+   "d": 6.0,
+   "title": "fx4_flow.py 拆开",
+   "object": "card",
+   "unit": " 行",
+   "layers": [
+    {
+     "label": "共用部分",
+     "value": 309
+    },
+    {
+     "label": "time_budget",
+     "value": 328
+    },
+    {
+     "label": "run_clock",
+     "value": 492
+    },
+    {
+     "label": "tilt_board",
+     "value": 322
+    }
+   ],
+   "at": "@四层"
+  },
+  {
+   "scene": "fx",
+   "fx": "depth_split",
+   "t": 17.0,
+   "d": 5.5,
+   "title": "三维运行时的大小",
+   "unit": " KB",
+   "items": [
+    {
+     "label": "clay3d.js 陶土",
+     "value": 68.1
+    },
+    {
+     "label": "world3d.js 影棚",
+     "value": 75.3
+    },
+    {
+     "label": "iso3d.js 等距",
+     "value": 51.8
+    },
+    {
+     "label": "chrome3d.js 镀铬",
+     "value": 55.7
+    }
+   ],
+   "at": "@最大"
+  },
+  {
+   "scene": "fx",
+   "fx": "crane_reveal",
+   "t": 22.5,
+   "d": 6.0,
+   "kind": "wall",
+   "count": 54,
+   "pick": 33,
+   "label": "动效库",
+   "unit": "张封面",
+   "media": [
+    "../../assets/previews/atlas_16x9.jpg",
+    "../../assets/previews/atlas_9x16.jpg",
+    "../../assets/previews/bauhaus_16x9.jpg",
+    "../../assets/previews/bauhaus_9x16.jpg",
+    "../../assets/previews/chrome3d_16x9.jpg",
+    "../../assets/previews/chrome3d_9x16.jpg",
+    "../../assets/previews/clay_16x9.jpg",
+    "../../assets/previews/clay_9x16.jpg",
+    "../../assets/previews/doc_16x9.jpg",
+    "../../assets/previews/doc_9x16.jpg",
+    "../../assets/previews/editorial_16x9.jpg",
+    "../../assets/previews/editorial_9x16.jpg",
+    "../../assets/previews/flat_16x9.jpg",
+    "../../assets/previews/flat_9x16.jpg",
+    "../../assets/previews/fx4_16x9.jpg",
+    "../../assets/previews/fx4_9x16.jpg",
+    "../../assets/previews/hud_16x9.jpg",
+    "../../assets/previews/hud_9x16.jpg",
+    "../../assets/previews/ink_16x9.jpg",
+    "../../assets/previews/ink_9x16.jpg",
+    "../../assets/previews/iso3d_16x9.jpg",
+    "../../assets/previews/iso3d_9x16.jpg",
+    "../../assets/previews/minimal_16x9.jpg",
+    "../../assets/previews/minimal_9x16.jpg",
+    "../../assets/previews/mixue_16x9.jpg",
+    "../../assets/previews/mixue_9x16.jpg",
+    "../../assets/previews/papercut_16x9.jpg",
+    "../../assets/previews/papercut_9x16.jpg",
+    "../../assets/previews/pixel_16x9.jpg",
+    "../../assets/previews/pixel_9x16.jpg",
+    "../../assets/previews/poster_16x9.jpg",
+    "../../assets/previews/poster_9x16.jpg",
+    "../../assets/previews/reel_16x9.jpg",
+    "../../assets/previews/reel_9x16.jpg",
+    "../../assets/previews/riso_16x9.jpg",
+    "../../assets/previews/riso_9x16.jpg",
+    "../../assets/previews/screen_16x9.jpg",
+    "../../assets/previews/screen_9x16.jpg",
+    "../../assets/previews/sketch_16x9.jpg",
+    "../../assets/previews/sketch_9x16.jpg",
+    "../../assets/previews/studio_16x9.jpg",
+    "../../assets/previews/studio_9x16.jpg",
+    "../../assets/previews/teleshop_16x9.jpg",
+    "../../assets/previews/teleshop_9x16.jpg",
+    "../../assets/previews/thread_16x9.jpg",
+    "../../assets/previews/thread_9x16.jpg",
+    "../../assets/previews/title_16x9.jpg",
+    "../../assets/previews/title_9x16.jpg",
+    "../../assets/previews/vapor_16x9.jpg",
+    "../../assets/previews/vapor_9x16.jpg",
+    "../../assets/previews/yuefen_16x9.jpg",
+    "../../assets/previews/yuefen_9x16.jpg",
+    "../../assets/previews/zine_16x9.jpg",
+    "../../assets/previews/zine_9x16.jpg"
+   ],
+   "at": "@其中"
+  },
+  {
+   "scene": "fx",
+   "fx": "scale_ladder",
+   "t": 28.5,
+   "d": 7.0,
+   "title": "成片里有多少帧",
+   "unit": "帧",
+   "steps": [
+    {
+     "value": 1,
+     "label": "一帧"
+    },
+    {
+     "value": 30,
+     "label": "一秒",
+     "at": "@30"
+    },
+    {
+     "value": 1800,
+     "label": "一分钟",
+     "at": "@1800"
+    },
+    {
+     "value": 108000,
+     "label": "一小时",
+     "at": "@108000"
+    }
+   ]
+  }
+ ]
+}

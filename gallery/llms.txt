@@ -141,18 +141,18 @@
 - drop_stack [物理]: 掉落堆叠 Drop Stack — 「到 2023 年已经有 26 座」「一年开了 N 家」——一个可数的总数，最好还能点名每一个
 - pour_fill [物理]: 倒入液面 Pour Fill — 渗透率、完成率、占比从 A 涨到 B，「已经超了」
 - topple [物理]: 多米诺推倒 Topple — 「靠的是三件事」「一个接一个」、因果链、连锁反应
-- dolly_layers [镜头]: 推轨穿层 Dolly Layers — 「工厂、仓配、采购，背后是……」逐层递进、最后落到一个数
-- rack_focus [镜头]: 焦点转移 Rack Focus — 「很多人以为……其实……」、前后对比、表象 vs 真相
+- dolly_layers [镜头 · 空间]: 推轨穿层 Dolly Layers — 「工厂、仓配、采购，背后是……」逐层递进、最后落到一个数
+- rack_focus [镜头 · 空间]: 焦点转移 Rack Focus — 「很多人以为……其实……」、前后对比、表象 vs 真相
 - magnet_sort [物理]: 磁极分拣 Magnet Sort — 「收入里 97.5% 来自……」「多数 vs 少数」二分
-- orbit_number [镜头]: 环绕大数 Orbit Number — 一个值得停下来看的核心数字，配 2–4 个注脚
+- orbit_number [镜头 · 空间]: 环绕大数 Orbit Number — 一个值得停下来看的核心数字，配 2–4 个注脚
 - zoom_scale [数据]: 十倍缩放 Zoom Scale — 「4 块钱一杯，一年净赚 44.5 亿」差几个数量级的两个数
 - small_multiples [数据]: 小倍数图 Small Multiples — 很多个对象各自的走势、「一座座亮起来」
 - word_mosaic [字效]: 字海成形 Word Mosaic — 「最后都汇成一条供应链」、由许多个组成一个
 - type_mask [字效]: 字形窗口 Type Mask — 开章、点题、「第一件事：自己生产」配一段实拍
 - weight_breath [字效]: 字重呼吸 Weight Breath — 金句、口号、一句要一字一顿说出来的话
-- stamp_press [质感]: 盖章 Stamp Press — 「已上市」「驳回」「完成」、一个定论或日期
+- stamp_press [光影质感]: 盖章 Stamp Press — 「已上市」「驳回」「完成」、一个定论或日期
 - unroll [字效]: 卷轴展开 Unroll — 账单、清单、利润表、「248 亿收入，最后剩多少」
-- ink_reveal [质感]: 墨迹显影 Ink Reveal — 开篇、点题、一个有分量的词
+- ink_reveal [光影质感]: 墨迹显影 Ink Reveal — 开篇、点题、一个有分量的词
 - cube_number [数据]: 方块落数 Cube Number — 一个数从 A 变到 B、「一年从 47.1 亿涨到 66.7 亿」，要一块一块搭出来的分量感
 - glyph_sphere [数据]: 代码球成字 Glyph Sphere — 一个要郑重揭晓的数字或词：「全年营收 169.9 亿」，科技、数据、AI 话题
 - wire_resolve [结构]: 线框成形 Wire Resolve — 2–5 个并列的数「拆开看：国内 93.3 亿，海外 66.7 亿」，从方案到成品、从草图到落地
@@ -164,6 +164,36 @@
 - run_clock [流程]: 夜里跑完 Run Clock — 讲一次跑完用了多久：「23:29 发出去，01:23 全做完」，按真实时间排的节点
 - qc_sheet [流程]: 逐帧检查 QC Sheet — 讲检查：导出前把整条片子逐帧过一遍，哪一项没过就停在哪一帧
 - card_wall [流程]: 作品墙 Card Wall — 讲作品数量：「我做过 300 多条视频」，一大堆真实作品当底，上面一句话或一个数
+- versus_slam [钩子]: 两相对撞 Versus Slam — 两个本不该同时成立的事实：「四万六对四万三，门店比麦当劳还多」——两个事实正面相撞
+- myth_bust [钩子]: 破除误解 Myth Bust — 「很多人以为……——错」：误解被盖章、裂开、掉下去，真相顶上来
+- tiny_vs_giant [钩子]: 以小见大 Tiny vs Giant — 一个荒谬的大小反差「4 块钱对 248.3 亿」：一镜拉出，小的变成一个点，大的按真实面积出现
+- price_tag_flip [钩子]: 价签翻面 Price Tag Flip — 「标价 99，到手 30」「这杯 4 块钱的柠檬水，成本是……」：价签翻面，变重，把卡片压歪
+- blank_fill [钩子]: 填空揭晓 Blank Fill — 先挖空再揭晓「收入里 ____ 来自……」：空里滚噪声，真数砸进去，整句重新排版
+- receipt_zoom [钩子]: 单据放大 Receipt Zoom — 「藏在清单最后一行」「账单里最贵的一项」：放大镜读到那一行，把它拎出来当标题
+- fly_through [镜头 · 空间]: 穿梭长廊 Fly Through — 一路列举、最后落到一个数：镜头穿过卡片长廊，停在数字上对焦
+- device_spin [镜头 · 空间]: 设备入镜 Device Spin — 从「设备」过渡到「内容」「打开 App 是这样的」：手机 / 平板 / 笔记本转入，镜头推进屏幕铺满
+- stack_explode [镜头 · 空间]: 分层爆炸 Stack Explode — 把一个整体拆成组成部分「9 块钱拆开是……」：按真实比例分层炸开，每层拉线标注
+- depth_split [镜头 · 空间]: 纵深对比 Depth Split — 并排比较、最后点出赢家：面板站在不同纵深，赢家走到最前
+- crane_reveal [镜头 · 空间]: 升镜揭示 Crane Reveal — 以小见大「这只是 2,400 个里的一个」：从一个格子升镜到全部 N 个，计数落在 1 / N
+- scale_ladder [镜头 · 空间]: 数量级阶梯 Scale Ladder — 层层累加的数量级「一秒 30 帧，一小时 108,000 帧」：一镜到底拉远，一级缩成下一级的一个单元
+- blueprint_draw [光影质感]: 图纸成真 Blueprint Draw — 讲尺寸、讲东西本身「长 24.2 厘米」：图纸自己画出来，一道光扫过变成实物
+- xray_scan [光影质感]: 透视扫描 X-ray Scan — 「一杯 18 块的奶茶，钱都去哪了」：扫描条扫过，表面变成按真实份额切开的内部
+- spotlight_stage [光影质感]: 聚光舞台 Spotlight Stage — 「真正决定成败的只有一件事」：暗场里一盏聚光灯找到唯一重要的那个
+- glass_number [光影质感]: 玻璃数字 Glass Number — 一个数字就是这句话的全部「一共 205 个」：厚玻璃数字，真实折射背景
+- emboss_foil [光影质感]: 压印烫金 Emboss Foil — 郑重的定论「MIT 许可」「最终定价 1299」：压模压下，凹印 + 烫金 + 扫光
+- heat_map [光影质感]: 热力图 Heat Map — 「最忙的是周二中午」「都挤在最后一个月」：热量从数据里扩散出来，最热的那格脉动并标注
+- shatter_swap [物理]: 碎裂换数 Shatter Swap — 一个数从 A 变成 B「从 188 涨到 218」：旧数碎成带字的碎片落地，新数升起
+- coin_pile [物理]: 堆币成山 Coin Pile — 几个量比多少「三个文件，代码量差了三倍」：硬币一枚枚落下堆成柱，柱高就是数值
+- balance_scale [物理]: 天平称重 Balance Scale — 两边谁更重「左边三样加起来还没右边一样重」：砝码落盘，横梁摆到真实比例
+- paper_fold [物理]: 折纸展开 Paper Fold — 一份东西分几块「分镜文件分四块」「合同里写了三条」：三维折页一折一折翻平
+- rope_pull [物理]: 拔河比例 Rope Pull — 两方抢份额「竖屏从 41% 涨到 63%」：拔河把旗拖到真实份额
+- domino_cost [物理]: 连锁代价 Domino Cost — 一环压一环的连锁「涨 1 块，到顾客手里变 5 块」：骨牌按数值越来越高，最高的一块落在关键词上
+- word_ride [跟口播]: 跟读海报 Word Ride — 带数字的结论句（有录音）：每个词在说出口那一帧落下，排成撑满画面的海报
+- emphasis_cam [跟口播]: 一镜跟读 Emphasis Cam — 有一两个重音词的长句：一行长字，镜头跟着口播走，最后折成整段
+- split_flap [跟口播]: 机场翻牌 Split Flap — 价格、日期、排名、「标签 + 值」：机场翻牌，翻到口播说到它那一刻停下
+- karaoke_fill [跟口播]: 卡拉 OK 填色 Karaoke Fill — 一句引言、金句、要观众一起读的话：描边大字，填色按真实发音时长扫过
+- stack_slam [跟口播]: 叠字塔 Stack Slam — 有停顿、一层层递进的话：按录音停顿切段，一段一段砸下来
+- echo_words [跟口播]: 回声成句 Echo Words — 收尾的对仗句、金句：词从真实波形里飞出，连成整句
 
 ## 转场
 - zoomin: #1 无缝缩放 · Seamless Zoom（VideoHive 销量第1 · 4.16万份）
@@ -183,3 +213,11 @@
 - shape_match: 形状匹配 · Shape Match（A 拍的形状盖满全屏，再收成 B 拍对应的形状）
 - paper_tear: 撕纸 · Paper Tear（两张纸合拢，再沿斜线撕开）
 - anchor_match: 锚点匹配 · Anchor Match（只留下同一个数字 / 元素，飞到下一拍的位置并换上新样子）
+- through_glyph: 穿字而过 · Through Glyph（镜头钻进上一拍标题里一个字的字腔，字腔撑满全屏就是下一拍）
+- object_wipe: 借物擦除 · Object Wipe（画面里已有的卡片 / 图 / 标题放大铺满，它的形状就是露出下一拍的遮罩）
+- chart_morph: 图形变形 · Chart Morph（上一拍的主图形逐点变成下一拍的主图形：圆环变柱子、柱子变卡片）
+- grid_flip: 翻牌墙 · Grid Flip（画面切成方块，从重点处一波波三维翻过来，背面是下一拍）
+- liquid_mask: 液态遮罩 · Liquid Mask（带水珠的黏稠液面扫过，把下一拍带进来，方向跟上一拍最后的运动）
+- slice_shuffle: 切片错位 · Slice Shuffle（画面切成条，各自按不同速度和方向滑走，再拼成下一拍）
+- page_peel: 揭页 · Page Peel（上一拍像贴纸一样从角上揭起，卷起的背面和投影，露出下面的下一拍）
+- focus_pull: 虚焦转场 · Focus Pull（上一拍虚成同色的光斑，光斑漂移后重新聚成清晰的下一拍）

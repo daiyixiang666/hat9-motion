@@ -1,0 +1,174 @@
+{
+ "meta": {
+  "title": "光影和质感：六个效果",
+  "aspect": "16:9",
+  "style": "reel",
+  "silent": true,
+  "caption_len": 16,
+  "caption_mode": "reading",
+  "words": "assets/audio/words.json",
+  "duration": 34.0,
+  "channel": "示例频道",
+  "mascot_mode": "off"
+ },
+ "beats": [
+  {
+   "scene": "fx",
+   "fx": "blueprint_draw",
+   "t": 0.0,
+   "d": 6.0,
+   "title": "竖屏画面",
+   "width": {
+    "value": 1080,
+    "text": "1080 px",
+    "label": "宽"
+   },
+   "height": {
+    "value": 1920,
+    "text": "1920 px",
+    "label": "高"
+   },
+   "material": "glass",
+   "at": "@真实",
+   "line": "竖屏画面宽 1080，高 1920。画出来就是真实比例。",
+   "src": "scripts/h9/core.py · ASPECTS 9:16 = (1080, 1920)"
+  },
+  {
+   "scene": "fx",
+   "fx": "xray_scan",
+   "t": 6.0,
+   "d": 6.5,
+   "title": "fx4 两个文件",
+   "total": "3,693 行",
+   "unit": " 行",
+   "parts": [
+    {
+     "label": "fx4_work.py",
+     "value": 2242
+    },
+    {
+     "label": "fx4_flow.py",
+     "value": 1451
+    }
+   ],
+   "focus": 1,
+   "at": "@work",
+   "line": "fx4 两个文件共 3693 行。大头是 work，2242 行。",
+   "src": "wc -l scripts/h9/fx/fx4_work.py scripts/h9/fx/fx4_flow.py"
+  },
+  {
+   "scene": "fx",
+   "fx": "spotlight_stage",
+   "t": 12.5,
+   "d": 7.6,
+   "title": "出一条片要几个 API key",
+   "subject": {
+    "value": "0",
+    "unit": "个"
+   },
+   "items": [
+    "本地 TTS",
+    "HyperFrames 渲染",
+    "合成音效",
+    "OFL / Apache 字体"
+   ],
+   "at": "@零",
+   "line": "出一条片要几个 API key？零个，全在本地。",
+   "src": "SKILL.md「零 API key 可出片」"
+  },
+  {
+   "scene": "fx",
+   "fx": "glass_number",
+   "t": 20.1,
+   "d": 4.4,
+   "value": 243,
+   "from": 0,
+   "unit": "个",
+   "label": "登记的动效和转场",
+   "kicker": "SKILL.md",
+   "at": "@243",
+   "line": "这个技能登记了 243 个动效和转场。",
+   "src": "SKILL.md description",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "emboss_foil",
+   "t": 24.5,
+   "d": 4.0,
+   "text": "MIT License",
+   "sub": "可以商用，保留版权声明",
+   "material": "paper",
+   "foil": "gold",
+   "at": "@MIT",
+   "line": "整个仓库是 MIT 许可，可以商用。",
+   "src": "LICENSE",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "heat_map",
+   "t": 28.5,
+   "d": 5.5,
+   "title": "0.21 版一共 28 次提交",
+   "unit": " 次",
+   "legend": "每天提交",
+   "values": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     5,
+     2
+    ],
+    [
+     3,
+     3,
+     0,
+     0,
+     2,
+     5,
+     0
+    ],
+    [
+     0,
+     0,
+     3,
+     0,
+     2,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     0
+    ]
+   ],
+   "rows": [
+    "10月26日那周",
+    "11月2日那周",
+    "11月9日那周",
+    "11月16日那周"
+   ],
+   "cols": [
+    "周一",
+    "周二",
+    "周三",
+    "周四",
+    "周五",
+    "周六",
+    "周日"
+   ],
+   "at": "@最多",
+   "line": "0.21 版一共 28 次提交，最多的一天是 10 月 31 日。",
+   "src": "git log --format=%ad --date=short | sort | uniq -c"
+  }
+ ]
+}

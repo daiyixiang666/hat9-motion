@@ -1,0 +1,873 @@
+{
+ "base": "examples/fx5_transitions",
+ "beat": 3,
+ "note": "fx5 转场：每个目标一条链，后七拍都用这个转场（圆环、柱子、长标题、点阵数字、六段圆环、大数字、最短 0.3 秒、最长 1.2 秒；没有可抓的元素时走兜底）。需要 stress.py 的 compose() 保留变体自己写的 tr。",
+ "targets": {
+  "through_glyph": [
+   {
+    "scene": "title",
+    "title": "100 个回合",
+    "line": "短标题，带有封闭的字腔。"
+   },
+   {
+    "fx": "donut",
+    "value": 62,
+    "text": "一个占比",
+    "line": "一个圆环。",
+    "tr": "through_glyph"
+   },
+   {
+    "fx": "bars",
+    "items": [
+     [
+      "一",
+      3
+     ],
+     [
+      "二",
+      5
+     ],
+     [
+      "三",
+      8
+     ],
+     [
+      "四",
+      6
+     ],
+     [
+      "五",
+      2
+     ],
+     [
+      "六",
+      9
+     ]
+    ],
+    "title": "六根柱子",
+    "line": "六根柱子。",
+    "tr": "through_glyph"
+   },
+   {
+    "scene": "title",
+    "title": "一个很长很长很长很长的标题，没有封闭字腔也要能转",
+    "line": "很长的标题。",
+    "tr": "through_glyph"
+   },
+   {
+    "scene": "number",
+    "value": 7,
+    "label": "一位数和一个很长的标签，看会不会被转场盖住",
+    "viz": "dots",
+    "line": "一位数。",
+    "tr": "through_glyph"
+   },
+   {
+    "fx": "donut",
+    "segments": [
+     [
+      "甲",
+      1
+     ],
+     [
+      "乙",
+      2
+     ],
+     [
+      "丙",
+      3
+     ],
+     [
+      "丁",
+      4
+     ],
+     [
+      "戊",
+      5
+     ],
+     [
+      "己",
+      6
+     ]
+    ],
+    "text": "六段",
+    "line": "六段圆环。",
+    "tr": "through_glyph"
+   },
+   {
+    "scene": "number",
+    "value": 12345678,
+    "label": "很大的数字",
+    "viz": "none",
+    "line": "很大的数字。",
+    "tr_dur": 0.3,
+    "tr": "through_glyph"
+   },
+   {
+    "scene": "title",
+    "title": "最长的时长",
+    "line": "最长的转场时长。",
+    "tr_dur": 1.2,
+    "tr": "through_glyph"
+   }
+  ],
+  "chart_morph": [
+   {
+    "scene": "title",
+    "title": "100 个回合",
+    "line": "短标题，带有封闭的字腔。"
+   },
+   {
+    "fx": "donut",
+    "value": 62,
+    "text": "一个占比",
+    "line": "一个圆环。",
+    "tr": "chart_morph"
+   },
+   {
+    "fx": "bars",
+    "items": [
+     [
+      "一",
+      3
+     ],
+     [
+      "二",
+      5
+     ],
+     [
+      "三",
+      8
+     ],
+     [
+      "四",
+      6
+     ],
+     [
+      "五",
+      2
+     ],
+     [
+      "六",
+      9
+     ]
+    ],
+    "title": "六根柱子",
+    "line": "六根柱子。",
+    "tr": "chart_morph"
+   },
+   {
+    "scene": "title",
+    "title": "一个很长很长很长很长的标题，没有封闭字腔也要能转",
+    "line": "很长的标题。",
+    "tr": "chart_morph"
+   },
+   {
+    "scene": "number",
+    "value": 7,
+    "label": "一位数和一个很长的标签，看会不会被转场盖住",
+    "viz": "dots",
+    "line": "一位数。",
+    "tr": "chart_morph"
+   },
+   {
+    "fx": "donut",
+    "segments": [
+     [
+      "甲",
+      1
+     ],
+     [
+      "乙",
+      2
+     ],
+     [
+      "丙",
+      3
+     ],
+     [
+      "丁",
+      4
+     ],
+     [
+      "戊",
+      5
+     ],
+     [
+      "己",
+      6
+     ]
+    ],
+    "text": "六段",
+    "line": "六段圆环。",
+    "tr": "chart_morph"
+   },
+   {
+    "scene": "number",
+    "value": 12345678,
+    "label": "很大的数字",
+    "viz": "none",
+    "line": "很大的数字。",
+    "tr_dur": 0.3,
+    "tr": "chart_morph"
+   },
+   {
+    "scene": "title",
+    "title": "最长的时长",
+    "line": "最长的转场时长。",
+    "tr_dur": 1.2,
+    "tr": "chart_morph"
+   }
+  ],
+  "grid_flip": [
+   {
+    "scene": "title",
+    "title": "100 个回合",
+    "line": "短标题，带有封闭的字腔。"
+   },
+   {
+    "fx": "donut",
+    "value": 62,
+    "text": "一个占比",
+    "line": "一个圆环。",
+    "tr": "grid_flip"
+   },
+   {
+    "fx": "bars",
+    "items": [
+     [
+      "一",
+      3
+     ],
+     [
+      "二",
+      5
+     ],
+     [
+      "三",
+      8
+     ],
+     [
+      "四",
+      6
+     ],
+     [
+      "五",
+      2
+     ],
+     [
+      "六",
+      9
+     ]
+    ],
+    "title": "六根柱子",
+    "line": "六根柱子。",
+    "tr": "grid_flip"
+   },
+   {
+    "scene": "title",
+    "title": "一个很长很长很长很长的标题，没有封闭字腔也要能转",
+    "line": "很长的标题。",
+    "tr": "grid_flip"
+   },
+   {
+    "scene": "number",
+    "value": 7,
+    "label": "一位数和一个很长的标签，看会不会被转场盖住",
+    "viz": "dots",
+    "line": "一位数。",
+    "tr": "grid_flip"
+   },
+   {
+    "fx": "donut",
+    "segments": [
+     [
+      "甲",
+      1
+     ],
+     [
+      "乙",
+      2
+     ],
+     [
+      "丙",
+      3
+     ],
+     [
+      "丁",
+      4
+     ],
+     [
+      "戊",
+      5
+     ],
+     [
+      "己",
+      6
+     ]
+    ],
+    "text": "六段",
+    "line": "六段圆环。",
+    "tr": "grid_flip"
+   },
+   {
+    "scene": "number",
+    "value": 12345678,
+    "label": "很大的数字",
+    "viz": "none",
+    "line": "很大的数字。",
+    "tr_dur": 0.3,
+    "tr": "grid_flip"
+   },
+   {
+    "scene": "title",
+    "title": "最长的时长",
+    "line": "最长的转场时长。",
+    "tr_dur": 1.2,
+    "tr": "grid_flip"
+   }
+  ],
+  "object_wipe": [
+   {
+    "scene": "title",
+    "title": "100 个回合",
+    "line": "短标题，带有封闭的字腔。"
+   },
+   {
+    "fx": "donut",
+    "value": 62,
+    "text": "一个占比",
+    "line": "一个圆环。",
+    "tr": "object_wipe"
+   },
+   {
+    "fx": "bars",
+    "items": [
+     [
+      "一",
+      3
+     ],
+     [
+      "二",
+      5
+     ],
+     [
+      "三",
+      8
+     ],
+     [
+      "四",
+      6
+     ],
+     [
+      "五",
+      2
+     ],
+     [
+      "六",
+      9
+     ]
+    ],
+    "title": "六根柱子",
+    "line": "六根柱子。",
+    "tr": "object_wipe"
+   },
+   {
+    "scene": "title",
+    "title": "一个很长很长很长很长的标题，没有封闭字腔也要能转",
+    "line": "很长的标题。",
+    "tr": "object_wipe"
+   },
+   {
+    "scene": "number",
+    "value": 7,
+    "label": "一位数和一个很长的标签，看会不会被转场盖住",
+    "viz": "dots",
+    "line": "一位数。",
+    "tr": "object_wipe"
+   },
+   {
+    "fx": "donut",
+    "segments": [
+     [
+      "甲",
+      1
+     ],
+     [
+      "乙",
+      2
+     ],
+     [
+      "丙",
+      3
+     ],
+     [
+      "丁",
+      4
+     ],
+     [
+      "戊",
+      5
+     ],
+     [
+      "己",
+      6
+     ]
+    ],
+    "text": "六段",
+    "line": "六段圆环。",
+    "tr": "object_wipe"
+   },
+   {
+    "scene": "number",
+    "value": 12345678,
+    "label": "很大的数字",
+    "viz": "none",
+    "line": "很大的数字。",
+    "tr_dur": 0.3,
+    "tr": "object_wipe"
+   },
+   {
+    "scene": "title",
+    "title": "最长的时长",
+    "line": "最长的转场时长。",
+    "tr_dur": 1.2,
+    "tr": "object_wipe"
+   }
+  ],
+  "slice_shuffle": [
+   {
+    "scene": "title",
+    "title": "100 个回合",
+    "line": "短标题，带有封闭的字腔。"
+   },
+   {
+    "fx": "donut",
+    "value": 62,
+    "text": "一个占比",
+    "line": "一个圆环。",
+    "tr": "slice_shuffle"
+   },
+   {
+    "fx": "bars",
+    "items": [
+     [
+      "一",
+      3
+     ],
+     [
+      "二",
+      5
+     ],
+     [
+      "三",
+      8
+     ],
+     [
+      "四",
+      6
+     ],
+     [
+      "五",
+      2
+     ],
+     [
+      "六",
+      9
+     ]
+    ],
+    "title": "六根柱子",
+    "line": "六根柱子。",
+    "tr": "slice_shuffle"
+   },
+   {
+    "scene": "title",
+    "title": "一个很长很长很长很长的标题，没有封闭字腔也要能转",
+    "line": "很长的标题。",
+    "tr": "slice_shuffle"
+   },
+   {
+    "scene": "number",
+    "value": 7,
+    "label": "一位数和一个很长的标签，看会不会被转场盖住",
+    "viz": "dots",
+    "line": "一位数。",
+    "tr": "slice_shuffle"
+   },
+   {
+    "fx": "donut",
+    "segments": [
+     [
+      "甲",
+      1
+     ],
+     [
+      "乙",
+      2
+     ],
+     [
+      "丙",
+      3
+     ],
+     [
+      "丁",
+      4
+     ],
+     [
+      "戊",
+      5
+     ],
+     [
+      "己",
+      6
+     ]
+    ],
+    "text": "六段",
+    "line": "六段圆环。",
+    "tr": "slice_shuffle"
+   },
+   {
+    "scene": "number",
+    "value": 12345678,
+    "label": "很大的数字",
+    "viz": "none",
+    "line": "很大的数字。",
+    "tr_dur": 0.3,
+    "tr": "slice_shuffle"
+   },
+   {
+    "scene": "title",
+    "title": "最长的时长",
+    "line": "最长的转场时长。",
+    "tr_dur": 1.2,
+    "tr": "slice_shuffle"
+   }
+  ],
+  "page_peel": [
+   {
+    "scene": "title",
+    "title": "100 个回合",
+    "line": "短标题，带有封闭的字腔。"
+   },
+   {
+    "fx": "donut",
+    "value": 62,
+    "text": "一个占比",
+    "line": "一个圆环。",
+    "tr": "page_peel"
+   },
+   {
+    "fx": "bars",
+    "items": [
+     [
+      "一",
+      3
+     ],
+     [
+      "二",
+      5
+     ],
+     [
+      "三",
+      8
+     ],
+     [
+      "四",
+      6
+     ],
+     [
+      "五",
+      2
+     ],
+     [
+      "六",
+      9
+     ]
+    ],
+    "title": "六根柱子",
+    "line": "六根柱子。",
+    "tr": "page_peel"
+   },
+   {
+    "scene": "title",
+    "title": "一个很长很长很长很长的标题，没有封闭字腔也要能转",
+    "line": "很长的标题。",
+    "tr": "page_peel"
+   },
+   {
+    "scene": "number",
+    "value": 7,
+    "label": "一位数和一个很长的标签，看会不会被转场盖住",
+    "viz": "dots",
+    "line": "一位数。",
+    "tr": "page_peel"
+   },
+   {
+    "fx": "donut",
+    "segments": [
+     [
+      "甲",
+      1
+     ],
+     [
+      "乙",
+      2
+     ],
+     [
+      "丙",
+      3
+     ],
+     [
+      "丁",
+      4
+     ],
+     [
+      "戊",
+      5
+     ],
+     [
+      "己",
+      6
+     ]
+    ],
+    "text": "六段",
+    "line": "六段圆环。",
+    "tr": "page_peel"
+   },
+   {
+    "scene": "number",
+    "value": 12345678,
+    "label": "很大的数字",
+    "viz": "none",
+    "line": "很大的数字。",
+    "tr_dur": 0.3,
+    "tr": "page_peel"
+   },
+   {
+    "scene": "title",
+    "title": "最长的时长",
+    "line": "最长的转场时长。",
+    "tr_dur": 1.2,
+    "tr": "page_peel"
+   }
+  ],
+  "liquid_mask": [
+   {
+    "scene": "title",
+    "title": "100 个回合",
+    "line": "短标题，带有封闭的字腔。"
+   },
+   {
+    "fx": "donut",
+    "value": 62,
+    "text": "一个占比",
+    "line": "一个圆环。",
+    "tr": "liquid_mask"
+   },
+   {
+    "fx": "bars",
+    "items": [
+     [
+      "一",
+      3
+     ],
+     [
+      "二",
+      5
+     ],
+     [
+      "三",
+      8
+     ],
+     [
+      "四",
+      6
+     ],
+     [
+      "五",
+      2
+     ],
+     [
+      "六",
+      9
+     ]
+    ],
+    "title": "六根柱子",
+    "line": "六根柱子。",
+    "tr": "liquid_mask"
+   },
+   {
+    "scene": "title",
+    "title": "一个很长很长很长很长的标题，没有封闭字腔也要能转",
+    "line": "很长的标题。",
+    "tr": "liquid_mask",
+    "tr_dir": "left"
+   },
+   {
+    "scene": "number",
+    "value": 7,
+    "label": "一位数和一个很长的标签，看会不会被转场盖住",
+    "viz": "dots",
+    "line": "一位数。",
+    "tr": "liquid_mask",
+    "tr_dir": "down"
+   },
+   {
+    "fx": "donut",
+    "segments": [
+     [
+      "甲",
+      1
+     ],
+     [
+      "乙",
+      2
+     ],
+     [
+      "丙",
+      3
+     ],
+     [
+      "丁",
+      4
+     ],
+     [
+      "戊",
+      5
+     ],
+     [
+      "己",
+      6
+     ]
+    ],
+    "text": "六段",
+    "line": "六段圆环。",
+    "tr": "liquid_mask"
+   },
+   {
+    "scene": "number",
+    "value": 12345678,
+    "label": "很大的数字",
+    "viz": "none",
+    "line": "很大的数字。",
+    "tr_dur": 0.3,
+    "tr": "liquid_mask"
+   },
+   {
+    "scene": "title",
+    "title": "最长的时长",
+    "line": "最长的转场时长。",
+    "tr_dur": 1.2,
+    "tr": "liquid_mask"
+   }
+  ],
+  "focus_pull": [
+   {
+    "scene": "title",
+    "title": "100 个回合",
+    "line": "短标题，带有封闭的字腔。"
+   },
+   {
+    "fx": "donut",
+    "value": 62,
+    "text": "一个占比",
+    "line": "一个圆环。",
+    "tr": "focus_pull"
+   },
+   {
+    "fx": "bars",
+    "items": [
+     [
+      "一",
+      3
+     ],
+     [
+      "二",
+      5
+     ],
+     [
+      "三",
+      8
+     ],
+     [
+      "四",
+      6
+     ],
+     [
+      "五",
+      2
+     ],
+     [
+      "六",
+      9
+     ]
+    ],
+    "title": "六根柱子",
+    "line": "六根柱子。",
+    "tr": "focus_pull"
+   },
+   {
+    "scene": "title",
+    "title": "一个很长很长很长很长的标题，没有封闭字腔也要能转",
+    "line": "很长的标题。",
+    "tr": "focus_pull"
+   },
+   {
+    "scene": "number",
+    "value": 7,
+    "label": "一位数和一个很长的标签，看会不会被转场盖住",
+    "viz": "dots",
+    "line": "一位数。",
+    "tr": "focus_pull"
+   },
+   {
+    "fx": "donut",
+    "segments": [
+     [
+      "甲",
+      1
+     ],
+     [
+      "乙",
+      2
+     ],
+     [
+      "丙",
+      3
+     ],
+     [
+      "丁",
+      4
+     ],
+     [
+      "戊",
+      5
+     ],
+     [
+      "己",
+      6
+     ]
+    ],
+    "text": "六段",
+    "line": "六段圆环。",
+    "tr": "focus_pull"
+   },
+   {
+    "scene": "number",
+    "value": 12345678,
+    "label": "很大的数字",
+    "viz": "none",
+    "line": "很大的数字。",
+    "tr_dur": 0.3,
+    "tr": "focus_pull"
+   },
+   {
+    "scene": "title",
+    "title": "最长的时长",
+    "line": "最长的转场时长。",
+    "tr_dur": 1.2,
+    "tr": "focus_pull"
+   }
+  ]
+ }
+}

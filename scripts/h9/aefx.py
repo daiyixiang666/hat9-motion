@@ -140,6 +140,15 @@ def ctx_parts(X, p):
             "cap_px": cf.px, "foot": foot, "src": src, "photo": photo, "sty": sty}
 
 
+def _timed_caps(X, p=None):
+    """True when the film draws its own timed subtitle pages over this beat (word timings, captions not switched
+    off, the beat not muted with "caption": false) — the same test captions.build uses. The default effect page
+    then leaves out its caption pill, so a beat's `line` is never drawn twice."""
+    if p is not None and p.get("caption") is False:
+        return False
+    return bool(X.chars) and X.S.get("captions") is not False
+
+
 def _context(X, cid, t, d, p):
     """the page around an effect, so a preview reads like a frame of a real 口播: header (show · topic · effect id),
     the spoken line as a caption with its keyword marked, and the effect's popularity as the footnote.
@@ -152,11 +161,14 @@ def _context(X, cid, t, d, p):
     if frame:
         frame(X, cid, t, d, p, k)
     else:
+        timed = _timed_caps(X, p)     # the film's own subtitle pages already show this line: no second caption on the page
+        cap = "" if timed else f'<div class="cap"><span style="font-size:{k["cap_px"]}px">{k["cap"]}</span></div>'
         inner = (('<div class="scrim"></div>' if k["photo"] else "")
                  + f'<div class="hd"><div><b>{X.rich(X.channel)}</b><span>{k["topic"]}</span></div><div class="fxid">{k["fxid"]}</div></div>'
-                 + f'<div class="cap"><span style="font-size:{k["cap_px"]}px">{k["cap"]}</span></div><div class="ft"><div>{k["foot"]}</div><div>{k["src"]}</div></div>')
+                 + cap + f'<div class="ft"><div>{k["foot"]}</div><div>{k["src"]}</div></div>')
         X.clip(f"{cid}c", t, d, inner, f"ctx{' photo' if k['photo'] else ''}", 30, track=20, sty=k["sty"])
-        X.tw(f'tl.from("#{cid}c .cap > span", {{y:16, opacity:0, duration:0.3, ease:"power3.out"}}, {t + 0.05:.3f});')
+        if cap:
+            X.tw(f'tl.from("#{cid}c .cap > span", {{y:16, opacity:0, duration:0.3, ease:"power3.out"}}, {t + 0.05:.3f});')
     host_on = p.get("host") == "force" or (p.get("host") and core.fx_host_ok(X.S, X.v.get("meta")))
     if host_on:    # the talking host in the corner, as a presenter would be (never in a no-host style unless "force")
         src = X.v.get("meta", {}).get("host_video")

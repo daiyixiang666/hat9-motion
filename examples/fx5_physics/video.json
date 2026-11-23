@@ -1,0 +1,39 @@
+{
+ "meta": {
+  "title": "这个仓库自己的几个数",
+  "aspect": "9:16",
+  "style": "reel",
+  "silent": true,
+  "caption_len": 16,
+  "caption_mode": "reading",
+  "words": "assets/audio/words.json",
+  "duration": 37.0,
+  "channel": "示例频道",
+  "mascot_mode": "off"
+ },
+ "beats": [
+  {"scene": "fx", "fx": "shatter_swap", "t": 0.0, "d": 5.0, "from": "188", "to": "218", "label": "仓库里登记的效果", "from_label": "0.20.0", "to_label": "现在", "at": "@218",
+   "line": "0.20版有188个效果，现在登记了218个。", "src": "CHANGELOG.md 0.20.0 · scripts/h9/aefx.py 的 FX 登记表"},
+  {"scene": "fx", "fx": "coin_pile", "t": 5.0, "d": 6.0, "title": "三个效果文件有多长", "unit": "行", "per": 100, "legend": "1 枚 = 100 行代码", "at": "@2242",
+   "piles": [{"label": "fx2_physics", "value": 710}, {"label": "fx4_flow", "value": 1451}, {"label": "fx4_work", "value": 2242}],
+   "line": "三个效果文件，代码量差了三倍，最长的有2242行。", "src": "wc -l scripts/h9/fx/fx2_physics.py fx4_flow.py fx4_work.py"},
+  {"scene": "fx", "fx": "balance_scale", "t": 11.0, "d": 6.0, "title": "音效库里的两类声音", "a": "撞击声", "b": "风声", "unit": "个",
+   "a_items": [{"label": "hit", "value": 4, "at": "@撞击"}, {"label": "slam", "value": 3}, {"label": "boom", "value": 2}],
+   "b_items": [{"label": "whoosh", "value": 3, "at": "@风声"}, {"label": "soft", "value": 3}, {"label": "deep", "value": 2}],
+   "line": "音效库里撞击声9个，风声8个，差不多一样多。", "src": "assets/sfx/ 里的 wav 文件按名字前缀数"},
+  {"scene": "fx", "fx": "paper_fold", "t": 17.0, "d": 7.0, "kind": "letter", "title": "一份 video.json",
+   "panels": [
+    {"title": "meta", "lines": ["标题、画幅、风格", "配音和逐字时间"]},
+    {"title": "beats", "lines": ["每一句一个 beat", "写 fx 和参数"], "at": "@beats"},
+    {"title": "@词 对时", "lines": ["关键画面", "对准说到的那个字"], "at": "@对时"},
+    {"title": "render", "lines": ["先出静帧板", "再出整片"], "at": "@渲染"}],
+   "line": "一份video.json分四块：meta、beats、对时、渲染。", "src": "references/video-json.md · SKILL.md 第 3–7 步"},
+  {"scene": "fx", "fx": "rope_pull", "t": 24.0, "d": 5.5, "a": "竖屏", "b": "横屏", "title": "仓库里的 67 条示例",
+   "steps": [{"label": "20 / 67", "share": 29.9, "at": "@20"}],
+   "line": "67条示例里，竖屏只有20条，不到三成。", "src": "examples/*/video.json 的 meta.aspect：9:16 20 条，16:9 47 条"},
+  {"scene": "fx", "fx": "domino_cost", "t": 29.5, "d": 7.5, "unit": "秒", "title": "一次从检查到交付", "at": "@165", "total": "合计 2 分 45 秒",
+   "items": [{"label": "brief check", "value": 9}, {"label": "+ 静帧板", "value": 20}, {"label": "+ 小样", "value": 35},
+             {"label": "+ 竖屏成片", "value": 98}, {"label": "+ 横屏成片", "value": 148}, {"label": "+ 自检", "value": 165}],
+   "line": "从检查到交付，每一关压着上一关，一共165秒。", "src": "examples/fx4/SOURCES.md 第 6 行的实测钟点"}
+ ]
+}

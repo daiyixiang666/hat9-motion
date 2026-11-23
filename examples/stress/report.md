@@ -1,6 +1,6 @@
 # 压力测试报告
 
-533 / 533 通过（每个目标一个合成，每种输入一个 beat，横竖屏各一遍）。联系表在 `sheets/`。
+609 / 609 通过（每个目标一个合成，每种输入一个 beat，横竖屏各一遍）。联系表在 `sheets/`。
 
 | 目标 | 画幅 | 变体 | 结果 |
 |---|---|---|---|
@@ -21,6 +21,8 @@
 | `audio_quote@3` | 9:16 | 3 | 通过 |
 | `audio_quote@6` | 16:9 | 3 | 通过 |
 | `audio_quote@6` | 9:16 | 3 | 通过 |
+| `balance_scale` | 16:9 | 4 | 通过 |
+| `balance_scale` | 9:16 | 4 | 通过 |
 | `bar_race` | 16:9 | 4 | 通过 |
 | `bar_race` | 9:16 | 4 | 通过 |
 | `bars` | 16:9 | 3 | 通过 |
@@ -39,6 +41,10 @@
 | `beat_cut@8` | 9:16 | 3 | 通过 |
 | `black_slam` | 16:9 | 4 | 通过 |
 | `black_slam` | 9:16 | 4 | 通过 |
+| `blank_fill` | 16:9 | 4 | 通过 |
+| `blank_fill` | 9:16 | 4 | 通过 |
+| `blueprint_draw@6` | 16:9 | 5 | 通过 |
+| `blueprint_draw@6` | 9:16 | 5 | 通过 |
 | `blur_focus` | 16:9 | 6 | 通过 |
 | `blur_focus` | 9:16 | 6 | 通过 |
 | `breather@1` | 16:9 | 3 | 通过 |
@@ -94,6 +100,8 @@
 | `chapter_breather@3` | 9:16 | 3 | 通过 |
 | `chapter_breather@8` | 16:9 | 3 | 通过 |
 | `chapter_breather@8` | 9:16 | 3 | 通过 |
+| `chart_morph` | 16:9 | 8 | 通过 |
+| `chart_morph` | 9:16 | 8 | 通过 |
 | `chat` | 16:9 | 2 | 通过 |
 | `chat` | 9:16 | 2 | 通过 |
 | `china_map` | 16:9 | 5 | 通过 |
@@ -123,6 +131,8 @@
 | `clip_style` | 9:16 | 3 | 通过 |
 | `code` | 16:9 | 4 | 通过 |
 | `code` | 9:16 | 4 | 通过 |
+| `coin_pile` | 16:9 | 5 | 通过 |
+| `coin_pile` | 9:16 | 5 | 通过 |
 | `cold_open@1` | 16:9 | 3 | 通过 |
 | `cold_open@1` | 9:16 | 3 | 通过 |
 | `cold_open@3` | 16:9 | 3 | 通过 |
@@ -139,6 +149,8 @@
 | `converge` | 9:16 | 4 | 通过 |
 | `countdown` | 16:9 | 3 | 通过 |
 | `countdown` | 9:16 | 3 | 通过 |
+| `crane_reveal@7` | 16:9 | 4 | 通过 |
+| `crane_reveal@7` | 9:16 | 4 | 通过 |
 | `cube_number` | 16:9 | 4 | 通过 |
 | `cube_number` | 9:16 | 4 | 通过 |
 | `cursor` | 16:9 | 4 | 通过 |
@@ -149,6 +161,10 @@
 | `deal_card` | 9:16 | 3 | 通过 |
 | `decision_tree` | 16:9 | 4 | 通过 |
 | `decision_tree` | 9:16 | 4 | 通过 |
+| `depth_split@7` | 16:9 | 5 | 通过 |
+| `depth_split@7` | 9:16 | 5 | 通过 |
+| `device_spin@7` | 16:9 | 3 | 通过 |
+| `device_spin@7` | 9:16 | 3 | 通过 |
 | `dialogue` | 16:9 | 3 | 通过 |
 | `dialogue` | 9:16 | 3 | 通过 |
 | `diffuse` | 16:9 | 6 | 通过 |
@@ -161,6 +177,8 @@
 | `doc_photo` | 9:16 | 3 | 通过 |
 | `doc_pick` | 16:9 | 3 | 通过 |
 | `doc_pick` | 9:16 | 3 | 通过 |
+| `domino_cost` | 16:9 | 3 | 通过 |
+| `domino_cost` | 9:16 | 3 | 通过 |
 | `donut` | 16:9 | 2 | 通过 |
 | `donut` | 9:16 | 2 | 通过 |
 | `donut@0.8` | 16:9 | 2 | 通过 |
@@ -171,14 +189,24 @@
 | `dual` | 9:16 | 2 | 通过 |
 | `earth_zoom` | 16:9 | 2 | 通过 |
 | `earth_zoom` | 9:16 | 2 | 通过 |
+| `echo_words@7` | 16:9 | 4 | 通过 |
+| `echo_words@7` | 9:16 | 4 | 通过 |
 | `email_card` | 16:9 | 3 | 通过 |
 | `email_card` | 9:16 | 3 | 通过 |
+| `emboss_foil@6` | 16:9 | 5 | 通过 |
+| `emboss_foil@6` | 9:16 | 5 | 通过 |
+| `emphasis_cam@7` | 16:9 | 4 | 通过 |
+| `emphasis_cam@7` | 9:16 | 4 | 通过 |
 | `equity_tree` | 16:9 | 4 | 通过 |
 | `equity_tree` | 9:16 | 4 | 通过 |
 | `flip3d` | 16:9 | 6 | 通过 |
 | `flip3d` | 9:16 | 6 | 通过 |
+| `fly_through@7` | 16:9 | 4 | 通过 |
+| `fly_through@7` | 9:16 | 4 | 通过 |
 | `flying_words` | 16:9 | 3 | 通过 |
 | `flying_words` | 9:16 | 3 | 通过 |
+| `focus_pull` | 16:9 | 8 | 通过 |
+| `focus_pull` | 9:16 | 8 | 通过 |
 | `footage@3` | 16:9 | 3 | 通过 |
 | `footage@3` | 9:16 | 3 | 通过 |
 | `footage@6` | 16:9 | 3 | 通过 |
@@ -201,16 +229,22 @@
 | `gif_clip` | 9:16 | 3 | 通过 |
 | `glass` | 16:9 | 2 | 通过 |
 | `glass` | 9:16 | 2 | 通过 |
+| `glass_number@6` | 16:9 | 5 | 通过 |
+| `glass_number@6` | 9:16 | 5 | 通过 |
 | `glitch` | 16:9 | 6 | 通过 |
 | `glitch` | 9:16 | 6 | 通过 |
 | `glyph_sphere` | 16:9 | 4 | 通过 |
 | `glyph_sphere` | 9:16 | 4 | 通过 |
 | `gooey` | 16:9 | 3 | 通过 |
 | `gooey` | 9:16 | 3 | 通过 |
+| `grid_flip` | 16:9 | 8 | 通过 |
+| `grid_flip` | 9:16 | 8 | 通过 |
 | `halftone` | 16:9 | 3 | 通过 |
 | `halftone` | 9:16 | 3 | 通过 |
 | `handwrite` | 16:9 | 3 | 通过 |
 | `handwrite` | 9:16 | 3 | 通过 |
+| `heat_map@6` | 16:9 | 5 | 通过 |
+| `heat_map@6` | 9:16 | 5 | 通过 |
 | `host_point@3` | 16:9 | 3 | 通过 |
 | `host_point@3` | 9:16 | 3 | 通过 |
 | `host_point@6` | 16:9 | 3 | 通过 |
@@ -235,10 +269,14 @@
 | `interlude@8` | 9:16 | 3 | 通过 |
 | `interview` | 16:9 | 3 | 通过 |
 | `interview` | 9:16 | 3 | 通过 |
+| `karaoke_fill@7` | 16:9 | 4 | 通过 |
+| `karaoke_fill@7` | 9:16 | 4 | 通过 |
 | `line_csv` | 16:9 | 3 | 通过 |
 | `line_csv` | 9:16 | 3 | 通过 |
 | `line_draw` | 16:9 | 3 | 通过 |
 | `line_draw` | 9:16 | 3 | 通过 |
+| `liquid_mask` | 16:9 | 8 | 通过 |
+| `liquid_mask` | 9:16 | 8 | 通过 |
 | `list_stack` | 16:9 | 4 | 通过 |
 | `list_stack` | 1:1 | 4 | 通过 |
 | `list_stack` | 3:4 | 4 | 通过 |
@@ -296,6 +334,8 @@
 | `minimal:statement` | 9:16 | 4 | 通过 |
 | `mosaic` | 16:9 | 5 | 通过 |
 | `mosaic` | 9:16 | 5 | 通过 |
+| `myth_bust` | 16:9 | 3 | 通过 |
+| `myth_bust` | 9:16 | 3 | 通过 |
 | `neon` | 16:9 | 6 | 通过 |
 | `neon` | 9:16 | 6 | 通过 |
 | `news_flash` | 16:9 | 3 | 通过 |
@@ -310,6 +350,8 @@
 | `notify` | 9:16 | 3 | 通过 |
 | `number_pages` | 16:9 | 3 | 通过 |
 | `number_pages` | 9:16 | 3 | 通过 |
+| `object_wipe` | 16:9 | 8 | 通过 |
+| `object_wipe` | 9:16 | 8 | 通过 |
 | `odometer` | 16:9 | 6 | 通过 |
 | `odometer` | 9:16 | 6 | 通过 |
 | `odometer [wm bilibili]` | 16:9 | 6 | 通过 |
@@ -321,8 +363,12 @@
 | `odometer@6` | 9:16 | 2 | 通过 |
 | `opener` | 16:9 | 3 | 通过 |
 | `opener` | 9:16 | 3 | 通过 |
+| `page_peel` | 16:9 | 8 | 通过 |
+| `page_peel` | 9:16 | 8 | 通过 |
 | `pair_check` | 16:9 | 4 | 通过 |
 | `pair_check` | 9:16 | 4 | 通过 |
+| `paper_fold` | 16:9 | 4 | 通过 |
+| `paper_fold` | 9:16 | 4 | 通过 |
 | `parallax` | 16:9 | 4 | 通过 |
 | `parallax` | 9:16 | 4 | 通过 |
 | `pip@3` | 16:9 | 3 | 通过 |
@@ -392,6 +438,8 @@
 | `press:wheel` | 1:1 | 2 | 通过 |
 | `press:wheel` | 3:4 | 2 | 通过 |
 | `press:wheel` | 9:16 | 2 | 通过 |
+| `price_tag_flip` | 16:9 | 3 | 通过 |
+| `price_tag_flip` | 9:16 | 3 | 通过 |
 | `profile_card` | 16:9 | 5 | 通过 |
 | `profile_card` | 9:16 | 5 | 通过 |
 | `pros_cons` | 16:9 | 3 | 通过 |
@@ -414,16 +462,22 @@
 | `reaction@8` | 9:16 | 3 | 通过 |
 | `receipt` | 16:9 | 4 | 通过 |
 | `receipt` | 9:16 | 4 | 通过 |
+| `receipt_zoom` | 16:9 | 3 | 通过 |
+| `receipt_zoom` | 9:16 | 3 | 通过 |
 | `reel:quote` | 16:9 | 3 | 通过 |
 | `reel:quote` | 9:16 | 3 | 通过 |
 | `relation_graph` | 16:9 | 3 | 通过 |
 | `relation_graph` | 9:16 | 3 | 通过 |
 | `review_card` | 16:9 | 3 | 通过 |
 | `review_card` | 9:16 | 3 | 通过 |
+| `rope_pull` | 16:9 | 3 | 通过 |
+| `rope_pull` | 9:16 | 3 | 通过 |
 | `run_clock@7` | 16:9 | 5 | 通过 |
 | `run_clock@7` | 9:16 | 5 | 通过 |
 | `scale_compare` | 16:9 | 5 | 通过 |
 | `scale_compare` | 9:16 | 5 | 通过 |
+| `scale_ladder@7` | 16:9 | 3 | 通过 |
+| `scale_ladder@7` | 9:16 | 3 | 通过 |
 | `scanline` | 16:9 | 3 | 通过 |
 | `scanline` | 9:16 | 3 | 通过 |
 | `scatter` | 16:9 | 4 | 通过 |
@@ -440,8 +494,12 @@
 | `search_box` | 9:16 | 3 | 通过 |
 | `share_card` | 16:9 | 3 | 通过 |
 | `share_card` | 9:16 | 3 | 通过 |
+| `shatter_swap` | 16:9 | 4 | 通过 |
+| `shatter_swap` | 9:16 | 4 | 通过 |
 | `shine` | 16:9 | 6 | 通过 |
 | `shine` | 9:16 | 6 | 通过 |
+| `slice_shuffle` | 16:9 | 8 | 通过 |
+| `slice_shuffle` | 9:16 | 8 | 通过 |
 | `slice_text` | 16:9 | 6 | 通过 |
 | `slice_text` | 9:16 | 6 | 通过 |
 | `slides` | 16:9 | 3 | 通过 |
@@ -450,10 +508,18 @@
 | `speed_ramp@3` | 9:16 | 3 | 通过 |
 | `speed_ramp@6` | 16:9 | 3 | 通过 |
 | `speed_ramp@6` | 9:16 | 3 | 通过 |
+| `split_flap@7` | 16:9 | 4 | 通过 |
+| `split_flap@7` | 9:16 | 4 | 通过 |
 | `sponsor_card` | 16:9 | 3 | 通过 |
 | `sponsor_card` | 9:16 | 3 | 通过 |
 | `spotlight` | 16:9 | 3 | 通过 |
 | `spotlight` | 9:16 | 3 | 通过 |
+| `spotlight_stage@6` | 16:9 | 4 | 通过 |
+| `spotlight_stage@6` | 9:16 | 4 | 通过 |
+| `stack_explode@7` | 16:9 | 4 | 通过 |
+| `stack_explode@7` | 9:16 | 4 | 通过 |
+| `stack_slam@7` | 16:9 | 4 | 通过 |
+| `stack_slam@7` | 9:16 | 4 | 通过 |
 | `stacked_bars` | 16:9 | 4 | 通过 |
 | `stacked_bars` | 9:16 | 4 | 通过 |
 | `statement_table` | 16:9 | 4 | 通过 |
@@ -507,12 +573,16 @@
 | `think_loop@3` | 9:16 | 3 | 通过 |
 | `think_loop@8` | 16:9 | 3 | 通过 |
 | `think_loop@8` | 9:16 | 3 | 通过 |
+| `through_glyph` | 16:9 | 8 | 通过 |
+| `through_glyph` | 9:16 | 8 | 通过 |
 | `tilt_board@7` | 16:9 | 6 | 通过 |
 | `tilt_board@7` | 9:16 | 6 | 通过 |
 | `time_budget@7` | 16:9 | 6 | 通过 |
 | `time_budget@7` | 9:16 | 6 | 通过 |
 | `timeline` | 16:9 | 2 | 通过 |
 | `timeline` | 9:16 | 2 | 通过 |
+| `tiny_vs_giant` | 16:9 | 4 | 通过 |
+| `tiny_vs_giant` | 9:16 | 4 | 通过 |
 | `tracking` | 16:9 | 6 | 通过 |
 | `tracking` | 9:16 | 6 | 通过 |
 | `tracking@0.8` | 16:9 | 2 | 通过 |
@@ -525,6 +595,8 @@
 | `turntable` | 9:16 | 3 | 通过 |
 | `typewriter` | 16:9 | 6 | 通过 |
 | `typewriter` | 9:16 | 6 | 通过 |
+| `versus_slam` | 16:9 | 4 | 通过 |
+| `versus_slam` | 9:16 | 4 | 通过 |
 | `vertical_title` | 16:9 | 4 | 通过 |
 | `vertical_title` | 9:16 | 4 | 通过 |
 | `waterfall` | 16:9 | 4 | 通过 |
@@ -533,10 +605,14 @@
 | `wave_align` | 9:16 | 5 | 通过 |
 | `wire_resolve` | 16:9 | 3 | 通过 |
 | `wire_resolve` | 9:16 | 3 | 通过 |
+| `word_ride@7` | 16:9 | 4 | 通过 |
+| `word_ride@7` | 9:16 | 4 | 通过 |
 | `word_swap` | 16:9 | 3 | 通过 |
 | `word_swap` | 9:16 | 3 | 通过 |
 | `write_on` | 16:9 | 6 | 通过 |
 | `write_on` | 9:16 | 6 | 通过 |
+| `xray_scan@6` | 16:9 | 3 | 通过 |
+| `xray_scan@6` | 9:16 | 3 | 通过 |
 
 ## 已知问题（不计入失败，留给效果作者）
 

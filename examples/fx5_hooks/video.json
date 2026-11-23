@@ -1,0 +1,155 @@
+{
+ "meta": {
+  "title": "前三秒的钩子",
+  "aspect": "9:16",
+  "style": "press",
+  "silent": true,
+  "words": "assets/audio/words.json",
+  "duration": 27.0,
+  "section": "开场钩子",
+  "channel": "示例频道",
+  "mascot_mode": "off",
+  "src": "蜜雪集团 2024 年度业绩公告 · 本仓库实测",
+  "caption_preset": "xiaohongshu"
+ },
+ "beats": [
+  {
+   "scene": "fx",
+   "fx": "versus_slam",
+   "t": 0.0,
+   "d": 4.5,
+   "at": "@对",
+   "title": "全球门店数 · 2024 年底",
+   "a": {
+    "value": "46,479",
+    "unit": "家",
+    "label": "蜜雪冰城"
+   },
+   "b": {
+    "value": "43,477",
+    "unit": "家",
+    "label": "麦当劳"
+   },
+   "src": "蜜雪集团 2024 年度业绩公告；McDonald's 2024 Form 10-K"
+  },
+  {
+   "scene": "fx",
+   "fx": "myth_bust",
+   "t": 4.5,
+   "d": 4.5,
+   "at": "@错",
+   "myth": "蜜雪冰城靠收加盟费赚钱",
+   "fact": "加盟和相关服务只占它收入的 *2.5%*",
+   "src": "蜜雪集团 2024 年度业绩公告"
+  },
+  {
+   "scene": "fx",
+   "fx": "tiny_vs_giant",
+   "t": 9.0,
+   "d": 4.5,
+   "at": "@248.3",
+   "small": {
+    "value": "¥4",
+    "label": "一杯柠檬水"
+   },
+   "big": {
+    "value": "248.3 亿",
+    "label": "蜜雪 2024 年收入"
+   },
+   "src": "蜜雪集团 2024 年度业绩公告"
+  },
+  {
+   "scene": "fx",
+   "fx": "price_tag_flip",
+   "t": 13.5,
+   "d": 4.5,
+   "at": "@翻",
+   "object": "一杯冰鲜柠檬水",
+   "price": "¥4",
+   "real": "44.5 亿",
+   "real_label": "2024 年净利润",
+   "src": "蜜雪集团 2024 年度业绩公告"
+  },
+  {
+   "scene": "fx",
+   "fx": "blank_fill",
+   "t": 18.0,
+   "d": 4.5,
+   "at": "@97.5%",
+   "text": "2024 年蜜雪的收入里，____ 来自卖给加盟店的商品和设备",
+   "value": "97.5%",
+   "src": "蜜雪集团 2024 年度业绩公告"
+  },
+  {
+   "scene": "fx",
+   "fx": "receipt_zoom",
+   "t": 22.5,
+   "d": 4.5,
+   "title": "scripts/h9/fx · 行数",
+   "rows": [
+    [
+     "footage.py",
+     "90 行"
+    ],
+    [
+     "form_fill.py",
+     "192 行"
+    ],
+    [
+     "formula.py",
+     "91 行"
+    ],
+    [
+     "freeze_frame.py",
+     "177 行"
+    ],
+    [
+     "funnel.py",
+     "128 行"
+    ],
+    [
+     "fx2_camera.py",
+     "277 行"
+    ],
+    [
+     "fx2_data.py",
+     "276 行"
+    ],
+    [
+     "fx2_organic.py",
+     "228 行"
+    ],
+    [
+     "fx2_physics.py",
+     "710 行"
+    ],
+    [
+     "fx2_transitions.py",
+     "263 行"
+    ],
+    [
+     "fx2_type.py",
+     "426 行"
+    ],
+    [
+     "fx3_scene.py",
+     "903 行"
+    ],
+    [
+     "fx3_transitions.py",
+     "279 行"
+    ],
+    [
+     "fx4_flow.py",
+     "1,451 行"
+    ],
+    [
+     "fx4_work.py",
+     "2,242 行"
+    ]
+   ],
+   "hl": "fx4_work",
+   "src": "本仓库 wc -l scripts/h9/fx/*.py"
+  }
+ ]
+}
