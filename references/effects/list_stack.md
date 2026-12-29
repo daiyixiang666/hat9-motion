@@ -1,8 +1,8 @@
-# `list_stack` · 
+# `list_stack` · 要点列表 · List Stack
 
 <img src="../../assets/previews/fx/list_stack.webp" width="480" alt="list_stack 横屏"> <img src="../../assets/previews/fx/list_stack_v.webp" width="160" alt="list_stack 竖屏">
 
-**怎么动**：
+**怎么动**：标题先大字落下，再缩成角标让位；要点一条条从自己的遮罩里推出来，高亮块滑到正在讲的那条，讲过的变淡退后。竖屏的右下角有一个半屏高的淡色序号，跟着换。
 
 | 项 | 内容 |
 |---|---|

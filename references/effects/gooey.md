@@ -1,8 +1,8 @@
-# `gooey` · 粘性碰撞 (gooey metaballs)
+# `gooey` · 粘性融球 · Goo Blobs
 
 <img src="../../assets/previews/fx/gooey.webp" width="480" alt="gooey 横屏"> <img src="../../assets/previews/fx/gooey_v.webp" width="160" alt="gooey 竖屏">
 
-**怎么动**：two balls approach, merge with a liquid neck, bounce apart; squash & stretch. labels: optional [左, 右] — two words that ride under the balls (e.g. 流量 / 供应链).
+**怎么动**：两个球互相靠近，拉出液体般的细颈融在一起，再弹开，过程中被压扁和拉长。`labels` 可不给：`[左, 右]` 两个词跟在两个球下面走（例如 流量 / 供应链）。
 
 | 项 | 内容 |
 |---|---|

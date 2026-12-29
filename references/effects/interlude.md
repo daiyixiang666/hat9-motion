@@ -1,8 +1,8 @@
-# `interlude` · 
+# `interlude` · 空镜过场 · Interlude
 
 <img src="../../assets/previews/fx/interlude.webp" width="480" alt="interlude 横屏"> <img src="../../assets/previews/fx/interlude_v.webp" width="160" alt="interlude 竖屏">
 
-**怎么动**：
+**怎么动**：上下黑边合拢，几段素材按节奏切换、每个镜头都在移动，角落画出章节标签、时间码跳动、标出素材来源，最后黑边打开。
 
 | 项 | 内容 |
 |---|---|

@@ -1,8 +1,8 @@
-# `logo_wall` · 
+# `logo_wall` · Logo 墙 · Logo Wall
 
 <img src="../../assets/previews/fx/logo_wall.webp" width="480" alt="logo_wall 横屏"> <img src="../../assets/previews/fx/logo_wall_v.webp" width="160" alt="logo_wall 竖屏">
 
-**怎么动**：
+**怎么动**：一墙标志先以暗色进场，再按打乱的顺序逐个点亮，最后其中一个被抽到中央放大，配上名称和一句说明。
 
 | 项 | 内容 |
 |---|---|

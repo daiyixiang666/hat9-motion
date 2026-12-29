@@ -1,8 +1,8 @@
-# `line_draw` · 
+# `line_draw` · 折线描绘 · Line Chart
 
 <img src="../../assets/previews/fx/line_draw.webp" width="480" alt="line_draw 横屏"> <img src="../../assets/previews/fx/line_draw_v.webp" width="160" alt="line_draw 竖屏">
 
-**怎么动**：
+**怎么动**：折线带着发光端点从左向右画出，端点上的数值标签边走边变，经过的数据点依次弹出，线下面积填色，最后的数值放大落定。
 
 | 项 | 内容 |
 |---|---|

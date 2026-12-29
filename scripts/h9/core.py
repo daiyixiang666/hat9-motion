@@ -3,8 +3,9 @@
 A beat is a dict from video.json; a scene turns it into HyperFrames clips (HTML) plus GSAP lines
 on ONE paused master timeline with absolute times. Nothing here depends on a browser.
 """
-import html, json, math, random, re, shutil
+import html, json, math, os, random, re, shutil
 from pathlib import Path
+from h9 import wordgap
 
 SKILL = Path(__file__).resolve().parents[2]
 
@@ -47,16 +48,34 @@ CLIPS = {
 def esc(s): return html.escape(str(s), quote=True)
 
 
+def local_path(name):
+    """a file named in video.json: "$H9_MEDIA/…" and "~/…" are filled in; every other name comes back as it is."""
+    text = os.path.expandvars(os.path.expanduser(str(name)))
+    if text.startswith("$H9_MEDIA"):
+        raise SystemExit(f"{name}：环境变量 H9_MEDIA（素材库文件夹）没有设置。设置它，或者把文件放在 video.json 旁边、写相对路径")
+    return Path(text)
+
+
 MASCOT_OFF = ("none", "off")
+
+
+def has_speaker(style, meta):
+    """is there a person in the picture (meta.presenter)? The styles that are one continuous set show none."""
+    if not (meta or {}).get("presenter"):
+        return False
+    return getattr(style.get("_mod"), "WORLD", None) is None
 
 
 def mascot_mode(style, meta):
     """how the faceless host (meta.mascot / meta.host_video) appears: "corner" | "cameo" | "off".
     meta.mascot_mode (the user's choice) wins over the style; a style with mode "none" / "off", or one whose css
-    hides .mascot outright, places no host at all (only beats with "host": "force" still get one)."""
+    hides .mascot outright, places no host at all (only beats with "host": "force" still get one). A film with a
+    person in the picture needs no second host, who would stand in front of them."""
     want = (meta or {}).get("mascot_mode")
     if want:
         return "off" if want in MASCOT_OFF else want
+    if has_speaker(style, meta):
+        return "off"
     mode = (style.get("mascot") or {}).get("mode", "corner")
     if mode in MASCOT_OFF:
         return "off"
@@ -84,11 +103,23 @@ P90 = {"expo.out": .33, "power4.out": .37, "power3.out": .44, "power2.out": .54,
 
 def words(text):
     """Chinese word segmentation (jieba if installed; otherwise 2-glyph chunks), Latin runs kept whole."""
-    try:
-        import jieba
+    from h9 import zhwords
+    jieba = zhwords.cutter()
+    if jieba is not None:
         return list(jieba.cut(text))
-    except ImportError:
-        return re.findall(r"[A-Za-z0-9%.]+|\s+|[^A-Za-z0-9%.\s]{1,2}", text)
+    return re.findall(r"[A-Za-z0-9%.]+|\s+|[^A-Za-z0-9%.\s]{1,2}", text)
+
+
+def not_there(path):
+    """the words for a file that does not exist. The small packages come without the recordings and photos of the example
+    films, and the film itself does not show that"""
+    words = f"找不到文件：{path}"
+    place = Path(path).resolve()
+    kept_out = ((SKILL / "examples").resolve(), (SKILL / "assets" / "previews").resolve())
+    if any(folder in place.parents for folder in kept_out):
+        words += ("\nzip 安装包不带示例片的录音、照片和预览图，轻量装法不带预览图。想照原样重做示例，用 git clone 下载完整仓库；"
+                  "只想先看效果，运行：python3 scripts/hat9.py quick \"你的文案\" --aspect 9:16")
+    return words
 
 
 class Ctx:
@@ -108,11 +139,17 @@ class Ctx:
         self.layout = base
         self.W, self.H = ASPECTS[base]
         self.portrait = self.H > self.W
+        self.frame = (self.W, self.H)               # the whole picture; W, H, portrait = the space a beat has (smaller beside a speaker)
+        self.speaker = has_speaker(style, meta)     # a person in the picture (meta.presenter): every beat has a page of its own
+        self._lasting = set()                       # lasting()
+        self.beside = None                          # beside a speaker: the colours (bg, fg, accent …) of the picture round this page,
+                                                    # where the subtitle stands then: a page must not colour or move it to suit itself
         self.fps = meta.get("fps", 30)
         self.M = {"ease": "expo.out", "dur": 0.6, "stagger": 0.06, "text": "rise", "heading": "rise",
                   "media": "fade", "accent": "pop", "camera": "push", "transition": "dip", "exit": 0.0,
                   "em": "marker", **style.get("motion", {})}
         self.els, self.tws, self.css_parts, self.audio = [], [], {}, []
+        self.css_page, self.css_asked, self.css_pages, self.css_body = None, set(), [], 0     # which beat asked for which CSS (h9/apart.py)
         self._ids = {}
         self.chars = []
         self.cue_log = []          # [{beat, cue, t, kind}] every "@词" resolved while a beat is being built
@@ -124,14 +161,19 @@ class Ctx:
 
     # ---------------- time
     def load_words(self, path):
-        """words.json = [{w,s,e}] (or segments with words). Flattened to per-character times."""
-        data = json.loads(Path(path).read_text())
+        """words.json = [{w,s,e}] (or segments with words). Flattened to per-character times; a space between two Latin
+        words is a character of its own (h9/wordgap.py). self.words = the entries."""
+        data = json.loads(Path(path).read_text(encoding="utf-8-sig"))
         words = []
         for x in data:
             if "words" in x: words += x["words"]
             else: words.append(x)
+        words = wordgap.mark(words)
+        self.words = words
         for w in words:
             tok = str(w["w"]).strip(); k = max(len(tok), 1)
+            if w.get("sp") and self.chars:
+                self.chars.append((" ", w["s"], w["s"]))
             for j, ch in enumerate(tok):
                 self.chars.append((ch, w["s"] + (w["e"] - w["s"]) * j / k, w["s"] + (w["e"] - w["s"]) * (j + 1) / k))
         self.text = "".join(c[0] for c in self.chars)
@@ -142,15 +184,19 @@ class Ctx:
         if x is None: return None
         if isinstance(x, (int, float)): return float(x)
         m = re.fullmatch(r"@(.+?)(\$)?([+-][\d.]+)?", str(x).strip())
-        if not m: return float(x)
+        if not m:
+            try:
+                return float(x)
+            except ValueError:
+                raise SystemExit(f"时间写成了 {x!r}：这里只能写秒数（3.2），或者一个会念到的词（\"@词\"）")
         word, end, off = m.group(1), m.group(2), float(m.group(3) or 0)
-        if not self.chars: raise SystemExit(f"cue {x!r} needs meta.words (word timestamps)")
-        i = -1
-        while True:
-            i = self.text.find(word, i + 1)
-            if i < 0: raise SystemExit(f"cue {x!r}: '{word}' not found in narration text:\n{self.text}")
-            if self.chars[i][1] >= after - 0.05: break
-        t = self.chars[i + len(word) - 1][2] if end else self.chars[i][1]
+        if not self.chars:
+            raise SystemExit(f"写了「{x}」这样跟着口播走的时间，可是片子还没有逐字时间。\n"
+                             "  有录音：把录音写进 meta.voice，把念的全文写进 meta.script，构建会按录音对时\n"
+                             "  还没录音：把全文写进 meta.script，先按字数估时间（出静音版）")
+        hit = self._find_cue(word, after)
+        if hit is None: raise SystemExit(f"cue {x!r}: '{word}' not found in narration text:\n{self.text}")
+        t = self.chars[hit[1]][2] if end else self.chars[hit[0]][1]
         cue = Cue(round(t + off, 3))
         log = getattr(self, "cue_log", None)
         if log is not None and getattr(self, "cue_beat", None) is not None:
@@ -158,6 +204,25 @@ class Ctx:
             log.append({"beat": self.cue_beat, "cue": str(x).strip(), "t": float(cue), "kind": getattr(self, "cue_kind", "key")})
             self.cue_marks.append(float(cue))
         return cue
+
+    def _find_cue(self, word, after):
+        """(first, last) position in self.chars of the next time `word` is said, or None: the exact text first, then the
+        same letters without punctuation, spaces and case (a script has them, the words of a recording may not)."""
+        i = self.text.find(word)
+        while i >= 0:
+            if self.chars[i][1] >= after - 0.05:
+                return i, i + len(word) - 1
+            i = self.text.find(word, i + 1)
+        probe = "".join(self.spoken_units(word))
+        if not probe:
+            return None
+        norm, index = self._spoken_index()
+        i = norm.find(probe)
+        while i >= 0:
+            if self.chars[index[i]][1] >= after - 0.05:
+                return index[i], index[i + len(probe) - 1]
+            i = norm.find(probe, i + 1)
+        return None
 
     def _spoken_index(self):
         """the narration as one normalized string (no spaces / punctuation / markup, ASCII lower-cased, '-' dropped)
@@ -242,6 +307,24 @@ class Ctx:
         self._ids[p] = self._ids.get(p, 0) + 1
         return f"{p}{self._ids[p]}"
 
+    def page_tag(self, cid=None):
+        """what the ids of a lasting() layer end in on the page cid (this page when left out); nothing in a film without a person."""
+        if not self.speaker:
+            return ""
+        return "-" + (cid or f"s{self.cue_beat + 1}")
+
+    def lasting(self, key):
+        """a layer that a style keeps standing for the whole film (a set, a frame, a ticker): (tag for its ids, start, length)
+        on the first call, None afterwards. With a person in the film every beat has a page of its own size, and what one page
+        left standing would lie over them on the next: there each page gets the layer for its own time."""
+        tag = self.page_tag()
+        if (key, tag) in self._lasting:
+            return None
+        self._lasting.add((key, tag))
+        if self.speaker:
+            return tag, self.beat["t"], self.beat["d"]
+        return tag, 0, self.duration or 60
+
     def clip(self, cid, t, d, inner, cls="", z=2, track=1, tag="div", attrs="", sty=""):
         if cls.startswith("ov-") or cls.startswith("tr-"): attrs += ' data-motion-blur="off"'   # texture jumps are not motion
         if "scene" in cls.split():
@@ -271,14 +354,22 @@ class Ctx:
         return cdn
 
     def css(self, key, text):
-        if key not in self.css_parts: self.css_parts[key] = text
+        """rules the page needs, once per key. Two effects that happen to use one key for different rules both keep theirs
+        (list_stack and log_scroll are both "fx-ls"); h9/apart.py keeps each to its own page."""
+        name = key
+        number = 1
+        while self.css_page is not None and self.css_parts.get(name, text) != text:
+            number = number + 1
+            name = f"{key}~{number}"
+        self.css_asked.add((name, self.css_page))
+        if name not in self.css_parts: self.css_parts[name] = text
 
     def asset(self, rel, sub="img"):
         """copy a source file into the project, return its project-relative url."""
         if rel is None: return None
-        p = Path(rel)
+        p = local_path(rel)
         if not p.is_absolute(): p = (self.src / rel)
-        if not p.exists(): raise SystemExit(f"missing asset: {p}")
+        if not p.exists(): raise SystemExit(not_there(p))
         seen = self.__dict__.setdefault("_asset_src", {})     # two different files with the same name must not overwrite each other
         name = p.name
         key = f"{sub}/{name}"

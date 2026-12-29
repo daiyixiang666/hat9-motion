@@ -1,8 +1,8 @@
-# `suspense` · 
+# `suspense` · 揭晓前悬停 · Suspense
 
 <img src="../../assets/previews/fx/suspense.webp" width="480" alt="suspense 横屏"> <img src="../../assets/previews/fx/suspense_v.webp" width="160" alt="suspense 竖屏">
 
-**怎么动**：
+**怎么动**：铺垫句在上，答案藏在带问号的遮挡卡下，心跳越来越快、刻度环收拢、四周变暗、镜头推近；到点卡片裂开闪光，答案砸出并震一下。
 
 | 项 | 内容 |
 |---|---|

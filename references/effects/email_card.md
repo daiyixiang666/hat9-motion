@@ -1,8 +1,8 @@
-# `email_card` · 
+# `email_card` · 邮件截图 · Email Card
 
 <img src="../../assets/previews/fx/email_card.webp" width="480" alt="email_card 横屏"> <img src="../../assets/previews/fx/email_card_v.webp" width="160" alt="email_card 竖屏">
 
-**怎么动**：
+**怎么动**：邮件界面打开，从收件箱里点中一封，正文面板滑入，显示发件人、收件人、日期和主题，内容逐段打出，重点句被荧光笔划出。
 
 | 项 | 内容 |
 |---|---|

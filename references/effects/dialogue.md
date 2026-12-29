@@ -1,8 +1,8 @@
-# `dialogue` · 
+# `dialogue` · 对话卡 · Dialogue
 
 <img src="../../assets/previews/fx/dialogue.webp" width="480" alt="dialogue 横屏"> <img src="../../assets/previews/fx/dialogue_v.webp" width="160" alt="dialogue 竖屏">
 
-**怎么动**：
+**怎么动**：两三张人物卡相对而立，谁说话谁抬起、亮圈、跳动声音条，其他人变暗；台词大字出现在中间，说过的话退到上方成小记录。
 
 | 项 | 内容 |
 |---|---|

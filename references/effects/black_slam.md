@@ -1,8 +1,8 @@
-# `black_slam` · 
+# `black_slam` · 黑屏重击 · Black Slam
 
 <img src="../../assets/previews/fx/black_slam.webp" width="480" alt="black_slam 横屏"> <img src="../../assets/previews/fx/black_slam_v.webp" width="160" alt="black_slam 竖屏">
 
-**怎么动**：
+**怎么动**：画面切到全黑，白光一闪，大字带着运动模糊砸下，整屏震动后逐渐停稳，关键词压上强调色条，下方小字逐字打出；也可让词语一拍一个砸出。
 
 | 项 | 内容 |
 |---|---|

@@ -1,8 +1,8 @@
-# `pip` · 
+# `pip` · 画中画 · Talking-head PiP
 
 <img src="../../assets/previews/fx/pip.webp" width="480" alt="pip 横屏"> <img src="../../assets/previews/fx/pip_v.webp" width="160" alt="pip 竖屏">
 
-**怎么动**：
+**怎么动**：主讲人先占满画面，随后弹性缩进角落的圆形或圆角小窗，把屏幕让给素材内容，之后可以再弹回全屏。
 
 | 项 | 内容 |
 |---|---|

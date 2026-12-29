@@ -1,8 +1,8 @@
-# `portal` · 瞳孔穿梭 / 穿洞推进 (#10, B站364.5万 2025)
+# `portal` · 瞳孔穿梭 · Zoom-Through Portal
 
 <img src="../../assets/previews/fx/portal.webp" width="480" alt="portal 横屏"> <img src="../../assets/previews/fx/portal_v.webp" width="160" alt="portal 竖屏">
 
-**怎么动**：a hole opens on a point of frame A showing frame B, then the camera dives through the hole until B fills the screen. image|video and image2|video2 (+focus, focus2).
+**怎么动**：画面 A 的某一点上开出一个洞，洞里能看到画面 B，然后镜头钻进洞里，直到 B 铺满屏幕。画面用 `image` 或 `video`，以及 `image2` 或 `video2`（可配 `focus`、`focus2`）。
 
 | 项 | 内容 |
 |---|---|

@@ -1,0 +1,501 @@
+{
+ "base": "examples/stress/build/img",
+ "note": "贴着主体的重点信息、更正、步骤、界面拎出（0.13–0.14）：最少参数 / 典型 / 很长很多",
+ "beat": 6,
+ "allow": [
+  [
+   "key_card",
+   "content_overlap",
+   "span:nth-of-type"
+  ],
+  [
+   "key_card",
+   "text_box_overflow",
+   "span|i:nth-of-type"
+  ]
+ ],
+ "beats": [
+  {
+   "fx": "stack_build",
+   "line": "最少参数。",
+   "topic": "压力测试",
+   "src": "示例数据",
+   "lines": [
+    "开始"
+   ]
+  },
+  {
+   "fx": "stack_build",
+   "theme": "ink",
+   "topic": "开源模板",
+   "subject": "portrait34.png",
+   "subject_start": 2,
+   "kicker": "OPEN-SOURCE · PORTRAIT TEMPLATES",
+   "lines": [
+    "开源的",
+    "AI 剪辑",
+    "竖屏模板"
+   ],
+   "sub": "一条口播，直接出成片",
+   "line": "开源的 AI 剪辑*竖屏模板*。"
+  },
+  {
+   "fx": "stack_build",
+   "theme": "lemon",
+   "topic": "关于我",
+   "variant": "name",
+   "subject": "../../../../assets/host.webm",
+   "layout": "side",
+   "name": "主持人",
+   "role": "示例频道",
+   "desc": "AI 商业分析",
+   "en": "AI BUSINESS ANALYST",
+   "follow": true,
+   "line": "我是主持人，*点个关注*。"
+  },
+  {
+   "fx": "stack_build",
+   "line": "这是一句特别长的口播字幕，用来看它会不会在画面里把别的东西挡住，*它应该自己分成两行*。",
+   "topic": "压力测试",
+   "src": "国家统计局《2024 年国民经济和社会发展统计公报》，按年末常住人口口径整理，数据截至 2024 年 12 月 31 日",
+   "kicker": "WHY IT WORKS · 三个原因",
+   "lines": [
+    "不是换个模板",
+    "是*一整套判断*",
+    "每一步都算过"
+   ],
+   "sub": "从文案到成片，一条命令跑完，横屏竖屏都能出",
+   "subject": "pano41.png"
+  },
+  {
+   "fx": "side_stat",
+   "line": "最少参数。",
+   "topic": "压力测试",
+   "src": "示例数据",
+   "values": [
+    {
+     "v": "3"
+    }
+   ]
+  },
+  {
+   "fx": "side_stat",
+   "theme": "paper",
+   "topic": "开源模板",
+   "subject": "../../../../assets/host.webm",
+   "subject_tag": "ON AIR · 主持人",
+   "values": [
+    {
+     "v": "162",
+     "unit": "个",
+     "cap": "效果 · 已收录"
+    },
+    {
+     "v": "174",
+     "unit": "个",
+     "cap": "动效 · 含 12 种转场"
+    }
+   ],
+   "line": "已经收录了*一百七十四个*动效。"
+  },
+  {
+   "fx": "side_stat",
+   "theme": "paper",
+   "topic": "更新节奏",
+   "side": "both",
+   "subject": "square.png",
+   "values": [
+    {
+     "kicker": "7 天内",
+     "v": "15",
+     "unit": "个版本"
+    },
+    {
+     "v": "18",
+     "unit": "种",
+     "tag": "风格"
+    }
+   ],
+   "line": "7 天发了 15 个版本，*18 种风格*。"
+  },
+  {
+   "fx": "side_stat",
+   "theme": "paper",
+   "topic": "无主体",
+   "values": [
+    {
+     "v": "52",
+     "cap": "个效果 · 0.1"
+    },
+    {
+     "v": "98",
+     "cap": "个效果 · 0.5"
+    },
+    {
+     "v": "174",
+     "cap": "个动效 · 0.14",
+     "tag": "还在涨"
+    }
+   ],
+   "line": "效果从 52 个，涨到了 *174 个*。"
+  },
+  {
+   "fx": "side_stat",
+   "line": "这是一句特别长的口播字幕，用来看它会不会在画面里把别的东西挡住，*它应该自己分成两行*。",
+   "topic": "压力测试",
+   "src": "国家统计局《2024 年国民经济和社会发展统计公报》，按年末常住人口口径整理，数据截至 2024 年 12 月 31 日",
+   "subject": "tall13.png",
+   "values": [
+    {
+     "v": "1,234,567",
+     "unit": "次播放",
+     "cap": "三天之内的全平台播放总量"
+    },
+    {
+     "v": "98.6",
+     "unit": "%",
+     "cap": "看完前三秒的人"
+    },
+    {
+     "v": "24",
+     "unit": "小时",
+     "cap": "从录音到成片",
+     "tag": "比上个月快一倍"
+    }
+   ]
+  },
+  {
+   "fx": "key_card",
+   "line": "最少参数。",
+   "topic": "压力测试",
+   "src": "示例数据",
+   "values": [
+    {
+     "v": "1"
+    }
+   ]
+  },
+  {
+   "fx": "key_card",
+   "theme": "ink",
+   "topic": "重点信息",
+   "subject": "square.png",
+   "values": [
+    {
+     "v": "174",
+     "cap": "个动效 · 开源竖屏模板"
+    },
+    {
+     "v": "18",
+     "cap": "种风格 · 横竖屏都有"
+    },
+    {
+     "v": "15",
+     "unit": "个",
+     "cap": "版本 · *7 天内*"
+    }
+   ],
+   "line": "重要的信息，会*放大*单独展示。"
+  },
+  {
+   "fx": "key_card",
+   "theme": "paper",
+   "topic": "无主体",
+   "values": [
+    {
+     "v": "18",
+     "unit": "种",
+     "cap": "风格 · 横竖屏都有"
+    },
+    {
+     "v": "174",
+     "unit": "个",
+     "cap": "动效 · 跟风格换皮"
+    }
+   ],
+   "line": "18 种风格，174 个动效。"
+  },
+  {
+   "fx": "key_card",
+   "line": "这是一句特别长的口播字幕，用来看它会不会在画面里把别的东西挡住，*它应该自己分成两行*。",
+   "topic": "压力测试",
+   "src": "国家统计局《2024 年国民经济和社会发展统计公报》，按年末常住人口口径整理，数据截至 2024 年 12 月 31 日",
+   "subject": "pano41.png",
+   "values": [
+    {
+     "v": "12,345",
+     "unit": "人",
+     "cap": "同时在线看直播的观众，*比昨天多三成*"
+    },
+    {
+     "v": "3.5",
+     "unit": "小时",
+     "cap": "平均每个人停留的时间"
+    },
+    {
+     "v": "¥1,280",
+     "cap": "一单的平均金额 · 含运费"
+    },
+    {
+     "v": "7",
+     "unit": "天",
+     "cap": "无理由退货"
+    }
+   ]
+  },
+  {
+   "fx": "stamp_compare",
+   "theme": "paper",
+   "topic": "版本对比",
+   "image": "square.png",
+   "box": [
+    0.1,
+    0.4,
+    0.6,
+    0.3
+   ],
+   "stamp": "被挡住",
+   "after": "portrait34.png",
+   "after_box": [
+    0.1,
+    0.2,
+    0.7,
+    0.4
+   ],
+   "checks": [
+    "稳定",
+    "聚焦"
+   ],
+   "line": "旧版的问题是*主体被挡住*，新版修好了。"
+  },
+  {
+   "fx": "stamp_compare",
+   "line": "这是一句特别长的口播字幕，用来看它会不会在画面里把别的东西挡住，*它应该自己分成两行*。",
+   "topic": "压力测试",
+   "src": "国家统计局《2024 年国民经济和社会发展统计公报》，按年末常住人口口径整理，数据截至 2024 年 12 月 31 日",
+   "image": "tall916.png",
+   "box": [
+    0.02,
+    0.05,
+    0.96,
+    0.2
+   ],
+   "stamp": "完全看不清楚",
+   "after": "pano41.png",
+   "after_box": [
+    0.3,
+    0.2,
+    0.3,
+    0.6
+   ],
+   "checks": [
+    "字够大",
+    "不挡脸",
+    "颜色分得开",
+    "手机上看得清"
+   ]
+  },
+  {
+   "fx": "strike_fix",
+   "line": "最少参数。",
+   "topic": "压力测试",
+   "src": "示例数据",
+   "text": "~~快~~",
+   "fix": "准"
+  },
+  {
+   "fx": "strike_fix",
+   "theme": "lemon",
+   "topic": "动效数量",
+   "subject": "../../../../assets/host.webm",
+   "text": "动效~~越多越好~~",
+   "fix": "光多是不够的",
+   "chip": "要配得上口播",
+   "sub": "More effects is not the point",
+   "line": "动效不是越多越好，*光多是不够的*。"
+  },
+  {
+   "fx": "strike_fix",
+   "theme": "paper",
+   "topic": "无主体",
+   "kicker": "更正",
+   "text": "做视频最难的是~~剪辑~~",
+   "fix": "判断",
+   "line": "做视频最难的不是剪辑，是判断。"
+  },
+  {
+   "fx": "strike_fix",
+   "line": "这是一句特别长的口播字幕，用来看它会不会在画面里把别的东西挡住，*它应该自己分成两行*。",
+   "topic": "压力测试",
+   "src": "国家统计局《2024 年国民经济和社会发展统计公报》，按年末常住人口口径整理，数据截至 2024 年 12 月 31 日",
+   "kicker": "很多人都理解错了的一件事",
+   "text": "做一条好视频最重要的是~~买一台很贵的相机~~",
+   "fix": "想清楚要说什么",
+   "chip": "这句话值得截图",
+   "sub": "The camera is not the point, the idea is",
+   "subject": "portrait34.png"
+  },
+  {
+   "fx": "chip_cycle",
+   "line": "最少参数。",
+   "topic": "压力测试",
+   "src": "示例数据",
+   "title": "很*简单*",
+   "steps": [
+    "发给它"
+   ],
+   "chips": [
+    "豆包",
+    "Kimi"
+   ],
+   "attach": "文案.txt"
+  },
+  {
+   "fx": "chip_cycle",
+   "theme": "red",
+   "topic": "两步上手",
+   "subject": "../../../../assets/host.webm",
+   "kicker": "HOW TO USE · 两步",
+   "title": "九帽动效 *非常简单*",
+   "steps": [
+    "把仓库地址发给 AI 助手",
+    "把录音丢给它"
+   ],
+   "chips": [
+    "Claude Code",
+    "Codex",
+    "Cursor",
+    "…等助手"
+   ],
+   "attach": "hat9-motion",
+   "line": "把地址发给 Claude Code、Codex、*Cursor*。"
+  },
+  {
+   "fx": "chip_cycle",
+   "line": "这是一句特别长的口播字幕，用来看它会不会在画面里把别的东西挡住，*它应该自己分成两行*。",
+   "topic": "压力测试",
+   "src": "国家统计局《2024 年国民经济和社会发展统计公报》，按年末常住人口口径整理，数据截至 2024 年 12 月 31 日",
+   "kicker": "HOW TO USE · 四步上手，不用写代码",
+   "title": "把想法变成视频 *只要四步*",
+   "steps": [
+    "把仓库地址发给你常用的 AI 助手",
+    "把录好的声音直接丢给它",
+    "看一遍静帧板，说哪里不满意",
+    "等它渲染完，下载成片"
+   ],
+   "chips": [
+    "Claude Code",
+    "Codex",
+    "Cursor",
+    "WorkBuddy",
+    "Trae",
+    "…等助手"
+   ],
+   "attach": "hat9-motion",
+   "subject": "square.png"
+  },
+  {
+   "fx": "action_card",
+   "line": "最少参数。",
+   "topic": "压力测试",
+   "src": "示例数据",
+   "url": "example.com",
+   "steps": [
+    "打开网址",
+    "照着做"
+   ]
+  },
+  {
+   "fx": "action_card",
+   "theme": "paper",
+   "topic": "截图这一页",
+   "subject": "../../../../assets/host.webm",
+   "url": "github.com/daiyixiang666/hat9-motion",
+   "steps": [
+    "打开上面的 GitHub 地址，看清单列出全部效果",
+    "选一个喜欢的风格，复制它的 video.json",
+    "把你的文案交给 AI，按 SKILL.md 制作",
+    "预览确认后导出视频"
+   ],
+   "thumbs": [
+    "square.png",
+    "portrait34.png",
+    "tall916.png",
+    "tall13.png",
+    "pano41.png",
+    "square.png"
+   ],
+   "note": "本期 *18* 种风格已更新 · 每期视频都附开源地址",
+   "line": "截图这一页，*交给你的 AI 助手*。"
+  },
+  {
+   "fx": "action_card",
+   "line": "这是一句特别长的口播字幕，用来看它会不会在画面里把别的东西挡住，*它应该自己分成两行*。",
+   "topic": "压力测试",
+   "src": "国家统计局《2024 年国民经济和社会发展统计公报》，按年末常住人口口径整理，数据截至 2024 年 12 月 31 日",
+   "url": "github.com/some-organisation/a-very-long-repository-name",
+   "steps": [
+    "打开上面的地址，点右上角的星标收藏起来",
+    "把地址原样发给你常用的 AI 助手，让它安装",
+    "把写好的文案或者录好的声音交给它",
+    "看静帧板，说一句哪里要改",
+    "让它渲染整片，自己从头到尾看一遍",
+    "导出视频，记得打开 AI 生成声明"
+   ],
+   "thumbs": [
+    "square.png",
+    "portrait34.png"
+   ],
+   "note": "本期 *18* 种风格已更新 · 每期视频都附开源地址 · 欢迎留言点想看的"
+  },
+  {
+   "fx": "ui_lift",
+   "image": "tall13.png",
+   "box": [
+    20,
+    300,
+    260,
+    200
+   ],
+   "url": "daiyixiang666.github.io/hat9-motion/gallery",
+   "tab": "九帽动效画廊",
+   "frame": "browser",
+   "path": [
+    {
+     "act": "hover",
+     "x": 0.5,
+     "y": 0.5,
+     "label": "瑞士海报poster"
+    }
+   ],
+   "line": "画廊里每张风格卡，都是*真实页面*上截下来的。",
+   "src": "https://daiyixiang666.github.io/hat9-motion/gallery/",
+   "topic": "真实界面",
+   "theme": "paper"
+  },
+  {
+   "fx": "ui_lift",
+   "line": "这是一句特别长的口播字幕，用来看它会不会在画面里把别的东西挡住，*它应该自己分成两行*。",
+   "topic": "压力测试",
+   "src": "国家统计局《2024 年国民经济和社会发展统计公报》，按年末常住人口口径整理，数据截至 2024 年 12 月 31 日",
+   "image": "tall916.png",
+   "box": [
+    40,
+    900,
+    460,
+    240
+   ],
+   "url": "example.com/a/very/long/path/that/does/not/fit/in/the/bar?with=parameters",
+   "tab": "一个名字特别长的标签页标题",
+   "frame": "browser",
+   "path": [
+    {
+     "act": "hover",
+     "x": 0.5,
+     "y": 0.5,
+     "label": "一个很长很长的按钮名字"
+    }
+   ]
+  }
+ ]
+}

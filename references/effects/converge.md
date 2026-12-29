@@ -1,8 +1,8 @@
-# `converge` · 
+# `converge` · 多源汇聚 · Converge
 
 <img src="../../assets/previews/fx/converge.webp" width="480" alt="converge 横屏"> <img src="../../assets/previews/fx/converge_v.webp" width="160" alt="converge 竖屏">
 
-**怎么动**：
+**怎么动**：几张来源卡片先落下，各自向目标画出曲线，颗粒沿曲线流过去，每有一股到达，目标处的总数就往上涨。线的粗细对应占比。
 
 | 项 | 内容 |
 |---|---|

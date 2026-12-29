@@ -8,6 +8,7 @@
 这个风格不走逐句场景：WORLD() 一次性搭好整个世界（runtime/iso3d.js）。每个 beat 的 "scene" 选一座岛：
   pile 包裹山 + 价签 · city 城市街区 + 环形传送带 + 一个人的年包裹量 · bars 立体柱状图 · route 一个包裹走完的几站
   （紧跟一个 "cont" beat = 镜头跟拍那一段）· coins 硬币减少 / 包裹塔长高 · scale 拉远看全景 + 立体大字 · outro 落版
+"scene": "fx", "fx": 名称 = 效果库里的任何一个效果，整页盖在小岛上；翻过去之后镜头已经到了下一座岛。
 每个 beat 可带 "card"（左侧 / 顶部的数字卡片）。横竖屏各自取景：镜头把岛放进卡片留出的那块画面里。
 """
 import json
@@ -32,6 +33,8 @@ PAL = {
 
 STYLE = {
     "name": "等距微缩", "en": "Iso Miniature", "benchmarks": ["Monument Valley", "Blender 微缩模型 / tilt-shift", "Apple 地图 3D 城市", "Kurzgesagt 城市段落"],
+    # 9:16, timed subtitle on an effect's page: up at the page's own caption line, clear of its foot + source rows (y 1458 on)
+    "fx_cap": {"v": {"pos": "top:1340px; bottom:auto"}},
     "tokens": {
         "bg": "#efe0f7", "fg": "#26305e", "muted": "#8e86ac", "accent": "#f0284f", "accent2": "#7cc9b2", "alert": "#f0284f",
         "line": "#e6dcf0", "paper": "#ffffff", "accent-tx": "#d81f48", "muted-tx": "#5d5784", "ink": "#26305e", "navy": "#26305e", "card": "#ffffff", "card-fg": "#26305e", "side": "#cfc3ea", "butter": "#ffd76a",
@@ -60,7 +63,7 @@ STYLE["css"] = """
   padding:12px 30px 14px; box-shadow:0 10px 0 rgba(59,47,99,.35); }
 .st-iso3d .cap .cp::before { content:""; position:absolute; left:50%; top:100%; width:14px; margin:6px 0 0 -7px; height:900px; z-index:-1;
   background:linear-gradient(90deg, #9d97b8 0 50%, #7a7398 50% 100%); border-radius:4px; }
-.st-iso3d .cap .em .emt { color:var(--accent-tx); } .st-iso3d .em .emb { display:none; }
+.st-iso3d .cap .em .emt { color:var(--accent-tx); } .st-iso3d .em .emb:where(:not(.fx *)) { display:none; }
 .st-iso3d.v .clip.cap { bottom:var(--iso-cap-b, 424px); }
 /* no host sticker in this world */
 .st-iso3d .mascot { display:none !important; }
@@ -73,16 +76,20 @@ STYLE["css"] = """
 .st-iso3d .pin .pl { width:10px; height:96px; background:linear-gradient(90deg, #9d97b8 0 50%, #7a7398 50% 100%); border-radius:0 0 3px 3px; }
 .st-iso3d .pin.on .bd { border-color:var(--accent); } .st-iso3d .pin.on .bd b { background:var(--accent-tx); color:#fff; }
 /* the sky band: one small title sign + the data note */
-.st-iso3d .hd { position:absolute; display:flex; align-items:center; gap:14px; font-family:var(--f-display); font-weight:900; color:var(--navy);
+.st-iso3d .hd:where(:not(.fx *)) { position:absolute; display:flex; align-items:center; gap:14px; font-family:var(--f-display); font-weight:900; color:var(--navy);
   background:#fff; border:4px solid var(--navy); border-radius:14px; padding:6px 18px 7px 8px; box-shadow:0 6px 0 rgba(59,47,99,.3); }
-.st-iso3d.h .hd { left:96px; top:38px; font-size:26px; } .st-iso3d.v .hd { left:60px; top:110px; font-size:32px; }
-.st-iso3d .hd .logo { width:32px; height:32px; border-radius:9px; background:var(--accent); }
-.st-iso3d .hd .dots { display:flex; gap:7px; margin-left:6px; } .st-iso3d .hd .dots i { display:block; width:10px; height:10px; border-radius:5px; background:#d6cde6; }
-.st-iso3d .src { position:absolute; font-family:var(--f-body); font-weight:700; color:var(--navy); line-height:1.35; opacity:.82; }
-.st-iso3d.h .src { right:80px; top:40px; text-align:right; } .st-iso3d.v .src { left:62px; top:180px; right:60px; }
+.st-iso3d.h .hd:where(:not(.fx *)) { left:96px; top:38px; font-size:26px; } .st-iso3d.v .hd:where(:not(.fx *)) { left:60px; top:110px; font-size:32px; }
+.st-iso3d .hd:where(:not(.fx *)) .logo { width:32px; height:32px; border-radius:9px; background:var(--accent); }
+.st-iso3d .hd:where(:not(.fx *)) .dots { display:flex; gap:7px; margin-left:6px; } .st-iso3d .hd:where(:not(.fx *)) .dots i { display:block; width:10px; height:10px; border-radius:5px; background:#d6cde6; }
+.st-iso3d .src:where(:not(.fx *)) { position:absolute; font-family:var(--f-body); font-weight:700; color:var(--navy); line-height:1.35; opacity:.82; }
+.st-iso3d.h .src:where(:not(.fx *)) { right:80px; top:40px; text-align:right; } .st-iso3d.v .src:where(:not(.fx *)) { left:62px; top:180px; right:60px; }
 .st-iso3d .note { position:absolute; font-family:var(--f-body); font-weight:700; color:var(--navy); background:rgba(255,255,255,.9); border-radius:10px; padding:4px 12px 6px; opacity:.9; }
 .st-iso3d.h .note { right:80px; top:120px; } .st-iso3d.v .note { left:60px; top:300px; }
-.st-iso3d .hd .tt { color:var(--muted-tx); font-weight:700; }
+.st-iso3d .hd:where(:not(.fx *)) .tt { color:var(--muted-tx); font-weight:700; }
+/* an effect page: the same small sign, as wide as its words, readable on any ground */
+#root.st-iso3d .ctx .hd { right:auto; height:auto; top:36px; padding:5px 18px 6px 16px; font-size:24px; color:var(--navy); border-color:var(--navy); text-shadow:none; }
+#root.st-iso3d .ctx .hd span { opacity:1; color:var(--muted-tx); font-weight:700; }
+#root.st-iso3d.v .ctx .hd { right:auto; top:202px; font-size:28px; }
 """
 
 
@@ -91,7 +98,15 @@ def _f(x):
 
 
 def WORLD(beats, times, X, D):
-    from h9 import glyphs, fonts, fit as F
+    from h9 import worldpages
+    beats, times, pages = worldpages.split(beats, times)
+    if beats:
+        _islands(beats, times, X, D, pages)
+    worldpages.draw(X, pages)
+
+
+def _islands(beats, times, X, D, pages):
+    from h9 import glyphs, fonts, worldpages, fit as F
     P = X.portrait
     S = X.S
     pal = dict(PAL, **(S.get("pal") or {}))
@@ -102,26 +117,28 @@ def WORLD(beats, times, X, D):
     for i, (b, (t, d)) in enumerate(zip(beats, times)):
         k = b["scene"]
         m = {"kind": k, "t": _f(t), "d": _f(d)}
+        if k == "cont" and worldpages.after(pages, t):
+            raise SystemExit("iso3d：\"cont\" 是上一段 route 的跟拍，两拍之间不能插效果页（fx），把效果页放到 route 之前或 cont 之后")
         if k == "pile":
-            m.update(tag=b.get("tag", "¥8"), at_num=T(b.get("at_num") or (b.get("card") or {}).get("num", {}).get("at"), t), at_tag=T(b.get("at_tag"), t), base=b.get("base"))
+            m.update(tag=b.get("tag", ""), at_num=T(b.get("at_num") or (b.get("card") or {}).get("num", {}).get("at"), t), at_tag=T(b.get("at_tag"), t), base=b.get("base"))
         elif k == "city":
-            m.update(count=b.get("count", 124), at_cap=T(b.get("at_cap"), t))
+            m.update(count=b["count"], at_cap=T(b.get("at_cap"), t))
         elif k == "bars":
             m.update(values=b["values"], labels=b.get("labels"), years=b.get("years"), gap_after=b.get("gap_after"), hl=b.get("hl"), at_bars=T(b.get("at_bars"), t))
         elif k == "route":
-            m.update(names=b.get("names"), kinds=b.get("kinds"), at_pins=T(b.get("at_pins"), t))
+            m.update(names=b["names"], kinds=b.get("kinds"), at_pins=T(b.get("at_pins"), t))
         elif k == "cont":
             r = next((x for x in reversed(mods) if x["kind"] == "route"), None)
             if r is None: raise SystemExit("iso3d: a 'cont' beat must follow a 'route' beat")
             r["d2"] = _f(d)
             r["at"] = [T(c, t - 0.3) for c in b.get("at", [])]
-            n = len(r.get("names") or [1] * 5)
+            n = len(r["names"])
             if len(r["at"]) != n: r["at"] = [round(t + 0.15 + j * (d - 0.6) / max(1, n - 1), 3) for j in range(n)]
             r["t2"] = _f(t)
         elif k == "coins":
-            m.update(a=b.get("a", 14.6), b=b.get("b", 8), ya=b.get("ya", ""), yb=b.get("yb", ""), at_drop=T(b.get("at_drop"), t))
+            m.update(a=b["a"], b=b["b"], ya=b.get("ya", ""), yb=b.get("yb", ""), at_drop=T(b.get("at_drop"), t))
         elif k == "scale":
-            m.update(word=b.get("word", "规模"), at_word=T(b.get("at_word"), t))
+            m.update(word=b["word"], at_word=T(b.get("at_word"), t))
         elif k == "outro":
             m.update(title=b.get("title", X.channel))
         else:
@@ -173,9 +190,7 @@ def WORLD(beats, times, X, D):
         text += "".join(str(sg.get(k, "")) for k in ("k", "v", "u", "pre", "from"))
         text += "".join(f["text"] for f in m.get("floats") or [])
     fid = S.get("font3d", "harmonyos-sans-black")
-    path = fonts.find(fonts.REG[fid]["file"])
-    if not path: raise SystemExit(f"iso3d: 3D font {fid} not found ({fonts.REG[fid]['file']})")
-    gl = glyphs.outlines(path, text, {"wght": 900})
+    gl = glyphs.outlines(fonts.letters(fid), text, {"wght": 900})
     miss = "".join(sorted({c for c in text if not c.isspace() and c != "*" and c not in gl}))
     if miss:                                       # characters the display face lacks come from MiSans Heavy
         alt = fonts.find(fonts.REG["misans"]["file"])
@@ -183,7 +198,9 @@ def WORLD(beats, times, X, D):
 
     cfg = {"w": X.W, "h": X.H, "dur": round(D, 3), "pal": pal, "mods": mods, "seed": int(X.v.get("meta", {}).get("seed", 11)),
            "exposure": S.get("exposure", 1.25), "bloom": S.get("bloom", 0.12)}
-    js = (SKILL / "runtime" / "iso3d.js").read_text()
+    if pages:
+        cfg["pages"] = worldpages.windows(pages)
+    js = (SKILL / "runtime" / "iso3d.js").read_text(encoding="utf-8")
     X.extra_head = ('<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",'
                     '"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>')
     X.extra_body = ('<script>window.__hf=window.__hf||{};window.__hf.buildReady=window.__hf.buildReady||{};'
@@ -223,7 +240,7 @@ def WORLD(beats, times, X, D):
     # ---- DOM signposts at the route's stations (the runtime moves them every frame)
     route = next((m for m in mods if m["kind"] == "route"), None)
     if route:
-        names = route.get("names") or ["揽收", "分拨", "干线", "再分拨", "派送"]
+        names = route["names"]
         ppx = 36 if P else 28
         pins = "".join(f'<div class="pin" id="pin{j}" style="font-size:{ppx}px"><div class="bd"><b>{j + 1}</b>{X.rich(x)}</div><i class="pl"></i></div>' for j, x in enumerate(names))
         X.used_text.update("123456789")
@@ -234,7 +251,7 @@ def WORLD(beats, times, X, D):
     # ---- sound: whooshes on flights, payoffs on the world's moments
     for i, m in enumerate(mods):
         t = m["t"]
-        if i and m["kind"] != "cont": X.sfx(t - 0.5, "fly")
+        if i and m["kind"] != "cont" and not worldpages.after(pages, t): X.sfx(t - 0.5, "fly")
         if m["kind"] == "pile":
             X.sfx(max(m["t"] + 1.2, (m.get("at_num") or m["t"] + 1.2) + 0.7), "land")
             if m.get("at_tag"): X.sfx(m["at_tag"] - 0.25, "ding")

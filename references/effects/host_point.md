@@ -1,8 +1,8 @@
-# `host_point` · 
+# `host_point` · 主持人指向 · Host Points
 
 <img src="../../assets/previews/fx/host_point.webp" width="480" alt="host_point 横屏"> <img src="../../assets/previews/fx/host_point_v.webp" width="160" alt="host_point 竖屏">
 
-**怎么动**：
+**怎么动**：主持人站在卡片旁，到关键处一支手绘箭头从主持人甩向目标，主持人探身，目标圈亮、数字滚动，气泡里说出那句话。
 
 | 项 | 内容 |
 |---|---|

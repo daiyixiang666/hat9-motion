@@ -1,8 +1,8 @@
-# `turntable` · 
+# `turntable` · 产品转台 · Product Turntable
 
 <img src="../../assets/previews/fx/turntable.webp" width="480" alt="turntable 横屏"> <img src="../../assets/previews/fx/turntable_v.webp" width="160" alt="turntable 竖屏">
 
-**怎么动**：
+**怎么动**：产品立在发光的转盘上，单张图时带高光和倒影左右摆动，多角度图时依次转过一圈，规格参数沿引线弹出。
 
 | 项 | 内容 |
 |---|---|

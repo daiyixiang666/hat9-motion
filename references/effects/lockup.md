@@ -1,8 +1,8 @@
-# `lockup` · 中英双语锁定 + 注释引线 (type specimen lockup)
+# `lockup` · 双语锁定 · Type Lockup
 
 <img src="../../assets/previews/fx/lockup.webp" width="480" alt="lockup 横屏"> <img src="../../assets/previews/fx/lockup_v.webp" width="160" alt="lockup 竖屏">
 
-**怎么动**：headline, latin line, 0–4 leader-line annotations.
+**怎么动**：一行大标题，配一行拉丁字母（外文）小字，再加 0–4 条带引线的注释。
 
 | 项 | 内容 |
 |---|---|

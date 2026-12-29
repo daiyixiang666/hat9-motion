@@ -1,8 +1,8 @@
-# `freeze_frame` · 
+# `freeze_frame` · 视频定格 + 标注 · Freeze & Annotate
 
 <img src="../../assets/previews/fx/freeze_frame.webp" width="480" alt="freeze_frame 横屏"> <img src="../../assets/previews/fx/freeze_frame_v.webp" width="160" alt="freeze_frame 竖屏">
 
-**怎么动**：
+**怎么动**：视频播放到关键一帧时白光一闪定住，画面推近、四周变暗，框线和标签逐个画出；随后标注撤掉，视频从定格处继续播放。
 
 | 项 | 内容 |
 |---|---|

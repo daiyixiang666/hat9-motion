@@ -73,7 +73,7 @@ def doc_pick(X, cid, t, d, p):
 .dk-cap { position:absolute; font-family:var(--f-body); font-weight:600; color:var(--muted); line-height:1.3; }
 .dk-tag { opacity:0; }
 """)
-    _clip(X, cid, t, d, f'<div class="d2 dk">{"".join(els)}{tag}{head}{cap}</div>', p)
+    _clip(X, cid, t, d, f'<div class="d2-root dk">{"".join(els)}{tag}{head}{cap}</div>', p)
     S = f"#{cid}"
     X.tw(f'tl.from("{S} .dk-p", {{y:-120, opacity:0, duration:0.45, ease:"power3.out", stagger:{{each:0.05, from:"end"}}}}, {t:.3f});')
     X.sfx(t + 0.1, "paper")

@@ -16,7 +16,8 @@ import importlib.util
 import math
 import pathlib
 import sys
-from h9.aefx import _clip
+from h9 import fit as FT
+from h9.aefx import _clip, captioned
 
 
 def _load(name):
@@ -121,7 +122,7 @@ def dial(X, cid, t, d, p):
     if P and mode == "clock" and has_sub:
         # 9:16 clock + subject: the clock fills the upper frame (~70 % wide), the subject card overlaps its lower-right
         # rim the way a presenter card sits on a graphic; label and icon take the lower-left corner
-        bottom = 1270 if p.get("line") else 1460
+        bottom = 1270 if captioned(X, p) else 1460
         dbox = (X.W / 2 - 400, 250, X.W / 2 + 400, 250 + 720)
         sw_ = 290
         sh_ = 360
@@ -159,6 +160,7 @@ def dial(X, cid, t, d, p):
     parts = []
     mid_html = ""
     ro_html = ""
+    v_row = 0.0                       # the height of the value's own row under the end labels (0: it stands between them)
     build = "default"
     if mode == "gauge":
         a0 = -120.0
@@ -223,9 +225,21 @@ def dial(X, cid, t, d, p):
         hi = p.get("hi", "高")
         tl_px = max(22, r * 0.11)
         X.used_text.update(str(lo) + str(hi) + "0123456789.")
+        longest = max(FT.width(str(lo)), FT.width(str(hi)), 0.1)
+        tl_px = max(20.0, min(tl_px, r * 0.62 / longest))
         lo_x = lx + (r + sw * 0.2) * math.sin(math.radians(a0))
         lo_y = ly - (r + sw * 0.2) * math.cos(math.radians(a0)) + tl_px * 1.7
         hi_x = lx + (r + sw * 0.2) * math.sin(math.radians(a1))
+        lo_w = FT.width(str(lo)) * tl_px
+        hi_w = FT.width(str(hi)) * tl_px
+        edge_l = 56 if P else gx0
+        edge_r = 956 if P else gx1
+        if lo_w > sw * 3:                                      # a long label grows away from the value, not into it
+            lo_x = max(edge_l - sx0 + lo_w / 2, lo_x + sw - lo_w / 2)
+        if hi_w > sw * 3:
+            hi_x = min(edge_r - sx0 - hi_w / 2, hi_x - sw + hi_w / 2)
+        hi_x = min(hi_x, edge_r - sx0 - hi_w / 2)
+        between = min(lx - lo_x - FT.width(str(lo)) * tl_px / 2, hi_x - lx - FT.width(str(hi)) * tl_px / 2) - tl_px * 0.6
         if build != "line":
             parts.append(f'<text class="tl" x="{lo_x:.1f}" y="{lo_y:.1f}" text-anchor="middle" style="font-size:{tl_px:.0f}px">{X.rich(lo)}</text>')
             parts.append(f'<text class="tl" x="{hi_x:.1f}" y="{lo_y:.1f}" text-anchor="middle" style="font-size:{tl_px:.0f}px">{X.rich(hi)}</text>')
@@ -245,8 +259,27 @@ def dial(X, cid, t, d, p):
             parts.append(f'<circle class="hub" cx="{lx:.1f}" cy="{ly:.1f}" r="{max(10, r * 0.07):.1f}"/>')
         if p.get("show_value", True):
             v_px = r * 0.3
+            shown = str(pre) + str(p.get("value", ""))
+            wide = FT.width(shown) + 0.5 * FT.width(str(suf or p.get("unit", "")))
+            v_top = cy + r * 0.5
+            if build != "line" and wide * v_px > 2 * between:
+                if P and 2 * between / wide < r * 0.24 and not p.get("daynight"):
+                    v_px = min(v_px, dw * 0.9 / wide)
+                    v_top = sy0 + lo_y + v_px * 0.75
+                    v_row = v_px * 0.95
+                    low = v_top + v_row * 0.5
+                    if lab:
+                        lab_px, _, lab_n = M.fit_text(X, lab, min(dw, r * 1.9), lab_h * 1.2, 60, 26, 2)
+                        low = v_top + v_row * 0.62 + lab_px * 1.2 * lab_n
+                    limit = 1270 if captioned(X, p) else 1440
+                    up = max(0.0, min(low - limit, cy - r - sw - 284))
+                    cy -= up
+                    sy0 -= up
+                    v_top -= up
+                else:
+                    v_px = max(r * 0.14, 2 * between / wide)
             mid_cls = "dl-mid mt-k" + (" on-wedge" if build == "wedge" else "")
-            mid_html = (f'<div class="{mid_cls}" style="left:{cx:.0f}px; top:{cy + r * 0.5:.0f}px; font-size:{v_px:.0f}px">'
+            mid_html = (f'<div class="{mid_cls}" style="left:{cx:.0f}px; top:{v_top:.0f}px; font-size:{v_px:.0f}px">'
                         f'{X.rich(pre)}<span class="n">0</span><small>{X.rich(suf or p.get("unit", ""))}</small></div>')
             X.used_text.update(str(p.get("unit", "")))
         if build == "line":
@@ -286,7 +319,7 @@ def dial(X, cid, t, d, p):
     if lab:
         l_w = dw
         if mode == "gauge":
-            l_w = min(dw, r * 1.35)            # between the two end labels
+            l_w = min(dw, r * (1.9 if v_row else 1.35))            # between the two end labels, or the full width under them
         l_lines_max = 2 if mode == "gauge" else 1
         l_px, l_lines, _ = M.fit_text(X, lab, l_w, lab_h * 1.2, 60 if P else 54, 26, l_lines_max)
         g_low = r * 0.65 + 18 if p.get("show_value", True) else r * 0.45
@@ -294,6 +327,8 @@ def dial(X, cid, t, d, p):
             g_low += 40
         l_top = (cy + g_low) if mode == "gauge" else (cy + r + sw * 1.2 + 26)
         l_top = min(l_top, dy1 - l_px * 1.2)
+        if v_row:
+            l_top = v_top + v_row * 0.62
         l_left = cx - l_w / 2
         if lab_box:
             l_w = lab_box[2] - lab_box[0]
@@ -320,8 +355,8 @@ def dial(X, cid, t, d, p):
             X.used_text.update(str(p["note"]))
             ico_html += f'<div class="mt-pill acc dl-note" style="left:{icx:.0f}px; top:{icy - isz * 0.25:.0f}px">{X.rich(p["note"])}</div>'
     stamp_html = ""
-    if mode == "clock" and p.get("stamp", "处理好 ✓"):
-        st = p.get("stamp", "处理好 ✓")
+    if mode == "clock" and p.get("stamp"):
+        st = p["stamp"]
         X.used_text.update(st)
         st_px = max(34, min(r * 0.2, dw / max(2, len(st)) * 0.7))
         # the stamp lands on the upper-right rim, clear of the figure, the label and the subject card
@@ -339,7 +374,7 @@ def dial(X, cid, t, d, p):
         dark_page = bg_lum < 0.2
         sky = (f'<div class="dl-sky{" dk" if dark_page else ""}" style="left:0; top:0; width:{skw}px; height:{sky_h}px; border-radius:0; box-shadow:none"><div class="day"></div><div class="night"></div>'
                f'<i class="sun" style="left:{skw * 0.76:.0f}px; top:{sky_h * 0.1:.0f}px; width:{sun:.0f}px; height:{sun:.0f}px"></i>'
-               f'<i class="moon" style="left:{skw * 0.1:.0f}px; top:{sky_h * 0.14:.0f}px; width:{sun * 0.8:.0f}px; height:{sun * 0.8:.0f}px"></i></div>')
+               f'<i class="moon" style="left:{skw * (0.72 if P else 0.1):.0f}px; top:{sky_h * 0.14:.0f}px; width:{sun * 0.8:.0f}px; height:{sun * 0.8:.0f}px"></i></div>')
     subj = M.subject(X, cid, t, d, p, R["s"], sk, at=t + 0.25)
     mock = M.mock_tag(X, p, gx1 - 80, gy0)
     _clip(X, cid, t, d, M.wrap(X, sk, sky + svg + mid_html + ro_html + lab_html + ico_html + stamp_html + subj + mock, "dl"), p)

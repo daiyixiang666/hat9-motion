@@ -35,6 +35,7 @@ BLACK, BONE, AMBER, BLOOD, LIFT = "#0b0a09", "#e8e2d2", "#c8741d", "#7c1712", "#
 FPS = 30
 
 STYLE = {
+    "circles": True,          # square corners everywhere, but border-radius:50% stays (build.py)
     "name": "片头字幕", "en": "Main Title", "benchmarks": ["Kyle Cooper · Se7en main titles", "Imaginary Forces", "Saul Bass (rhythm)"],
     "tokens": {
         "bg": BLACK, "fg": BONE, "muted": "#a8a293", "accent": AMBER, "accent2": BONE, "alert": BLOOD,
@@ -75,7 +76,7 @@ GRAIN_FINE = [_noise(s, 1.3, 0.8) for s in (5, 17)]
 
 CSS = r"""
 .st-title .mascot { display:none !important; }
-.ti { position:absolute; inset:0; overflow:hidden; background:#0b0a09; color:var(--bone); }
+.ti:where(:not(.fx *)) { position:absolute; inset:0; overflow:hidden; background:#0b0a09; color:var(--bone); }
 .ti .ti-gate { position:absolute; inset:-6px; }
 .ti .ti-gr { position:absolute; inset:0; overflow:hidden; opacity:.26; pointer-events:none; }
 .ti .ti-gr i, .ti .ti-gr2 i { position:absolute; left:-256px; top:-256px; right:-256px; bottom:-256px; display:none; background-size:256px 256px; }
@@ -145,7 +146,7 @@ let P=null;
 function pages(){
   if(P) return P;
   P=[];
-  document.querySelectorAll('.ti').forEach(p=>{
+  document.querySelectorAll('.ti[data-t0]').forEach(p=>{
     P.push({p:p, i:+p.dataset.i, t0:+p.dataset.t0, t1:+p.dataset.t1, leak:+p.dataset.leak, ls:p.dataset.ls||"l",
       gate:p.querySelector('.ti-gate'), gr:[...p.querySelectorAll('.ti-gr i')], gr2:[...p.querySelectorAll('.ti-gr2 i')],
       ex:p.querySelector('.ti-ex'), lk:p.querySelector('.ti-lk'), scr:[...p.querySelectorAll('.ti-scr i')],
@@ -363,7 +364,7 @@ def page(X, b, cid, t, d, inner, ghost_text="", runout=True):
             f'{boil_filter(cid)}<div class="ti-gate">{under}{X._ti_kk}<div class="ti-cam">{texture(X, cid, ghost_text)}{inner}</div>{furn}</div>{over}</div>')
     X.clip(cid, t, d, html, "scene", 2 + i, track=1 + i % 2, attrs="data-layout-allow-overflow")
     s = f"#{cid}"
-    if runout and i < n - 1 and d > 0.6:
+    if runout and i < n - 1 and d > 0.6 and X.beat["own_out"]:
         f = 1 / X.fps
         te = t + d
         X.tw(f'tl.set("{s} .ti-fl", {{opacity:1}}, {te - 4 * f:.3f});')
@@ -596,7 +597,7 @@ def strip(b, X, t, d, cid):
             nl = str(b.get("note", "")).split("|")
             X.used_text.update("".join(nl))
             vw = (numw(lab) - 0.03 * len(lab)) * vpx + vpx * 0.55 + 22
-            nx_, ny_ = min(fw - 150, vw + 40), fh * 0.2
+            nx_, ny_ = min(fw - 176, vw + 40), fh * 0.2       # the ring around the note (104 px to each side of its middle) stays on the frame
             ring = rough_circle(r, nx_ + 66, ny_ + 70, 98, 1.15, 24, 0.06)
             note = (f'<div class="kn" style="left:{nx_:.0f}px;top:{ny_:.0f}px">{"<br>".join(X.rich(x) for x in nl)}</div>'
                     f'<svg class="mk kr" width="{fw}" height="{fh}" style="filter:url(#tim{cid})"><path d="{ring}" stroke="{BLOOD}" stroke-width="9" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>')
@@ -611,7 +612,15 @@ def strip(b, X, t, d, cid):
     body = (f'<div class="rail" style="left:0">{holes}</div><div class="rail" style="right:0">{holes}</div>{frs}')
     ghost = f'<div class="gh gh-s" data-layout-allow-overlap data-layout-allow-occlusion style="left:{sx}px;top:{y0}px;width:{sw}px;height:{tot}px;transform:scale(1.4)"><div class="strip" style="left:0;top:0;width:{sw}px;height:{tot}px">{body.replace("pathLength", "data-pl")}</div></div>'
     stripm = f'<div class="strip st-m" style="left:{sx}px;top:{y0}px;width:{sw}px;height:{tot}px">{body}</div>'
-    lab = tw_label(X, b.get("label", ""), 140 if P else 110, 250 if P else 860, align="right" if P else "left")
+    label = b.get("label", "")
+    if P:
+        # between the two rails: it ends where the quarter labels of the frames end
+        lab_right = W - (sx + sw - 46 - 22)
+        lab_em = max(fit.width(ln, mono=True) + 0.3 * len(ln) for ln in str(label).split("|"))
+        lab_px = int(min(28, (fw - 2 * 22) / max(1, lab_em)))
+        lab = tw_label(X, label, lab_right, 250, size=lab_px, align="right")
+    else:
+        lab = tw_label(X, label, 110, 836)
     inner = lab + rot_label(X, b.get("side", "")) + ghost + stripm
     s = page(X, b, cid, t, d, inner, ghost_text=str(items[key].get("label", "")) if items else "")
     tk = T(X, b, "at_key", t, t + d * 0.45)
@@ -636,7 +645,7 @@ def tally(b, X, t, d, cid):
     the total is then scratched in at hero scale, digit by digit, its unit amber."""
     P, W, H = X.portrait, X.W, X.H
     r = _rng(X, cid)
-    n = int(b.get("count", 10))
+    n = int(b["count"])
     total, unit = str(b.get("total", "")), b.get("unit", "")
     X.used_text.update(total + unit)
     if P:
@@ -787,7 +796,7 @@ def circle(b, X, t, d, cid):
     only when the hatching is done is the figure scratched in at hero scale; then a red scratch underlines it."""
     P, W, H = X.portrait, X.W, X.H
     r = _rng(X, cid)
-    pct = float(b.get("pct", 50))
+    pct = float(b["pct"])
     big = str(b.get("big", f"{pct:g}%"))
     if P:
         cx, cy, rad = 690, 1050, 240
@@ -850,14 +859,14 @@ def end(b, X, t, d, cid):
     if P:
         px, x0, y0 = 420, 110, 560
         facts = tw_label(X, b.get("facts", ""), 80, 270, align="right", amber=b.get("amber", ""))
-        ch = tw_label(X, b.get("channel", "示例频道"), 120, 1196, size=30)
+        ch = tw_label(X, b.get("channel", X.channel), 120, 1196, size=30)
         nl = len(str(b.get("facts", "")).split("|"))
         fy = 270 + nl * 28 * 1.45 + 4
         fx1, fx0 = W - 80, W - 80 - 420
     else:
         px, x0, y0 = 380, 160, 300
         facts = tw_label(X, b.get("facts", ""), 120, 200, align="right", amber=b.get("amber", ""))
-        ch = tw_label(X, b.get("channel", "示例频道"), 120, 820, align="right", size=30)
+        ch = tw_label(X, b.get("channel", X.channel), 120, 820, align="right", size=30)
         nl = len(str(b.get("facts", "")).split("|"))
         fy = 200 + nl * 28 * 1.45 + 4
         fx1, fx0 = W - 120, W - 120 - 420
@@ -895,27 +904,32 @@ STYLE["fx_themes"] = {
 
 FX_CSS = r"""
 /* effects shown in this style: film-black ground with grain; headlines in the scratched hand, small type on the typewriter */
-#root.st-title .fx { background-image:linear-gradient(color-mix(in srgb, var(--bg) 80%, transparent), color-mix(in srgb, var(--bg) 80%, transparent)), __GRAIN__ !important; background-size:100% 100%, 256px 256px !important; }
+#root.st-title .fx:not(.fx-clear) { background-image:linear-gradient(color-mix(in srgb, var(--bg) 80%, transparent), color-mix(in srgb, var(--bg) 80%, transparent)), __GRAIN__ !important; background-size:100% 100%, 256px 256px !important; }
 #root.st-title .fx .big { font-family:var(--f-display) !important; font-weight:400 !important; text-shadow:0 0 5px rgba(232,226,210,.22); }
 #root.st-title .fx .sub { font-family:var(--f-mono); letter-spacing:.3em; }
-#root.st-title .fx, #root.st-title .fx * { border-radius:0 !important; font-synthesis:none; }
+:where(#root.st-title .fx, #root.st-title .fx *) { border-radius:0 !important; font-synthesis:none; }   /* :where = no weight, so what is a circle by nature stays one (STYLE["circles"]) */
 .ctx.tix .hd { left:80px; right:80px; top:40px; border:none; height:auto; display:flex; justify-content:space-between; font-family:var(--f-mono); font-size:24px;
-  letter-spacing:.3em; color:rgba(232,226,210,.82); text-shadow:1px 0 0 rgba(232,226,210,.32); }
+  letter-spacing:.3em; color:color-mix(in srgb, var(--fg) 82%, transparent); text-shadow:1px 0 0 color-mix(in srgb, var(--fg) 32%, transparent); }
 .ctx.tix .hd b { font-weight:400; } .ctx.tix .hd span { opacity:1; }
-.ctx.tix .hd .fxid { background:none; color:rgba(232,226,210,.4); font-size:20px; padding:0; }
+.ctx.tix .hd .fxid { background:none; color:color-mix(in srgb, var(--fg) 40%, transparent); font-size:20px; padding:0; }
+.ctx.tix.photo .hd, .ctx.tix.photo .hd .fxid, .ctx.tix.photo .ft { color:#f1ebdb; opacity:1; text-shadow:0 1px 8px rgba(0,0,0,.65); }
+.ctx.tix.photo .hd .fxid { background:none; }
 .ctx.tix .cap { left:0; right:0; bottom:110px; text-align:left; padding-left:110px; padding-right:130px; }
-.ctx.tix .cap > span { font-size:44px !important; font-family:var(--f-cap); font-weight:500; letter-spacing:.12em; color:#e8e2d2; background:rgba(26,24,22,.92);
+.ctx.tix.mid .cap { text-align:center; padding-left:130px; }
+.ctx.tix .cap > span { font-family:var(--f-cap); font-weight:500; letter-spacing:.12em; color:#e8e2d2; background:rgba(26,24,22,.92);
   box-shadow:0 0 6px 3px rgba(26,24,22,.92); border-radius:0; padding:7px 20px 9px; }
 .ctx.tix .cap .em .emt { background:none; color:#c8741d; padding:0; }
-.ctx.tix .ft { left:80px; right:80px; bottom:40px; font-family:var(--f-mono); font-size:22px; letter-spacing:.16em; opacity:.8; color:#e8e2d2; }
+.ctx.tix .ft { left:80px; right:80px; bottom:40px; font-family:var(--f-mono); font-size:22px; letter-spacing:.16em; opacity:.8; color:var(--fg); }
 .ctx.tix .edge { position:absolute; left:0; top:0; bottom:0; width:34px; background:#131110; filter:blur(1.2px); }
 .ctx.tix .edge i { position:absolute; left:6px; width:22px; height:30px; border-radius:4px; background:rgba(232,226,210,.42); }
 #root.v .ctx.tix .hd { left:72px; right:60px; top:204px; }
-#root.v .ctx.tix .cap { top:auto; bottom:520px; padding:0 130px 0 110px; }
-#root.v .ctx.tix .cap > span { font-size:44px !important; }
+#root.v .ctx.tix .cap { top:1310px; bottom:auto; padding:0 130px 0 110px; }
 #root.v .ctx.tix .ft { left:72px; right:120px; top:1452px; bottom:auto; flex-direction:column; align-items:flex-start; gap:6px; font-size:24px; }
 """
 STYLE["css"] = CSS + FX_CSS.replace("__GRAIN__", GRAIN[0].replace("width='256'", "width='256'"))
+
+
+LOW_LEFT = {"lower3", "cursor_tour", "zoom_scale"}       # 16:9: they have words of their own at the lower left, where this page's subtitle stands
 
 
 def FX_FRAME(X, cid, t, d, p, parts):
@@ -926,12 +940,16 @@ def FX_FRAME(X, cid, t, d, p, parts):
     H = X.H
     holes = "".join(f'<i style="top:{30 + 96 * k}px"></i>' for k in range(int(H / 96) + 1))
     src = f'<div>{parts["src"]}</div>' if parts["src"] else ""
-    inner = (f'<div class="edge">{holes}</div>'
-             f'<div class="hd"><div><b>REEL 01</b><span> · {parts["topic"]}</span></div><div class="fxid">{parts["fxid"]}</div></div>'
-             f'<div class="cap"><span style="font-size:{min(40, parts["cap_px"])}px">{parts["cap"]}</span></div>'
+    from h9 import aefx
+    cap, cpx = aefx.cap_fit(X, p, 790 if X.portrait else 1290, 44, 30, 3 if X.portrait else 2, ls=0.12)
+    inner = (('<div class="scrim"></div>' if parts["photo"] else "")
+             + f'<div class="edge">{holes}</div>'
+             f'<div class="hd"><div><b>REEL 01</b><span>{" · " + parts["topic"] if parts["topic"] else ""}</span></div><div class="fxid">{parts["fxid"]}</div></div>'
+             f'<div class="cap"><span style="font-size:{cpx}px">{cap}</span></div>'
              f'<div class="ft"><div>{parts["foot"]}</div>{src}</div>')
     X.used_text.update("REEL 01 · ")
-    X.clip(f"{cid}c", t, d, inner, "ctx tix", 30, track=20, sty=parts["sty"])
+    middle = " mid" if not X.portrait and p.get("fx") in LOW_LEFT else ""
+    X.clip(f"{cid}c", t, d, inner, f"ctx tix{' photo' if parts['photo'] else ''}{middle}", 30, track=20, sty=parts["sty"])
     # the film over the effect: a transparent .ti page carrying only the damage layers
     i = X.beat["i"] if hasattr(X, "beat") else 0
     lf, ls = leak_frame(X, cid, t, d)

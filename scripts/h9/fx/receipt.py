@@ -44,7 +44,9 @@ def receipt(X, cid, t, d, p):
     fs = 3.0 if P else 2.7
     if len(rows) > 12: fs *= 0.9
     money = lambda v: f"{cur}{v:,.2f}".rstrip("0").rstrip(".") if v != int(v) else f"{cur}{int(v):,}"
-    lines = [f'<div class="wpr-st">{X.rich(p.get("store", "某某小店"))}</div>']
+    lines = []
+    if p.get("store"):
+        lines.append(f'<div class="wpr-st">{X.rich(p["store"])}</div>')
     meta = " · ".join(x for x in (p.get("time"), (f'No.{p["no"]}' if p.get("no") else None)) if x)
     if meta: lines.append(f'<div class="wpr-mt">{X.rich(meta)}</div>')
     lines.append('<div class="wpr-hr"></div>')

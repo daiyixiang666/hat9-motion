@@ -82,7 +82,7 @@ def decision_tree(X, cid, t, d, p):
     for nd in nodes:
         x, y = pos(nd)
         nd["xy"] = (x, y)
-        fs, fl = W.fit_px(X, nd["text"], nw - 36, nh - 20, 34 if not P else 28, 18, 2)
+        fs, fl = W.fit_px(X, nd["text"], nw - 36, nh - 20, 34 if not P else 28, 18, 3 if nh >= 96 else 2)
         cls = "dtn" + (" lf" if not nd["kids"] else "") + (" on" if nd["i"] in on else "") + (" good" if nd.get("good") else " bad" if nd.get("good") is False else "")
         html.append(f'<div class="{cls}" data-i="{nd["i"]}" data-d="{nd["depth"]}" style="left:{x:.0f}px; top:{y:.0f}px; width:{nw:.0f}px; height:{nh:.0f}px; font-size:{fs:.0f}px">{W.lines_html(X, fl)}</div>')
     for nd in nodes:
@@ -118,7 +118,7 @@ def decision_tree(X, cid, t, d, p):
 .fx .dt .dtdot { position:absolute; left:0; top:0; width:20px; height:20px; margin:-10px 0 0 -10px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 5px var(--bg), 0 0 18px var(--accent); opacity:0; }
 """)
     svg = f'<svg class="w3s" width="{X.W}" height="{X.H}" viewBox="0 0 {X.W} {X.H}">{"".join(edges)}</svg>'
-    inner = f'<div class="w3 dt">{hh}{svg}{"".join(tags)}{"".join(html)}<i class="dtdot"></i>{W.mock_tag(X, p, x1 - 70, y0)}</div>'
+    inner = f'<div class="w3-root dt">{hh}{svg}{"".join(tags)}{"".join(html)}<i class="dtdot"></i>{W.mock_tag(X, p, x1 - 70, y0)}</div>'
     _clip(X, cid, t, d, inner, p)
     s = f"#{cid}"
     W.head_in(X, s, t, p)

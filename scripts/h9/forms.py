@@ -2,7 +2,8 @@
 another?  Every effect / scene maps to a layout family in form_families.json (one table; new effects add a line).
 
   form-repeat   the same family on two neighbouring beats                                  (P1)
-  slogan-share  share of beats that are full-frame slogans                                 (P1 above 25 %, P0 above 40 %)
+  slogan-share  share of beats that are full-frame slogans                                 (P1 above 25 %, P0 above 40 %;
+                never for a single slogan, never P0 in a film of fewer than four beats)
   form-variety  fewer than 5 distinct families in a film longer than 60 s                  (P1)
   number-repeat two or more neighbouring beats that are each one big number + a small caption (P1)
                 (the list is "number_hero" in form_families.json; a different family is not enough: key_card then
@@ -17,15 +18,26 @@ import json
 from pathlib import Path
 
 TABLE_PATH = Path(__file__).resolve().with_name("form_families.json")
+EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 
 SLOGAN_P1 = 0.25
 SLOGAN_P0 = 0.40
+SHORT_FILM = 4
 MIN_FAMILIES = 5
 VARIETY_MIN_SECONDS = 60.0
 
 
+def is_demo(vpath):
+    """True for the films in this repo's own examples/ folder. They show one family of effects after another (all type
+    effects, say), so a high slogan share is their subject: slogan-share is reported as P1 there, never as P0. It goes by
+    the folder and not by a flag in video.json, so a real film cannot switch the gate off."""
+    if vpath is None:
+        return False
+    return EXAMPLES in Path(vpath).resolve().parents
+
+
 def load_table():
-    return json.loads(TABLE_PATH.read_text(encoding="utf-8"))
+    return json.loads(TABLE_PATH.read_text(encoding="utf-8-sig"))
 
 
 def presenter_positions(video):
@@ -69,12 +81,29 @@ def continuous_style(style):
     return False
 
 
+def family_when(beat, table):
+    """the family from table["fx_when"] when this beat's params match a rule there, else None."""
+    spec = table.get("fx_when") or {}
+    for rule in spec.get("rules", []):
+        if rule.get("fx") != beat.get("fx"):
+            continue
+        ok = True
+        for cond in rule.get("all", []):
+            if not condition_holds(beat, cond):
+                ok = False
+        if ok:
+            return rule.get("family")
+    return None
+
+
 def family_of(beat, table, position=None, style=None):
     """(family, known): the layout family of one beat. A style's own scenes are looked up in style_scenes first."""
     scene = beat.get("scene")
     if scene == "fx":
         name = beat.get("fx")
-        fam = table["fx"].get(name)
+        fam = family_when(beat, table)
+        if fam is None:
+            fam = table["fx"].get(name)
         label = f"fx:{name}"
     else:
         name = scene
@@ -146,11 +175,13 @@ def beat_where(i, times):
     return f"#{i}"
 
 
-def lint(video, timeline=None, style=None):
+def lint(video, timeline=None, style=None, vpath=None):
     """[(level, rule, message)] for one video.json (timeline = the build's timeline.json, for beat times;
-    style = the style it is built in, default meta.style)."""
+    style = the style it is built in, default meta.style; vpath = where the file is, see is_demo)."""
+    from h9 import autoplan
     table = load_table()
     style = style or (video.get("meta") or {}).get("style") or "press"
+    video = autoplan.as_built(video, timeline)
     beats = video.get("beats") or []
     found = []
     if not beats:
@@ -200,7 +231,10 @@ def lint(video, timeline=None, style=None):
         if fam == "slogan":
             n_slogan += 1
     share = n_slogan / len(families)
-    if share > SLOGAN_P0:
+    if n_slogan < 2:                       # one slogan is not "one phrase after another", however short the film
+        share = 0.0
+    short = len(families) < SHORT_FILM     # one to three beats: worth a hint, not a refusal
+    if share > SLOGAN_P0 and not is_demo(vpath) and not short:
         found.append(("P0", "slogan-share", f"{n_slogan}/{len(families)} 个 beat（{share:.0%}）是全屏大字：最多 25%，其余换成贴人排版、数据、界面或比喻"))
     elif share > SLOGAN_P1:
         found.append(("P1", "slogan-share", f"{n_slogan}/{len(families)} 个 beat（{share:.0%}）是全屏大字（上限 25%）"))

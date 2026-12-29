@@ -115,7 +115,7 @@ def map_timeline(X, cid, t, d, p):
     counter = (f'<div class="mtc" style="left:{cnt_x:.0f}px; top:{cnt_y:.0f}px"><div class="yr w3k"><span class="n">{y_from}</span></div>'
                f'<div class="tot"><b class="m">0</b>{X.rich(p.get("unit", ""))}</div></div>')
     lsvg = f'<svg class="w3s" width="{X.W}" height="{X.H}" viewBox="0 0 {X.W} {X.H}">{"".join(leads)}</svg>' if leads else ""
-    inner = f'<div class="w3 mt">{hh}{svg}{ins_lab}{lsvg}{"".join(dots)}{"".join(tags)}{counter}{W.mock_tag(X, p, x1 - 70, y0)}</div>'
+    inner = f'<div class="w3-root mt">{hh}{svg}{ins_lab}{lsvg}{"".join(dots)}{"".join(tags)}{counter}{W.mock_tag(X, p, x1 - 70, y0)}</div>'
     X.used_text.update("0123456789南海诸岛")
     _clip(X, cid, t, d, inner, p)
     s = f"#{cid}"

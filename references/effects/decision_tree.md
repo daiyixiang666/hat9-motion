@@ -1,8 +1,8 @@
-# `decision_tree` · 
+# `decision_tree` · 决策树 · Decision Tree
 
 <img src="../../assets/previews/fx/decision_tree.webp" width="480" alt="decision_tree 横屏"> <img src="../../assets/previews/fx/decision_tree_v.webp" width="160" alt="decision_tree 竖屏">
 
-**怎么动**：
+**怎么动**：第一个问题先落下，分支带着是否标签一层层长出，随后一个光点沿选定路线走到底，整条路径亮起，答案弹出，没走的路淡下去。
 
 | 项 | 内容 |
 |---|---|

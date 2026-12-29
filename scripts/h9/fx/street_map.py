@@ -27,7 +27,7 @@ W = _load("_w3")
 
 def street_map(X, cid, t, d, p):
     W.base(X)
-    g = json.loads(W.resolve(X, p["geojson"]).read_text())
+    g = json.loads(W.resolve(X, p["geojson"]).read_text(encoding="utf-8-sig"))
     feats = g.get("features", [])
     allc = []
     for f in feats:
@@ -131,7 +131,7 @@ def street_map(X, cid, t, d, p):
         cands = [(ex + dx, ey + dy, rw, rh_) for dx, dy in ((24, 30), (24, -30 - rh_), (-24 - rw, 30), (-24 - rw, -30 - rh_), (-rw / 2, 40), (-rw / 2, -40 - rh_))]
         bxx = W.pick_box(cands, taken, [route_pts], (x0, my0, x1, y1)) or W.pick_box(cands, taken, (), (x0, my0, x1, y1)) or cands[0]
         rl = f'<div class="smrl" style="left:{bxx[0]:.0f}px; top:{bxx[1]:.0f}px">{X.rich(rlab)}</div>'
-    inner = (f'<div class="w3 sm">{hh}<div class="smwrap">{svg}{"".join(names)}{"".join(places)}<i class="smdot"></i>{rl}</div>{W.mock_tag(X, p, x1 - 70, y0)}</div>')
+    inner = (f'<div class="w3-root sm">{hh}<div class="smwrap">{svg}{"".join(names)}{"".join(places)}<i class="smdot"></i>{rl}</div>{W.mock_tag(X, p, x1 - 70, y0)}</div>')
     X.used_text.update("步行约米0123456789")
     _clip(X, cid, t, d, inner, p)
     s = f"#{cid}"

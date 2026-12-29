@@ -31,6 +31,8 @@ STYLE = {
         "punch-top": "70%", "punch-size": "72px",
     },
     # one bold Song (思源宋体 900) for every cut letter and numeral: woodblock weight, cuts cleanly at any size
+    # effect pages: where the film's timed subtitle pages sit (this style's FX_FRAME caption slot) and their colours there
+    "fx_cap": {"v": {"pos": "top:1332px; bottom:auto"}},
     "fonts": {"display": "noto-serif-sc", "body": "noto-sans-sc", "num": "noto-serif-sc", "hand": "lxgw-wenkai",
               "mono": "jetbrains-mono", "serif": "noto-serif-sc", "cap": "noto-serif-sc"},
     "motion": {"ease": "expo.out", "dur": 0.55, "stagger": 0.04, "cut": "hard", "transition": "paper", "em": "static", "camera": "none"},
@@ -230,7 +232,8 @@ def bignum(X, text, w, lo, hi, cls="", ign=False):
     px = max(lo, min(hi, w / max(0.5, em)))
     X.used_text.update(str(text))
     us = f' style="position:absolute;right:0;top:{-0.42 * px:.0f}px;margin:0;font-size:{0.4 * px:.0f}px"' if shoulder else ""
-    html = (f'<div class="cut {cls}"{' data-safe="ignore"' if ign else ''} style="font-size:{px:.0f}px">{cutword(X, pre + num)}'
+    skip = ' data-safe="ignore"' if ign else ""
+    html = (f'<div class="cut {cls}"{skip} style="font-size:{px:.0f}px">{cutword(X, pre + num)}'
             + (f'<span class="u"{us}>{cutword(X, unit)}</span>' if unit else "") + '</div>')
     return html, px, em * px
 
@@ -265,6 +268,39 @@ def stage(X, cid, gnd, sun=True, tassels=True):
     return far, land, front
 
 
+def host_left(X, b):
+    """the left edge (px) of the host's box on this beat; None when no host stands at the right on it (see build.py)."""
+    from h9 import core
+    meta = X.v.get("meta", {})
+    mode = core.mascot_mode(X.S, meta)
+    if mode == "corner":
+        shown = True
+    elif mode == "off":
+        shown = b.get("host") == "force"
+    else:
+        shown = bool(b.get("host")) or b.get("scene") == "outro"
+    spots = X.S.get("mascot") or {}
+    spot = spots.get("portrait" if X.portrait else "landscape") or {}
+    if not meta.get("mascot") or not shown or "right" not in spot:
+        return None
+    return X.W - spot["right"] - spot["h"]
+
+
+def source_slip(X, b, src):
+    """the source in the bottom left corner: one line; beside a host it wraps in the width that is left."""
+    from h9 import fit
+    words = "来源：" + str(src)
+    left = host_left(X, b)
+    px = 26 if X.portrait else 22
+    room = (left or X.W) - (48 if X.portrait else 76) - 24            # (the page is 8 px larger than the frame)
+    if left is None or fit.width(words) * px <= room + 8:
+        return f'<div class="pc-ft">来源：{X.rich(src)}</div>'
+    px -= 2                        # two of these lines still end under the caption
+    lines = fit.fit_text(words, room, 1e6, px, px, max_lines=3).lines
+    text = "<br>".join(X.rich(line) for line in lines)
+    return f'<div class="pc-ft" style="font-size:{px}px;line-height:1.2">{text}</div>'
+
+
 def page(X, b, cid, t, d, inner, gnd=None, cls="", far="", land="", front=""):
     """one paper page: fibre sheet, far / mid / near / land / front layers, furniture; it folds across over the previous page."""
     X.css("papercut", CSS.replace("__FIBRE__", FIBRE))
@@ -272,18 +308,20 @@ def page(X, b, cid, t, d, inner, gnd=None, cls="", far="", land="", front=""):
     gnd = gnd or ground(X)
     G = GROUNDS[gnd]
     meta = X.v.get("meta", {})
-    sec = meta.get("section", "节庆经济"); src = b.get("src", meta.get("src", ""))
+    sec = meta.get("section", ""); src = b.get("src", meta.get("src", ""))
     X.used_text.update(sec + src + "0123456789/·" + X.channel + "来源：")
     clip = deckle(X.rand, 48, 0.35)
-    furn = (f'<div class="pc-hd"><div class="tag"><b>{X.rich(X.channel)}</b>{X.rich(sec)}</div><div class="pg">{i + 1:02d}/{n:02d}</div></div>'
-            + (f'<div class="pc-ft">来源：{X.rich(src)}</div>' if src else ""))
+    slip = f'<div class="tag">{f"<b>{X.rich(X.channel)}</b>" if X.channel else ""}{X.rich(sec)}</div>' if X.channel or sec else "<div></div>"
+    furn = (f'<div class="pc-hd">{slip}<div class="pg">{i + 1:02d}/{n:02d}</div></div>'
+            + (source_slip(X, b, src) if src else ""))
     html = (f'<div class="pcw"><div class="pc g-{gnd} {cls}" style="clip-path:{clip}; --pbg:{G["bg"]}; --pcut:{G["cut"]}; --pfg:{G["fg"]}"><div class="sheet"></div>'
             f'<div class="cam">{far}{inner}{land}{front}</div><div class="fib"></div>{furn}</div></div>')
     D = X.duration or (t + d)
-    ext = min(d + 0.7, max(d, D - t))           # stay under the next page while it folds across
+    ext = d
+    if X.beat["own_out"]: ext = min(d + 0.7, max(d, D - t))           # stay under the next page while it folds across
     X.clip(cid, t, ext, html, "scene", 2 + i, track=1 + i % 2, attrs="data-layout-allow-overflow")
     s = f"#{cid}"
-    if i > 0:     # the whole sheet folds across: from the top edge on even pages, from the left edge on odd ones
+    if i > 0 and X.beat["own_in"]:     # the whole sheet folds across: from the top edge on even pages, from the left edge on odd ones
         if i % 2:
             X.tw(f'tl.from("{s} .pcw", {{rotationY:96, transformOrigin:"0% 50%", duration:0.62, ease:"power3.out"}}, {t:.3f});')
         else:
@@ -300,6 +338,8 @@ def dolly(X, s, t, d, layers=(), push=(1.06, 1.0)):
     (far = slow, front = fast), so the stack reads as real depth."""
     a, b_ = push
     X.tw(f'tl.fromTo("{s} .cam", {{scale:{a}, x:{-14 if X.beat["i"] % 2 else 14}}}, {{scale:{b_}, x:{14 if X.beat["i"] % 2 else -14}, duration:{d:.2f}, ease:"sine.inOut"}}, {t:.3f});')
+    # x and y of a layer belong to this drift for the whole beat: what a layer does besides (rising, being pulled out) is
+    # written in xPercent / yPercent, so neither overwrites the other
     base = [(".far", 0.25), (".ld1", 0.5), (".ld2", 0.9), (".ld3", 1.4), (".front", 1.9)]
     for sel, depth in base + list(layers):
         X.tw(f'tl.fromTo("{s} {sel}", {{x:{-16 * depth:.1f}, y:{8 * depth:.1f}}}, {{x:{16 * depth:.1f}, y:{-6 * depth:.1f}, duration:{d:.2f}, ease:"sine.inOut"}}, {t:.3f});')
@@ -359,7 +399,7 @@ def tickets(b, X, t, d, cid):
     from h9 import fit
     P = X.portrait; W, H = X.W, X.H
     gnd = ground(X); G = GROUNDS[gnd]
-    items = b.get("items", [])[:3] or [{"label": "票房", "value": 0, "unit": ""}]
+    items = b["items"][:3]
     n = len(items)
     X.css("pc-tix", """
 .pc-tix .tk { position:absolute; }
@@ -386,32 +426,50 @@ def tickets(b, X, t, d, cid):
         tx, ty = 96, 150
         tw = min(820, (W - 192 - (n - 1) * 50) // n)
         boxes = [(96 + k * (tw + 50), 400, tw, 380) for k in range(n)]
-    tix = ""
+    sizes = []                     # (label, figure px) of every ticket
+    slip_right = 160 if P else 84
+    slip_bottom = 28               # the note slip: a strip 68 px high in the ticket's bottom right corner
     for k, it in enumerate(items):
         x, y, w, h = boxes[k]
         lb = fit.fit_text(it.get("label", ""), w - 400, 60, 44, max_lines=1)
         vt = f'{it.get("value", "")}'
         hi = 360 if k == 0 else 210
         vpx = min(hi, (w - 260) / max(0.5, fit.width(vt) * 1.1 + fit.width(it.get("unit", "")) * 0.26 + 0.2), (h - 90) / 1.0)
+        if it.get("note"):
+            # the biggest figure that leaves the slip alone: it ends left of the slip, or its unit stands above it
+            figure_em = fit.width(vt) + fit.width(it.get("unit", "")) * 0.26 + 0.06
+            slip_left = w - slip_right - 48 - 32 * fit.width(it["note"])
+            beside = (slip_left - 20 - 104) / figure_em
+            above = (h / 2 - 102 - lb.px * 0.72) / 0.4535
+            room = max(beside, above)
+            if vpx > room and P:
+                vpx = min(vpx, max(80, room))
+            elif vpx > room:
+                slip_bottom = -34  # 16:9 has free ground under the tickets: every slip hangs half over the edge
+        sizes.append((lb, vpx))
+    tix = ""
+    for k, it in enumerate(items):
+        x, y, w, h = boxes[k]
+        lb, vpx = sizes[k]
         rot = [-2.0, 1.6, -1.2][k % 3]
         tix += (f'<div class="tk lay near sh3" data-k="{k}" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;transform:rotate({rot}deg);--tkc:{[RED, DEEP, RED][k % 3]}">'
                 f'<div class="body"></div><div class="in"><div class="lb" style="font-size:{lb.px}px">{X.rich(it.get("label", ""))}'
                 + '</div>'
                 f'<div class="vl" style="font-size:{vpx:.0f}px"><span class="v">0</span><small style="font-size:.26em;margin-left:.2em">{X.rich(it.get("unit", ""))}</small></div></div>'
-                + (f'<div class="chip nt" style="right:{160 if X.portrait else 84}px;bottom:28px;font-size:32px">{X.rich(it["note"])}</div>' if it.get("note") else "")
+                + (f'<div class="chip nt" style="right:{slip_right}px;bottom:{slip_bottom}px;font-size:32px">{X.rich(it["note"])}</div>' if it.get("note") else "")
                 + '</div>')
         X.used_text.update(it.get("label", "") + it.get("unit", "") + it.get("note", ""))
     sx, sy = (W - 260, boxes[0][1] - 70) if P else (boxes[-1][0] + boxes[-1][2] - 160, boxes[-1][1] - 110)
     inner = (f'<div class="lay mid fl sh1" style="left:{W - 420 if P else W - 700}px;top:{180 if P else 60}px;width:{620 if P else 700}px;height:{620 if P else 700}px">{flower(cid + "f", G["mid"], 10)}</div>'
              f'<div class="lay near ttl cut" style="left:{tx}px;top:{ty}px;font-size:{tf.px}px">{cutword(X, tf.lines[0] if tf.lines else "")}</div>'
              + (f'<div class="lay near"><div class="chip rd sub" style="left:{tx + 10}px;top:{ty + tf.px * 1.08 + 18:.0f}px;font-size:{36 if P else 32}px">{X.rich(sub)}</div></div>' if sub else "")
-             + f'{tix}<div class="seal sh3 lay near" style="left:{sx}px;top:{sy}px">{X.rich(b.get("seal", "纪录"))}</div>')
+             + tix + (f'<div class="seal sh3 lay near" style="left:{sx}px;top:{sy}px">{X.rich(b["seal"])}</div>' if b.get("seal") else ""))
     s = page(X, b, cid, t, d, inner, gnd, "pc-tix", far, land, front)
     unfold(X, f"{s} .ttl .c, {s} .ttl .n", t + 0.2, 0.55, 0.05)
     flip(X, f"{s} .sub", t + 0.5)
     for k, it in enumerate(items):
         tk = T(X, it, "at", t, t + 0.6 + k * 0.9)
-        X.tw(f'tl.from("{s} .tk[data-k=\'{k}\']", {{y:{H * 0.5:.0f}, rotation:{(-8 if k % 2 == 0 else 8)}, duration:0.6, ease:"expo.out"}}, {max(t + 0.3, tk - 0.45):.3f});')
+        X.tw(f'tl.from("{s} .tk[data-k=\'{k}\']", {{yPercent:{(H - boxes[k][1] + 90) * 100 / boxes[k][3]:.0f}, rotation:{(-8 if k % 2 == 0 else 8)}, duration:0.6, ease:"expo.out"}}, {max(t + 0.3, tk - 0.45):.3f});')
         X.sfx(max(t + 0.3, tk - 0.45), "enter")
         v = it.get("value", 0)
         try: fv = float(str(v).replace(",", "")); dec = len(str(v).split(".")[1]) if "." in str(v) else 0
@@ -419,9 +477,10 @@ def tickets(b, X, t, d, cid):
         if fv is not None: counter(X, f"{s} .tk[data-k='{k}'] .v", max(t + 0.35, tk - 0.3), 0, fv, dur=1.0, dec=dec)
         else: X.tw(f'tl.set("{s} .tk[data-k=\'{k}\'] .v", {{textContent:"{v}"}}, {tk:.3f});')
         X.tw(f'tl.from("{s} .tk[data-k=\'{k}\'] .nt", {{rotationY:-180, opacity:0, duration:0.5, ease:"power3.out"}}, {max(t + 0.5, tk + 0.6):.3f});')
-    tsl = T(X, b, "at_seal", t, t + d * 0.75)
-    X.tw(f'tl.fromTo("{s} .seal", {{scale:2.6, rotation:-30, opacity:0}}, {{scale:1, rotation:-9, opacity:1, duration:0.32, ease:"expo.out"}}, {tsl - 0.12:.3f});')
-    X.sfx(tsl + 0.15, "slam")
+    if b.get("seal"):
+        tsl = T(X, b, "at_seal", t, t + d * 0.75)
+        X.tw(f'tl.fromTo("{s} .seal", {{scale:2.6, rotation:-30, opacity:0}}, {{scale:1, rotation:-9, opacity:1, duration:0.32, ease:"expo.out"}}, {tsl - 0.12:.3f});')
+        X.sfx(tsl + 0.15, "slam")
     dolly(X, s, t, d + 0.7, [(".mid", 0.6), (".near", 1.1)], push=(1.0, 1.04))
 
 
@@ -476,7 +535,7 @@ def calendar(b, X, t, d, cid):
              + f'<div class="bits lay near" style="left:{nx}px;top:{ny - 120}px;width:{min(nw, W - nx)}px;height:{px + 200:.0f}px">{bits}</div>')
     s = page(X, b, cid, t, d, inner, gnd, "pc-cal", far, land, front)
     tt, tn = T(X, b, "at_tear", t, t + 0.4), T(X, b, "at_big", t, t + d * 0.6)
-    X.tw(f'tl.from("{s} .cal", {{y:{H * 0.4:.0f}, duration:0.6, ease:"expo.out"}}, {t + 0.15:.3f});')
+    X.tw(f'tl.from("{s} .cal", {{yPercent:{H * 40 / ch:.0f}, duration:0.6, ease:"expo.out"}}, {t + 0.15:.3f});')
     X.tw(f'tl.to("{s} .cal .front", {{y:-80, x:-420, rotation:-28, opacity:0, duration:0.75, ease:"power2.in", transformOrigin:"20% 0%"}}, {max(t + 0.5, tt):.3f});')
     X.sfx(max(t + 0.5, tt), "tear")
     unfold(X, f"{s} .num .c, {s} .num .n", tn - 0.3, 0.55, 0.06)
@@ -493,7 +552,7 @@ def share(b, X, t, d, cid):
     from h9 import fit
     P = X.portrait; W, H = X.W, X.H
     gnd = ground(X); G = GROUNDS[gnd]
-    pct = max(1.0, min(99.0, float(b.get("pct", 50))))
+    pct = max(1.0, min(99.0, float(b["pct"])))
     far, land, front = stage(X, cid, gnd, sun=False)
     a1 = -90 + 360 * pct / 100
     def pt(a, r=118): return 100 + r * math.cos(math.radians(a)), 100 + r * math.sin(math.radians(a))
@@ -512,13 +571,35 @@ def share(b, X, t, d, cid):
     X.used_text.update(lab + restl + kick)
     if P:
         dx, dy, dd = 210, 500, 640
+        pull_x, pull_y = 16, -32        # how far the piece is pulled out, in per cent of the flower
         kf = fit.fit_text(kick, W - 112, 60, 40, max_lines=1)
         lf = fit.fit_text(lab, W - 80, 200, 120, max_lines=1)
-        num, px, nw = bignum(X, b.get("big", f"{pct:g}%"), 960, 360, 440, ign=True)      # 9:16: clear of the right-hand buttons; its line box runs below the ink
-        nx, ny = 18, dy + dd - 150      # 9:16: the figure ends above the caption (1392)
         kx, ky, lx, ly = 56, 292, 40, 372
+        # the pulled-out piece rises beside the two lines above: do they end left of its cut edge (which leans 12° over)?
+        kick_end = kx + 48 + kf.px * fit.width(kf.lines[0])
+        kick_foot = ky + 24 + kf.px * 1.44
+        lab_end = lx + lf.px * fit.width(lf.lines[0])
+        lab_foot = ly + lf.px
+        tip_x, tip_y = dx + dd * 0.66, dy + dd * 0.18
+        kick_room = tip_x + (tip_y - kick_foot) * 0.21 - 12
+        lab_room = tip_x + (tip_y - lab_foot) * 0.21 - 12
+        if pct > 77:                    # a piece this big reaches round to the left as well
+            kick_room = lab_room = tip_x - dd * 0.51
+        if kick_end > kick_room or lab_end > lab_room:
+            # no: the whole flower stands between them and the figure, and the piece goes out to the side
+            num, px, nw = bignum(X, b.get("big", f"{pct:g}%"), 970, 240, 440, ign=True)
+            nx, ny = 30, 1340 - px * 0.93          # (the figure ends at 1350)
+            top = (lab_foot if lab else kick_foot) + 24
+            foot = ny + px * 0.2 - 12   # just above the digits
+            dd = int(min(640, (foot - top) / 1.0875))
+            dx, dy = int(515 - dd * 0.61), int(foot - dd * 0.9875)
+            pull_x, pull_y = 20, -10
+        else:
+            num, px, nw = bignum(X, b.get("big", f"{pct:g}%"), 960, 360, 440, ign=True)      # 9:16: clear of the right-hand buttons; its line box runs below the ink
+            nx, ny = 18, dy + dd - 150      # 9:16: the figure ends above the caption (1392)
     else:
         dx, dy, dd = 180, 190, 680
+        pull_x, pull_y = -6, -22
         kf = fit.fit_text(kick, 900, 60, 44, max_lines=1)
         lf = fit.fit_text(lab, 900, 140, 100, max_lines=1)
         num, px, nw = bignum(X, b.get("big", f"{pct:g}%"), 880, 280, 380)
@@ -536,7 +617,7 @@ def share(b, X, t, d, cid):
     flip(X, f"{s} .kick", t + 0.2)
     unfold(X, f"{s} .lab .c", t + 0.3, 0.5, 0.04)
     X.tw(f'tl.from("{s} .disc, {s} .piece", {{scale:0.6, rotation:-90, opacity:0, duration:0.8, ease:"expo.out"}}, {t + 0.2:.3f});')
-    X.tw(f'tl.to("{s} .piece", {{x:{dd * (0.16 if P else -0.06):.0f}, y:{-dd * (0.32 if P else 0.22):.0f}, rotation:12, scale:1.04, duration:0.6, ease:"back.out(1.6)"}}, {th - 0.2:.3f});')
+    X.tw(f'tl.to("{s} .piece", {{xPercent:{pull_x}, yPercent:{pull_y}, rotation:12, scale:1.04, duration:0.6, ease:"back.out(1.6)"}}, {th - 0.2:.3f});')
     X.sfx(th - 0.2, "tear")
     unfold(X, f"{s} .num .c, {s} .num .n", th - 0.1, 0.55, 0.06)
     if restl: flip(X, f"{s} .rest", th + 0.6)
@@ -595,7 +676,7 @@ def banner(b, X, t, d, cid):
     rep = max(1, int((d + 0.7) / 0.9))
     for row, ph in (("front", 0.0), ("back", 0.22)):
         for j in range(k):
-            X.tw(f'tl.fromTo("{s} .fls.{row} svg[data-k=\'{j}\']", {{scaleY:1, skewX:0}}, {{scaleY:{1.06 + 0.04 * (j % 3):.2f}, skewX:{(-3 if (j + (row == "back")) % 2 else 3)}, duration:0.45, ease:"sine.inOut", yoyo:true, repeat:{rep * 2}}}, {t + 0.9 + ph + 0.07 * j:.3f});')
+            X.tw(f'tl.fromTo("{s} .fls.{row} svg[data-k=\'{j}\']", {{scaleY:1, skewX:0}}, {{scaleY:{1.06 + 0.04 * (j % 3):.2f}, skewX:{(-3 if (j + (row == "back")) % 2 else 3)}, duration:0.45, ease:"sine.inOut", yoyo:true, repeat:{rep * 2}, immediateRender:false}}, {t + 0.92 + max(ph, 0.06 * abs(j - (k - 1) / 2)) + 0.07 * j:.3f});')
     if sf: flip(X, f"{s} .subc", tn + 0.35)
     unfold(X, f"{s} .num .c, {s} .num .n", tn - 0.35, 0.55, 0.06)
     X.sfx(tn - 0.3, "slam")
@@ -628,35 +709,56 @@ def stacks(b, X, t, d, cid):
     kick = b.get("kicker", "")
     X.used_text.update(kick)
     kf = fit.fit_text(kick, (W - 112) if P else 1000, 60, 44 if P else 40, max_lines=1)
+    kx, ky = (56, 290) if P else (96, 150)
     faces = [(RED, "#e0473a", DEEP), (GOLD, "#ecc271", GOLD2), (CREAM, "#fffaf0", "#cbbd9f")]
+    dep = 34
+    lift = [138 if k == 0 else 14 for k in range(n)]      # what a column's sign stands on: the winner's flower, or nothing
+    signs = []                                            # (name, value, value px): rank, name and value above a column
+    strip_end = kx + 48 + kf.px * fit.width(kf.lines[0])
+    strip_foot = ky + 22 + kf.px * 1.44
+    for k, it in enumerate(items):
+        lv = str(it.get("label", it.get("value", "")))
+        nf = fit.fit_text(it.get("name", ""), cw + 30, 100, 44 if P else 40, max_lines=2)
+        vpx = min((200 if P else 150) if k == 0 else (110 if P else 90), (cw + 60) / max(0.5, fit.width(lv) * 1.1))
+        signs.append((nf, lv, vpx))
+        share_ = float(it.get("value", 0) or 0) / vmax
+        if not kick or share_ <= 0:
+            continue
+        # the columns are only as high as the signs that stand under the strip at the top have room for
+        name_h = nf.px * 1.12 * nf.n
+        sign_h = 48 + 8 + name_h + 4 + vpx
+        middle = x0 + k * (cw + gap) + cw / 2
+        parts = [(24, 0), (nf.px * nf.em / 2, 56), (vpx * fit.width(lv) / 2, 60 + name_h)]      # (half its width, how far down it begins)
+        for half, down in parts:
+            if middle - half < strip_end + 6:
+                room = base_y - dep - lift[k] - sign_h + down - strip_foot - 16
+                hmax = min(hmax, max(120, room / share_))
     cols = ""
     for k, it in enumerate(items):
         v = float(it.get("value", 0) or 0)
         h = max(60, hmax * v / vmax); x = x0 + k * (cw + gap)
         fc, tc, sc = faces[k % 3]
-        dep = 34
         lat = "".join(f'<path d="M{cw * (0.18 + 0.32 * c):.0f} {hh:.0f} l{cw * 0.07:.0f} 22 l-{cw * 0.07:.0f} 22 l-{cw * 0.07:.0f} -22 z"/>'
                       for c in range(3) for hh in range(70, int(h) - 30, 74))
         step = (f'<svg width="{cw + dep:.0f}" height="{h + dep:.0f}" viewBox="0 {-dep} {cw + dep:.0f} {h + dep:.0f}"><defs><mask id="s{cid}{k}"><rect x="0" y="0" width="{cw:.0f}" height="{h:.0f}" fill="#fff"/><g fill="#000">{lat}</g></mask></defs>'
                 f'<path d="M0 0 L{dep} {-dep} L{cw + dep:.0f} {-dep} L{cw:.0f} 0 Z" fill="{tc}"/>'
                 f'<path d="M{cw:.0f} 0 L{cw + dep:.0f} {-dep} L{cw + dep:.0f} {h - dep:.0f} L{cw:.0f} {h:.0f} Z" fill="{sc}"/>'
                 f'<rect x="0" y="0" width="{cw:.0f}" height="{h:.0f}" fill="{fc}" mask="url(#s{cid}{k})"/></svg>')
-        nm = it.get("name", ""); lv = str(it.get("label", it.get("value", "")))
-        X.used_text.update(nm + lv)
-        nf = fit.fit_text(nm, cw + 30, 100, 44 if P else 40, max_lines=2)
-        vpx = min((200 if P else 150) if k == 0 else (110 if P else 90), (cw + 60) / max(0.5, fit.width(lv) * 1.1))
+        nf, lv, vpx = signs[k]
+        X.used_text.update(it.get("name", "") + lv)
         crown = f'<div class="crown sh2" style="left:{cw / 2 - 60:.0f}px;bottom:{h + dep + 6:.0f}px">{flower(cid + "cr", GOLD if fc != GOLD else RED, 8)}</div>' if k == 0 else ""
         cols += (f'<div class="col lay near sh2" data-k="{k}" style="left:{x:.0f}px;top:{base_y - h:.0f}px;width:{cw:.0f}px;height:{h:.0f}px">{step}{crown}'
-                 f'<div class="lb" style="bottom:{h + dep + (138 if k == 0 else 14):.0f}px"><span class="rk">{k + 1}</span>'
+                 f'<div class="lb" style="bottom:{h + dep + lift[k]:.0f}px"><span class="rk">{k + 1}</span>'
                  f'<div class="nm" style="font-size:{nf.px}px;line-height:1.12">{"<br>".join(X.rich(x_) for x_ in nf.lines)}</div>'
                  f'<div class="vl cut" style="font-size:{vpx:.0f}px">{cutword(X, lv)}</div></div></div>')
     inner = (f'<div class="lay mid fl sh1" style="width:760px;height:760px;left:{W - 520 if P else W - 640}px;top:{260 if P else 60}px">{flower(cid + "f", G["mid"], 12)}</div>'
-             f'<div class="lay near"><div class="chip kick" style="left:{56 if P else 96}px;top:{290 if P else 150}px;font-size:{kf.px}px">{X.rich(kf.lines[0] if kf.lines else "")}</div></div>{cols}')
+             f'<div class="lay near"><div class="chip kick" style="left:{kx}px;top:{ky}px;font-size:{kf.px}px">{X.rich(kf.lines[0] if kf.lines else "")}</div></div>{cols}')
     s = page(X, b, cid, t, d, inner, gnd, "pc-stk", far, land, front)
     flip(X, f"{s} .kick", t + 0.3)
     for k, it in enumerate(items):
         tk = T(X, it, "at", t, t + 0.5 + min(0.8, max(0.25, (d - 1.4) / n)) * k)     # uncued items share the beat
-        X.tw(f'tl.from("{s} .col[data-k=\'{k}\']", {{y:{hmax + 300}, duration:0.7, ease:"expo.out"}}, {max(t + 0.3, tk - 0.5):.3f});')
+        h = max(60, hmax * float(it.get("value", 0) or 0) / vmax)
+        X.tw(f'tl.from("{s} .col[data-k=\'{k}\']", {{yPercent:{(hmax + 300) * 100 / h:.0f}, duration:0.7, ease:"expo.out"}}, {max(t + 0.3, tk - 0.5):.3f});')
         X.tw(f'tl.from("{s} .col[data-k=\'{k}\'] .lb", {{rotationY:-180, opacity:0, duration:0.55, ease:"power3.out"}}, {max(t + 0.5, tk):.3f});')
         X.sfx(max(t + 0.35, tk - 0.5), "paper" if k else "enter")
     X.tw(f'tl.from("{s} .crown", {{scale:0, rotation:-90, duration:0.6, ease:"back.out(2)"}}, {T(X, items[0], "at", t, t + 0.5) + 0.5:.3f});')
@@ -722,15 +824,29 @@ def outro(b, X, t, d, cid):
     tl_ = b.get("title", X.channel)
     half = (len(tl_) + 1) // 2
     sub = b.get("sub", "")
-    X.used_text.update(tl_ + sub + b.get("cta", ""))
-    sf = fit.fit_text(sub, 520 if not P else (W - 112), 90, 64, max_lines=1)
+    cta = b.get("cta", "")
+    X.used_text.update(tl_ + sub + cta)
+    cta_px = 44
     tx = sx if P else sx + sz + 70
+    sub_y = (sy + sz + 60) if P else 420
+    left = host_left(X, b)
+    if left is None:
+        sf = fit.fit_text(sub, 520 if not P else (W - 112), 90, 64, max_lines=1)
+    else:                          # a host stands at the right: both lines keep to the width beside it
+        room = left - tx - 16
+        sf = fit.fit_text(sub, room, 217 if P else 330, 64, 30, lh=1.2, max_lines=4)      # 9:16: the slip below still ends above 1350
+        cta_px = max(26, min(44, int((room - 64) / max(1, fit.width(cta)))))
+    sub_h = sf.px + 20             # one line, to the bottom of its letters
+    if sf.n > 1:
+        sub_h = sf.px * 1.2 * sf.n
+        if not P:
+            sub_y -= (sub_h - 84) / 2                     # 16:9: the block stays centred beside the seal
     host = SILHOUETTE if X.v.get("meta", {}).get("mascot") else ""
     fs_ = 860 if not P else 1000
     inner = (f'<div class="lay mid fl sh1" style="left:{(W - 900) if not P else 260}px;top:{180 if not P else 740}px;width:{fs_}px;height:{fs_}px">{flower(cid + "f", G["mid"], 12)}</div>'
              f'<div class="seal lay near sh3" style="left:{sx}px;top:{sy}px;width:{sz}px;height:{sz}px;font-size:{int(sz * 0.27)}px">{X.rich(tl_[:half])}<br>{X.rich(tl_[half:])}</div>'
-             f'<div class="sub lay near" style="left:{tx}px;top:{(sy + sz + 60) if P else 420}px;font-size:{sf.px}px">{X.rich(sf.lines[0] if sf.lines else "")}</div>'
-             f'<div class="lay near"><div class="chip rd cta" style="left:{tx}px;top:{((sy + sz + 60) if P else 420) + sf.px + 50:.0f}px">{X.rich(b.get("cta", ""))}</div></div>{host}')
+             f'<div class="sub lay near" style="left:{tx}px;top:{sub_y:.0f}px;font-size:{sf.px}px{";line-height:1.2" if sf.n > 1 else ""}">{"<br>".join(X.rich(line) for line in sf.lines)}</div>'
+             f'<div class="lay near"><div class="chip rd cta" style="left:{tx}px;top:{sub_y + sub_h + 30:.0f}px;font-size:{cta_px}px">{X.rich(cta)}</div></div>{host}')
     s = page(X, b, cid, t, d, inner, gnd, "pc-out", far, land, front)
     X.tw(f'tl.fromTo("{s} .seal", {{scale:2.2, rotation:-20, opacity:0}}, {{scale:1, rotation:-4, opacity:1, duration:0.4, ease:"expo.out"}}, {t + 0.25:.3f});')
     X.sfx(t + 0.35, "slam")
@@ -780,6 +896,8 @@ FX_CSS = r"""
 .fx::before { content:""; position:absolute; width:86vmin; height:86vmin; right:-22vmin; bottom:-30vmin; background:var(--fg); opacity:.06;
   -webkit-mask:__WM__ center/contain no-repeat; mask:__WM__ center/contain no-repeat; pointer-events:none; }
 #root.v .fx::before { right:-30vmin; bottom:auto; top:13%; }
+/* beside a speaker the page ends in the middle of the picture and would cut it: the paper behind the whole film has it there */
+#root#root .pz-reg .fx::before { display:none; }
 /* type is cut from paper: every headline casts a solid paper drop plus a soft shadow */
 .fx .big, .fx .op .op-ep, .fx .op .op-t, .fx .dn .dnc b, .fx .iu .iub, .fx .nt-t, .fx .dn .dnt strong, .fx .iu .iutx {
   text-shadow:0 .05em 0 __SHADE__, 0 .12em .2em rgba(40,10,5,.24); }

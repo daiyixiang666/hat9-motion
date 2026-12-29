@@ -99,7 +99,7 @@ def vtile(X, src, t, d, focus=None, start=0.0):
     ms = min(max(0.0, float(start)), max(0.0, dur - d)) if dur > d else 0.0
     fit._TRACK[0] += 1
     return (f'<video id="mxv{fit._TRACK[0]}" class="clip" src="{url}" muted playsinline data-start="{t:.3f}" data-duration="{d:.3f}" data-track-index="{fit._TRACK[0]}" '
-            f'data-media-start="{ms:.3f}" style="object-fit:cover; object-position:{fit.focus_css(focus)}"></video>')
+            f'data-media-start="{ms:.3f}" style="width:100%; height:100%; object-fit:cover; object-position:{fit.focus_css(focus)}"></video>')
 
 
 def stage(X, cid, t, d, inner, theme_vars="", z=4, cls=""):

@@ -1,0 +1,340 @@
+{
+ "base": ".",
+ "note": "fx7 science：sequence_lanes / loop_flow / gravity_lens / wave_interference / paper_puppet / voxel_resolve — 最少参数、典型、极长文字、最多条目、极端参数、缺可选参数",
+ "beat": 6.5,
+ "beats": [
+  {
+   "fx": "sequence_lanes",
+   "actors": [
+    "甲",
+    "乙"
+   ],
+   "messages": [
+    {
+     "from": 1,
+     "to": 2,
+     "label": "请求"
+    }
+   ],
+   "line": "最少参数。"
+  },
+  {
+   "fx": "sequence_lanes",
+   "title": "一个特别特别长的标题看看会不会换行并且缩小",
+   "actors": [
+    "一个很长的角色名字",
+    "乙方",
+    "丙",
+    "丁"
+   ],
+   "messages": [
+    {
+     "from": 1,
+     "to": 2,
+     "label": "一条写得特别长的消息名字测试"
+    },
+    {
+     "from": 2,
+     "to": 3,
+     "label": "转发"
+    },
+    {
+     "from": 3,
+     "to": 3,
+     "label": "自己处理一下"
+    },
+    {
+     "from": 3,
+     "to": 4,
+     "label": "查"
+    },
+    {
+     "from": 4,
+     "to": 3,
+     "label": "结果",
+     "reply": true
+    },
+    {
+     "from": 3,
+     "to": 2,
+     "label": "回",
+     "reply": true
+    },
+    {
+     "from": 2,
+     "to": 1,
+     "label": "完成",
+     "reply": true
+    },
+    {
+     "from": 1,
+     "to": 4,
+     "label": "通知"
+    }
+   ],
+   "hl": 7,
+   "line": "四个角色八条消息，自环，极长文字。"
+  },
+  {
+   "fx": "sequence_lanes",
+   "actors": [
+    "A",
+    "B",
+    "C"
+   ],
+   "messages": [
+    {
+     "from": "A",
+     "to": "C",
+     "label": "跳过中间"
+    },
+    {
+     "from": "C",
+     "to": "A",
+     "label": "回",
+     "reply": true
+    }
+   ],
+   "counter": false,
+   "line": "不显示计数。"
+  },
+  {
+   "fx": "loop_flow",
+   "nodes": [
+    "开始",
+    "处理",
+    "通过吗？",
+    "完成"
+   ],
+   "line": "最少参数。"
+  },
+  {
+   "fx": "loop_flow",
+   "title": "一个特别长的流程标题看看会不会换行",
+   "nodes": [
+    {
+     "id": "a",
+     "label": "提出一个很长很长的假设"
+    },
+    {
+     "id": "b",
+     "label": "做实验收集数据"
+    },
+    {
+     "id": "c",
+     "label": "证据够吗？"
+    },
+    {
+     "id": "d",
+     "label": "写论文"
+    },
+    {
+     "id": "e",
+     "label": "审稿通过？"
+    },
+    {
+     "id": "f",
+     "label": "发表"
+    }
+   ],
+   "path": [
+    "a",
+    "b",
+    "c",
+    "b",
+    "c",
+    "d",
+    "e",
+    "d",
+    "e",
+    "f"
+   ],
+   "cursor": "circle",
+   "value": "第 3 版",
+   "line": "六个节点两个回环。"
+  },
+  {
+   "fx": "loop_flow",
+   "nodes": [
+    "输入",
+    "计算",
+    "收敛？",
+    "输出"
+   ],
+   "path": [
+    "输入",
+    "计算",
+    "收敛？",
+    "计算",
+    "收敛？",
+    "计算",
+    "收敛？",
+    "计算",
+    "收敛？",
+    "输出"
+   ],
+   "value": "0.0001",
+   "line": "四轮回环，小数结果。"
+  },
+  {
+   "fx": "gravity_lens",
+   "mass": "巨头",
+   "line": "最少参数。"
+  },
+  {
+   "fx": "gravity_lens",
+   "mass": "一家非常大的公司",
+   "mode": "pull",
+   "grid": "dots",
+   "strength": 0.3,
+   "title": "一个巨头出现以后",
+   "value": "80%",
+   "value_label": "周围小公司被吸走的份额写得很长很长",
+   "satellites": [
+    {
+     "label": "小公司 A"
+    },
+    {
+     "label": "小公司 B"
+    },
+    {
+     "label": "一个名字很长的小公司"
+    },
+    {
+     "label": "D",
+     "x": 0.95,
+     "y": 0.05
+    }
+   ],
+   "line": "比喻模式，点阵，极长文字。"
+  },
+  {
+   "fx": "gravity_lens",
+   "mass": "星系团",
+   "strength": 0.05,
+   "source": {
+    "label": "遥远星系",
+    "offset": 0
+   },
+   "value": "1.75″",
+   "line": "最弱透镜，完整光环。"
+  },
+  {
+   "fx": "wave_interference",
+   "line": "最少参数。"
+  },
+  {
+   "fx": "wave_interference",
+   "count": 3,
+   "separation": 5,
+   "title": "三个波源一起振动",
+   "labels": [
+    "这里加强得特别明显的地方",
+    "抵消"
+   ],
+   "line": "三个波源。"
+  },
+  {
+   "fx": "wave_interference",
+   "sources": [
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "wavelength": 40,
+   "value": false,
+   "labels": false,
+   "colors": [
+    "#2456c8"
+   ],
+   "line": "自定义位置、短波长、无标签。"
+  },
+  {
+   "fx": "wave_interference",
+   "separation": 0.5,
+   "line": "间距半个波长：只有中线一条。"
+  },
+  {
+   "fx": "paper_puppet",
+   "line": "最少参数。"
+  },
+  {
+   "fx": "paper_puppet",
+   "rig": "person",
+   "paper": "kraft",
+   "act": "point",
+   "title": "先看这里",
+   "value": "3 倍",
+   "value_label": "一句写得很长很长的说明文字看看会不会换行",
+   "line": "人物、牛皮纸、指向。"
+  },
+  {
+   "fx": "paper_puppet",
+   "act": "wave",
+   "clips": 5,
+   "props": "magnet",
+   "line": "挥手，但带磁铁道具。"
+  },
+  {
+   "fx": "paper_puppet",
+   "actions": [
+    {
+     "t": 0.3,
+     "pose": "idle"
+    },
+    {
+     "t": 1.0,
+     "pose": "anticipate"
+    },
+    {
+     "t": 2.0,
+     "pose": "cheer"
+    },
+    {
+     "t": 3.0,
+     "pose": {
+      "torso": 5,
+      "head": 10,
+      "uR": 60,
+      "fR": 20,
+      "uL": -60,
+      "fL": 20
+     }
+    }
+   ],
+   "props": "none",
+   "line": "自定义动作。"
+  },
+  {
+   "fx": "voxel_resolve",
+   "line": "最少参数。"
+  },
+  {
+   "fx": "voxel_resolve",
+   "target": "cone",
+   "steps": 1,
+   "title": "圆锥占立方体多少",
+   "value_label": "一句写得很长很长的说明文字看看会不会换行并且留在安全区",
+   "line": "圆锥一次细分。"
+  },
+  {
+   "fx": "voxel_resolve",
+   "target": "pyramid",
+   "value": "三分之一",
+   "line": "四棱锥，文字结果。"
+  },
+  {
+   "fx": "voxel_resolve",
+   "target": "cylinder",
+   "colors": [
+    "#2f7a4a"
+   ],
+   "line": "圆柱，自定义颜色。"
+  }
+ ]
+}

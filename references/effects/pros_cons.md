@@ -1,8 +1,8 @@
-# `pros_cons` · 
+# `pros_cons` · 优缺点两栏 · Pros & Cons
 
 <img src="../../assets/previews/fx/pros_cons.webp" width="480" alt="pros_cons 横屏"> <img src="../../assets/previews/fx/pros_cons_v.webp" width="160" alt="pros_cons 竖屏">
 
-**怎么动**：
+**怎么动**：打勾和打叉两栏标题先立起，优缺点左右交替一条条落入，最后结论条滑上来横跨两栏。横屏左右并排，竖屏上下排列。
 
 | 项 | 内容 |
 |---|---|

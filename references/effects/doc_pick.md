@@ -1,8 +1,8 @@
-# `doc_pick` · 
+# `doc_pick` · 抽出一页 · Pick a Page
 
 <img src="../../assets/previews/fx/doc_pick.webp" width="480" alt="doc_pick 横屏"> <img src="../../assets/previews/fx/doc_pick_v.webp" width="160" alt="doc_pick 竖屏">
 
-**怎么动**：
+**怎么动**：一叠散开的纸落下，其中一页从中间抽出，转正对着镜头、放大到前面，上面的段落被标记，其余纸张向后退去。
 
 | 项 | 内容 |
 |---|---|

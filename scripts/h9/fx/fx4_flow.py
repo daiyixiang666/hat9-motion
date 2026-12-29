@@ -29,74 +29,74 @@ K = A.K
 from h9 import fit as FT
 
 CSS = r"""
-.f4 { position:absolute; inset:0; }
-.f4 .abs { position:absolute; left:0; top:0; }
-.f4 svg.f4-svg { position:absolute; left:0; top:0; overflow:visible; }
-.f4 .lbl { position:absolute; font-family:var(--f-body); font-weight:800; color:var(--fg); white-space:nowrap; line-height:1.25; }
-.f4 .mut { color:var(--muted); }
-.f4 .acc { color:var(--mark); }
-.f4 .num { font-family:var(--f-num, var(--f-display)); font-weight:900; font-variant-numeric:tabular-nums; line-height:1; white-space:nowrap; }
-.f4 .card { position:absolute; box-sizing:border-box; background:var(--card); border-radius:min(var(--k-rs), 18px); overflow:hidden;
+.f4-root { position:absolute; inset:0; }
+.f4-root .abs { position:absolute; left:0; top:0; }
+.f4-root svg.f4-svg { position:absolute; left:0; top:0; overflow:visible; }
+.f4-root .lbl { position:absolute; font-family:var(--f-body); font-weight:800; color:var(--fg); white-space:nowrap; line-height:1.25; }
+.f4-root .mut { color:var(--muted); }
+.f4-root .acc { color:var(--mark); }
+.f4-root .num { font-family:var(--f-num, var(--f-display)); font-weight:900; font-variant-numeric:tabular-nums; line-height:1; white-space:nowrap; }
+.f4-root .card { position:absolute; box-sizing:border-box; background:var(--card); border-radius:min(var(--k-rs), 18px); overflow:hidden;
   box-shadow:var(--k-sh); border:var(--k-bw) solid color-mix(in srgb, var(--card-fg) 16%, transparent); }
-.f4 .card img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.f4-root .card img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
 
 /* time_budget */
-.f4 .tb-total { position:absolute; text-align:center; color:var(--fg); }
-.f4 .tb-unit { position:absolute; text-align:center; font-family:var(--f-body); font-weight:800; color:var(--muted); white-space:nowrap; }
-.f4 .tb-mine { position:absolute; white-space:nowrap; line-height:1.2; transform-origin:0% 50%; }
-.f4 .tb-mine b { font-family:var(--f-display); font-weight:900; color:var(--mark); }
-.f4 .tb-mine span { font-family:var(--f-body); font-weight:800; color:var(--fg); }
-.f4 .tb-rest { position:absolute; font-family:var(--f-display); font-weight:900; color:var(--fg); line-height:1.3; }
-.f4 .tb-rest .sw { display:inline-block; width:.62em; height:.62em; margin-right:.32em; vertical-align:.02em; background:var(--seg-on); border-radius:2px; }
-.f4 .tb-count { position:absolute; font-family:var(--f-display); font-weight:900; white-space:nowrap; background:var(--mark); color:var(--on-mark);
+.f4-root .tb-total { position:absolute; text-align:center; color:var(--fg); }
+.f4-root .tb-unit { position:absolute; text-align:center; font-family:var(--f-body); font-weight:800; color:var(--muted); white-space:nowrap; }
+.f4-root .tb-mine { position:absolute; white-space:nowrap; line-height:1.2; transform-origin:0% 50%; }
+.f4-root .tb-mine b { font-family:var(--f-display); font-weight:900; color:var(--mark); }
+.f4-root .tb-mine span { font-family:var(--f-body); font-weight:800; color:var(--fg); }
+.f4-root .tb-rest { position:absolute; font-family:var(--f-display); font-weight:900; color:var(--fg); line-height:1.3; }
+.f4-root .tb-rest .sw { display:inline-block; width:.62em; height:.62em; margin-right:.32em; vertical-align:.02em; background:var(--seg-on); border-radius:2px; }
+.f4-root .tb-count { position:absolute; font-family:var(--f-display); font-weight:900; white-space:nowrap; background:var(--mark); color:var(--on-mark);
   padding:.16em .5em; border-radius:min(var(--k-rs), 18px); line-height:1.2; }
-.f4 .tb-piece .pl { position:absolute; left:50%; top:50%; width:0; height:0; border-style:solid; border-color:transparent transparent transparent var(--mark); }
-.f4 .tb-piece .ln { position:absolute; left:10%; height:9%; border-radius:3px; background:color-mix(in srgb, var(--card-fg) 22%, transparent); }
+.f4-root .tb-piece .pl { position:absolute; left:50%; top:50%; width:0; height:0; border-style:solid; border-color:transparent transparent transparent var(--mark); }
+.f4-root .tb-piece .ln { position:absolute; left:10%; height:9%; border-radius:3px; background:color-mix(in srgb, var(--card-fg) 22%, transparent); }
 
 /* run_clock */
-.f4 .rc-clock { position:absolute; display:flex; align-items:flex-start; color:var(--fg); }
-.f4 .rc-col { position:relative; overflow:hidden; }
-.f4 .rc-strip { position:absolute; left:0; top:0; width:100%; }
-.f4 .rc-strip i { display:block; font-style:normal; text-align:center; }
-.f4 .rc-colon { text-align:center; }
-.f4 .rc-day { position:absolute; font-family:var(--f-body); font-weight:900; color:var(--on-mark); background:var(--mark); border-radius:min(var(--k-rs), 18px); padding:.1em .4em; white-space:nowrap; }
-.f4 .rc-note { position:absolute; font-family:var(--f-body); font-weight:700; color:var(--muted); line-height:1.35; }
-.f4 .rc-cap { position:absolute; font-family:var(--f-body); font-weight:800; color:var(--muted); letter-spacing:.08em; white-space:nowrap; }
-.f4 .rc-cam { position:absolute; left:0; top:0; }
-.f4 .rc-view { position:absolute; overflow:hidden; }
-.f4 .rc-node { position:absolute; border-radius:50%; background:var(--bg); border:6px solid var(--mark); box-sizing:border-box; }
-.f4 .rc-node.st { background:var(--fg); border-color:var(--fg); }
-.f4 .rc-time { position:absolute; font-family:var(--f-mono, var(--f-body)); font-weight:800; color:var(--mark); white-space:nowrap; font-variant-numeric:tabular-nums; }
-.f4 .rc-lab { position:absolute; font-family:var(--f-body); font-weight:800; color:var(--fg); line-height:1.25; }
-.f4 .rc-tcard { position:absolute; box-sizing:border-box; background:var(--card); color:var(--card-fg); border-radius:min(var(--k-rs), 18px); box-shadow:var(--k-sh);
+.f4-root .rc-clock { position:absolute; display:flex; align-items:flex-start; color:var(--fg); }
+.f4-root .rc-col { position:relative; overflow:hidden; }
+.f4-root .rc-strip { position:absolute; left:0; top:0; width:100%; }
+.f4-root .rc-strip i { display:block; font-style:normal; text-align:center; }
+.f4-root .rc-colon { text-align:center; }
+.f4-root .rc-day { position:absolute; font-family:var(--f-body); font-weight:900; color:var(--on-mark); background:var(--mark); border-radius:min(var(--k-rs), 18px); padding:.1em .4em; white-space:nowrap; }
+.f4-root .rc-note { position:absolute; font-family:var(--f-body); font-weight:700; color:var(--muted); line-height:1.35; }
+.f4-root .rc-cap { position:absolute; font-family:var(--f-body); font-weight:800; color:var(--muted); letter-spacing:.08em; white-space:nowrap; }
+.f4-root .rc-cam { position:absolute; left:0; top:0; }
+.f4-root .rc-view { position:absolute; overflow:hidden; }
+.f4-root .rc-node { position:absolute; border-radius:50%; background:var(--bg); border:6px solid var(--mark); box-sizing:border-box; }
+.f4-root .rc-node.st { background:var(--fg); border-color:var(--fg); }
+.f4-root .rc-time { position:absolute; font-family:var(--f-mono, var(--f-body)); font-weight:800; color:var(--mark); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.f4-root .rc-lab { position:absolute; font-family:var(--f-body); font-weight:800; color:var(--fg); line-height:1.25; }
+.f4-root .rc-tcard { position:absolute; box-sizing:border-box; background:var(--card); color:var(--card-fg); border-radius:min(var(--k-rs), 18px); box-shadow:var(--k-sh);
   border:var(--k-bw) solid color-mix(in srgb, var(--card-fg) 16%, transparent); padding:14px 16px; overflow:hidden; }
-.f4 .rc-tcard .ix { font-family:var(--f-num, var(--f-display)); font-weight:900; color:var(--mark-card); line-height:1; display:block; }
-.f4 .rc-tcard .tx { font-family:var(--f-body); font-weight:800; line-height:1.25; display:block; }
-.f4 .rc-plate { position:absolute; box-sizing:border-box; background:var(--card); color:var(--card-fg); border-radius:min(var(--k-rs), 18px); box-shadow:var(--k-sh); white-space:nowrap;
+.f4-root .rc-tcard .ix { font-family:var(--f-num, var(--f-display)); font-weight:900; color:var(--mark-card); line-height:1; display:block; }
+.f4-root .rc-tcard .tx { font-family:var(--f-body); font-weight:800; line-height:1.25; display:block; }
+.f4-root .rc-plate { position:absolute; box-sizing:border-box; background:var(--card); color:var(--card-fg); border-radius:min(var(--k-rs), 18px); box-shadow:var(--k-sh); white-space:nowrap;
   border:var(--k-bw) solid color-mix(in srgb, var(--card-fg) 16%, transparent); }
-.f4 .rc-plate b { font-family:var(--f-display); font-weight:900; color:var(--card-fg); }
-.f4 .rc-plate span { font-family:var(--f-mono, var(--f-body)); font-weight:700; color:color-mix(in srgb, var(--card-fg) 62%, transparent); }
+.f4-root .rc-plate b { font-family:var(--f-display); font-weight:900; color:var(--card-fg); }
+.f4-root .rc-plate span { font-family:var(--f-mono, var(--f-body)); font-weight:700; color:color-mix(in srgb, var(--card-fg) 62%, transparent); }
 
 /* tilt_board */
-.f4 .tlt-persp { position:absolute; }
-.f4 .tlt-board { position:absolute; overflow:hidden; border-radius:min(calc(var(--k-r) * 1.5), 28px);
+.f4-root .tlt-persp { position:absolute; }
+.f4-root .tlt-board { position:absolute; overflow:hidden; border-radius:min(calc(var(--k-r) * 1.5), 28px);
   background:color-mix(in srgb, var(--fg) 7%, var(--bg));
   background-image:radial-gradient(circle, color-mix(in srgb, var(--fg) 16%, transparent) 1.6px, transparent 2px);
   box-shadow:0 40px 90px rgba(0,0,0,.28); border:2px solid color-mix(in srgb, var(--fg) 14%, transparent); }
-.f4 .tlt-row { position:absolute; left:0; }
-.f4 .tlt-c { position:absolute; top:0; }
-.f4 .tlt-c .card { left:0; top:0; width:100%; height:100%; }
-.f4 .tlt-slot { position:absolute; top:0; box-sizing:border-box; border:2px dashed color-mix(in srgb, var(--fg) 13%, transparent); border-radius:min(var(--k-rs), 18px); }
-.f4 .tlt-shadow { position:absolute; left:4%; top:8%; width:92%; height:92%; border-radius:min(var(--k-rs), 18px); background:rgba(0,0,0,.35); filter:blur(14px); opacity:0; }
-.f4 .sk i { position:absolute; display:block; border-radius:3px; background:color-mix(in srgb, var(--card-fg) 20%, transparent); }
-.f4 .sk i.a { background:var(--mark-card); }
-.f4 .sk .q { position:absolute; color:var(--mark-card); overflow:visible; }
-.f4 .tlt-index { position:absolute; font-family:var(--f-mono, var(--f-body)); font-weight:800; color:var(--mark); letter-spacing:.1em; white-space:nowrap; }
-.f4 .tlt-title { position:absolute; font-family:var(--f-display); font-weight:900; color:var(--fg); line-height:1.25; }
-.f4 .tlt-title .sl { display:block; white-space:nowrap; }
-.f4 .tlt-val { position:absolute; color:var(--fg); }
-.f4 .tlt-unit { position:absolute; font-family:var(--f-display); font-weight:900; color:var(--mark); white-space:nowrap; line-height:1.1; }
-.f4 .tlt-bar { position:absolute; height:8px; background:var(--mark); transform-origin:0 50%; }
+.f4-root .tlt-row { position:absolute; left:0; }
+.f4-root .tlt-c { position:absolute; top:0; }
+.f4-root .tlt-c .card { left:0; top:0; width:100%; height:100%; }
+.f4-root .tlt-slot { position:absolute; top:0; box-sizing:border-box; border:2px dashed color-mix(in srgb, var(--fg) 13%, transparent); border-radius:min(var(--k-rs), 18px); }
+.f4-root .tlt-shadow { position:absolute; left:4%; top:8%; width:92%; height:92%; border-radius:min(var(--k-rs), 18px); background:rgba(0,0,0,.35); filter:blur(14px); opacity:0; }
+.f4-root .sk i { position:absolute; display:block; border-radius:3px; background:color-mix(in srgb, var(--card-fg) 20%, transparent); }
+.f4-root .sk i.a { background:var(--mark-card); }
+.f4-root .sk .q { position:absolute; color:var(--mark-card); overflow:visible; }
+.f4-root .tlt-index { position:absolute; font-family:var(--f-mono, var(--f-body)); font-weight:800; color:var(--mark); letter-spacing:.1em; white-space:nowrap; }
+.f4-root .tlt-title { position:absolute; font-family:var(--f-display); font-weight:900; color:var(--fg); line-height:1.25; }
+.f4-root .tlt-title .sl { display:block; white-space:nowrap; }
+.f4-root .tlt-val { position:absolute; color:var(--fg); }
+.f4-root .tlt-unit { position:absolute; font-family:var(--f-display); font-weight:900; color:var(--mark); white-space:nowrap; line-height:1.1; }
+.f4-root .tlt-bar { position:absolute; height:8px; background:var(--mark); transform-origin:0 50%; }
 """
 
 # digit glyph height ÷ font size for the numeral faces the styles use (Inter / Archivo / JetBrains Mono / Noto ≈ .72–.74)
@@ -316,10 +316,10 @@ def time_budget(X, cid, t, d, p):
     P = X.portrait
     W, H = X.W, X.H
     G = A.frame(X, p)
-    total = str(p.get("total") or "24 小时")
-    mine = str(p.get("mine") or "30 分钟")
-    mine_label = str(p.get("mine_label") or "我")
-    rest_label = str(p.get("rest_label") if p.get("rest_label") is not None else "剩下的，全交给 AI")
+    total = str(p["total"])
+    mine = str(p["mine"])
+    mine_label = str(p.get("mine_label") or "")
+    rest_label = str(p.get("rest_label") or "")
     count = str(p.get("count") or "")
     thumbs = _media_list(X, p.get("thumbs") or p.get("media"))
 
@@ -409,7 +409,7 @@ def time_budget(X, cid, t, d, p):
         lab_y = cy - r_out + 20
         lab_x = cx + 205
         lab_w = 1140 - lab_x
-    mine_txt = f"{A.strip(mine_label)} · {A.strip(mine)}"
+    mine_txt = f"{A.strip(mine_label)} · {A.strip(mine)}" if mine_label else A.strip(mine)
     mpx, mlines = _fit(mine_txt, lab_w, lpx, 44, 1)
     if P:
         lab_y = max(lab_y, 200 + mpx * 0.75)
@@ -480,7 +480,7 @@ def time_budget(X, cid, t, d, p):
                 cpx, cl = _fit(count, x1 - x0 - 40, 62, 60, 1)
                 count_html = f'<div class="tb-count" style="left:{x0:.0f}px; top:{bot + 20:.0f}px; font-size:{cpx}px">{X.rich(cl[0])}</div>'
             if rest_label:
-                rpx, rl = _fit(rest_label, 900, 50, 48, 1)
+                rpx, rl = _fit(rest_label, 850, 50, 48, 1)       # 50 px of the 900 belong to the square in front
                 rest_html = f'<div class="tb-rest" style="left:{cx - 450:.0f}px; width:900px; text-align:center; top:{cy + r_out + 20:.0f}px; font-size:{rpx}px"><i class="sw"></i>{X.rich(rl[0])}</div>'
         else:
             # 9:16: a fan of cards dealt left to right under the ring (y 1040–1320)
@@ -502,7 +502,7 @@ def time_budget(X, cid, t, d, p):
                 rot = u * 9
                 pieces.append((sx + j * step + layer * 5, fan_top + 26 * u * u + layer * 5, cw, ch, rot))
             if rest_label:
-                rpx, rl = _fit(rest_label, 900, 52, 52, 1)
+                rpx, rl = _fit(rest_label, 850, 52, 52, 1)
                 rest_html = f'<div class="tb-rest" style="left:90px; width:900px; text-align:center; top:{cy + r_out + 18:.0f}px; font-size:{rpx}px"><i class="sw"></i>{X.rich(rl[0])}</div>'
             if count:
                 # the count sits under the fan on its own plate, so the pictures stay visible
@@ -552,7 +552,7 @@ def time_budget(X, cid, t, d, p):
     note_attr = f' data-note="{_esc_attr(note)}"' if note else ""
     inner = f'{svg_html}{centre}{mine_html}{piece_html}{rest_html}{count_html}'
     _css(X)
-    body = (f'<div class="f2-body f4 tb"{note_attr} style="--mark:{mark}; --on-mark:{on_mark}; --mark-card:{mark_card}; '
+    body = (f'<div class="f2-body f4-root tb"{note_attr} style="--mark:{mark}; --on-mark:{on_mark}; --mark-card:{mark_card}; '
             f'--seg-off:{seg_off}; --seg-on:{seg_on}">{inner}</div>')
     s, k_ = A.stage(X, cid, t, d, p, body)
     sv = f"{s} .tb"
@@ -1058,7 +1058,7 @@ def run_clock(X, cid, t, d, p):
 
     inner = clock_html + day_html + note_html + track_block
     _css(X)
-    body = f'<div class="f2-body f4 rc" style="--mark:{mark}; --on-mark:{on_mark}; --mark-card:{mark_card}">{inner}</div>'
+    body = f'<div class="f2-body f4-root rc" style="--mark:{mark}; --on-mark:{on_mark}; --mark-card:{mark_card}">{inner}</div>'
     s, k_ = A.stage(X, cid, t, d, p, body)
     sv = f"{s} .rc"
 
@@ -1403,7 +1403,7 @@ def tilt_board(X, cid, t, d, p):
                 'color-mix(in srgb, var(--bg) 94%, transparent) 104px, color-mix(in srgb, var(--bg) 94%, transparent) 100%)"></div>')
     inner = board + veil + idx_html + title_html + val_html + unit_html + bar_html
     _css(X)
-    body = f'<div class="f2-body f4 tlt" style="--mark:{mark}; --on-mark:{on_mark}; --mark-card:{mark_card}">{inner}</div>'
+    body = f'<div class="f2-body f4-root tlt" style="--mark:{mark}; --on-mark:{on_mark}; --mark-card:{mark_card}">{inner}</div>'
     s, k_ = A.stage(X, cid, t, d, p, body)
     sv = f"{s} .tlt"
 

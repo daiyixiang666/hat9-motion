@@ -19,6 +19,7 @@ endcard 三个数的总结牌（不出现任何电话号码）。
 
 每个 beat 写 "head"（题版标题）、"claim"（卖点牌一句话）、"src"（出处）；场景参数见各场景函数说明。不出主持人。
 """
+import json
 import math
 from urllib.parse import quote
 
@@ -45,7 +46,10 @@ STYLE = {
         "cap-shadow": "none", "cap-bottom": "464px", "cap-em": GOLD_HI,
         "punch-top": "70%", "punch-size": "72px",
     },
-    "fonts": {"display": ["zcool-kuhei", "alibaba-puhuiti"], "body": "alibaba-puhuiti", "cap": "alibaba-puhuiti",
+    # effect pages: where the film's timed subtitle pages sit (this style's FX_FRAME caption slot) and their colours there
+    "fx_cap": {"h": {"pos": "top:898px; bottom:auto; padding-left:520px; padding-right:520px"}},
+    # Latin letters and digits come from Anton: those of KuHei are a third wider than the layouts reckon with
+    "fonts": {"display": ["anton", "zcool-kuhei", "alibaba-puhuiti"], "body": "alibaba-puhuiti", "cap": "alibaba-puhuiti",
               "num": ["anton", "alibaba-puhuiti"], "latin": ["anton", "alibaba-puhuiti"], "mono": "jetbrains-mono"},
     "motion": {"ease": "power4.out", "dur": 0.25, "stagger": 0.05, "cut": "hard", "transition": "dip", "em": "static", "camera": "none"},
     "layers": [],
@@ -135,7 +139,7 @@ def g3(X, text, px, kind="gold", cls="", num=False, depth=None):
     steps = ", ".join(f"{k}px {k}px 0 {ex}" for k in range(1, dp + 1))
     steps += f", {dp + 4}px {dp + 6}px {max(6, dp)}px rgba(40,8,0,.45)"
     fam = "var(--f-num)" if num else "var(--f-display)"
-    return (f'<span class="g3 {kind} {cls}" data-layout-allow-overlap style="font-size:{px:.0f}px;font-family:{fam}">'
+    return (f'<span class="g3-root {kind} {cls}" data-layout-allow-overlap style="font-size:{px:.0f}px;font-family:{fam}">'
             f'<span class="x" aria-hidden="true" style="-webkit-text-stroke:{sw}px {ex};text-shadow:{steps}">{t}</span>'
             f'<span class="o" aria-hidden="true" style="-webkit-text-stroke:{sw}px {ol};color:{ol}">{t}</span>'
             f'<span class="h" aria-hidden="true">{t}</span><span class="f">{t}</span></span>')
@@ -243,18 +247,18 @@ CSS = r"""
   padding:0 16px; white-space:nowrap; overflow:hidden; }
 .tsf .flash { position:absolute; inset:0; background:#fffbe8; opacity:0; pointer-events:none; }
 .tsf .spk { position:absolute; transform:scale(0); filter:drop-shadow(0 0 10px rgba(255,236,150,.95)) drop-shadow(0 0 3px #fff); }
-.fr3 { filter:drop-shadow(1.5px 0 0 rgba(255,30,40,.45)) drop-shadow(-1.5px 0 0 rgba(0,225,255,.4)); }
+.fr3-root { filter:drop-shadow(1.5px 0 0 rgba(255,30,40,.45)) drop-shadow(-1.5px 0 0 rgba(0,225,255,.4)); }
 /* 3D lettering */
-.g3 { position:relative; display:inline-block; white-space:nowrap; line-height:1.15; font-weight:400; }
-.g3 > span { display:block; }
-.g3 .x { color:#6f0a10; }
-.g3 .o, .g3 .h, .g3 .f { position:absolute; left:0; top:0; }
-.g3 .h { color:#ffffff; transform:translate(-2px,-2px); }
-.g3 .f { background:linear-gradient(180deg, #fff0a8 18%, #f2b61e 55%, #b86a00 88%); -webkit-background-clip:text; background-clip:text; color:transparent; }
-.g3.red .f { background:linear-gradient(180deg, #ff5a3c 20%, #c8141c 85%); -webkit-background-clip:text; background-clip:text; }
-.g3.red .h { color:#ffe6d0; }
-.g3.title .f { background:linear-gradient(180deg, #fff6c8 18%, #ffd24a 86%); -webkit-background-clip:text; background-clip:text; }
-.g3.title .h { color:#ffffff; transform:translate(-2px,-2px); }
+.g3-root { position:relative; display:inline-block; white-space:nowrap; line-height:1.15; font-weight:400; }
+.g3-root > span { display:block; }
+.g3-root .x { color:#6f0a10; }
+.g3-root .o, .g3-root .h, .g3-root .f { position:absolute; left:0; top:0; }
+.g3-root .h { color:#ffffff; transform:translate(-2px,-2px); }
+.g3-root .f { background:linear-gradient(180deg, #fff0a8 18%, #f2b61e 55%, #b86a00 88%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.g3-root.red .f { background:linear-gradient(180deg, #ff5a3c 20%, #c8141c 85%); -webkit-background-clip:text; background-clip:text; }
+.g3-root.red .h { color:#ffe6d0; }
+.g3-root.title .f { background:linear-gradient(180deg, #fff6c8 18%, #ffd24a 86%); -webkit-background-clip:text; background-clip:text; }
+.g3-root.title .h { color:#ffffff; transform:translate(-2px,-2px); }
 .tsf .bl { position:absolute; left:0; top:0; color:#fffdf2; opacity:0; text-shadow:0 0 18px #fff6c8; }
 /* silk curtain (the beat-to-beat wipe) */
 .tsc { position:absolute; left:0; top:0; height:100%; pointer-events:none; box-shadow:26px 0 40px rgba(40,4,0,.55), -18px 0 30px rgba(40,4,0,.4); }
@@ -293,6 +297,7 @@ CAP_CSS = """
   background:__CAP__; border-top:2px solid #f2b61e; border-bottom:2px solid #f2b61e; border-radius:0;
   clip-path:polygon(0 0, 100% 0, calc(100% - 30px) 50%, 100% 100%, 0 100%, 30px 50%);
   text-shadow:0 3px 0 #5a070c, 1.5px 0 0 rgba(255,30,40,.35), -1.5px 0 0 rgba(0,225,255,.3); }
+#root.st-teleshop .clip.cap .l2 { text-align:center; }
 #root.st-teleshop .clip.cap .cp .em .emt { color:#f6dc8a; } #root.st-teleshop .clip.cap .cp .em .emb { display:none; }
 #root.v.st-teleshop { --cap-bottom:464px; }
 #root.h.st-teleshop { --cap-bottom:400px; }
@@ -307,7 +312,7 @@ def L(X):
         return {"bn": (60, 210, 960, 120), "stg": (60, 360, 1.0), "op": (90, 1270, 870, 80), "src": (90, 1470, 870, 38),
                 "tk": (1560, 60), "val": (170, 3), "swag": (1652, 268, 3), "title": 128}
     return {"bn": (1060, 150, 800, 140), "stg": (40, 104, 1.0), "op": (1080, 400, 760, 90), "src": (1080, 790, 760, 38),
-            "tk": (1000, 50), "val": (88, 5), "swag": None, "title": 108}
+            "tk": (1022, 46), "val": (88, 5), "swag": None, "title": 108}
 
 
 def T(X, b, k, t, dflt):
@@ -332,10 +337,11 @@ def captions_text(X):
 # ---------------------------------------------------------------- the set (built once per film)
 def world(X):
     """persistent furniture (valance, ticker, bottom swag) and the CRT glass over everything, with switch-on and switch-off."""
-    if getattr(X, "_ts_world", False): return
-    X._ts_world = True
-    X.css("teleshop", CSS.replace("__FOLDS__", FOLDS).replace("__NOISE__", NOISE).replace("__STATIC__", STATIC))
-    W, H, D = X.W, X.H, X.duration or 30.0
+    X.css("teleshop", CSS.replace("__FOLDS__", FOLDS).replace("__NOISE__", NOISE).replace("__STATIC__", STATIC))      # on every beat: its page needs them
+    run = X.lasting("teleshop")
+    if run is None: return
+    tag, start, D = run
+    W, H = X.W, X.H
     l = L(X)
     # furniture
     vh, vn = l["val"]
@@ -343,8 +349,11 @@ def world(X):
     sents = captions_text(X)
     X.used_text.update("".join(sents) + "★")
     unit = "".join(f'<span>{X.rich(s)}</span><b>★</b>' for s in sents)
-    per = sum(len(s) for s in sents) * 32 + len(sents) * 80
-    reps = max(2, int((W + 140 * D) / max(per, 200)) + 2)
+    from h9 import fit
+    per = 0                                              # the width of one round of the sentences: 30 px letters, a star after each
+    for sentence in sents:
+        per += fit.width(sentence) * 30 + 70
+    reps = max(2, int((W + 140 * D) / max(per * 0.92, 60)) + 2)
     ticker = (f'<div class="tsk" data-safe="ignore" style="top:{ty}px;width:{W}px;height:{th}px">'
               f'<div class="tx" data-safe="ignore">{unit * reps}</div></div>')
     sw = ""
@@ -352,22 +361,26 @@ def world(X):
         sy, sh, sn = l["swag"]
         sw = f'<div class="tsb" style="top:{sy}px;width:{W}px;height:{sh}px">{swags(W, sh, "b", sn, up=True)}</div>'
     val = f'<div class="tsv" style="top:0;width:{W}px;height:{vh}px">{swags(W, vh, "v", vn)}</div>'
-    X.clip("ts-set", 0, D, val + ticker + sw, "ts-set", 44, track=24, attrs="data-layout-allow-overflow")
-    X.tw(f'tl.fromTo("#ts-set .tsk .tx", {{x:0}}, {{x:{-140 * D:.0f}, duration:{D:.3f}, ease:"none"}}, 0);')
+    X.clip(f"ts-set{tag}", start, D, val + ticker + sw, "ts-set", 44, track=24, attrs="data-layout-allow-overflow")
+    X.tw(f'tl.fromTo("#ts-set{tag} .tsk .tx", {{x:0}}, {{x:{-140 * D:.0f}, duration:{D:.3f}, ease:"none"}}, {start});')
     # CRT glass
     glass = ('<i class="scan"></i><i class="sync"></i><i class="noi"></i><i class="vig"></i><i class="tube"></i>'
              '<i class="on-k"></i><i class="on-s"></i><i class="on-l"></i><i class="off-t"></i><i class="off-b"></i><i class="off-l"></i>')
-    X.clip("ts-crt", 0, D, glass, "crt", 60, track=25, attrs="data-layout-allow-overflow")
-    c = "#ts-crt"
+    if tag:                          # beside a person the page is a card, not a television: the lines and the grain stay, the tube goes
+        glass = '<i class="scan"></i><i class="sync"></i><i class="noi"></i><i class="vig"></i>'
+    X.clip(f"ts-crt{tag}", start, D, glass, "crt", 60, track=25, attrs="data-layout-allow-overflow")
+    c = f"#ts-crt{tag}"
     # noise re-seeded every frame (deterministic)
     k = int(D * FPS)
     for i in range(k):
-        X.tw(f'tl.set("{c} .noi", {{x:{X.rand.randint(-150, 150)}, y:{X.rand.randint(-150, 150)}}}, {i * F:.3f});')
+        X.tw(f'tl.set("{c} .noi", {{x:{X.rand.randint(-150, 150)}, y:{X.rand.randint(-150, 150)}}}, {start + i * F:.3f});')
     # the sync bar drifts down once every 5 s
     p = 0.0
     while p < D:
-        X.tw(f'tl.fromTo("{c} .sync", {{y:-170}}, {{y:{H + 10}, duration:{min(5.0, D - p):.3f}, ease:"none"}}, {p:.3f});')
+        X.tw(f'tl.fromTo("{c} .sync", {{y:-170}}, {{y:{H + 10}, duration:{min(5.0, D - p):.3f}, ease:"none"}}, {start + p:.3f});')
         p += 5.0
+    if tag:
+        return
     # switch-on: a white line opens to full frame in 7 frames, 3 frames of static, then picture
     X.tw(f'tl.set("{c} .on-l", {{scaleY:1}}, 0);')
     X.tw(f'tl.set("{c} .off-t, {c} .off-b", {{scaleY:0}}, 0);')
@@ -434,6 +447,13 @@ def hidden(X, sel, t):
     X.tw(f'tl.set("{sel}", {{visibility:"hidden"}}, {t:.3f});')
 
 
+def switched_on(X):
+    """how long the television takes to come on: at the start of a film, and not beside a person."""
+    if X.beat["i"] == 0 and not X.speaker:
+        return 12 * F
+    return 0.0
+
+
 # ---------------------------------------------------------------- the page
 def page(X, b, cid, t, d, stage, under="", over=""):
     """one commercial shot: foil ground, silk title band, the product shot (stage box), offer plate, source strip;
@@ -453,7 +473,7 @@ def page(X, b, cid, t, d, stage, under="", over=""):
     tp = l["title"]
     while fit.width(head) * tp > bw - 150 and tp > 60: tp -= 2
     banner = (f'<div class="bn shk" style="left:{bx}px;top:{by}px;width:{bw}px;height:{bh}px">{silk_svg(bw, bh, cid, ph=i * 1.3)}'
-              f'<div class="bt"><span class="fr3">{g3(X, head, tp, "title", "ht")}</span></div></div>')
+              f'<div class="bt"><span class="fr3-root">{g3(X, head, tp, "title", "ht")}</span></div></div>') if head else ""
     op = (f'<div class="op shk" style="left:{ox}px;top:{oy}px;width:{ow}px;height:{oh}px">{rich_claim(X, claim)}</div>' if claim else "")
     wrap = "" if P else "white-space:normal;line-height:32px;padding:3px 16px;"
     srcs = f'<div class="srcs" style="left:{rx}px;top:{ry}px;max-width:{rw}px;{"height:%dpx;" % rh if P else ""}{wrap}">{X.rich(src)}</div>' if src else ""
@@ -468,7 +488,8 @@ def page(X, b, cid, t, d, stage, under="", over=""):
             f'radial-gradient(ellipse 75% 70% at {hx:.0f}px {hy:.0f}px, rgba(35,14,0,0) 48%, rgba(35,14,0,.3) 100%)"></div>')
     face = (f'<div class="tsf"><div class="foil" style="background-image:{foil_uri(W, H, seed)}"></div><div class="lit"></div>{calm}{spot}'
             f'{under}{banner}{stg}{op}{srcs}{over}<div class="flash"></div></div>')
-    last = i + 1 >= n
+    # no curtain: the film ends, the next beat names its transition, or a person stands beside pages that are sheets of their own
+    last = i + 1 >= n or not X.beat["own_out"] or X.speaker
     curtain = ("" if last else
                f'<div class="tsc" style="width:{CURT_W}px;transform:translateX({-CURT_W - 40}px)"><i class="cf"></i><i class="cs"></i><i class="cord"></i><i class="fringe"></i></div>')
     html = f'<div class="tsw">{face}</div>{curtain}'
@@ -476,11 +497,12 @@ def page(X, b, cid, t, d, stage, under="", over=""):
     ext = d if last else min(d + WIPE + F, max(d, D - t))
     X.clip(cid, t, ext, html, "scene", 40 - i, track=1 + i % 2, attrs="data-layout-allow-overflow")
     s = f"#{cid}"
-    t0 = t + (12 * F if i == 0 else 0.0)            # the first shot appears after the switch-on
-    # the silk band waves: its folds slide slowly the whole shot
-    X.tw(f'tl.fromTo("{s} .bn .fold", {{x:0}}, {{x:{110 * max(1, round(ext / 2.2))}, duration:{ext:.3f}, ease:"none"}}, {t:.3f});')
-    # the title slams onto the band
-    slam(X, f"{s} .bn .ht", t0 + 0.12, frm=1.7, dip=0.96, snd="hit")
+    t0 = t + switched_on(X)                         # the first shot appears after the switch-on
+    if head:
+        # the silk band waves: its folds slide slowly the whole shot
+        X.tw(f'tl.fromTo("{s} .bn .fold", {{x:0}}, {{x:{110 * max(1, round(ext / 2.2))}, duration:{ext:.3f}, ease:"none"}}, {t:.3f});')
+        # the title slams onto the band
+        slam(X, f"{s} .bn .ht", t0 + 0.12, frm=1.7, dip=0.96, snd="hit")
     if op:
         hidden(X, f"{s} .op", t)
     if srcs:      # the source strip is up from the start of the shot, under the title
@@ -498,7 +520,7 @@ def page(X, b, cid, t, d, stage, under="", over=""):
 
 def claim_in(X, s, t, d):
     """the offer plate (plate and text together) slams on, never later than 1.4 s into the shot, and stays."""
-    b0 = X.beat["t"] + (12 * F if X.beat["i"] == 0 else 0.0)
+    b0 = X.beat["t"] + switched_on(X)
     t = min(t, b0 + 1.4 - 6 * F)
     slam(X, f"{s} .op", t, frm=1.25, dip=0.98, snd="click")
 
@@ -530,7 +552,7 @@ def num_block(X, big, unit, px, kind="gold", cls="hn", upx=None, ucol=CREAM, gap
     u = (f'<span class="u" style="display:inline-block;vertical-align:top;margin-left:{gap}px;margin-top:{px * 0.22:.0f}px;font-family:var(--f-display);'
          f'font-size:{upx}px;color:{ucol};line-height:1.1">{X.rich(unit)}</span>') if unit else ""
     X.used_text.update(big + unit)
-    return (f'<span class="{cls} fr3" style="display:inline-block;position:relative;white-space:nowrap">'
+    return (f'<span class="{cls} fr3-root" style="display:inline-block;position:relative;white-space:nowrap">'
             f'<span style="position:relative;display:inline-block">{g3(X, big, px, kind, num=True)}{bl}</span>{u}</span>')
 
 
@@ -814,7 +836,7 @@ def bundle(b, X, t, d, cid):
 def seal(b, X, t, d, cid):
     """认准此数：一圈 100 个圆点按真实百分比逐个亮起，数字跟着数上去，最后一枚红印章旋转着盖下来（−18° → −8°）。
     参数：pct、big、seal（印文四字）、at_stamp。"""
-    pct = max(0.0, min(100.0, float(b.get("pct", 50))))
+    pct = max(0.0, min(100.0, float(b["pct"])))
     big = str(b.get("big", f"{pct:g}%"))
     cx, cy, R = 480, 440, 418          # the ring is 860 px across (dot edge to dot edge)
     lit_full = int(pct)
@@ -840,11 +862,10 @@ def seal(b, X, t, d, cid):
             f'<circle cx="{cx}" cy="{cy}" r="{R - 76}" fill="none" stroke="{GOLD}" stroke-width="3"/></svg>')
     px = min(210, 580 / max(0.5, anton_w(big)))
     X.used_text.update(big + "0123456789.%")
-    gcy = cy - 80                       # number glyph centre, the seal sits under it on the same cream disc
+    word = str(b.get("seal", ""))[:4]
+    gcy = cy - 80 if word else cy       # number glyph centre; the seal sits under it on the same cream disc
     num = (f'<div class="a nb" style="left:{cx - 330}px;top:{gcy - 0.569 * px:.0f}px;width:660px;text-align:center">'
            f'{num_block(X, big, "", px, "red", "hn")}</div>')
-    lab = b.get("label", "")
-    word = str(b.get("seal", "认准此数"))[:4]
     X.used_text.update(word)
     # the seal: uneven ink edge (displacement), cream inner ring, four characters in a 2 × 2 grid
     sx_, sy_, sr = cx, cy + 190, 108
@@ -859,7 +880,7 @@ def seal(b, X, t, d, cid):
                f'<g fill="{CREAM}" font-family="var(--f-display)" font-size="58">{chars}</g></g></svg>')
     ink = (f'<svg class="a ink" viewBox="0 0 {BW} {BH}" style="left:0;top:0;width:{BW}px;height:{BH}px;opacity:0;transform-origin:{sx_}px {sy_}px">'
            f'<circle cx="{sx_}" cy="{sy_}" r="{sr + 10}" fill="none" stroke="{SILK}" stroke-width="5"/></svg>')
-    stage = ring + num + ink + sealsvg + sparkle("k1", cx + 300, cy - 300, 1.1)
+    stage = ring + num + (ink + sealsvg if word else "") + sparkle("k1", cx + 300, cy - 300, 1.1)
     s, t0 = page(X, b, cid, t, d, stage)
     # dots light clockwise while the number counts up
     tc = t0 + 0.3
@@ -869,24 +890,30 @@ def seal(b, X, t, d, cid):
     X.tw(f'tl.set("{s} .dt", {{opacity:0}}, {t:.3f});')
     suf = "%" if big.endswith("%") else ""
     core = big[:-1] if suf else big
-    dec = len(core.split(".")[1]) if "." in core else 0
+    digits = core.replace(",", "")
+    dec = len(digits.split(".")[1]) if "." in digits else 0
     try:
-        val = float(core)
+        val = float(digits)
     except ValueError:
-        val = pct
-    X.tw(f'(()=>{{const o={{v:0}}, els=document.querySelectorAll("{s} .hn .g3 > span, {s} .hn .bl"); tl.fromTo(o, {{v:0}}, {{v:{val}, duration:{dur:.2f}, ease:"none", '
-         f'onUpdate:()=>{{const s=o.v.toFixed({dec})+"{suf}"; els.forEach(e=>e.textContent=s);}}, immediateRender:false}}, {tc:.3f});}})();')
+        val = None                      # a word such as 六成 does not count up
+    if val is not None:
+        shown = "o.v.toFixed(%d)" % dec
+        if "," in core:
+            shown = 'o.v.toLocaleString("en-US", {minimumFractionDigits:%d, maximumFractionDigits:%d})' % (dec, dec)
+        X.tw(f'(()=>{{const o={{v:0}}, els=document.querySelectorAll("{s} .hn .g3-root > span, {s} .hn .bl"); tl.fromTo(o, {{v:0}}, {{v:{val}, duration:{dur:.2f}, ease:"none", '
+             f'onUpdate:()=>{{const s=o.v >= {val} ? {json.dumps(big, ensure_ascii=False)} : {shown}+"{suf}"; els.forEach(e=>e.textContent=s);}}, immediateRender:false}}, {tc:.3f});}})();')
     for k in range(5):
         X.sfx(tc + k * 0.2, "count")
     blink(X, f"{s} .hn .bl", tc + dur + 0.02)
     tst = max(tc + dur + 0.3, T(X, b, "at_stamp", t, tc + dur + 0.35) - 5 * F)
-    X.tw(f'tl.set("{s} .sl", {{visibility:"visible"}}, {tst:.3f});')
-    X.tw(f'tl.fromTo("{s} .sl", {{scale:1.75, rotation:-18, opacity:0}}, {{scale:1, rotation:-8, opacity:1, duration:{5 * F:.3f}, ease:"power3.in", immediateRender:false}}, {tst:.3f});')
     hit = tst + 5 * F
-    X.tw(f'tl.fromTo("{s} .ink", {{opacity:.8, scale:1}}, {{opacity:0, scale:1.22, duration:0.3, ease:"power2.out", immediateRender:false}}, {hit:.3f});')
-    for j, dx in enumerate((4, -4, 3, -1, 0)):
-        X.tw(f'tl.set("{s} .shk", {{x:{dx}, y:{dx}}}, {hit + j * F:.3f});')
-    X.sfx(hit - 0.02, "stamp")
+    if word:
+        X.tw(f'tl.set("{s} .sl", {{visibility:"visible"}}, {tst:.3f});')
+        X.tw(f'tl.fromTo("{s} .sl", {{scale:1.75, rotation:-18, opacity:0}}, {{scale:1, rotation:-8, opacity:1, duration:{5 * F:.3f}, ease:"power3.in", immediateRender:false}}, {tst:.3f});')
+        X.tw(f'tl.fromTo("{s} .ink", {{opacity:.8, scale:1}}, {{opacity:0, scale:1.22, duration:0.3, ease:"power2.out", immediateRender:false}}, {hit:.3f});')
+        for j, dx in enumerate((4, -4, 3, -1, 0)):
+            X.tw(f'tl.set("{s} .shk", {{x:{dx}, y:{dx}}}, {hit + j * F:.3f});')
+        X.sfx(hit - 0.02, "stamp")
     glint(X, f"{s} .k1", hit + 0.3)
     claim_in(X, s, hit + 0.4, d)
     hold_zoom(X, s, hit + 0.2, t + d)
@@ -942,22 +969,32 @@ STYLE["fx_themes"] = {
 
 FX_CSS = r"""
 /* an effect's ground: the same crumpled foil relief, in the theme's colour */
-.st-teleshop .fx { background-image:__FOIL__ !important; background-size:100% 100% !important; background-blend-mode:soft-light; }
+.st-teleshop .fx:not(.fx-clear) { background-image:__FOIL__ !important; background-size:100% 100% !important; background-blend-mode:soft-light; }
+/* beside a speaker the effect is smaller: the foil under the whole film is pressed flatter there, so small print stays clear of its creases */
+.st-teleshop .fx.pz-paper:not(.fx-clear) { background-image:linear-gradient(color-mix(in srgb, var(--bg) 68%, transparent) 0 100%), __FOIL__ !important;
+  background-size:100% 100%, 100% 100% !important; background-blend-mode:normal, soft-light; }
 .st-teleshop .fx .big, .st-teleshop .fx .op .op-t { font-family:var(--f-display); font-weight:400; text-shadow:2px 2px 0 #6f0a10, 4px 4px 0 #6f0a10, 6px 6px 0 #6f0a10, 8px 8px 0 #6f0a10; }
 /* the page around an effect (FX_FRAME): silk title band, red ribbon caption, source strip */
-.ctx.tsx .hd { left:60px; right:60px; top:210px; height:120px; border:none; display:block; }
+.ctx.tsx .hd { left:200px; right:200px; top:182px; height:70px; border:none; display:block; }      /* a slim band: effects start right below it */
 .ctx.tsx .hd > svg { position:absolute; left:0; top:0; }
-.ctx.tsx .hd .bt { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding-bottom:6px; }
+.ctx.tsx .hd .bt { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding-bottom:3px; }
 .ctx.tsx .cap { left:0; right:0; bottom:auto; top:1376px; padding:0 120px 0 90px; text-align:left; }
 .ctx.tsx .cap > span { display:block; box-sizing:border-box; height:80px; line-height:76px; padding:0 66px; text-align:center; font-family:var(--f-cap); font-weight:900;
   color:#fff3cf; background:__CAP__; border-top:2px solid #f2b61e; border-bottom:2px solid #f2b61e; border-radius:0; white-space:nowrap;
   clip-path:polygon(0 0, 100% 0, calc(100% - 30px) 50%, 100% 100%, 0 100%, 30px 50%); text-shadow:0 3px 0 #5a070c; }
+.ctx.tsx .cap.two > span { height:112px; line-height:1.24; padding:7px 66px 0; }
+.ctx.tsx.own .hd { display:none; }   /* the effect sets its own headline in this place */
 .ctx.tsx .cap .em .emt { background:none; color:#f6dc8a; padding:0; } .ctx.tsx .cap .em .emb { display:none; }
 .ctx.tsx .ft { left:90px; right:120px; top:1470px; bottom:auto; opacity:1; color:#fff3cf; font-size:24px; background:rgba(26,13,8,.7); padding:4px 16px;
   flex-direction:column; align-items:flex-start; gap:2px; }
-#root.h .ctx.tsx .hd { left:560px; right:560px; top:104px; }
-#root.h .ctx.tsx .cap { top:850px; padding:0 520px; }
-#root.h .ctx.tsx .ft { left:520px; right:520px; top:944px; }
+#root.h .ctx.tsx .hd { left:700px; right:700px; top:13px; height:56px; }
+.ctx.tsx .cap > span { max-width:none; }
+/* 16:9: the ribbon is as long as its words and stands below a chart's labels (y 900–976) */
+#root.h .ctx.tsx .cap { top:900px; padding:0; } #root.h .ctx.tsx .cap > span { height:76px; line-height:72px; width:max-content; min-width:760px; max-width:1640px; margin:0 auto; }
+#root.h .ctx.tsx .cap.two { top:866px; } #root.h .ctx.tsx .cap.two > span { height:112px; line-height:1.24; }
+/* one row between the ribbon and the ticker (from y 1022), foot left and source right */
+#root.h .ctx.tsx .ft { left:0; right:0; top:980px; font-size:22px; padding:3px 16px; width:fit-content; min-width:880px; max-width:1740px; margin:0 auto; flex-direction:row; align-items:center; justify-content:space-between; gap:48px; }
+#root.h .ctx.tsx .ft > div { min-width:0; max-width:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } #root.h .ctx.tsx .ft > div:empty { display:none; }
 """
 STYLE["css"] = (FX_CSS.replace("__FOIL__", foil_uri(1080, 1920, 7)).replace("__FOLDS__", FOLDS).replace("__CAP__", CAP_FOLDS)
                 + CAP_CSS.replace("__CAP__", CAP_FOLDS))
@@ -969,17 +1006,30 @@ def FX_FRAME(X, cid, t, d, p, parts):
     world(X)
     X.css("teleshop", CSS.replace("__FOLDS__", FOLDS).replace("__NOISE__", NOISE).replace("__STATIC__", STATIC))
     l = L(X)
-    bx, by, bw, bh = l["bn"]
+    bw, bh = (680, 70) if X.portrait else (520, 56)               # the band of .ctx.tsx .hd
     topic = parts["topic"] or X.rich(X.channel)
     X.used_text.update(X.channel)
     src = f'<div>{parts["src"]}</div>' if parts["src"] else ""
-    inner = (('<div class="scrim"></div>' if parts["photo"] else "")
-             + f'<div class="hd">{silk_svg(bw, bh, cid + "x")}<div class="bt"><span class="fr3"><span class="g3 title" data-layout-allow-overlap style="font-size:{min(110, l["title"])}px;font-family:var(--f-display)">'
-               f'<span class="x" style="-webkit-text-stroke:8px {DEEP};text-shadow:{", ".join(f"{k}px {k}px 0 {DEEP}" for k in range(1, 13))}">{topic}</span>'
-               f'<span class="o" style="-webkit-text-stroke:8px {DEEP};color:{DEEP}">{topic}</span><span class="h">{topic}</span><span class="f">{topic}</span></span></span></div></div>'
-             + f'<div class="cap"><span style="font-size:44px">{parts["cap"]}</span></div>'
+    from h9 import fit
+    room = (738 if X.portrait else 1500) - 8                      # the ribbon's inner width
+    lines = parts["cap_words"]
+    tpx = min(46 if X.portrait else 36, (bw - 130) / max(1, fit.width(fit.plain(p.get("topic") or X.channel))))
+    cap, pill = X.rich(fit.as_text(p["line"], " ")), "cap"
+    cpx = min(44, room / max(1, fit.width(fit.plain(p["line"]))))
+    if cpx < 32 and len(lines) > 1:                                # too long for one line: a taller ribbon with two
+        cap, pill = parts["cap"], "cap two"
+        cpx = min(42, room / max(1, max(fit.width(s) for s in lines)))
+    band = (f'<div class="hd">{silk_svg(bw, bh, cid + "x", amp=4.0, tail=22)}<div class="bt"><span class="fr3-root"><span class="g3-root title" data-layout-allow-overlap style="font-size:{tpx:.0f}px;font-family:var(--f-display)">'
+               f'<span class="x" style="-webkit-text-stroke:4px {DEEP};text-shadow:{", ".join(f"{k}px {k}px 0 {DEEP}" for k in range(1, 6))}">{topic}</span>'
+               f'<span class="o" style="-webkit-text-stroke:4px {DEEP};color:{DEEP}">{topic}</span><span class="h">{topic}</span><span class="f">{topic}</span></span></span></div></div>')
+    head = f"#{cid}c"
+    if not X.portrait:                                             # 16:9: the band hangs on the valance, above the effect's headline
+        X.clip(f"{cid}h", t, d, band, "ctx tsx", 45, track=33, sty=parts["sty"])
+        band, head = "", f"#{cid}h"
+    inner = (('<div class="scrim"></div>' if parts["photo"] else "") + band
+             + f'<div class="{pill}"><span style="font-size:{cpx:.0f}px">{cap}</span></div>'
              + (f'<div class="ft"><div>{parts["foot"]}</div>{src}</div>' if (parts["foot"] or parts["src"]) else ""))
     X.clip(f"{cid}c", t, d, inner, f"ctx tsx{' photo' if parts['photo'] else ''}", 30, track=20, sty=parts["sty"])
     s = f"#{cid}c"
-    X.tw(f'tl.fromTo("{s} .hd .g3", {{scale:1.7, opacity:0}}, {{scale:1, opacity:1, duration:{6 * F:.3f}, ease:"power2.in"}}, {t + 0.1:.3f});')
+    X.tw(f'tl.fromTo("{head} .hd .g3-root", {{scale:1.7, opacity:0}}, {{scale:1, opacity:1, duration:{6 * F:.3f}, ease:"power2.in"}}, {t + 0.1:.3f});')
     X.tw(f'tl.fromTo("{s} .cap > span", {{scaleX:0, transformOrigin:"0% 50%"}}, {{scaleX:1, duration:{6 * F:.3f}, ease:"power4.out"}}, {t + 0.2:.3f});')

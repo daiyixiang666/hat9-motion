@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="studio-token" content="{{TOKEN}}">
+<title>审片台 · {{FILM}}</title>
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot"></span>审片台</div>
+  <div class="film" id="filmName">{{FILM}}</div>
+  <div class="grow"></div>
+  <div class="seg" id="aspectSeg" hidden></div>
+  <div class="seg" id="modeSeg">
+    <button data-mode="play" class="on" title="点画面播放 / 暂停（空格）">观看</button>
+    <button data-mode="mark" title="点画面留标记（M）">标记</button>
+  </div>
+  <button class="btn ghost" id="copyAgent" title="复制一句话，粘贴给 agent">复制给 Agent</button>
+</header>
+
+<main class="body">
+  <section class="stage" id="stage">
+    <div class="banner" id="banner" hidden></div>
+    <div class="frameWrap" id="frameWrap">
+      <iframe id="film" title="成片画面" scrolling="no"></iframe>
+      <div class="hit" id="hit"></div>
+      <div class="pins" id="pins"></div>
+    </div>
+    <div class="busy" id="busy" hidden><span class="spin"></span><span id="busyText">构建中…</span></div>
+  </section>
+
+  <aside class="side">
+    <nav class="tabs" id="tabs">
+      <button data-tab="notes" class="on">标记 <b id="noteCount">0</b></button>
+      <button data-tab="params">参数</button>
+      <button data-tab="versions">版本 <b id="verCount">0</b></button>
+    </nav>
+    <div class="pane" id="pane-notes">
+      <div class="hint" id="notesHint">切到「标记」，在画面上点一下，写下要改什么，回车保存。</div>
+      <div class="filter">
+        <label><input type="checkbox" id="showDone"> 显示已完成</label>
+      </div>
+      <ol class="notes" id="notes"></ol>
+    </div>
+    <div class="pane" id="pane-params" hidden>
+      <div class="phead" id="phead"></div>
+      <div class="perr" id="perr" hidden></div>
+      <div class="pok" id="pok" hidden></div>
+      <div class="fields" id="fields"></div>
+      <div class="pfoot"><button class="btn ghost" id="undoBtn" disabled>撤销上一步 <kbd>⌘Z</kbd></button></div>
+    </div>
+    <div class="pane" id="pane-versions" hidden>
+      <form class="snap" id="snapForm">
+        <input id="snapNote" placeholder="这一版的说明（可不写）" maxlength="200">
+        <button class="btn" type="submit">存一版</button>
+      </form>
+      <ol class="versions" id="versions"></ol>
+      <pre class="diff" id="diff" hidden></pre>
+    </div>
+  </aside>
+</main>
+
+<footer class="transport">
+  <button class="play" id="playBtn" title="播放 / 暂停（空格）"><svg viewBox="0 0 24 24" id="playIcon"><path d="M7 5v14l12-7z"/></svg></button>
+  <div class="clock"><span id="tNow">0:00.00</span><span class="sep">/</span><span id="tEnd">0:00.00</span></div>
+  <div class="beatNow" id="beatNow"></div>
+  <div class="scrub" id="scrub">
+    <div class="segs" id="segs"></div>
+    <div class="marks" id="scrubMarks"></div>
+    <div class="head" id="head"></div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" hidden></div>
+<script src="/assets/app.js"></script>
+</body>
+</html>

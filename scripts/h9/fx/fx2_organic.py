@@ -14,22 +14,22 @@ A = sys.modules["h9fx__fx2"]
 K = A.K
 
 CSS = r"""
-.f2 .ir-svg { position:absolute; left:0; top:0; overflow:visible; }
-.f2 .sp-paper { position:absolute; background:var(--card); color:var(--card-fg); box-shadow:0 30px 80px rgba(0,0,0,.3), 0 0 0 1px color-mix(in srgb, var(--card-fg) 10%, transparent); }
-.f2 .sp-dt { position:absolute; font-family:var(--f-display); font-weight:900; line-height:1.15; white-space:nowrap; }
-.f2 .sp-ln { position:absolute; height:16px; border-radius:8px; background:color-mix(in srgb, var(--card-fg) 13%, transparent); }
-.f2 .sp-mark { position:absolute; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--accent); white-space:nowrap;
-  border:12px solid var(--accent); outline:4px solid var(--accent); outline-offset:-30px; }
-.f2 .sp-mark.round { border-radius:50%; }
-.f2 .sp-mark .w { font-family:var(--f-display); font-weight:900; line-height:1; letter-spacing:.06em; }
-.f2 .sp-mark .s { font-family:var(--f-num, var(--f-mono, monospace)); font-weight:800; letter-spacing:.08em; margin-top:.3em; }
-.f2 .sp-st { position:absolute; left:0; top:0; transform-origin:50% 100%; }
-.f2 .sp-knob { position:absolute; border-radius:50%; background:radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--fg) 60%, var(--bg)), var(--fg) 60%); }
-.f2 .sp-neck { position:absolute; background:linear-gradient(90deg, color-mix(in srgb, var(--fg) 70%, #000), var(--fg) 40%, color-mix(in srgb, var(--fg) 60%, #000)); }
-.f2 .sp-blk { position:absolute; border-radius:14px; background:linear-gradient(180deg, color-mix(in srgb, var(--fg) 85%, var(--bg)), color-mix(in srgb, var(--fg) 70%, #000)); }
-.f2 .sp-rub { position:absolute; border-radius:0 0 8px 8px; background:var(--accent); }
-.f2 .sp-sh { position:absolute; border-radius:50%; background:rgba(0,0,0,.45); filter:blur(30px); }
-.f2 .sp-dot { position:absolute; border-radius:50%; background:var(--accent); opacity:0; }
+.f2-root .ir-svg { position:absolute; left:0; top:0; overflow:visible; }
+.f2-root .sp-paper { position:absolute; background:var(--card); color:var(--card-fg); box-shadow:0 30px 80px rgba(0,0,0,.3), 0 0 0 1px color-mix(in srgb, var(--card-fg) 10%, transparent); }
+.f2-root .sp-dt { position:absolute; font-family:var(--f-display); font-weight:900; line-height:1.15; white-space:nowrap; }
+.f2-root .sp-ln { position:absolute; height:16px; border-radius:8px; background:color-mix(in srgb, var(--card-fg) 13%, transparent); }
+.f2-root .sp-mark { position:absolute; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--card-accent, var(--accent)); white-space:nowrap;
+  border:12px solid currentColor; outline:4px solid currentColor; outline-offset:-30px; }
+.f2-root .sp-mark.round { border-radius:50%; }
+.f2-root .sp-mark .w { font-family:var(--f-display); font-weight:900; line-height:1; letter-spacing:.06em; }
+.f2-root .sp-mark .s { font-family:var(--f-num, var(--f-mono, monospace)); font-weight:800; letter-spacing:.08em; margin-top:.3em; }
+.f2-root .sp-st { position:absolute; left:0; top:0; transform-origin:50% 100%; }
+.f2-root .sp-knob { position:absolute; border-radius:50%; background:radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--fg) 60%, var(--bg)), var(--fg) 60%); }
+.f2-root .sp-neck { position:absolute; background:linear-gradient(90deg, color-mix(in srgb, var(--fg) 70%, #000), var(--fg) 40%, color-mix(in srgb, var(--fg) 60%, #000)); }
+.f2-root .sp-blk { position:absolute; border-radius:14px; background:linear-gradient(180deg, color-mix(in srgb, var(--fg) 85%, var(--bg)), color-mix(in srgb, var(--fg) 70%, #000)); }
+.f2-root .sp-rub { position:absolute; border-radius:0 0 8px 8px; background:var(--accent); }
+.f2-root .sp-sh { position:absolute; border-radius:50%; background:rgba(0,0,0,.45); filter:blur(30px); }
+.f2-root .sp-dot { position:absolute; border-radius:50%; background:var(--card-accent, var(--accent)); opacity:0; }
 """
 
 
@@ -63,7 +63,8 @@ def ink_reveal(X, cid, t, d, p):
         base = ty0 + px * 0.88 + i * px * 1.08
         txt += f'<text x="{W / 2:.0f}" y="{base:.0f}" text-anchor="middle" fill="{knock}" style="font-family:var(--f-display); font-weight:900; font-size:{px:.0f}px">{X.rich(A.strip(ln))}</text>'
     if sub:
-        spx, sl = A.fit_px(sub, G["w"] - 80, 60, 46 if P else 38, 26, max_lines=1)
+        room = 2 * (G["tx1"] - 12 - W / 2) if P else G["w"] - 80          # centred, so both sides keep the buttons' width free
+        spx, sl = A.fit_px(sub, room / 1.09, 60, 46 if P else 38, 26, max_lines=1)       # .08em letter-spacing
         txt += f'<text x="{W / 2:.0f}" y="{ty0 + px * 1.08 * len(lines) + 56:.0f}" text-anchor="middle" fill="{knock}" style="font-family:var(--f-body); font-weight:800; font-size:{spx:.0f}px; letter-spacing:.08em">{X.rich(sl[0])}</text>'
     R = X.rand
     from h9 import fit as FT
@@ -81,6 +82,13 @@ def ink_reveal(X, cid, t, d, p):
         ang = R.uniform(0, math.tau)
         dist = br * R.uniform(1.05, 1.5)
         splat.append((bx + math.cos(ang) * dist, by + math.sin(ang) * dist, R.uniform(8, 34)))
+    if P:
+        dry = [(-60, G["y0"] + 14), (G["y1"] + 6, G["y1"] + 236)]
+    else:
+        dry = [(-60, G["y0"] + 6), (G["y1"] + 14, H + 60)]
+    keep = ""
+    for y_a, y_b in dry:
+        keep += f'<rect x="-80" y="{y_a:.0f}" width="{W + 160}" height="{y_b - y_a:.0f}" fill="black"/>'
     circles = ""
     inner_c = ""
     halo = ""
@@ -101,9 +109,9 @@ def ink_reveal(X, cid, t, d, p):
            f'<feDisplacementMap class="ir-dm" in="SourceGraphic" in2="n" scale="150" xChannelSelector="R" yChannelSelector="G"/></filter>'
            f'<filter id="IRh_{cid}" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="{seed + 7}" result="n"/>'
            f'<feDisplacementMap in="SourceGraphic" in2="n" scale="120" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="6"/></filter>'
-           f'<mask id="IRm_{cid}" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}"><g filter="url(#IRf_{cid})">{circles}</g></mask>'
-           f'<mask id="IRi_{cid}" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}"><g filter="url(#IRf_{cid})">{inner_c}</g></mask>'
-           f'<mask id="IRo_{cid}" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}"><g filter="url(#IRh_{cid})">{halo}</g></mask></defs>'
+           f'<mask id="IRm_{cid}" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}"><g filter="url(#IRf_{cid})">{circles}{keep}</g></mask>'
+           f'<mask id="IRi_{cid}" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}"><g filter="url(#IRf_{cid})">{inner_c}{keep}</g></mask>'
+           f'<mask id="IRo_{cid}" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}"><g filter="url(#IRh_{cid})">{halo}{keep}</g></mask></defs>'
            f'<rect width="{W}" height="{H}" fill="{ink}" opacity=".22" mask="url(#IRo_{cid})"/>'
            f'<rect width="{W}" height="{H}" fill="{ink}" mask="url(#IRm_{cid})"/>'
            f'<g mask="url(#IRi_{cid})">{img}{txt}</g></svg>')
@@ -199,7 +207,7 @@ def stamp_press(X, cid, t, d, p):
     html = (filt + f'<div class="f2-body"><div class="sp-paper" style="left:{pl:.0f}px; top:{pt:.0f}px; width:{pw:.0f}px; height:{H - pt + 80:.0f}px; transform:rotate(-1.4deg)">{"".join(paper)}</div>'
             f'{shadow}{mark}{dots}{stamp}</div>')
     _css(X)
-    s, k_ = A.stage(X, cid, t, d, p, html)
+    s, k_ = A.stage(X, cid, t, d, {**p, "_low": True} if P else p, html)
     ti = K.U.when(X, p.get("at"), t, None)
     if ti is None:
         hit = X.spoken_at(A.strip(text), t, t + d) if getattr(X, "chars", None) else None

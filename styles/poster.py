@@ -17,6 +17,9 @@ STYLE = {
         "cap-bg": "none", "cap-fg": "#0a0a0a", "cap-bar": "#1f3bff", "cap-size": "40px", "cap-weight": "700", "cap-pad": "0", "cap-radius": "0",
         "cap-shadow": "none", "cap-bottom": "40px", "cap-em": "#1f3bff",
     },
+    # effect pages: where the film's timed subtitle pages sit (this style's FX_FRAME caption slot) and their colours there
+    "fx_cap": {"v": {"color": "--cap-fg:{fg}; --cap-bar:{accent}; --cap-plate:{bg}"},
+               "h": {"pos": "top:896px", "color": "--cap-fg:{fg}; --cap-bar:{accent}; --cap-plate:{bg}"}},
     "fonts": {"display": "noto-sans-sc", "body": "noto-sans-sc", "num": "archivo", "latin": "archivo", "mono": "archivo"},
     "motion": {"ease": "expo.out", "dur": 0.45, "stagger": 0.03, "cut": "hard", "transition": "flash", "em": "static", "camera": "none"},
     "layers": [],
@@ -29,15 +32,15 @@ STYLE = {
 /* caption: no box. flush left on the margin, a 6 px bar hangs 14 px left of it; colours follow the page ground (--cap-fg / --cap-bar) */
 #root.st-poster .clip.cap { left:80px; right:80px; top:872px; bottom:auto; height:auto; text-align:left; padding:0; }
 #root.v.st-poster .clip.cap { left:56px; right:120px; top:1392px; padding:0; }   /* 9:16: under the content (ends 1374), above the source line */
-.st-poster .cap .cp { position:relative; display:inline-block; background:none; padding:0; border-radius:0; text-shadow:none; box-shadow:none;
+.st-poster .cap .cp { position:relative; display:inline-block; background:var(--cap-plate, none); padding:0; border-radius:0; text-shadow:none; box-shadow:0 0 0 7px var(--cap-plate, transparent);
   color:var(--cap-fg); font-size:40px; font-weight:700; line-height:1.25; letter-spacing:0; }
 .st-poster .cap .cp::before { content:""; position:absolute; left:-20px; top:.14em; bottom:.1em; width:6px; background:var(--cap-bar); }
 .st-poster .cap .em .emt { color:inherit; box-shadow:inset 0 -.14em 0 var(--cap-bar); }
 /* effect internals, poster-cut: flush-left type on the grid margin, rules instead of boxes, square corners, condensed numerals */
 .st-poster .fx > .stage > .col { width:100%; box-sizing:border-box; padding:0 80px; align-items:flex-start; }
 .st-poster .fx > .stage > .col .big, .st-poster .fx > .stage > .col .sub { text-align:left; }
-.st-poster .fx > .stage > .f3 { width:100%; box-sizing:border-box; padding:0 80px; text-align:left; }
-#root.v.st-poster .fx > .stage > .col, #root.v.st-poster .fx > .stage > .f3 { padding:0 120px 0 56px; }
+.st-poster .fx > .stage > .flip3 { width:100%; box-sizing:border-box; padding:0 80px; text-align:left; }
+#root.v.st-poster .fx > .stage > .col, #root.v.st-poster .fx > .stage > .flip3 { padding:0 120px 0 56px; }
 .st-poster .fx .big { letter-spacing:-.03em; line-height:.96; }
 .st-poster .fx .sub { align-self:stretch; font-family:var(--f-latin); font-weight:700; font-size:2.6vmin; letter-spacing:.02em; color:var(--accent);
   border-top:6px solid var(--fg); padding-top:1.3vmin; margin-top:2.4vmin; max-width:none; }
@@ -164,25 +167,16 @@ def zpx(txt, w, hi=260, lo=96):
 
 def zfit(txt, w, hi=260, lo=96, lines=2):
     """(px, text with | breaks, n lines) for a headline line in width w: the biggest size <= hi on one line; under lo it
-    wraps into up to `lines` balanced lines; if even that needs less than lo, it sets lo and ellipsizes the last line."""
+    wraps into up to `lines` lines, by the common rules (h9/fit.py: never inside a word, no line begins with a punctuation
+    mark); if even that needs less than lo, it sets lo and ellipsizes the last line."""
     txt = str(txt)
+    lines = max(lines, 1)
     px = min(hi, w / zhw(txt))
-    if px >= lo or lines <= 1 and px >= lo * 0.6:
+    if px >= lo or lines == 1 and px >= lo * 0.6:
         return round(px), txt, 1
-    n_ch = len(txt)
-    for k in range(2, max(lines, 1) + 1):
-        step = -(-n_ch // k)
-        parts = [txt[i:i + step] for i in range(0, n_ch, step)]
-        pk = min(hi, w / max(zhw(x) for x in parts))
-        if pk >= lo:
-            return round(pk), "|".join(parts), len(parts)
-    per = max(1, int(w / (lo * 0.97)))
-    k = max(lines, 1)
-    parts = [txt[i:i + per] for i in range(0, per * k, per)]
-    parts = [x for x in parts if x]
-    if per * k < n_ch:
-        parts[-1] = parts[-1][:-1] + "…"
-    return round(lo), "|".join(parts), len(parts)
+    box = w / (0.97 * 0.96)                              # what the common fitting keeps free, and the tracking
+    f = fit.fit_text(txt, box, hi * lines + 1, hi, lo, lh=1.0, max_lines=lines)
+    return round(f.px), "|".join(f.lines), f.n
 
 
 def bare(s):
@@ -277,7 +271,7 @@ def frame(X, b, t, d, cid, ground="paper", src=None, grid=False, index=False):
         lines = f'<div class="grid">{lines}</div>'
     prev = getattr(X, "_po_prev", None)
     wipe = ""
-    if prev is not None and prev != ground:
+    if prev is not None and prev != ground and X.beat["own_in"]:
         col = GROUNDS[prev][0]
         strips = "".join(f'<i style="left:{(g.x(c) - g.g // 2 - 1) if c else 0}px; width:{round(g.cw + g.g) + 2 + (g.m if c in (0, 11) else 0)}px; background:{col}"></i>' for c in range(12))
         wipe = f'<div class="wipe">{strips}</div>'
@@ -285,6 +279,9 @@ def frame(X, b, t, d, cid, ground="paper", src=None, grid=False, index=False):
         X.sfx(t, "wipe")
     X._po_prev = ground
     _, _, _, cf, cb = GROUNDS[ground]
+    if X.beside:                     # the line stands on the picture beside the speaker, not on this page
+        cf = X.beside["fg"]
+        cb = X.beside["accent"]
     X.tw(f'tl.set("#root", {{"--cap-fg":"{cf}", "--cap-bar":"{cb}"}}, {t + (0.3 if wipe else 0):.3f});')   # flips as the bars clear the caption
     draw(X, f"{s} .rlb", t + 0.05, 0.6)
     X.tw(f'tl.from("{s} .seg", {{scaleX:0, duration:0.45, ease:"expo.out"}}, {t + 0.3:.3f});')
@@ -306,9 +303,9 @@ def hundred(b, X, t, d, cid):
     """(a) the count fills the top 60 % edge to edge and rolls up to 100; one line of type under it; 100 ticks fill the rule."""
     g, furn, grid, wipe = frame(X, b, t, d, cid, "paper")
     tg = T(X, b, "at_n", t, t + 1.8)
-    cnt_n = int(b.get("count", 100))
+    cnt_n = int(b["count"])
     pad = max(3, len(str(cnt_n)))
-    unit = bare(b.get("unit") or fit.as_list(b.get("big", "答案"))[-1])
+    unit = bare(b.get("unit") or (fit.as_list(b.get("big")) or [""])[-1])
     X.css("po-hundred", """
 .po .tk { position:absolute; }
 .po .tk i { position:absolute; bottom:0; width:2px; background:currentColor; transform-origin:50% 100%; }
@@ -318,7 +315,7 @@ def hundred(b, X, t, d, cid):
 .po .fd i.hot { background:var(--pa); }
 """)
     if g.v:
-        f = min(845, (g.W - g.m) * 1.1 / numw("0" * pad))      # may run 10 % past the right edge
+        f = min(845, (g.W - g.m) / (numw("0" * pad) - 0.1 * DIG))      # from the margin to the edge; the last figure may lose a tenth
         ny = 230
         upx, unit, un = zfit(unit, g.tw, 150, 72, 2)
         ux, uy = g.x(0), ny + NUM_H * f + 24
@@ -370,9 +367,9 @@ def problem(b, X, t, d, cid):
     """(b) on ink: the sentence stacked down the page in four lines; a blue bar strikes the claim on its word."""
     g, furn, grid, wipe = frame(X, b, t, d, cid, "ink")
     tk = T(X, b, "at_strike", t, t + d * 0.6)
-    big, q, claim, strike = bare(b.get("big", "问题")), bare(b.get("q", "从来不是")), b.get("claim", "答案|不够多"), bare(b.get("strike", "不够多"))
+    big, q, claim, strike = bare(b.get("big", "")), bare(b.get("q", "")), b["claim"], bare(b.get("strike", ""))
     cl = [bare(c) for c in fit.as_list(claim)] if g.v else [bare(fit.plain(claim))]
-    rows = [(big, 260), (q, 190)] + [(c, 260) for c in cl]
+    rows = [(text, most) for text, most in [(big, 260), (q, 190)] + [(c, 260) for c in cl] if text]
     wmax = g.tw
     fits = [zfit(r, wmax, hi, 96, 2) for r, hi in rows]
     rows = [(f_[1], hi) for f_, (r, hi) in zip(fits, rows)]
@@ -388,7 +385,7 @@ def problem(b, X, t, d, cid):
     body, y = "", y0
     for j, ((r, _), px, nl) in enumerate(zip(rows, sizes, nls)):
         inner = X.rich(r)
-        if strike and strike in r and "|" not in r:
+        if strike and any(strike in part for part in r.split("|")):      # the struck words stand whole on one line
             inner = X.rich(r).replace(X.rich(strike), f'<span class="sk" style="position:relative; display:inline-block">{X.rich(strike)}'
                                       f'<i class="bar" style="left:-3%; right:-3%; top:44%; height:.16em"></i></span>', 1)
         body += f'<div class="zh r{j}" style="{st(left=g.m - round(px * 0.04), top=round(y), font_size=px)}">{inner}</div>'
@@ -406,10 +403,10 @@ def quote(b, X, t, d, cid):
     sit as a small block on the right; the last words land in blue on their cue."""
     g, furn, grid, wipe = frame(X, b, t, d, cid, "paper", src=b.get("src"))
     tq, tn = T(X, b, "at_quote", t, t + d * 0.55), T(X, b, "at_no", t, t + d * 0.85)
-    who, wsub = b.get("who", "乔布斯 · 苹果开发者大会"), b.get("who_sub", "WWDC CLOSING CHAT · 13 MAY 1997")
-    yr = str(b.get("year", "1997"))
-    l1 = bare(b.get("q1", "专注，")) + bare(b.get("q2", "就是学会"))
-    l2 = bare(b.get("q3", "说不。"))
+    who, wsub = b.get("who", ""), b.get("who_sub", "")      # a line without a known speaker keeps its year
+    yr = str(b["year"])
+    l1 = bare(b["q1"]) + bare(b.get("q2", ""))
+    l2 = bare(b["q3"])
     en = b.get("en", "")
     X.css("po-quote", ".po .rot { position:absolute; transform-origin:0 0; transform:rotate(-90deg); } .po .rot .zh { position:absolute; left:0; }")
     if g.v:
@@ -427,10 +424,16 @@ def quote(b, X, t, d, cid):
         rx = g.m + bw + 24                             # the year block runs from the turned lines to the right margin
         rw = g.tr + 30 - rx                            # the year's ink keeps clear of the platform buttons too
         tw_ = g.tr - rx
-        enf = fit.fit_text(fit.as_text(en, " "), tw_, 56 * 1.12 * 3, 56, 30, lh=1.12, max_lines=3) if en else None
-        wpx, who_t, wn = zfit(who, tw_, 40, 26, 2)
+        enf = None
+        for most in (3, 5, 8):                         # a long original takes more lines before it is cut
+            if not en:
+                break
+            enf = fit.fit_text(fit.as_text(en, " "), tw_, 56 * 1.12 * most, 56, 30, lh=1.12, max_lines=most)
+            if "…" in str(en) or not enf.lines[-1].endswith("…"):
+                break
+        wpx, who_t, wn = zfit(who, tw_, 40, 26, 2) if who else (0, "", 0)
         wsf = fit.fit_text(fit.as_text(wsub, " "), tw_, 28 * 1.2 * 2, 28, 24, lh=1.2, max_lines=2) if wsub else None
-        side_h = (enf.px * 1.12 * len(enf.lines) + 28 if enf else 0) + wpx * 1.12 * wn + 10 + (wsf.px * 1.2 * len(wsf.lines) if wsf else 0)
+        side_h = (enf.px * 1.12 * len(enf.lines) + 28 if enf else 0) + (wpx * 1.12 * wn + 10 if who else 0) + (wsf.px * 1.2 * len(wsf.lines) if wsf else 0)
         digits = yr.isdigit() and len(yr) >= 4
         half = [yr[:len(yr) // 2], yr[len(yr) // 2:]] if digits else [yr]
         gap = 20
@@ -446,8 +449,9 @@ def quote(b, X, t, d, cid):
         if enf:
             side += f'<div class="la en" style="{st(left=rx, top=round(by), font_size=enf.px, width=tw_)}; line-height:1.12">{"<br>".join(X.rich(l) for l in enf.lines)}</div>'
             by += enf.px * 1.12 * len(enf.lines) + 28
-        side += f'<div class="tx who" style="{st(left=rx, top=round(by), font_size=round(wpx))}">{X.rich(who_t)}</div>'
-        by += wpx * 1.12 * wn + 10
+        if who:
+            side += f'<div class="tx who" style="{st(left=rx, top=round(by), font_size=round(wpx))}">{X.rich(who_t)}</div>'
+            by += wpx * 1.12 * wn + 10
         if wsf:
             side += f'<div class="la wsub" style="{st(left=rx, top=round(by), font_size=wsf.px, width=tw_)}; line-height:1.2">{"<br>".join(X.rich(l) for l in wsf.lines)}</div>'
         body = rot + yrs + side
@@ -456,10 +460,12 @@ def quote(b, X, t, d, cid):
         f = min(560, lw * 0.92 / numw(yr))
         yrs = num(X, yr, g.m, g.top + 10, f, "yr y0")
         by = g.top + 10 + NUM_H * f + 50
-        wpx, who_t, wn = zfit(who, lw, 40, 24, 2)
+        wpx, who_t, wn = zfit(who, lw, 40, 24, 2) if who else (0, "", 0)
         wsf = fit.fit_text(fit.as_text(wsub, " "), lw, 28 * 1.2, 28, 22, lh=1.2, max_lines=1) if wsub else None
-        side = f'<div class="tx who" style="{st(left=g.m, top=round(by), font_size=round(wpx))}">{X.rich(who_t)}</div>'
-        by += wpx * 1.12 * wn + 10
+        side = ""
+        if who:
+            side = f'<div class="tx who" style="{st(left=g.m, top=round(by), font_size=round(wpx))}">{X.rich(who_t)}</div>'
+            by += wpx * 1.12 * wn + 10
         if wsf:
             side += f'<div class="la wsub" style="{st(left=g.m, top=round(by), font_size=wsf.px, width=lw)}; white-space:nowrap">{X.rich(wsf.lines[0])}</div>'
             by += wsf.px * 1.2 + 30
@@ -478,8 +484,8 @@ def quote(b, X, t, d, cid):
     tw_, tm_ = T(X, b, "at_who", t, t + 0.6), T(X, b, "at_meta", t, t + 0.9)
     te_ = T(X, b, "at_en", t, min(tq - 0.5, tm_ + 0.8))
     wipe_in(X, f"{s} .yr", t + 0.1, stg=0.35)
-    hide_until(X, f"{s} .who", t, tw_ - 0.1)
-    hide_until(X, f"{s} .wsub", t, tm_ - 0.1)
+    if who: hide_until(X, f"{s} .who", t, tw_ - 0.1)
+    if wsub: hide_until(X, f"{s} .wsub", t, tm_ - 0.1)
     if en: hide_until(X, f"{s} .en", t, te_)
     if not g.v: X.tw(f'tl.from("{s} .vr", {{scaleY:0, duration:0.6, ease:"expo.out"}}, {t + 0.2:.3f});')
     hide_until(X, f"{s} .q1", t, tq - 0.12)
@@ -493,7 +499,7 @@ def price(b, X, t, d, cid):
     generation drops through the line into the paper, on 变贵 judgment rises into the ink and turns blue."""
     g, furn, grid, wipe = frame(X, b, t, d, cid, "paper")
     tl_, tr_ = T(X, b, "at_low", t, t + 0.8), T(X, b, "at_high", t, t + 2.0)
-    lw, rw = (list(fit.as_list(b.get("left", ["生成", "变便宜"]))) + ["", ""])[:2], (list(fit.as_list(b.get("right", ["判断", "变贵"]))) + ["", ""])[:2]
+    lw, rw = (list(fit.as_list(b["left"])) + ["", ""])[:2], (list(fit.as_list(b["right"])) + ["", ""])[:2]
     lw, rw = [bare(x) for x in lw], [bare(x) for x in rw]
     X.css("po-price", """
 .po .half { position:absolute; inset:0; }
@@ -555,13 +561,13 @@ def keep(b, X, t, d, cid):
     page and the count runs down to 1; on 才重要 the kept frame snaps across four columns."""
     g, furn, grid, wipe = frame(X, b, t, d, cid, "paper", grid=True, index=True)
     tm, tt, tk = T(X, b, "at_make", t, t + 0.4), T(X, b, "at_toss", t, t + d * 0.55), T(X, b, "at_keep", t, t + d * 0.85)
-    a1 = [bare(x) for x in (list(fit.as_list(b.get("a", ["做出", "多少张图", "不重要"]))) + ["", "", ""])[:3]]
-    a2 = [bare(x) for x in (list(fit.as_list(b.get("b", ["扔掉", "多少张", "才重要"]))) + ["", "", ""])[:3]]
+    a1 = [bare(x) for x in (list(fit.as_list(b["a"])) + ["", "", ""])[:3]]
+    a2 = [bare(x) for x in (list(fit.as_list(b["b"])) + ["", "", ""])[:3]]
     X.css("po-keep", """
 .po .fr { position:absolute; background:#0a0a0a; }
 .po .fr.k { background:#1f3bff; }
 """)
-    nf = max(2, min(int(b.get("frames", 24)), 36))
+    nf = max(2, min(int(b["frames"]), 36))
     cols = min(12, nf)
     rows = -(-nf // cols)
     kk = min(int(b.get("keep_i", 13)), nf - 1)
@@ -641,8 +647,8 @@ def thesis(b, X, t, d, cid):
     """(b) on blue: the verdict word in paper at the top, the rest in ink; the last line anchors the bottom on a rule."""
     g, furn, grid, wipe = frame(X, b, t, d, cid, "blue")
     te = T(X, b, "at_rest", t, t + d * 0.45)
-    big = bare(fit.plain(b.get("big", "选择")))
-    rest = [bare(r) for r in fit.as_list(b.get("rest", "才是|新的创作"))]
+    big = bare(fit.plain(b["big"]))
+    rest = [bare(r) for r in fit.as_list(b["rest"])]
     if not g.v: rest = ["".join(rest)]
     bpx, big, bn = zfit(big, g.tw, 260, 120, 2)
     body = zh(X, big, g.m - round(bpx * 0.04), 260 if g.v else g.top + 10, bpx, "bg1")
@@ -707,6 +713,8 @@ FX_CSS = r"""
 .pf .pf-fo span { color:#8d8d88; }
 .pf .pf-cap { position:absolute; }
 .pf .pf-cap .tx { position:relative; display:inline-block; color:var(--pc-fg, var(--fg)); font-family:var(--f-body); font-weight:700; line-height:1.25; text-align:left; }
+.pf:not(.photo) .pf-cap .tx { background:var(--bg); box-shadow:0 0 0 7px var(--bg); text-shadow:none; }   /* the page colour: only seen where a picture runs under it */
+.pf:not(.photo) .pf-fo { background:var(--bg); padding:5px 8px; margin:-5px -8px; } .pf:not(.photo) .pf-ft > div:not(:empty) { background:var(--bg); padding:2px 8px; margin:-2px -8px; }   /* the same for the folio and the source */
 .pf .pf-cap .tx::before { content:""; position:absolute; left:-20px; top:.14em; bottom:.1em; width:6px; background:var(--pc-bar, var(--accent)); }
 .pf .pf-cap .em .emt { color:var(--pc-em, var(--accent)); font-weight:900; } .pf .pf-cap .em .emb { display:none; }
 .pf .pf-ft { position:absolute; display:flex; justify-content:space-between; gap:32px; font-family:var(--f-latin), var(--f-body); font-weight:600; font-size:24px; color:var(--fg); }
@@ -714,7 +722,7 @@ FX_CSS = r"""
 .pf .pf-wipe i { position:absolute; top:0; bottom:0; transform-origin:50% 100%; }
 .pf.photo .pf-fo, .pf.photo .pf-ft, .pf.photo .pf-cap .tx { color:#fff; text-shadow:0 1px 8px rgba(0,0,0,.55); }
 .pf.photo .pf-rl { background:#fff; } .pf.photo .pf-grid { display:none; }
-.pf.photo .scrim { position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.4), rgba(0,0,0,0) 18%, rgba(0,0,0,0) 62%, rgba(0,0,0,.7)); }
+.pf.photo .scrim { position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.5) 0%, rgba(0,0,0,.38) 13%, rgba(0,0,0,0) 25%, rgba(0,0,0,0) 56%, rgba(0,0,0,.45) 72%, rgba(0,0,0,.7) 100%); }
 """
 
 
@@ -734,9 +742,10 @@ def FX_FRAME(X, cid, t, d, p, parts):
     furn = (f'<i class="pf-rl" style="left:{g.m}px; right:{g.m}px; top:{g.rule}px"></i>'
             f'<i class="pf-sg" style="left:{round(g.m + seg_w * i)}px; width:{round(seg_w)}px; top:{g.rule}px"></i>'
             f'<div class="pf-fo" style="left:{g.m}px; top:{fy}px; font-size:44px">{i + 1:02d}<span> / {n:02d}</span></div>')
-    px = max(34, min(44, parts["cap_px"]))
+    px = min(44, parts["cap_px"]) if v else max(34, min(44, parts["cap_px"]))
     maxw = (g.W - g.m - 120) if v else (g.W - 2 * g.m - (430 if p.get("host") else 0))
-    pos = f"left:{g.m}px; top:{1392 if v else 872}px"      # 9:16: same band as the film's caption, above the platform's bottom bar
+    more = (max(len(parts["cap_lines"]), 1) - 1) * px * 1.25          # a second line grows upwards: the source line stays right below
+    pos = f"left:{g.m}px; top:{round((1392 if v else 896) - more)}px"      # 9:16: same band as the film's caption, above the platform's bottom bar
     cap = f'<div class="pf-cap" style="{pos}"><div class="tx" style="font-size:{px}px; max-width:{maxw}px">{parts["cap"]}</div></div>'
     ft = (f'<div class="pf-ft" style="left:{g.m + 230 if not v else g.m}px; right:{120 if v else g.m}px; top:{1462 if v else fy + 2}px"><div>{parts["foot"]}</div><div>{parts["src"]}</div></div>'
           if parts["foot"] or parts["src"] else "")

@@ -1,8 +1,8 @@
-# `area_overlay` · 
+# `area_overlay` · 面积对比 · Area Overlay
 
 <img src="../../assets/previews/fx/area_overlay.webp" width="480" alt="area_overlay 横屏"> <img src="../../assets/previews/fx/area_overlay_v.webp" width="160" alt="area_overlay 竖屏">
 
-**怎么动**：
+**怎么动**：被比的那一块先描出轮廓、填上颜色，另一块按同一比例尺飞过来叠在它上面，随后比例尺落定，面积倍数滚动增长。
 
 | 项 | 内容 |
 |---|---|

@@ -3,7 +3,7 @@ VideoHive Infographics 包里的 Leaderboard / Top List): the board fills from t
 each row flipping in with its value counting up behind a bar; before No.1 the board holds on a hidden card,
 the rest dims, then the card flips over to the winner in the accent with a burst.
 
-Adapts: 2–15 entries (one column up to 8 in 16:9 / 10 in 9:16, then two), names a word to a phrase (one shared
+Adapts: 2–15 entries (16:9: one column up to 8, then two; 9:16: always one column, so a name keeps its room), names a word to a phrase (one shared
 size, ≤ 2 lines), values optional (bars only when every entry has one; huge numbers shown as 万 / 亿), sub-lines.
 p: items [[name, value?, sub?] | {"name", "value", "sub"}] (No.1 first) · unit · title · hide_top (default true)
 """
@@ -53,12 +53,14 @@ def ranking(X, cid, t, d, p):
     its = (_items(p.get("items")) or [("第一名", None, "")])[:15]
     n = len(its)
     x, y, w, h = S.box(X, p)
+    if X.portrait:
+        w = min(w, X.W - 124 - x)               # the values at the right end stay clear of the platform's buttons
     title = fit.as_text(p.get("title"))
     kh = 0
     if title:
         kf = fit.fit_text(title, w * 0.9, S.vm(X, 12), S.vm(X, 6 if X.portrait else 5.2), S.vm(X, 3.2), max_lines=2)
         kh = kf.n * kf.px * 1.12 + S.vm(X, 3)
-    cap = 10 if X.portrait else 8
+    cap = 15 if X.portrait else 8
     cols = 1 if n <= cap else 2
     per = -(-n // cols)
     gx = S.vm(X, 3)
@@ -79,7 +81,8 @@ def ranking(X, cid, t, d, p):
     vw = max((fit.width(v) * vpx + fit.width(unit) * vpx * 0.55 for v in vtxt), default=0) + S.vm(X, 1)
     nw = cw - now - vw - S.vm(X, 12)
     has_sub = any(sb for _, _, sb in its)
-    npx, nfs = S.fitpx([a for a, _, _ in its], nw, ih * (0.6 if has_sub else 0.84), min(ih * 0.48, S.vm(X, 6)), S.vm(X, 2.6), max_lines=2)
+    largest = max(min(ih * 0.48, S.vm(X, 6)), S.vm(X, 2.6))          # fifteen low rows: the names stay as large as the smallest size
+    npx, nfs = S.fitpx([a for a, _, _ in its], nw, ih * (0.6 if has_sub else 0.84), largest, S.vm(X, 2.6), max_lines=2)
     spx, sfs = S.fitpx([sb or " " for _, _, sb in its], nw, ih * 0.3, max(S.vm(X, 2.4), npx * 0.5), S.vm(X, 2.2), max_lines=1)
     x0 = x + (w - (cw * cols + gx * (cols - 1))) / 2
     if X.portrait:

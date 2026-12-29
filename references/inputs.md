@@ -33,7 +33,7 @@
 | 效果 | 参数 | 接受的范围 | 超出范围时 |
 |---|---|---|---|
 | `pop` `apple_blur` `flip3d` | `text`、`sub` | 1 字到一整句；最多 3 行；默认字号 15vmin | 缩小字号并换行；逐字错开的总时长不超过本拍时长的 45% |
-| `mask_up` | `text`、`sub` | 最多 4 行，`|` 强制换行 | 同上 |
+| `mask_up` | `text`、`sub` | 最多 4 行，`\|` 强制换行 | 同上 |
 | `tracking` | `text`、`sub`、`spread` | 最多 2 行；每行围绕自己的中心收拢 | 字越多，散开的距离越小 |
 | `blur_focus` | `text` | 有空格时按空格分词，没有空格时用 jieba 分词；最多 3 行 | 出现顺序用固定种子打乱，每次渲染都一样 |
 | `typewriter` | `text` | 等宽字体，最多 4 行 | 打字速度自动加快，在本拍 70% 的时间内打完 |
@@ -74,7 +74,7 @@
 | `stores` | `a{name,n}`、`b{name,n}`、`per`、`rows`、`unit`、`diff`、`legend`、`per_label`、`title` | 任意两个数（12 对 3000、850 对 920、百万级都可以）。点的单位自动取 1/2/5×10ⁿ，使点数落在 40–640 之间；行数自动定；多出来的列在较大的一方点亮；差值自动算出 | 标题限 1 行（缩小到 40px，再长才加省略号）；名字和数字按块宽缩小 |
 | `turn` | `q`、`pre`、`struck` | 任意长度。放不进一行时，`pre` 和被划掉的部分各占一行；`q` 最多 2 行 | 缩小字号 |
 | `split` | `pct`（0.1–99.9）、`items`（1–5 个，`[图标, 字]` 或只写字）、`pl_pre`、`pl`、`pl_sub`、`total`、`small{q,label,tag}`、`title` | 小数位与原值一致；小的那段可以是任何宽度，推进镜头始终对准它的中心；`pl` 和 `label` 最多 2 行；红条太窄放不下 `total` 时省略不画 | 标签字号按总宽度缩小；竖屏标签可以折成两行 |
-| `chain` | `nodes`（3–7 个，每个 `{name, sub, icon}`）、`hot`、`title`（`a||b` 表示两句交替出现）、`bracket` | 节点大小和间距按个数计算；名字按间距缩小 | 只取前 7 个 |
+| `chain` | `nodes`（3–7 个，每个 `{name, sub, icon}`）、`hot`、`title`（`a\|\|b` 表示两句交替出现）、`bracket` | 节点大小和间距按个数计算；名字按间距缩小 | 只取前 7 个 |
 | `wheel` | `stations`（3–6 个）、`big`、`q`、`sum`、`center` | 站点等分圆周；彗星依次经过 `at_more`、`at_mat`，之后每站隔 0.75 秒；`big` 最多 2 行；`sum` 最多 4 行，位置跟着 `big` 下移 | 只取前 6 个 |
 | `thesis` | `l1`、`em`、`l2`、`struck` | `l1` 横屏最多 2 行、竖屏最多 3 行，`em` 的红色底条跟着换行；`l2` 最多 2 行，位置跟着 `l1` 下移 | 缩小字号 |
 | `outro` | `title`、`sub`、`cta` | `title` 最多 2 行，`sub` 和 `cta` 位置跟着下移 | 缩小字号 |
@@ -97,11 +97,13 @@
 
 每个效果一个文件，在 `scripts/h9/fx/`。各示例文件夹里的 `variants.json` 是故意换了输入的样例；`python3 scripts/stress.py --plugins` 会把它们和 `examples/stress/targets/*.json` 一起跑一遍。
 
+新效果放进一条示例以后，再跑一次 `python3 scripts/h9/panes.py --write`：它量出哪些效果和口播人同屏时可以放大，写进 `scripts/h9/pane_fits.json`（约 6 分钟）。没量过的效果按完整的 16:9 排，字小一点，但不会被切。
+
 ### 按数量换动效 `media`
 
 | 效果 | 参数 | 接受的范围 | 超出范围时 |
 |---|---|---|---|
-| `media` | `items`（图片路径、视频路径或 `{src|video, caption, focus, fit}`，可混放）· `hl` · `t_hl` · `count_label` | 0 到 2000 张，任意比例。0 张：骨架占位；1 张：整屏推进（比例不合时变成卡片压在自身模糊底上）；2 张：斜切对决 + 滑杆；3 张：发牌、扇开、拎出一张；4–6 张：杂志式拼版；7–24 张：照片墙拼合、平移、飞向高亮那张；25–99 张：马赛克翻转 + 推镜 + 焦点转移；100 张以上：从一张图拉远成一片画海 + 计数器 | 1–24 张时视频真实播放（7–24 张默认同时播 6 段）；25 张以上视频显示静帧；100 张以上用构建时拼好的缩略图集 |
+| `media` | `items`（图片路径、视频路径或 `{src\|video, caption, focus, fit}`，可混放）· `hl` · `t_hl` · `count_label` | 0 到 2000 张，任意比例。0 张：骨架占位；1 张：整屏推进（比例不合时变成卡片压在自身模糊底上）；2 张：斜切对决 + 滑杆；3 张：发牌、扇开、拎出一张；4–6 张：杂志式拼版；7–24 张：照片墙拼合、平移、飞向高亮那张；25–99 张：马赛克翻转 + 推镜 + 焦点转移；100 张以上：从一张图拉远成一片画海 + 计数器 | 1–24 张时视频真实播放（7–24 张默认同时播 6 段）；25 张以上视频显示静帧；100 张以上用构建时拼好的缩略图集 |
 
 ### 引用 `cite_*`
 
@@ -205,7 +207,7 @@
 |---|---|---|---|
 | `text_pages` | `text`（或 `pages` 列表）、`title`、`translation`、`at`、`dir` | 1 句到约 15 句 / 400 字；简繁、中英混排、emoji、阿拉伯文 / 希伯来文（自动从右往左） | 分到最少的页数，字号不小于 4.4vmin（横屏）/ 5.2vmin（竖屏），各页同一字号；没有 `at` 时按字数分配每句时间 |
 | `question_card` | `q`、`options`、`answer`（序号或文字）、`reveal`、`kicker`、`at_reveal` | 问题 1 词到约 60 字；0–5 个选项；没有选项时用 `answer` 文字翻面 | 问题最多 4 行，先缩选项（最小 60%），问题不会被截断；横屏 4–5 个选项排两列；竖屏单列 |
-| `vertical_title` | `text`、`mode`（title / classical）、`sub`、`seal`、`font`（serif / display / hand） | 1–200 字；`|` 强制分列；简繁、日文假名；印章 1–4 字 | 字号按列数求解，长列按页高折列；title 模式的一列放不下时缩字号，不拆列 |
+| `vertical_title` | `text`、`mode`（title / classical）、`sub`、`seal`、`font`（serif / display / hand） | 1–200 字；`\|` 强制分列；简繁、日文假名；印章 1–4 字 | 字号按列数求解，长列按页高折列；title 模式的一列放不下时缩字号，不拆列 |
 | `flying_words` | `words`、`final`、`sub`、`at` | 2–14 个词，任意长度（emoji、拉丁、繁体） | 最后一个词最多 2 行；飞行时间分摊本拍，最后一个词等前面的词飞过之后才落定 |
 | `number_pages` | `text` 或 `items [[label,value,unit]]`、`per_page`、`at` | 1–20 个数字；负数、千分位、小数、亿 / 億 / 万 / 萬 / % / 家 / 个 / 個 等单位 | 超过 20 个截掉；「2024 年」这类年份不算数字；每页 3 个（横屏）/ 2 个（竖屏），标签长时每页 2 个；页数均分 |
 | `combo` | `count`、`hits`（标签）、`tag`、`unit`、`final`、`at` | 2–999 次；标签可为每次一个或一个重复 | 最多逐次显示 60 次，并保证每次至少 2 帧，超出时计数器按步跳；`final` 最多 2 行 |
@@ -270,7 +272,211 @@
 | `next_teaser` | `title`、`kicker`（下期预告）、`ep`、`when`、`image` 或 `video`（支持视频）、`hints`（≤3）、`note` | 标题 1–40 字，≤3 行；没有图时是字形问号封面 | 竖屏文字块放不下时封面变矮（最低 0.2 屏） |
 | `opener` | `show`、`ep`（任意含数字的串：「第 07 期」「EP.07」「Vol.3」，1–4 位滚动）、`title`、`sub`、`channel`、`en` | 栏目名 1–12 字；标题 ≤2 行（竖屏 3 行） | 期数字号按横屏左栏宽度、竖屏全宽算；整组在竖屏垂直居中 |
 | `sponsor_card` | `sponsor`、`lead`（默认「本期内容由 X 支持」）、`ad_tag`（广告，始终显示）、`points`（≤4）、`code`、`code_label`、`cta`、`logo`、`image`、`note` | 卡片高度贴合内容；16:9 带 `host` 时卡片靠左 | 卖点缩字号；16:9 有 host 时不显示侧图 |
-| `share_card` | `quote`（`*关键词*` 上马克笔）、`by`、`handle`、`kicker`（今日金句）、`date`、`hint`（适合截图转发，`""` 关掉）、`export` | 1–120 字，≤8 行；≤3 字时用大字 | 缩到 3.6% 卡宽为止，之后才省略 |
+| `share_card` | `quote`（`*关键词*` 上马克笔）、`by`、`handle`、`kicker`（引文上面的小字）、`date`、`hint`（卡片旁的小标签）、`export` | 1–120 字，≤8 行；≤3 字时用大字 | 缩到 3.6% 卡宽为止，之后才省略 |
 | `poll_card` | `question`、`options`（2–6，文字或 `[文字, 百分比]`）、`mode`（ask / result，默认有百分比就是 result）、`hl`（从 0 开始的序号，默认最高票）、`letters`（默认 A–F；`false` 用 1–6；也可给列表或「甲乙丙」）、`cta`、`total`、`kicker`、`note` | 问题 ≤3 行 | 选项多时行高收缩；ask 模式高亮循环到拍末 |
 | `clip_style` | `video` 或 `image`（支持视频，任意比例；.webm 透明底按 contain 贴底）、`title`、`quote`（默认本拍 `line`）、`name`、`role`、`live_text`（直播回放）、`viewers`、`time`、`comments`（≤8，`[用户, 内容]` 或 `"用户：内容"`）、`hearts`（true）、`note` | 标题 ≤2 行（竖屏 3 行）；字幕 ≤2 行 | 有 `line` 时隐藏本拍页面字幕（避免重复）；评论列超高时裁掉 |
 
+## 0.23 新增效果
+
+必填字段和条数上限如下，条数或字数超出时，构建会指出是哪个字段。其余参数和最小写法在各自的配方卡里。
+
+### 界面演示
+
+| 效果 | 必填 |
+|---|---|
+| [`tap_press`](effects/tap_press.md) | `label`（按钮上的字）、`after`（按完的数或状态）；数字要滚动就再写 `before` |
+| [`sheet_rise`](effects/sheet_rise.md) | `rows`（2–6 行）、`sheet.lines`（面板里 2–5 行） |
+| [`list_insert`](effects/list_insert.md) | `items`（2–6 行，按名次排好）、`new`（`label` + `value`；值不是数字时再写 `rank`） |
+| [`toggle_flow`](effects/toggle_flow.md) | `switches`（2–4 个，每个 `label` + `add`） |
+| [`card_expand`](effects/card_expand.md) | `cards`（2–6 张，`名字\|值`） |
+| [`swipe_deck`](effects/swipe_deck.md) | `cards`（3–10 张，每张 `text` + `side`：left / right） |
+| [`type_search`](effects/type_search.md) | `query`、`items`（3–10 条，至少一条包含 query） |
+| [`drag_reorder`](effects/drag_reorder.md) | `items`（3–7 行）；拖哪行写 `from`、拖到第几写 `to` |
+| [`notif_stack`](effects/notif_stack.md) | `items`（2–8 条，每条 `app` + `text`） |
+| [`step_form`](effects/step_form.md) | `steps`（2–5 步，`标签\|内容`）、`result`（`status` + `text` + `value`） |
+| [`pull_refresh`](effects/pull_refresh.md) | `rows`（2–6 行，每行 `label` + `before` + `after`） |
+| [`cursor_tour`](effects/cursor_tour.md) | `spots`（2–4 处）；再给 `blocks`（2–4 块）或 `image`（真实截图） |
+
+### 镜头 · 空间
+
+| 效果 | 必填 |
+|---|---|
+| [`vertigo`](effects/vertigo.md) | `subject`（一句话或一张图） |
+| [`orbit_select`](effects/orbit_select.md) | `items`（5–9 张）、`center`（中间的数或一两个字） |
+| [`spiral_gather`](effects/spiral_gather.md) | `labels` 或 `images`（至少 3 个）、`hero`（最后那句话或那张图） |
+| [`curve_conveyor`](effects/curve_conveyor.md) | `items`（4–12 项） |
+| [`ring_to_path`](effects/ring_to_path.md) | `items`（4–12 项）；要重新排就写 `order` |
+| [`squeeze_strips`](effects/squeeze_strips.md) | `items`（4–6 块，每块 `title`，可加 `image` `sub`） |
+
+### 光学表面
+
+| 效果 | 必填 |
+|---|---|
+| [`reeded_glass`](effects/reeded_glass.md) | `text` 或 `image`（至少一个） |
+| [`lenticular`](effects/lenticular.md) | `a`、`b`（各是一句话、一张图，或 `text` + `image`） |
+| [`wind_poster`](effects/wind_poster.md) | `text` 或 `image`（至少一个） |
+| [`silver_ribbon`](effects/silver_ribbon.md) | `text`（≤ 24 字）；关键词写 `hl` |
+| [`moire_lens`](effects/moire_lens.md) | `text`（≤ 6 个字符） |
+| [`photo_ripple`](effects/photo_ripple.md) | `image`；落点写 `x` `y`（照片上的 0–1 比例） |
+
+### 环境背景
+
+| 效果 | 必填 |
+|---|---|
+| [`aurora_band`](effects/aurora_band.md) | `text` 或 `value`（二选一），可加 `title` |
+| [`constellation_form`](effects/constellation_form.md) | `value`（≤ 4 位最清楚）或 `shape` |
+| [`rising_dust`](effects/rising_dust.md) | `text` 或 `value`（二选一） |
+| [`geo_drift`](effects/geo_drift.md) | `text` 或 `value`（二选一），可加 `title` |
+| [`marble_flow`](effects/marble_flow.md) | `text` 或 `value`（二选一） |
+| [`orb_tunnel`](effects/orb_tunnel.md) | `text` 或 `value`（二选一） |
+
+### 照片
+
+| 效果 | 必填 |
+|---|---|
+| [`slit_time`](effects/slit_time.md) | `video` 或 `image` |
+| [`spiral_engrave`](effects/spiral_engrave.md) | `image`（人像最好） |
+| [`cinemagraph`](effects/cinemagraph.md) | `image` 或 `video`；会动的区域写 `mask` |
+| [`ascii_pass`](effects/ascii_pass.md) | `video` 或 `image` |
+| [`divider_reveal`](effects/divider_reveal.md) | `before`、`after`（两张对齐的图；`after` 也可以写 "edges" / "gray"） |
+| [`redact_lift`](effects/redact_lift.md) | `lines`（原文，≤ 24 句）、`reveal`（揭开哪几句，从 0 数） |
+
+### 度量 · 地图
+
+| 效果 | 必填 |
+|---|---|
+| [`cut_line`](effects/cut_line.md) | `threshold`、`items`（1–6 项，每项 `label` + `value`） |
+| [`signal_trace`](effects/signal_trace.md) | `value`（平时）、`peak`（尖峰，≥ value） |
+| [`arc_progress`](effects/arc_progress.md) | `value`；不是百分数时写 `from` `to` |
+| [`phase_disc`](effects/phase_disc.md) | `value`（0.12 或 "12%"） |
+| [`cluster_zoom`](effects/cluster_zoom.md) | `points`（3–200 个，每个 `label` + `lon` + `lat`） |
+| [`hex_cartogram`](effects/hex_cartogram.md) | `values`（省名: 数值） |
+| [`voronoi_split`](effects/voronoi_split.md) | `seeds`（2–8 块，每块 `label` + `weight`） |
+
+### 卡片编排
+
+| 效果 | 必填 |
+|---|---|
+| [`fan_deal`](effects/fan_deal.md) | `items`（3–7 张）；抽哪张写 `pick` |
+| [`cover_flow`](effects/cover_flow.md) | `items`（2–8 张，每张 `title` / `number` / `image`） |
+| [`stack_cover`](effects/stack_cover.md) | `items`（2–6 张，每张 `title`，可加 `kicker` `number`） |
+| [`shuffle_deck`](effects/shuffle_deck.md) | `items`（2–7 张）；答案写 `final` |
+| [`filter_collapse`](effects/filter_collapse.md) | `items`（6–40 个，留下的写 `"pass": true`，其余写 `fail` = 被第几个条件淘汰，从 0 数）、`filter`（1–3 个条件） |
+| [`pack_up`](effects/pack_up.md) | `items`（2–8 件）、`label`（包好之后贴的标签） |
+| [`condense_card`](effects/condense_card.md) | `card`（至少 `title` 或 `number`）；铺满画面的词写 `from` |
+
+### 字效
+
+| 效果 | 必填 |
+|---|---|
+| [`text_ring_3d`](effects/text_ring_3d.md) | `text`（几句用 `\|` 分开，每句 ≤ 10 字） |
+| [`stretch_word`](effects/stretch_word.md) | `text`（≤ 8 个字）；拉哪个字写 `glyph` |
+| [`cross_tape`](effects/cross_tape.md) | `tapes`（2–3 条，每条 ≤ 14 字）；停在中央的词写 `hl` |
+| [`path_text`](effects/path_text.md) | `text`（≤ 20 字；有录音时写这一拍真正说的话）；重点写 `hl` |
+| [`phrase_fill`](effects/phrase_fill.md) | `text`（≤ 10 字）；形状写 `shape` |
+| [`center_build`](effects/center_build.md) | `text`（有录音时写这一拍真正说的话，可以省略）；重点写 `hl` |
+| [`reading_block`](effects/reading_block.md) | `lines` 或 `text`（原文，有录音时连起来就是这一拍说的话） |
+
+### AI · 智能体
+
+| 效果 | 必填 |
+|---|---|
+| [`agent_trace`](effects/agent_trace.md) | `steps`（1–8 步，每步 `tool`，可加 `args` `result` `time`）、`answer` |
+| [`gen_develop`](effects/gen_develop.md) | `image`；打出来的那句写 `prompt` |
+| [`placeholder_pop`](effects/placeholder_pop.md) | `content`（文档写 `title` + `lines`；也可以是图片或表格） |
+| [`voice_orb`](effects/voice_orb.md) | `audio`，或已有的 `meta.voice`；并写 `"anchor": false` |
+| [`multi_cursor`](effects/multi_cursor.md) | `doc`（`title` + `blocks`）、`agents`（2–5 个，每个 `name` + 一个动作 `type` / `select` / `drag`） |
+| [`seg_flood`](effects/seg_flood.md) | `image`，加 `poly`（主体轮廓点，0–1）或 `matte`（黑白蒙版） |
+
+### 物理
+
+| 效果 | 必填 |
+|---|---|
+| [`sand_away`](effects/sand_away.md) | `items`（2–4 行，每行 `label` + `value`）或 `text`；哪一行化沙写 `target` |
+| [`confetti_fall`](effects/confetti_fall.md) | `value` 或 `text` |
+| [`badge_unlock`](effects/badge_unlock.md) | `value`；目标不同就写 `goal` |
+| [`arc_collect`](effects/arc_collect.md) | `items`（1–12 个大于 0 的数） |
+| [`pinball_path`](effects/pinball_path.md) | `nodes`（2–5 个环节）、`result` |
+| [`coin_spin_settle`](effects/coin_spin_settle.md) | `face`（≤ 6 个字符） |
+| [`vinyl_drop`](effects/vinyl_drop.md) | `title` 或 `value`（至少一个） |
+
+### 科普图解
+
+| 效果 | 必填 |
+|---|---|
+| [`sequence_lanes`](effects/sequence_lanes.md) | `actors`（2–5 个，竖屏最多 4 个）、`messages`（1–8 条，每条 `from` + `to` + `label`）；并写 `"anchor": false` |
+| [`loop_flow`](effects/loop_flow.md) | `nodes`（3–6 个，判断节点以「？」结尾）；往回走的线写 `edges`；并写 `"anchor": false` |
+| [`gravity_lens`](effects/gravity_lens.md) | `mass`（≤ 4 个字）；用作比喻时写 `"mode": "pull"`；并写 `"anchor": false` |
+| [`wave_interference`](effects/wave_interference.md) | 没有必填；间距写 `separation`（单位：波长，用 3.5 这样的非整数）；并写 `"anchor": false` |
+| [`paper_puppet`](effects/paper_puppet.md) | 没有必填；动作写 `act`（magnet / point / wave）；并写 `"anchor": false` |
+| [`voxel_resolve`](effects/voxel_resolve.md) | 没有必填；物体写 `target`（sphere / cylinder / cone / pyramid）；并写 `"anchor": false` |
+
+### 真 3D · 立体数据
+
+| 效果 | 必填 |
+|---|---|
+| [`liquid_tubes`](effects/liquid_tubes.md) | `items`（2–5 项 `["名字", 数值]`，数值大于 0，最小的不低于最大的 1.5%） |
+| [`data_terrain`](effects/data_terrain.md) | `data`（12–400 个点 `["名称", 数值]`，或 CSV 文件名）；数值不能全都一样 |
+| [`night_city`](effects/night_city.md) | `items`（3–60 项 `["名字", 数值]`，数值大于 0） |
+| [`globe_flow`](effects/globe_flow.md) | `routes`（1–24 条，每条 `from`、`to`、`value`；国家名直接写，其他地方写 `{name, lon, lat}`） |
+| [`real_volume`](effects/real_volume.md) | 三选一：`mass_t`（吨，再写 `material` 或 `density`）、`volume_m3`（立方米）、`count`（件数，再写 `unit_m3` 或 `unit_size`） |
+| [`core_sample`](effects/core_sample.md) | `items`（2–7 项 `["名字", 数值]`，最小的一项占 0.8% 以上） |
+| [`million_dots`](effects/million_dots.md) | `total`（要数的总数；÷ `per` 后在 300–100 万个点之间，不写 `per` 会自动取整） |
+
+### 真 3D · 机器和设备
+
+| 效果 | 必填 |
+|---|---|
+| [`device_hero`](effects/device_hero.md) | `screens`（1–5 项，每项 `media` = 截图或录屏的路径） |
+| [`vault_open`](effects/vault_open.md) | `text`（最多 4 个汉字，或 7 个数字 / 字母） |
+| [`gear_train`](effects/gear_train.md) | `gears`（2–6 个，每个 `label` + `teeth`（10–80），或全部写 `value`） |
+| [`number_wheels`](effects/number_wheels.md) | `to`（停住的数，最多 8 位） |
+| [`cube_solve`](effects/cube_solve.md) | `front`（1–6 个字 / 数字，或正好 9 个字） |
+| [`prism_split`](effects/prism_split.md) | `parts`（2–7 项 `label` + `value`，每项占 2% 以上） |
+| [`explode_view`](effects/explode_view.md) | `layers`（2–7 层，从上到下，每层 `name`） |
+
+### 真 3D · 材质字
+
+| 效果 | 必填 |
+|---|---|
+| [`liquid_metal`](effects/liquid_metal.md) | `text`（1–4 个汉字，或最多 6 个数字 / 字母） |
+| [`fur_type`](effects/fur_type.md) | `text`（1–4 个汉字，或最多 6 个数字 / 字母） |
+| [`ice_melt`](effects/ice_melt.md) | `from`、`to`（数字，`to` 至少比 `from` 少 2%） |
+| [`neon_tube`](effects/neon_tube.md) | `text`（1–4 个汉字，或最多 6 个数字 / 字母） |
+| [`brick_type`](effects/brick_type.md) | `text`（1–4 个汉字，或最多 6 个数字 / 字母） |
+| [`glass_type`](effects/glass_type.md) | `text`（1–4 个汉字，或最多 6 个数字 / 字母） |
+| [`foil_balloon`](effects/foil_balloon.md) | `text`（1–4 个汉字，或最多 6 个数字 / 字母） |
+
+### 真 3D · 粒子、火和水
+
+| 效果 | 必填 |
+|---|---|
+| [`snow_globe`](effects/snow_globe.md) | `text`（1–4 个汉字，或最多 6 个数字 / 字母）或 `image`（剪影图片） |
+| [`thread_weave`](effects/thread_weave.md) | `text`（1–4 个汉字，或最多 6 个数字 / 字母）或 `data`（3–7 个点 `["名称", 数值]`） |
+| [`paper_burn`](effects/paper_burn.md) | `top`（被烧掉的那张：1–6 行文字，或一张图片）、`bottom`（露出来的关键字，最多 8 个汉字） |
+| [`ink_drop`](effects/ink_drop.md) | `text`（1–4 个汉字，或最多 6 个数字 / 字母） |
+| [`photo_cloud`](effects/photo_cloud.md) | `images`（1–3 张照片的路径） |
+| [`swarm_morph`](effects/swarm_morph.md) | `states`（2–4 项：文字、`{icon}` 或 `{svg, viewBox}`） |
+
+### 真 3D · 揭晓、打破、装满
+
+| 效果 | 必填 |
+|---|---|
+| [`silk_unveil`](effects/silk_unveil.md) | `text`（1–4 个汉字，或最多 6 个数字 / 字母）或 `image`（图片路径） |
+| [`slab_shatter`](effects/slab_shatter.md) | `wrong`（最多 16 个字）、`right`（最多 12 个字） |
+| [`ball_pour`](effects/ball_pour.md) | `text`（最多 5 个数字 / 字母，或 2 个汉字） |
+| [`domino_run`](effects/domino_run.md) | `chain`（1–5 个原因，每个最多 8 个字）、`result`（最多 12 个字） |
+| [`ferrofluid`](effects/ferrofluid.md) | `text`（最多 5 个数字 / 字母，或 2 个汉字） |
+| [`jelly_drop`](effects/jelly_drop.md) | `text`（1–4 个汉字，或最多 6 个数字 / 字母） |
+
+### 真 3D · 走进一个地方
+
+| 效果 | 必填 |
+|---|---|
+| [`gallery_walk`](effects/gallery_walk.md) | `items`（3–6 项，每项 `media` 和 `title`） |
+| [`popup_book`](effects/popup_book.md) | `title`（最多 10 个字）、`spreads`（2–4 页，每页 `scene` 和 `title`） |
+| [`monolith`](effects/monolith.md) | `text`（最多 16 个汉字） |
+| [`paper_plane`](effects/paper_plane.md) | `letter`（最多 20 个字）、`stops`（2–5 站）、`end`（最多 6 个字） |
+| [`sea_mirror`](effects/sea_mirror.md) | `text`（最多 8 个字） |
+| [`infinity_room`](effects/infinity_room.md) | `text`（最多 6 个字），或 `from` 加 `to` |
+| [`time_tunnel`](effects/time_tunnel.md) | `items`（3–12 项，每项 `year` 和 `text`，从早到晚） |

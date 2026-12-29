@@ -1,8 +1,8 @@
-# `text_mask` · 
+# `text_mask` · 文字镂空透视频 · Video Inside Text
 
 <img src="../../assets/previews/fx/text_mask.webp" width="480" alt="text_mask 横屏"> <img src="../../assets/previews/fx/text_mask_v.webp" width="160" alt="text_mask 竖屏">
 
-**怎么动**：
+**怎么动**：巨大的文字里透出流动的视频或图片，多张图在字内按节奏切换，最后文字猛地向前放大撑开，画面铺满全屏。
 
 | 项 | 内容 |
 |---|---|

@@ -17,6 +17,7 @@ Without it denoise falls back to ffmpeg highpass + afftdn, which removes steady 
 """
 import argparse, json, shutil, subprocess, sys, tempfile
 from pathlib import Path
+import h9  # noqa: E402,F401  (UTF-8 on Windows too)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 LOUD = "loudnorm=I=-16:TP=-1.5:LRA=9"
@@ -47,7 +48,7 @@ def finish(src, out):
 
 
 def load_words(p):
-    data = json.loads(Path(p).read_text())
+    data = json.loads(Path(p).read_text(encoding="utf-8-sig"))
     words = []
     for x in data:
         if "words" in x: words += x["words"]
@@ -57,7 +58,7 @@ def load_words(p):
 
 def write_words(out, words):
     p = Path(str(out).rsplit(".", 1)[0] + ".words.json")
-    p.write_text(json.dumps(words, ensure_ascii=False))
+    p.write_text(json.dumps(words, ensure_ascii=False), encoding="utf-8")
     print(f"words -> {p}")
 
 
@@ -136,7 +137,7 @@ def splice(a):
         for i, p in enumerate(parts):
             if i and a.gap > 0: seq.append(gap)
             seq.append(p)
-        lst.write_text("".join(f"file '{p}'\n" for p in seq))
+        lst.write_text("".join(f"file '{p}'\n" for p in seq), encoding="utf-8")
         joined = Path(tmp) / "joined.wav"
         ff("-f", "concat", "-safe", 0, "-i", lst, "-c", "copy", joined)
         finish(joined, a.out)
@@ -250,7 +251,7 @@ def flubs(a):
         print("(listen before cutting: a repeat can be on purpose)")
     else:
         print("no restarts or long pauses found")
-    if a.json: Path(a.json).write_text(json.dumps(out, ensure_ascii=False, indent=1))
+    if a.json: Path(a.json).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 def main():

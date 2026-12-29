@@ -1,8 +1,8 @@
-# `talking_head` · 
+# `talking_head` · Vlog 口播 · Talking Head
 
 <img src="../../assets/previews/fx/talking_head.webp" width="480" alt="talking_head 横屏"> <img src="../../assets/previews/fx/talking_head_v.webp" width="160" alt="talking_head 竖屏">
 
-**怎么动**：
+**怎么动**：主讲人站在布好光的画面中央持续轻微晃动点头，关键词贴纸和气泡随话语拍到头旁，补充画面像拍立得一样斜着落下又飞走。
 
 | 项 | 内容 |
 |---|---|

@@ -1,8 +1,8 @@
-# `podcast` · 
+# `podcast` · 播客切片 · Podcast Clip
 
 <img src="../../assets/previews/fx/podcast.webp" width="480" alt="podcast 横屏"> <img src="../../assets/previews/fx/podcast_v.webp" width="160" alt="podcast 竖屏">
 
-**怎么动**：
+**怎么动**：播放卡片上唱片转着封面，原声播放时说话人头像外圈随音量跳动，进度条和时间码前进，台词随说话逐字亮起。
 
 | 项 | 内容 |
 |---|---|

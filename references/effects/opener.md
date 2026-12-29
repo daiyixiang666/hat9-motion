@@ -1,8 +1,8 @@
-# `opener` · 
+# `opener` · 栏目片头 · Series Opener
 
 <img src="../../assets/previews/fx/opener.webp" width="480" alt="opener 横屏"> <img src="../../assets/previews/fx/opener_v.webp" width="160" alt="opener 竖屏">
 
-**怎么动**：
+**怎么动**：辅助线从中心画出，期数像里程表一样滚到位，栏目名展开，本期标题从遮罩里升起，一道光扫过，角标落定，镜头缓缓推近。
 
 | 项 | 内容 |
 |---|---|

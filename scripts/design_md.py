@@ -13,9 +13,10 @@ Python standard library only.
 """
 import argparse, json, re
 from pathlib import Path
+import h9  # noqa: E402,F401  (UTF-8 on Windows too)
 
 SKILL = Path(__file__).resolve().parent.parent
-REG = json.loads((SKILL / "assets" / "fonts.json").read_text())
+REG = json.loads((SKILL / "assets" / "fonts.json").read_text(encoding="utf-8-sig"))
 CJK = {"noto-sans-sc", "noto-serif-sc", "lxgw-wenkai", "smiley-sans", "zcool-kuaile", "zcool-xiaowei", "zcool-qingke", "ma-shan-zheng", "long-cang"}
 ALIAS = {"思源黑体": "noto-sans-sc", "source han sans": "noto-sans-sc", "sourcehansans": "noto-sans-sc", "思源宋体": "noto-serif-sc",
          "source han serif": "noto-serif-sc", "霞鹜文楷": "lxgw-wenkai", "得意黑": "smiley-sans", "马善政": "ma-shan-zheng"}

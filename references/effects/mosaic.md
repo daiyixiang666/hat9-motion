@@ -1,8 +1,8 @@
-# `mosaic` · 照片墙拼合 (#6, Mosaic Photo Reveal 1.6万份)
+# `mosaic` · 照片墙拼合 · Mosaic Reveal
 
 <img src="../../assets/previews/fx/mosaic.webp" width="480" alt="mosaic 横屏"> <img src="../../assets/previews/fx/mosaic_v.webp" width="160" alt="mosaic 竖屏">
 
-**怎么动**：tiles fly in from depth and assemble a wall, then the camera pushes into one tile until it fills the frame. images: 1…24 of any aspect (fewer than 12 → varied crops; 12–24 → one tile each, the grid re-shapes to the count); clips may be mixed in (up to 6 play, the rest show a still).
+**怎么动**：小图块从远处飞进来，拼成一面照片墙，然后镜头推向其中一块，直到它铺满画面。`images` 给 1…24 张，比例不限：少于 12 张时用不同的裁切补足；12–24 张时一张占一块，格子排法跟着张数变。可以混入视频片段（最多 6 个同时播放，其余显示静止画面）。
 
 | 项 | 内容 |
 |---|---|

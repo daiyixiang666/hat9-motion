@@ -3,8 +3,10 @@
 
   python3 scripts/catalog.py [--recut] [--gif]   (needs examples/aefx/renders/reel_16x9.mp4 [+ reel_9x16.mp4])
   python3 scripts/catalog.py --add=fx5_hooks,fx5_camera   (only those demo reels, added to the existing lists)
+  python3 scripts/catalog.py --add=fx7_type --list   (the lists only: no preview is cut, the reel need not be rendered)
   -> assets/previews/fx/<name>.webp (+ .gif)   and   docs/effects.md, gallery/effects.json, gallery/llms.txt
 A hand-written card in references/effects/ is never overwritten; previews already cut from the same render are kept.
+An effect without an entry in SUIT / DUR / PIT below takes its sentence, length, look and pitfalls from its card.
 """
 import json, re, subprocess, sys
 from pathlib import Path
@@ -12,17 +14,24 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent
 sys.path.insert(0, str(HERE))
-from h9 import aefx  # noqa: E402
+from h9 import aefx, fx as hfx  # noqa: E402
 
 EX = SKILL / "examples" / "aefx"
 OUT = SKILL / "assets" / "previews" / "fx"
 DOC = SKILL / "docs" / "effects.md"
 CARDS = SKILL / "references" / "effects"
+FLAGS = ("--gif", "--recut", "--list")
+for arg in sys.argv[1:] if Path(sys.argv[0]).name == Path(__file__).name else []:   # a typo or --help must not start a full run
+    if arg in ("-h", "--help"):
+        raise SystemExit(__doc__)
+    if arg not in FLAGS and not arg.startswith("--add="):
+        raise SystemExit(f"catalog.py: 不认识的参数 {arg}（可用：{'、'.join(FLAGS)}、--add=<示例,…>）")
 GIF = "--gif" in sys.argv          # webp only by default (GitHub renders animated webp); --gif adds fallbacks
 RECUT = "--recut" in sys.argv      # cut every preview again (default: only previews missing or older than their render)
 ADD = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--add=")), None)   # --add=fx5_hooks,…: only these
 # demo reels are read; their effects / transitions are ADDED to the existing docs/effects.md, gallery/effects.json and
 # gallery/llms.txt (nothing already listed is dropped; categories of listed effects are refreshed)
+LIST_ONLY = "--list" in sys.argv    # with --add: write the lists, cut no preview
 GALLERY = SKILL / "gallery"
 CAT = {   # gallery filter categories
     "字效": ["pop", "mask_up", "tracking", "blur_focus", "apple_blur", "typewriter", "scramble", "write_on", "flip3d", "slice_text", "shine",
@@ -42,14 +51,19 @@ CAT = {   # gallery filter categories
 CAT["字效"] += ["term_card", "word_swap"]
 CAT["数据"] += ["table", "statement_table", "waterfall", "scale_compare", "bar_race", "stacked_bars", "formula", "bars_csv", "line_csv"]
 CAT["地图"] += ["china_map"]
+CAT["屏幕"] += ["dual"]
 def cat_of(fx): return next((k for k, v in CAT.items() if fx in v), "其他")
 STYLE_NAMES = {"reel": "动效库", "press": "财经刊", "poster": "瑞士海报", "zine": "拼贴杂志", "screen": "AI 工具台", "hud": "暗场",
                "doc": "实拍纪录", "papercut": "剪纸", "sketch": "手绘白板", "ink": "水墨国风", "flat": "扁平插画", "pixel": "像素复古",
                "riso": "孔版印刷", "yuefen": "月份牌国货", "editorial": "影像杂志", "title": "片头字幕", "bauhaus": "包豪斯构成",
-               "thread": "一线长卷", "teleshop": "电视购物", "vapor": "蒸汽波桌面"}
+               "thread": "一线长卷", "teleshop": "电视购物", "vapor": "蒸汽波桌面", "minimal": "极简讲述"}
 
 
-def cut(src, t, d, dst, w=480, fps=15):
+CUT_MAX = 1_700_000        # bytes: a preview over this is cut again with 12 fps, quality 60 and at most CUT_SECONDS
+CUT_SECONDS = 5.0
+
+
+def cut(src, t, d, dst, w=480, fps=15, quality=72, smaller=False):
     """one effect -> animated webp (small, via Pillow) + gif (universal); a little trimmed off each end of the beat."""
     import tempfile
     from PIL import Image
@@ -58,14 +72,18 @@ def cut(src, t, d, dst, w=480, fps=15):
     with tempfile.TemporaryDirectory() as td:
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.2f}", "-t", f"{dur:.2f}", "-i", str(src), "-vf", vf, f"{td}/f%04d.png"], check=True)
         frames = [Image.open(p).convert("RGB") for p in sorted(Path(td).glob("f*.png"))]
-        frames[0].save(dst.with_suffix(".webp"), save_all=True, append_images=frames[1:], duration=int(1000 / fps), loop=0, quality=72, method=5)
+        frames[0].save(dst.with_suffix(".webp"), save_all=True, append_images=frames[1:], duration=int(1000 / fps), loop=0, quality=quality, method=5)
+    size = dst.with_suffix(".webp").stat().st_size
+    if size > CUT_MAX and not smaller:              # a heavy picture (grain, many small things): once more, lighter
+        cut(src, t, min(d, CUT_SECONDS + 0.3), dst, w, fps=12, quality=60, smaller=True)
+        return
     if not GIF: return
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.2f}", "-t", f"{dur:.2f}", "-i", str(src), "-vf", f"{vf},split[s0][s1];[s0]palettegen=max_colors=96[p];[s1][p]paletteuse=dither=bayer:bayer_scale=4", "-loop", "0", str(dst.with_suffix(".gif"))], check=True)
 
 
 SUIT = {
-    "pop": "开场、短标题", "mask_up": "任何标题、两行观点", "tracking": "电影感标题、一个词", "blur_focus": "金句、英文口号", "apple_blur": "结论、产品口吻的判断句",
-    "typewriter": "提示词、命令、搜索", "scramble": "技术名词、英文代号", "write_on": "关键词、签名、毛笔字", "flip3d": "账号名、章节名", "slice_text": "对比、反转",
+    "mask_up": "任何标题、两行观点", "tracking": "电影感标题、一个词", "apple_blur": "结论、产品口吻的判断句",
+    "typewriter": "提示词、命令、搜索", "scramble": "技术名词、英文代号", "write_on": "关键词、签名、毛笔字", "flip3d": "账号名、章节名",
     "shine": "收尾、品牌", "glitch": "出错、警告、反转", "neon": "夜景、潮流、店招", "stomp": "节奏快的一句话、金句拆字", "match_cut": "一个词贯穿多个场景",
     "impact": "重点结论、冲击句", "ghost_type": "章节标题 + 小字说明", "lockup": "中英双语标题、字体展示", "burst": "爆款、数字揭晓、强调",
     "cartoon": "搞笑、吐槽、意外", "gooey": "合并、碰撞、两者关系", "diffuse": "安静的过渡、情绪句", "parallax": "开场大图、人物故事",
@@ -101,7 +119,11 @@ PIT = {
 
 REELS = [EX] + [SKILL / "examples" / d for d in ("media", "cite", "structure", "data", "screens", "social", "pacing",
                                                    "avmedia", "text2", "charts2", "docs2", "ui2", "genre", "pipeline2", "fx2", "fx3", "fx4",
-                                                   "fx5_hooks", "fx5_camera", "fx5_light", "fx5_physics", "fx5_voicetype", "fx5_transitions")]   # every demo reel that feeds the gallery
+                                                   "fx5_hooks", "fx5_camera", "fx5_light", "fx5_physics", "fx5_voicetype", "fx5_transitions",
+                                                   "fx6_ui", "fx7_paths", "fx7_optical", "fx7_ambient", "fx7_photo", "fx7_measures", "fx7_cards",
+                                                   "fx7_type", "fx7_ai", "fx7_toys", "fx7_science", "fx7_transitions",
+                                                   "keyinfo", "metaphor", "beatsync", "ui_capture",
+                                                   "fx8_data", "fx8_machine", "fx8_matter", "fx8_type", "fx8_particle", "fx8_sim", "fx8_world", "fx8_covers", "fx8_rhythm")]   # every demo reel that feeds the gallery
 
 
 def beats():
@@ -113,22 +135,34 @@ def beats():
         sid = ex.name[len("styled-"):]
         vj, r = ex / "video.json", ex / "renders" / f"{sid}_16x9.mp4"
         if not (vj.exists() and r.exists()): continue
-        for b in json.loads(vj.read_text())["beats"]:
+        for b in json.loads(vj.read_text(encoding="utf-8-sig"))["beats"]:
             yield b, r, ex / "renders" / f"{sid}_9x16.mp4", sid
     for ex in REELS:
         if ADD is not None and ex.name not in ADD: continue
         vj = ex / "video.json"
         if not vj.exists(): continue
         sid = reel_style(ex)
+        sid_v = reel_style_v(ex, sid)
         r = ex / "renders" / f"{sid}_16x9.mp4"
-        if not r.exists(): continue
-        for b in timed(ex, json.loads(vj.read_text())["beats"], sid):
+        r_v = ex / "renders" / f"{sid_v}_9x16.mp4"
+        if not r.exists() and not LIST_ONLY and not all_cut(ex): continue
+        for b in timed(ex, json.loads(vj.read_text(encoding="utf-8-sig"))["beats"], sid):
             if ex.name in ONLY and b.get("fx") not in ONLY[ex.name]:     # a showcase film: only its own kit gets cards
                 if b.get("tr") in TR_LABEL:                                # … and its transitions get theirs
-                    yield dict(b, _tr_only=True), r, ex / "renders" / f"{sid}_9x16.mp4", sid
+                    yield dict(b, _tr_only=True), r, r_v, sid
                 continue
             if b.get("card") is False: continue                                  # a beat that is not the effect's showcase
-            yield b, r, ex / "renders" / f"{sid}_9x16.mp4", sid
+            yield b, r, r_v, sid
+
+
+def all_cut(ex):
+    """a demo film that is not rendered here, but whose previews are all in the repository: its rows stay in the lists."""
+    for b in json.loads((ex / "video.json").read_text(encoding="utf-8-sig"))["beats"]:
+        fx = b.get("fx")
+        if ex.name in ONLY and fx not in ONLY[ex.name]: continue
+        if fx and not (OUT / f"{fx}.webp").exists():
+            return False
+    return True
 
 
 def reel_style(ex):
@@ -136,7 +170,22 @@ def reel_style(ex):
     style (meta.style, e.g. examples/fx5_hooks in press) when only that render exists."""
     if (ex / "renders" / "reel_16x9.mp4").exists():
         return "reel"
-    sid = json.loads((ex / "video.json").read_text()).get("meta", {}).get("style") or "reel"
+    sid = json.loads((ex / "video.json").read_text(encoding="utf-8-sig")).get("meta", {}).get("style") or "reel"
+    if not (ex / "renders" / f"{sid}_16x9.mp4").exists():
+        found = sorted((ex / "renders").glob("*_16x9.mp4"))
+        if found:
+            sid = found[0].name[:-len("_16x9.mp4")]
+    return sid
+
+
+def reel_style_v(ex, sid):
+    """the style of the 9:16 render: the same as the 16:9 one, or the only 9:16 render there is (some demo reels
+    show each aspect in a style of its own, e.g. examples/fx7_type: reel in 16:9, press in 9:16)."""
+    if (ex / "renders" / f"{sid}_9x16.mp4").exists():
+        return sid
+    found = sorted((ex / "renders").glob("*_9x16.mp4"))
+    if found:
+        return found[0].name[:-len("_9x16.mp4")]
     return sid
 
 
@@ -144,7 +193,7 @@ def timed(ex, beats, sid="reel"):
     """beats with their resolved start / length: a chained beat (no "t") takes them from the reel's build
     (build/<style>_16x9/timeline.json), else from the beat before it."""
     tl = ex / "build" / f"{sid}_16x9" / "timeline.json"
-    times = json.loads(tl.read_text())["beats"] if tl.exists() else []
+    times = json.loads(tl.read_text(encoding="utf-8-sig"))["beats"] if tl.exists() else []
     out = []
     end = 0.0
     for i, b in enumerate(beats):
@@ -170,12 +219,12 @@ SUIT.update({
     "quadrant": "定位、谁在哪个位置、2×2 矩阵", "countdown": "「给你 5 秒」、悬念、倒数", "chapter_bar": "目录、第几部分、章节过渡",
     "table": "多年财务、对比清单、参数表", "statement_table": "利润表 / 资产负债表里的一行", "waterfall": "从收入一路扣到净利",
     "scale_compare": "「相当于 N 个…」「绕赤道 N 圈」", "bar_race": "排名随时间变化、超车", "stacked_bars": "构成变化、占比",
-    "formula": "一个比率怎么算出来", "bars_csv": "手上只有一张表格", "line_csv": "手上只有一张表格（趋势）",
+    "formula": "一个比率怎么算出来", "bars_csv": "手上只有一张表格",
     "scroll_shot": "长截图、网页、长聊天记录", "screencast": "真实录屏、教程、产品演示", "spotlight": "「看这里」「只看这一行」", "code": "代码、命令行、改动前后",
     "comment_thread": "评论区截图、热评", "im_chat": "聊天记录、对话证据", "danmaku": "弹幕刷屏、高能时刻", "receipt": "小票、账单、客单价",
     "profile_card": "人物介绍、创始人、管理层", "equity_tree": "股权穿透、组织架构", "china_map": "省份对比、分级设色、门店撒点",
     "breather": "金句后的停顿、留白", "interlude": "章节之间的空镜、纯音乐段", "suspense": "「答案是……」揭晓数字", "cold_open": "片头先画面后说话",
-    "beat_cut": "音乐卡点、快节奏蒙太奇", "reaction": "好笑 / 沉重的反应时刻", "loading": "等待、加载、「正在生成」", "think_loop": "思考停顿", "chapter_breather": "章节之间喘口气",
+    "beat_cut": "音乐卡点、快节奏蒙太奇",
 })
 DUR.update({
     "media": "1–3 张 3–4 秒，几十张以上 4–6 秒", "list_stack": "每条 0.6–1 秒 + 1 秒", "steps": "每步 0.6–1 秒 + 1 秒", "ranking": "每条 0.4–0.6 秒 + 第 1 名 1.5 秒",
@@ -183,7 +232,7 @@ DUR.update({
     "scale_compare": "4–5 秒", "bar_race": "每个时间点 1.5–3 秒", "stacked_bars": "4–5 秒", "formula": "3.5–4.5 秒", "scroll_shot": "每个停点 1–1.5 秒",
     "screencast": "跟录屏一样长（3–10 秒）", "code": "3–6 秒（行多就更长）", "comment_thread": "3.5–5 秒", "im_chat": "4–6 秒", "equity_tree": "4–5 秒", "china_map": "4–5 秒",
     "cite_pdf": "4–5 秒", "cite_video": "跟引用片段一样长", "cite_stack": "每个信源 1–1.5 秒",
-    **{k: "1–8 秒（按时长伸缩）" for k in ("breather", "interlude", "cold_open", "reaction", "loading", "think_loop", "chapter_breather")},
+    **{k: "1–8 秒（按时长伸缩）" for k in ("breather", "interlude", "cold_open")},
     "suspense": "悬停 1–3 秒最佳", "beat_cut": "按小节，100 bpm 每拍 0.6 秒",
 })
 PIT.update({
@@ -196,7 +245,7 @@ PIT.update({
     "scroll_shot": "停点用 heading / find 时，截图旁要有 webpage.mjs 生成的同名 .json。", "screencast": "clicks 里的 t 是录屏里的秒数，at 是这一拍里的秒数或 \"@关键词\"。",
     "code": "文件参数叫 file（src 是页脚来源）。", "china_map": "需要中国视角数据和南海诸岛附图（已内置）；各省数据要能引用来源。",
     "profile_card": "单人的一句话简介用 bio，line 是口播字幕。", "cold_open": "配音要整体后移（meta.lead），否则会压在开场上。",
-    "beat_cut": "要有 meta.bpm 或 beats，否则按 0.5 秒切。", "suspense": "揭晓用 at: \"@词\"，否则在 62% 处。", "think_loop": "圈数参数叫 orbits（marks 是保留字）。",
+    "beat_cut": "要有 meta.bpm 或 beats，否则按 0.5 秒切。", "suspense": "揭晓用 at: \"@词\"，否则在 62% 处。",
 })
 
 # ---- second wave (0.7)
@@ -503,10 +552,93 @@ PIT.update({
     "emphasis_cam": "镜头只看得到当前附近的几个词；一句超过 90 个词会报错。",
     "echo_words": "波形取自 meta.voice；没有录音时按逐字时间画。",
 })
-ONLY = {"fx4": set(CAT["流程"]), "fx5_hooks": set(CAT["钩子"]), "fx5_camera": set(CAT["镜头 · 空间"][3:]),
-        "fx5_light": set(CAT["光影质感"][2:]), "fx5_physics": set(CAT["物理"][4:]), "fx5_voicetype": set(CAT["跟口播"]),
-        "fx5_transitions": set()}     # demo reels that also carry other effects: only their own kit gets cards (fx5_transitions: transitions only)
+# ---- 0.23: interface demos, camera paths, optical surfaces, ambient grounds, photo treatments, measures and maps, card
+# staging, type, AI / agent pages, physical toys, science diagrams, object-carried transitions (examples/fx6_ui, fx7_*).
+# Their sentence, length and pitfalls are read from the cards (see card_row).
+CAT["界面演示"] = ["tap_press", "sheet_rise", "list_insert", "toggle_flow", "card_expand", "swipe_deck", "type_search", "drag_reorder",
+                "notif_stack", "step_form", "pull_refresh", "cursor_tour"]
+CAT["镜头 · 空间"] += ["vertigo", "orbit_select", "spiral_gather", "curve_conveyor", "ring_to_path", "squeeze_strips"]
+CAT["光学表面"] = ["reeded_glass", "lenticular", "wind_poster", "silver_ribbon", "moire_lens", "photo_ripple"]
+CAT["环境背景"] = ["aurora_band", "constellation_form", "rising_dust", "geo_drift", "marble_flow", "orb_tunnel"]
+CAT["照片"] += ["slit_time", "spiral_engrave", "cinemagraph", "ascii_pass", "divider_reveal", "redact_lift"]
+CAT["度量 · 地图"] = ["cut_line", "signal_trace", "arc_progress", "phase_disc", "cluster_zoom", "hex_cartogram", "voronoi_split"]
+CAT["卡片编排"] = ["fan_deal", "cover_flow", "stack_cover", "shuffle_deck", "filter_collapse", "pack_up", "condense_card"]
+CAT["字效"] += ["text_ring_3d", "stretch_word", "cross_tape", "path_text", "phrase_fill", "center_build", "reading_block"]
+CAT["AI · 智能体"] = ["agent_trace", "gen_develop", "placeholder_pop", "voice_orb", "multi_cursor", "seg_flood"]
+CAT["物理"] += ["sand_away", "confetti_fall", "badge_unlock", "arc_collect", "pinball_path", "coin_spin_settle", "vinyl_drop"]
+CAT["重点信息"] = ["key_card", "side_stat", "stack_build", "stamp_compare", "strike_fix", "chip_cycle", "action_card"]
+CAT["数字变形状"] = ["mosaic_number", "card_fan", "seat_swarm", "scan_field", "dial", "log_scroll", "one_to_many"]
+CAT["节奏"] += ["montage"]
+CAT["屏幕"] += ["ui_lift"]
+CAT["科普图解"] = ["sequence_lanes", "loop_flow", "gravity_lens", "wave_interference", "paper_puppet", "voxel_resolve"]
+# ---- 0.23: real 3D (scripts/h9/stage3d.py). Each effect sits in the category of what it is for; TAGS adds the other words
+# a viewer looks for. A tag that is also a category name puts the effect under that category's button too.
+TAG_3D = "真 3D"
+CAT["数据"] += ["liquid_tubes", "data_terrain", "night_city", "core_sample", "million_dots", "number_wheels", "prism_split"]
+CAT["地图"] += ["globe_flow"]
+CAT["度量 · 地图"] += ["real_volume"]
+CAT["屏幕"] += ["device_hero"]
+CAT["结构"] += ["gear_train", "cube_solve", "explode_view"]
+CAT["物理"] += ["ball_pour", "slab_shatter", "ferrofluid", "domino_run", "jelly_drop"]
+CAT["光影质感"] += ["liquid_metal", "fur_type", "ice_melt", "neon_tube", "brick_type", "glass_type", "foil_balloon"]
+CAT["镜头 · 空间"] += ["monolith", "infinity_room", "popup_book", "paper_plane", "gallery_walk", "time_tunnel", "sea_mirror"]
+CAT["照片"] += ["photo_cloud"]
+CAT["数字变形状"] += ["swarm_morph", "thread_weave"]
+CAT["揭晓 · 开场"] = ["silk_unveil", "vault_open", "paper_burn", "snow_globe", "ink_drop"]
+TAGS = {
+    "liquid_tubes": ["数字", "对比", "排名"], "data_terrain": ["数字", "走势", "年份"], "night_city": ["数字", "排名", "对比"],
+    "core_sample": ["数字", "占比"], "million_dots": ["数字", "规模", "占比"], "number_wheels": ["数字", "增长"],
+    "prism_split": ["数字", "占比"], "globe_flow": ["数据", "数字", "流向"], "real_volume": ["数据", "数字", "规模", "对比"],
+    "device_hero": ["界面", "产品", "开场"], "gear_train": ["因果", "步骤"], "cube_solve": ["步骤", "揭晓"],
+    "explode_view": ["清单", "组成"], "ball_pour": ["数据", "数字", "占比"], "slab_shatter": ["对比", "反转", "辟谣"],
+    "ferrofluid": ["数字", "年份", "声音"], "domino_run": ["结构", "因果", "步骤", "结论"], "jelly_drop": ["字效", "关键词"],
+    "liquid_metal": ["字效", "关键词", "开场"], "fur_type": ["字效", "关键词"], "ice_melt": ["数据", "数字", "对比", "下降"],
+    "neon_tube": ["字效", "关键词", "开场"], "brick_type": ["字效", "数字"], "glass_type": ["字效", "数字", "开场"],
+    "foil_balloon": ["字效", "数字", "庆祝"], "monolith": ["字效", "金句", "结论"], "infinity_room": ["数字", "对比", "增长"],
+    "popup_book": ["故事", "清单"], "paper_plane": ["步骤", "故事", "结尾"], "gallery_walk": ["照片", "清单", "案例"],
+    "time_tunnel": ["时间线", "年份", "清单"], "sea_mirror": ["字效", "金句", "结尾"], "photo_cloud": ["回忆", "对比", "开场"],
+    "swarm_morph": ["数字", "图标", "变化"], "thread_weave": ["数据", "字效", "走势"], "silk_unveil": ["产品", "发布"],
+    "vault_open": ["答案", "门槛", "结论"], "paper_burn": ["对比", "反转", "价格"], "snow_globe": ["年份", "节日"],
+    "ink_drop": ["字效", "关键词"],
+}
+
+
+def is_3d(name):
+    """True for an effect or a transition drawn as a real 3D scene (scripts/h9/fx/fx8_*.py)."""
+    if name in hfx.TR_FAMILIES["fx8_covers"]:
+        return True
+    if name not in aefx.FX:
+        return False
+    return Path(aefx.FX[name].__code__.co_filename).stem.startswith("fx8_")
+
+
+def tags_of(name):
+    """the tags of an effect or a transition: 真 3D first, then what it is for."""
+    tags = list(TAGS.get(name, []))
+    if is_3d(name):
+        tags.insert(0, TAG_3D)
+    return tags
+
+
+def cat_label(fx):
+    """category and tags in one text, e.g. "数据 · 真 3D · 数字"."""
+    return " · ".join([cat_of(fx)] + tags_of(fx))
+
+
+def with_tags(row, name):
+    """a row of gallery/effects.json, with its tags when it has any."""
+    tags = tags_of(name)
+    if tags:
+        row["tags"] = tags
+    return row
+
+
+ONLY = {"fx4": set(CAT["流程"]), "fx5_hooks": set(CAT["钩子"]), "fx5_camera": {"fly_through", "stack_explode", "device_spin", "crane_reveal", "depth_split", "scale_ladder"},
+        "fx5_light": set(CAT["光影质感"][2:]),
+        "fx5_physics": {"shatter_swap", "coin_pile", "balance_scale", "paper_fold", "rope_pull", "domino_cost"}, "fx5_voicetype": set(CAT["跟口播"]),
+        "fx5_transitions": set(), "fx7_transitions": set(), "fx8_covers": set(), "beatsync": {"montage"}, "ui_capture": {"ui_lift"}}     # demo reels that also carry other effects: only their own kit gets cards (*_transitions: transitions only)
 # transitions written on an effect beat ("tr" on the next beat, not a plate): how they are listed
+PREVIEW_STYLE = {"mosaic_number": "hud", "scan_field": "hud", "dial": "hud", "one_to_many": "hud"}      # previews cut from another style than the demo film's own
 PREFER = {"bar_race": "fx2"}      # effects reworked later: cut their card from the newer demo reel
 TR_LABEL = {
     "whip_carry": "甩镜带物 · Whip Carry（上一句的重点词锁在画面里带进下一拍）",
@@ -522,7 +654,27 @@ TR_LABEL = {
     "page_peel": "揭页 · Page Peel（上一拍像贴纸一样从角上揭起，卷起的背面和投影，露出下面的下一拍）",
     "liquid_mask": "液态遮罩 · Liquid Mask（带水珠的黏稠液面扫过，把下一拍带进来，方向跟上一拍最后的运动）",
     "focus_pull": "虚焦转场 · Focus Pull（上一拍虚成同色的光斑，光斑漂移后重新聚成清晰的下一拍）",
+    "field_cascade": "色场接替 · Field Cascade（两块纯色先后扫过，上一拍的标题留在原地，边缘扫到哪里颜色就换到哪里）",
+    "occluder_pass": "前景掠过 · Occluder Pass（一根虚焦的柱子 / 叶子 / 卡片贴着镜头滑过，它后面已经是下一拍）",
+    "out_of_screen": "冲出屏幕 · Out of Screen（上一拍缩成手机或浏览器里的画面，屏幕里的一件东西飞出来落进下一拍）",
+    "parade_push": "队列推出 · Parade Push（一排物件列队走进来，把上一拍的标题挤出画面，再停成下一拍的排列）",
+    "cube_turn": "立方体转面 · Cube Turn（画面是立方体的一面，转 90°，下一拍在相邻的那一面上）",
+    "clock_wipe": "时钟擦除 · Clock Wipe（一根表针绕着上一拍的重点转一圈，扫过的地方露出下一拍）",
+    "silk_sweep": "丝绸掠过 · Silk Sweep（真 3D：一整块缎子被拉过镜头，盖满时换拍，布边甩开露出下一拍）",
+    "ball_flood": "彩球淹没 · Ball Flood（真 3D：大小不一的球从下面涌上来堆满画面，脚下的地板打开，球掉光就是下一拍）",
+    "blast_doors": "机械闸门 · Blast Doors（真 3D：两扇带齿的厚钢门撞在一起，手轮转动、钢销锁死，再开锁拉开就是下一拍）",
+    "paper_storm": "纸片风暴 · Paper Storm（真 3D：一阵风卷着几百张纸扑来，最后一张拍在镜头上，掀走后是下一拍）",
+    "ring_portal": "圆环穿越 · Ring Portal（真 3D：一个金属圆环停在画面前，环里已经是下一拍，镜头从中间穿过去）",
 }
+
+
+DOC_NOTE = ('带「必填」的效果给了最小写法：只含必填内容，能直接构建；每个 beat 再加上开始时间 `"t": "@关键词"`（或秒数），'
+            '图片、视频、声音换成自己的文件。')
+
+
+HEAD_3D = "## 真 3D"
+NOTE_3D = ("真的几何体、材质、灯光和影子，一帧一帧算出来，不是贴图旋转。一条片子里一两次就够；渲染比平面效果慢，"
+           "先看静帧（`hat9.py stills`）再渲染。")
 
 
 def hand_written(path):
@@ -548,8 +700,160 @@ def card_title(fx):
     return first.partition("·")[2].strip()
 
 
+def is_chinese(text):
+    """True for a sentence written for Chinese readers (parameter names and numbers may stand in it)."""
+    glyphs = len(re.findall(r"[\u4e00-\u9fff]", text))
+    return glyphs > 0 and glyphs >= len(text) * 0.15
+
+
+def for_readers(fx, title, how):
+    """(title, description) as the card gives them: the docstring is written for the code, the card for people."""
+    named = card_title(fx)
+    if re.search(r"[\u4e00-\u9fff]", named) and "(" not in named:
+        title = named
+    told = card_line(fx, "怎么动")
+    if told and is_chinese(told) and not is_chinese(how):
+        how = told
+    return title, how
+
+
+def card_text(fx):
+    """the whole recipe card of an effect, "" when it has none."""
+    p = CARDS / f"{fx}.md"
+    if not p.exists():
+        return ""
+    return p.read_text(encoding="utf-8")
+
+
+def card_row(fx, name):
+    """one cell of the card's first table, e.g. card_row("tap_press", "适合的句子"); "" when the card has no such row."""
+    m = re.search(r"^\| " + re.escape(name) + r" \| (.*) \|$", card_text(fx), re.M)
+    return m.group(1).strip() if m else ""
+
+
+def card_line(fx, name):
+    """a labelled paragraph of the card: card_line("tap_press", "怎么动") for the text after "**怎么动**："."""
+    m = re.search(r"^\*\*" + re.escape(name) + r"\*\*：(.+)$", card_text(fx), re.M)
+    return m.group(1).strip() if m else ""
+
+
+def card_params(fx):
+    """the parameter names in the card's parameter table, in the card's order."""
+    names = []
+    inside = False
+    for line in card_text(fx).splitlines():
+        if line.startswith("| 参数 | 类型 |"):
+            inside = True
+            continue
+        if not line.startswith("|"):
+            inside = False
+        if inside and not line.startswith("|---"):
+            cell = line.split("|")[1]
+            for name in re.findall(r"`([^`]+)`", cell):
+                if name not in names:
+                    names.append(name)
+    return names
+
+
+def card_minimal(fx):
+    """the shortest working JSON of the card (the block after "**最小写法**"), "" when it has none."""
+    m = re.search(r"\*\*最小写法\*\*：\s*```json\n(.*?)\n```", card_text(fx), re.S)
+    return m.group(1).strip() if m else ""
+
+
+def suit_of(fx):
+    return SUIT.get(fx) or card_row(fx, "适合的句子") or card_line(fx, "什么时候用")
+
+
+def dur_of(fx):
+    return DUR.get(fx) or card_row(fx, "建议时长")
+
+
+def doc_entry(fx, title, how, keys, ref):
+    """the lines of one effect in docs/effects.md. A card with a "最小写法" block gives the fuller entry: look, sentence,
+    length, required fields, the shortest JSON and the pitfalls."""
+    lines = [f"### `{fx}` — {title}", "", f'<img src="../assets/previews/fx/{fx}.webp" width="480" alt="{fx}">', "", how, ""]
+    minimal = card_minimal(fx)
+    if not minimal and not ref and suit_of(fx):          # no popularity source: say when to use it, the example is in the card
+        lines.append(f"- 适合：{suit_of(fx)}")
+        lines.append(f"- 时长：{dur_of(fx)}")
+        lines += [f"- 参数和示例：见 [配方卡](../references/effects/{fx}.md)", ""]
+        return lines
+    if not minimal:
+        lines += [f"- 参数：{', '.join(f'`{k}`' for k in keys) or '—'}", f"- 人气：{ref or '—'}", ""]
+        return lines
+    lines.append(f"- 适合：{suit_of(fx)}")
+    lines.append(f"- 时长：{dur_of(fx)}")
+    if tags_of(fx):
+        lines.append(f"- 分类：{cat_label(fx)}")
+    must = card_line(fx, "必填")
+    if must:
+        lines.append(f"- 必填：{must}")
+    names = ", ".join(f"`{k}`" for k in card_params(fx))
+    lines.append(f"- 全部参数：{names}（说明见 [配方卡](../references/effects/{fx}.md)）")
+    pit = card_line(fx, "已知坑")
+    if pit:
+        lines.append(f"- 注意：{pit}")
+    lines += ["", "```json", minimal, "```", ""]
+    return lines
+
+
+def heading_row(rows):
+    """{id: row} of the effects that are listed only by their variants (media-1, media-200 …): the first variant."""
+    own = {r[0] for r in rows if r[6] == r[0]}
+    first = {}
+    for r in rows:
+        if r[0] not in own:
+            first.setdefault(r[0], r)
+    return first
+
+
+def variant_entry(fx, title, how):
+    """the heading above the variants of such an effect in docs/effects.md"""
+    return [f"### `{fx}` — {title}", "", how, "", f"- 适合：{suit_of(fx)}", f"- 时长：{dur_of(fx)}",
+            f"- 参数和示例：见 [配方卡](../references/effects/{fx}.md)", ""]
+
+
+def index_line(fx, title):
+    """the effect's line in gallery/llms.txt, with its required fields when the card names them."""
+    line = f"- {fx} [{cat_label(fx)}]: {title} — {suit_of(fx)}"
+    must = card_line(fx, "必填")
+    if must:
+        line += f" · 必填：{must}"
+    return line
+
+
+TR_HEAD = ["| 转场 | 预览 | 说明 |", "|---|---|---|"]
+
+
+def tr_section(ids):
+    """the text above the transition table in docs/effects.md: how to write one, and when to use which (from the cards of
+    the transitions that have one)."""
+    lines = ["## 转场", "", "写在下一个 beat 上：", "",
+             '```json', '{"scene": "statement", "text": "但是，硬币还有另一面", "tr": "cube_turn", "t": "@硬币"}', '```', "",
+             "借画面内容或物体完成的转场，按这句话的意思选；能改的参数（`tr_dur` 时长等）见各自的配方卡：", "",
+             "| 转场 | 适合 | 时长 |", "|---|---|---|"]
+    for k in ids:
+        suit = card_row(k, "适合")
+        if suit:
+            lines.append(f'| [`{k}`](../references/effects/{k}.md) | {suit} | {card_row(k, "时长")} |')
+    lines.append("")
+    return lines
+
+
+def tr_window(name):
+    """(seconds before the cut, length) of a transition's preview: the 3D objects take longer to cross the picture."""
+    if is_3d(name):
+        return 0.85, 1.7
+    return 0.45, 1.2
+
+
 def fresh(dst, src):
     """an existing preview cut from this same render (newer than it) is kept; --recut cuts every preview again."""
+    if LIST_ONLY:
+        return True                                     # nothing is cut
+    if not src.exists():
+        return dst.with_suffix(".webp").exists()       # the film is not rendered here: the preview in the repository stays
     if RECUT:
         return False
     return dst.with_suffix(".webp").exists() and dst.with_suffix(".webp").stat().st_mtime >= src.stat().st_mtime
@@ -565,7 +869,7 @@ def custom_styles():
         lin = style_kit.lineage(sid)
         if len(lin) < 2: continue                      # built-in styles are listed by the gallery itself
         st = style_kit.derive.load_base(sid).STYLE
-        title = json.loads(style_kit.showcase(sid).read_text()).get("meta", {}).get("title", "")
+        title = json.loads(style_kit.showcase(sid).read_text(encoding="utf-8-sig")).get("meta", {}).get("title", "")
         out.append({"id": sid, "name": st.get("name", sid), "fits": st.get("fits", ""), "base": lin[1], "title": title})
     return out
 
@@ -579,7 +883,7 @@ def main():
     for ex_dir in REELS:
         vj = ex_dir / "video.json"
         if not vj.exists(): continue
-        for ob in json.loads(vj.read_text())["beats"]:
+        for ob in json.loads(vj.read_text(encoding="utf-8-sig"))["beats"]:
             if ob.get("scene") == "fx" and ob.get("card") is not False:
                 ORIG.setdefault(f"{ob['fx']}-{ob['preview']}" if ob.get("preview") else ob["fx"], ob)
     tr_seen = set()
@@ -589,16 +893,16 @@ def main():
         if fx != "plate" and tr in TR_LABEL and tr not in tr_seen:      # a transition written on an effect beat (examples/fx2)
             tr_seen.add(tr)
             name = f"tr_{tr}"
-            if not fresh(OUT / name, reel): cut(reel, b["t"] - 0.45, 1.2, OUT / name, w=360)
-            if reel_v.exists() and not fresh(OUT / f"{name}_v", reel_v): cut(reel_v, b["t"] - 0.45, 1.2, OUT / f"{name}_v", w=200)
+            if not fresh(OUT / name, reel): cut(reel, b["t"] - tr_window(tr)[0], tr_window(tr)[1], OUT / name, w=360)
+            if reel_v.exists() and not fresh(OUT / f"{name}_v", reel_v): cut(reel_v, b["t"] - tr_window(tr)[0], tr_window(tr)[1], OUT / f"{name}_v", w=200)
             trans.append((tr, TR_LABEL[tr], name))
         if b.get("_tr_only"): continue
         if fx in PREFER and reel.parent.parent.name != PREFER[fx]: continue
         if fx == "plate":
             if b.get("tr") and b["tr"] != "hard":
                 name = f"tr_{b['tr']}"
-                if not fresh(OUT / name, reel): cut(reel, b["t"] - 0.45, 1.2, OUT / name, w=360)
-                if reel_v.exists() and not fresh(OUT / f"{name}_v", reel_v): cut(reel_v, b["t"] - 0.45, 1.2, OUT / f"{name}_v", w=200)
+                if not fresh(OUT / name, reel): cut(reel, b["t"] - tr_window(tr)[0], tr_window(tr)[1], OUT / name, w=360)
+                if reel_v.exists() and not fresh(OUT / f"{name}_v", reel_v): cut(reel_v, b["t"] - tr_window(tr)[0], tr_window(tr)[1], OUT / f"{name}_v", w=200)
                 trans.append((b["tr"], b.get("label", ""), name))
             continue
         band = b.get("preview")                 # a variant worth its own card (e.g. media with 3 vs 200 items)
@@ -611,6 +915,12 @@ def main():
         title, _, how = doc.partition(":")
         if not title.strip() or not how.strip():
             title = title.strip() or card_title(fx)
+        if is_3d(fx):
+            title = card_title(fx)                      # the docstring only lists the parameters
+        if card_minimal(fx) or not how.strip():
+            how = card_line(fx, "怎么动") or how        # the card says it for readers; the docstring is for the code
+        title, how = for_readers(fx, title, how)
+        sid = PREVIEW_STYLE.get(fx, sid)
         import inspect
         params = sorted(set(re.findall(r'p\[["\'](\w+)["\']\]|p\.get\(["\'](\w+)["\']', inspect.getsource(aefx.FX[fx]))))
         keys = sorted({a or b_ for a, b_ in params} - {"label", "ref"})
@@ -641,75 +951,85 @@ def main():
 ```
 
 **已知坑**：{PIT.get(fx, '无')}
-""")
+""", encoding="utf-8")
     order = {k: i for i, k in enumerate(ORIG)}          # list cards in demo-reel order, so neighbours come in different styles
     rows.sort(key=lambda r: order.get(r[6], len(order)))
     if ADD is not None:
         return merge(rows, trans)
     md = ["# 效果目录 · Effects", "", "每个效果都是 `scripts/h9/aefx.py` 里的一个函数，在 `video.json` 里写成一个 beat：", "",
           '```json\n{"scene": "fx", "fx": "stomp", "words": ["大家", "都在用", "AI"], "t": "@大家"}\n```', "",
-          "排名和人气依据见 [`references/ae_popular.md`](../references/ae_popular.md)。横屏、竖屏同一套参数。", "", "## 效果", ""]
+          "排名和人气依据见 [`references/ae_popular.md`](../references/ae_popular.md)。横屏、竖屏同一套参数。", "", DOC_NOTE, "", "## 效果", ""]
+    lead = heading_row(rows)
     for fx, title, how, keys, label, ref, key, band, sid in rows:
+        if is_3d(fx) and HEAD_3D not in md:
+            md += [HEAD_3D, "", NOTE_3D, ""]
         if key != fx:      # band variants: one extra preview line under the effect
+            if fx in lead and lead[fx][6] == key:
+                md += variant_entry(fx, title, how)
             md += [f'<img src="../assets/previews/fx/{key}.webp" width="320" alt="{fx} {band}"> {band}', ""]
             continue
-        md += [f"### `{fx}` — {title}", "", f'<img src="../assets/previews/fx/{fx}.webp" width="480" alt="{fx}">', "",
-               how, "", f"- 参数：{', '.join(f'`{k}`' for k in keys) or '—'}", f"- 人气：{ref or '—'}", ""]
-    md += ["## 转场", "", "写在下一个 beat 上：`\"tr\": \"zoomin\"`。", "", "| 转场 | 预览 | 说明 |", "|---|---|---|"]
+        md += doc_entry(fx, title, how, keys, ref)
+    md += tr_section([k for k, label, name in trans]) + TR_HEAD
     for k, label, name in trans:
         md.append(f'| `{k}` | <img src="../assets/previews/fx/{name}.webp" width="240"> | {label} |')
-    DOC.write_text("\n".join(md) + "\n")
+    DOC.write_text("\n".join(md) + "\n", encoding="utf-8")
     # agent index: one line per effect, pick by name without reading the library
     idx = ["# 九帽动效 · 效果索引（给 AI 读）", "", "在 video.json 里写 {\"scene\": \"fx\", \"fx\": \"<id>\", ...}；转场写在下一个 beat：\"tr\": \"<id>\"。配方卡：references/effects/<id>.md", ""]
-    idx += [f"- {r[0]} [{cat_of(r[0])}]: {r[1]} — {SUIT.get(r[0], '')}" for r in rows if r[6] == r[0]]
+    idx += [index_line(r[0], r[1]) for r in rows if r[6] == r[0] or lead.get(r[0]) is r]
     idx += ["", "## 转场"] + [f"- {k}: {label}" for k, label, _ in trans]
-    (GALLERY / "llms.txt").write_text("\n".join(idx) + "\n")
+    (GALLERY / "llms.txt").write_text("\n".join(idx) + "\n", encoding="utf-8")
     (GALLERY / "effects.json").write_text(json.dumps(
-        {"effects": [{"id": fx, "file": key, "band": band, "title": title, "how": how, "cat": cat_of(fx), "ref": ref, "label": label, "suit": SUIT.get(fx, ""),
-                      "style": sid, "style_name": STYLE_NAMES.get(sid, sid)}
+        {"effects": [with_tags({"id": fx, "file": key, "band": band, "title": title, "how": how, "cat": cat_of(fx), "ref": ref, "label": label, "suit": suit_of(fx),
+                                "style": sid, "style_name": STYLE_NAMES.get(sid, sid)}, fx)
                      for fx, title, how, keys, label, ref, key, band, sid in rows],
-         "transitions": [{"id": k, "label": label, "file": name} for k, label, name in trans],
-         "styles": custom_styles()}, ensure_ascii=False, indent=1))
+         "transitions": [with_tags({"id": k, "label": label, "file": name}, k) for k, label, name in trans],
+         "styles": custom_styles()}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(DOC, len({r[0] for r in rows}), "effects,", len(rows), "cards,", len(trans), "transitions")
 
 
 def merge(rows, trans):
     """--add: append the new rows / transitions to the lists already written (same formats as main()), keep every
     entry that is there, refresh the category of listed effects (a category can be renamed or merged)."""
-    data = json.loads((GALLERY / "effects.json").read_text())
+    data = json.loads((GALLERY / "effects.json").read_text(encoding="utf-8-sig"))
     have = {e["file"] for e in data["effects"]}
     have_tr = {x["id"] for x in data["transitions"]}
     new_rows = [r for r in rows if r[6] not in have]
     new_tr = [x for x in trans if x[0] not in have_tr]
     for e in data["effects"]:
         e["cat"] = cat_of(e["id"])
-    data["effects"] += [{"id": fx, "file": key, "band": band, "title": title, "how": how, "cat": cat_of(fx), "ref": ref, "label": label,
-                         "suit": SUIT.get(fx, ""), "style": sid, "style_name": STYLE_NAMES.get(sid, sid)}
+    data["effects"] += [with_tags({"id": fx, "file": key, "band": band, "title": title, "how": how, "cat": cat_of(fx), "ref": ref, "label": label,
+                                   "suit": suit_of(fx), "style": sid, "style_name": STYLE_NAMES.get(sid, sid)}, fx)
                         for fx, title, how, keys, label, ref, key, band, sid in new_rows]
-    data["transitions"] += [{"id": k, "label": label, "file": name} for k, label, name in new_tr]
-    (GALLERY / "effects.json").write_text(json.dumps(data, ensure_ascii=False, indent=1))
-    md = DOC.read_text()
+    data["transitions"] += [with_tags({"id": k, "label": label, "file": name}, k) for k, label, name in new_tr]
+    (GALLERY / "effects.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    md = DOC.read_text(encoding="utf-8")
     head, sep, tail = md.partition("\n## 转场\n")
+    tail = tail[tail.index(TR_HEAD[0]):]                      # the table; the text above it is written again
     add = []
+    lead = heading_row(new_rows)
     for fx, title, how, keys, label, ref, key, band, sid in new_rows:
+        if is_3d(fx) and HEAD_3D not in head and HEAD_3D not in add:
+            add += [HEAD_3D, "", NOTE_3D, ""]
         if key != fx:
+            if fx in lead and lead[fx][6] == key and f"### `{fx}` " not in head:
+                add += variant_entry(fx, title, how)
             add += [f'<img src="../assets/previews/fx/{key}.webp" width="320" alt="{fx} {band}"> {band}', ""]
             continue
-        add += [f"### `{fx}` — {title}", "", f'<img src="../assets/previews/fx/{fx}.webp" width="480" alt="{fx}">', "",
-                how, "", f"- 参数：{', '.join(f'`{k}`' for k in keys) or '—'}", f"- 人气：{ref or '—'}", ""]
+        add += doc_entry(fx, title, how, keys, ref)
     tail = tail.rstrip("\n").split("\n") + [f'| `{k}` | <img src="../assets/previews/fx/{name}.webp" width="240"> | {label} |' for k, label, name in new_tr]
     body = head.rstrip("\n") + "\n" + ("\n" + "\n".join(add).rstrip("\n") + "\n" if add else "")
-    DOC.write_text(body + sep + "\n".join(tail) + "\n")
-    idx = (GALLERY / "llms.txt").read_text().rstrip("\n").split("\n")
+    top = tr_section([x["id"] for x in data["transitions"]])
+    DOC.write_text(body + "\n" + "\n".join(top + tail) + "\n", encoding="utf-8")
+    idx = (GALLERY / "llms.txt").read_text(encoding="utf-8").rstrip("\n").split("\n")
     out = []
     for ln in idx:
         m = re.match(r"- (\w+) \[[^\]]*\]:", ln)
-        out.append(re.sub(r"\[[^\]]*\]", f"[{cat_of(m.group(1))}]", ln, count=1) if m else ln)
+        out.append(re.sub(r"\[[^\]]*\]", f"[{cat_label(m.group(1))}]", ln, count=1) if m else ln)
     k = out.index("## 转场")
     while k > 0 and out[k - 1] == "": k -= 1
-    lines = [f"- {r[0]} [{cat_of(r[0])}]: {r[1]} — {SUIT.get(r[0], '')}" for r in new_rows if r[6] == r[0]]
+    lines = [index_line(r[0], r[1]) for r in new_rows if r[6] == r[0] or (lead.get(r[0]) is r and f"- {r[0]} [" not in "\n".join(idx))]
     out = out[:k] + lines + out[k:] + [f"- {kk}: {label}" for kk, label, _ in new_tr]
-    (GALLERY / "llms.txt").write_text("\n".join(out) + "\n")
+    (GALLERY / "llms.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
     print(DOC, f"+{len({r[0] for r in new_rows})} effects, +{len(new_tr)} transitions")
 
 

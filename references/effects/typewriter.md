@@ -2,7 +2,7 @@
 
 <img src="../../assets/previews/fx/typewriter.webp" width="480" alt="typewriter 横屏"> <img src="../../assets/previews/fx/typewriter_v.webp" width="160" alt="typewriter 竖屏">
 
-**怎么动**：one glyph per 2 frames, blinking caret (deterministic blink on the timeline).
+**怎么动**：字一个一个打出来，每 2 帧一个字，后面跟着闪烁的光标。
 
 | 项 | 内容 |
 |---|---|

@@ -76,7 +76,8 @@ def steps(X, cid, t, d, p):
             pos.append((cx, cy))
             lab.append((cx + D / 2 + S.vm(X, 3), cy - rowh * 0.46, lane_w - D - S.vm(X, 6), rowh * 0.92))
         lw, lh_ = lab[0][2], lab[0][3]
-        tpx, tfs = S.fitpx([a for a, _ in its], lw, lh_ * (0.6 if has_sub else 0.95), S.vm(X, 5.8), S.vm(X, 2.7), max_lines=3)
+        most = 5.8 if has_sub else 9 if n <= 4 else 7.2        # nothing under the labels: they are the text of the page
+        tpx, tfs = S.fitpx([a for a, _ in its], lw, lh_ * (0.6 if has_sub else 0.95), S.vm(X, most), S.vm(X, 2.7), max_lines=3)
         spx, sfs = S.fitpx([b or " " for _, b in its], lw, lh_ * 0.36, max(S.vm(X, 2.6), tpx * 0.58), S.vm(X, 2.4), max_lines=2)
     X.css("fx-sp", CSS)
     BG, FG, AC = S.col(X, p, "bg"), S.col(X, p, "fg"), S.col(X, p, "accent")
@@ -115,11 +116,12 @@ def steps(X, cid, t, d, p):
     tk_ = D * 0.26
     tok = f'<i class="sp-tok" style="width:{tk_:.0f}px; height:{tk_:.0f}px; margin:{-tk_ / 2:.0f}px 0 0 {-tk_ / 2:.0f}px"></i>'
     head = f'<div class="sp-k" style="left:{x:.0f}px; top:{y:.0f}px; font-size:{kf.px}px">{S.lines(X, kf)}</div>' if title else ""
-    _clip(X, cid, t, d, f'<div class="sp">{head}{svg}{tok}{"".join(nodes)}{"".join(labels)}</div>', p)
+    _clip(X, cid, t, d, f'<div class="sp">{S.ghost_count(X, n)}{head}{svg}{tok}{"".join(nodes)}{"".join(labels)}</div>', p)
     s = f"#{cid} .sp"
     item_texts = [a for a, _ in its]
     T = S.beats(X, p, t, d, n, start=0.55 if title else 0.35, share=0.62, texts=item_texts)
     if title: X.tw(f'tl.from("{s} .sp-k .sl", {{yPercent:100, opacity:0, duration:0.5, ease:"expo.out", stagger:0.06}}, {t + 0.02:.3f});')
+    S.ghost_turn(X, s, T)
     X.tw(f'tl.from("{s} .bgp", {{opacity:0, duration:0.5}}, {t + 0.05:.3f});')
     X.tw(f'tl.from("{s} .sp-n", {{scale:0.4, opacity:0, duration:0.45, ease:"back.out(2)", stagger:{min(0.05, 0.5 / n):.3f}}}, {t + 0.08:.3f});')
     X.tw(f'tl.set("{s} .sp-tok", {{x:{pos[0][0]:.0f}, y:{pos[0][1]:.0f}, opacity:0}}, {t:.3f});')
@@ -128,7 +130,8 @@ def steps(X, cid, t, d, p):
     for k, tk in enumerate(T):
         n_ = f"{s} .sp-n[data-k='{k}']"
         if k > 0:
-            mv = min(0.5, max(0.2, tk - T[k - 1] - 0.1))
+            gap = tk - T[k - 1]
+            mv = min(0.5, max(0.2, gap - 0.1), gap)         # many steps in a short beat: one move ends where the next begins
             X.tw(f'tl.to("{s} .fgp", {{strokeDashoffset:{total - cum[k]:.1f}, duration:{mv:.2f}, ease:"power2.inOut"}}, {tk - mv:.3f});')
             via = pts[at[k - 1] + 1:at[k] + 1]          # corner points then the node
             dd = [math.dist(a_, b_) for a_, b_ in zip([pts[at[k - 1]]] + via[:-1], via)]
@@ -145,9 +148,10 @@ def steps(X, cid, t, d, p):
             X.tw(f'tl.to("{s} .sp-l[data-k=\'{k - 1}\']", {{opacity:0.55, duration:0.3}}, {tk:.3f});')
         else:
             X.tw(f'tl.to("{s} .sp-tok", {{opacity:1, duration:0.2}}, {tk - 0.1:.3f});')
-        X.tw(f'tl.to("{n_} .fill", {{scale:1, duration:0.4, ease:"back.out(2.2)"}}, {tk - 0.05:.3f});')
-        X.tw(f'tl.to("{n_} b", {{color:"{BG}", duration:0.2}}, {tk:.3f});')
-        X.tw(f'tl.fromTo("{n_}", {{scale:1}}, {{keyframes:[{{scale:1.22, duration:0.16}}, {{scale:1.1, duration:0.3, ease:"power2.out"}}], immediateRender:false}}, {tk - 0.05:.3f});')
+        beat = min(0.46, T[k + 1] - tk) if k + 1 < n else 0.46          # a step has settled before the next one takes its turn
+        X.tw(f'tl.to("{n_} .fill", {{scale:1, duration:{min(0.4, beat):.3f}, ease:"back.out(2.2)"}}, {tk - 0.05:.3f});')
+        X.tw(f'tl.to("{n_} b", {{color:"{BG}", duration:{min(0.2, beat * 0.6):.3f}}}, {tk:.3f});')
+        X.tw(f'tl.fromTo("{n_}", {{scale:1}}, {{keyframes:[{{scale:1.22, duration:{beat * 0.35:.3f}}}, {{scale:1.1, duration:{beat * 0.65:.3f}, ease:"power2.out"}}], immediateRender:false}}, {tk - 0.05:.3f});')
         X.tw(f'tl.from("{s} .sp-l[data-k=\'{k}\'] .sl", {{yPercent:80, opacity:0, duration:0.45, ease:"expo.out", stagger:0.04}}, {tk - 0.02:.3f});')
         X.sfx(tk - 0.05, "click")
     if hl != n - 1 and 0 <= hl < n:

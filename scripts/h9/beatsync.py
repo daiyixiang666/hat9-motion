@@ -17,6 +17,7 @@ window of a clip) and flat() (a frame that is mostly one colour).
 """
 import json, os, subprocess
 from pathlib import Path
+from h9.system import put
 
 TOL = 0.12
 
@@ -40,7 +41,7 @@ def beats_file(meta, base):
 
 def read_beats(path):
     """(tempo or None, [seconds]) from a beats.json ({"tempo", "beats"} or a bare list, entries may be {"time": s})."""
-    j = json.loads(Path(path).read_text())
+    j = json.loads(Path(path).read_text(encoding="utf-8-sig"))
     raw = j.get("beats", []) if isinstance(j, dict) else j
     bs = []
     for b in raw:
@@ -259,7 +260,7 @@ def best_moment_cached(src, length, dur, cache_dir):
     """best_moment with a small json cache next to the build (a rebuild does not rescan every clip)."""
     src = Path(src)
     cf = Path(cache_dir) / ".montage_cache.json"
-    try: cache = json.loads(cf.read_text())
+    try: cache = json.loads(cf.read_text(encoding="utf-8-sig"))
     except (OSError, ValueError): cache = {}
     key = f"{src.resolve()}|{src.stat().st_mtime:.0f}|{length:.3f}"
     if key not in cache:
@@ -267,6 +268,6 @@ def best_moment_cached(src, length, dur, cache_dir):
         with tempfile.TemporaryDirectory() as td:
             cache[key] = best_moment(src, length, dur, td)
         cf.parent.mkdir(parents=True, exist_ok=True)
-        cf.write_text(json.dumps(cache, indent=0))
+        put(cf, json.dumps(cache, indent=0))
     return float(cache[key])
 

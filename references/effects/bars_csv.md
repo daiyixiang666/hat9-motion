@@ -1,8 +1,8 @@
-# `bars_csv` · 
+# `bars_csv` · 表格直读 · CSV Chart
 
 <img src="../../assets/previews/fx/bars_csv.webp" width="480" alt="bars_csv 横屏"> <img src="../../assets/previews/fx/bars_csv_v.webp" width="160" alt="bars_csv 竖屏">
 
-**怎么动**：
+**怎么动**：直接读取表格数据生成柱状图：基线和网格线先画出，柱子依次长起、数值滚动，重点柱子变色弹出。非时间类别默认从大到小排。
 
 | 项 | 内容 |
 |---|---|

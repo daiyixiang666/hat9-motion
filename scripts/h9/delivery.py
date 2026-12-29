@@ -14,6 +14,7 @@
               swaps the music bed at mood changes (crossfaded).
 """
 import json
+import re
 from pathlib import Path
 
 from . import core
@@ -53,7 +54,7 @@ def apply_brand(style, meta, src_dir):
     if not b: return None
     if isinstance(b, str):
         p = Path(b) if Path(b).is_absolute() else Path(src_dir) / b
-        b = json.loads(p.read_text())
+        b = json.loads(p.read_text(encoding="utf-8-sig"))
         b["_dir"] = str(p.parent)
     tok = dict(style["tokens"])
     for k, v in (b.get("colors") or {}).items():
@@ -163,17 +164,38 @@ def mood_vars(X, mood):
     if not mood or mood in ("light", "default", "normal"): return ""
     tok = (X.S.get("moods") or {}).get(mood) or DEFAULT_MOODS.get(mood)
     if not tok: return ""
-    return "".join(f"--{k}:{v};" for k, v in tok.items()) + "background:var(--bg);"
+    from h9 import aefx, cards
+    tok = {**tok, "card-accent": cards.accent({**X.S.get("tokens", {}), **tok}, cards.others(X.S, aefx.THEMES))}
+    return "".join(f"--{k}:{v};" for k, v in tok.items())
+
+
+_LAYER_Z = re.compile(r'style="[^"]*?z-index:(-?\d+)')
 
 
 def paint_mood(X, cid, n_els, mood):
-    """apply a mood to the clips a beat just emitted (the scene root and its sibling layers)."""
+    """apply a mood to the clips a beat just emitted: every layer of the beat (the scene root, the page frame round an
+    effect, overlays) gets the mood's colours as variables, but only the LOWEST layer is painted with the mood's
+    ground. The page frame lies over the picture, so a ground on it would hide the whole beat. When the lowest layer
+    is footage (a fit.media wrapper), that footage is the ground and nothing is painted."""
     sty = mood_vars(X, mood)
     if not sty: return
+    lowest = None
+    lowest_z = None
+    for i in range(n_els, len(X.els)):
+        m = _LAYER_Z.search(X.els[i][:600])
+        if not m: continue
+        z = int(m.group(1))
+        is_root = f'id="{cid}"' in X.els[i][:200]
+        if lowest is None or z < lowest_z or (z == lowest_z and is_root):
+            lowest = i
+            lowest_z = z
     for i in range(n_els, len(X.els)):
         el = X.els[i]
         if f'id="{cid}' not in el[:200]: continue
-        X.els[i] = el.replace('style="z-index:', f'style="{sty}z-index:', 1)
+        own = sty
+        if i == lowest:
+            own = sty + "background:var(--bg);"
+        X.els[i] = el.replace('style="z-index:', f'style="{own}z-index:', 1)
 
 
 def mood_segments(beats, times, D):

@@ -1,8 +1,8 @@
-# `beat_cut` · 
+# `beat_cut` · 音乐卡点 · Beat Cut
 
 <img src="../../assets/previews/fx/beat_cut.webp" width="480" alt="beat_cut 横屏"> <img src="../../assets/previews/fx/beat_cut_v.webp" width="160" alt="beat_cut 竖屏">
 
-**怎么动**：
+**怎么动**：画面跟着音乐节拍切换，每张新画面或词卡放大着顶进来，重拍处闪一下，词卡隔拍反色，底部一排节拍刻度逐个亮起。
 
 | 项 | 内容 |
 |---|---|

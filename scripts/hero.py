@@ -8,6 +8,7 @@ their poster .jpg. Needs ffmpeg + Pillow.
 """
 import argparse, subprocess, tempfile
 from pathlib import Path
+import h9  # noqa: E402,F401  (UTF-8 on Windows too)
 
 SKILL = Path(__file__).resolve().parent.parent
 OUT = SKILL / "assets" / "previews"

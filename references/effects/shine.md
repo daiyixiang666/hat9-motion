@@ -1,8 +1,8 @@
-# `shine` · 光泽扫过 (Shine / CC Light Sweep) on a title
+# `shine` · 光泽扫过 · Shine Sweep
 
 <img src="../../assets/previews/fx/shine.webp" width="480" alt="shine 横屏"> <img src="../../assets/previews/fx/shine_v.webp" width="160" alt="shine 竖屏">
 
-**怎么动**：a bright band travels across the glyphs once.
+**怎么动**：一道亮光从字面上扫过一次。
 
 | 项 | 内容 |
 |---|---|

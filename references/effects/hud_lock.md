@@ -1,8 +1,8 @@
-# `hud_lock` · 
+# `hud_lock` · HUD 科技界面 · HUD Lock-on
 
 <img src="../../assets/previews/fx/hud_lock.webp" width="480" alt="hud_lock 横屏"> <img src="../../assets/previews/fx/hud_lock_v.webp" width="160" alt="hud_lock 竖屏">
 
-**怎么动**：
+**怎么动**：四个角框从画面四角飞入锁住目标，十字线伸出，虚线圆环转起，周围变暗，框旁逐字打出读数，锁定标签闪烁。
 
 | 项 | 内容 |
 |---|---|

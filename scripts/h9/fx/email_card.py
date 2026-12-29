@@ -100,7 +100,7 @@ def email_card(X, cid, t, d, p):
 .em-row .em-sel { position:absolute; inset:0; border-radius:10px; box-shadow:0 0 0 2.5px var(--accent); opacity:0; }
 """)
     inbox_html = inbox_html.replace(f'<div class="em-row" data-k="{pick}">', f'<div class="em-row" data-k="{pick}"><i class="em-sel"></i>', 1) if show_inbox else ""
-    _clip(X, cid, t, d, f'<div class="d2 em">{inbox_html}{pane}</div>', p)
+    _clip(X, cid, t, d, f'<div class="d2-root em">{inbox_html}{pane}</div>', p)
     S = f"#{cid}"
     t_open = t
     if show_inbox:

@@ -29,7 +29,7 @@ CSS = """
 .hp-card .num { position:absolute; font-family:var(--f-num, var(--f-display)); font-variation-settings:"wdth" 70, "wght" 900; font-weight:900; line-height:.85; color:var(--accent); white-space:nowrap; }
 .hp-card .num small { font-family:var(--f-display); font-size:.36em; color:var(--card-fg, var(--fg)); margin-left:.12em; }
 .hp-card .txt { position:absolute; font-family:var(--f-display); font-weight:900; line-height:1.18; }
-.hp-card .sub { position:absolute; font:700 26px var(--f-body); color:var(--muted); letter-spacing:0; }
+.fx .hp-card .sub { position:absolute; margin:0; font:700 26px/1.4 var(--f-body); color:var(--muted); letter-spacing:0; text-transform:none; text-align:left; }
 .hp-card img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .hp-ring { position:absolute; border:6px solid #f6ce3a; border-radius:16px; opacity:0; }
 .hp-arrow { position:absolute; inset:0; overflow:visible; pointer-events:none; }

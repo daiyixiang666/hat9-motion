@@ -1,15 +1,15 @@
-# `odometer` · 数字滚轮 (Odometer / number wheel)
+# `odometer` · 数字滚轮 · Odometer
 
 <img src="../../assets/previews/fx/odometer.webp" width="480" alt="odometer 横屏"> <img src="../../assets/previews/fx/odometer_v.webp" width="160" alt="odometer 竖屏">
 
-**怎么动**：each digit column spins down to its value, staggered. value: 46479 | "46,479" | -3.5 | "97.5" | 1.2e9 (numbers get thousands separators; zh:true → 万/亿).
+**怎么动**：数字像里程表一样，每一位各自往下滚，依次停在自己的数上；数字上下是一整面淡淡的数字，跟着轮子一起滚。`value` 可以写 `46479`、`"46,479"`、`-3.5`、`"97.5"` 或 `1.2e9`；数字自动加千分位，写 `zh:true` 时换成万 / 亿。
 
 | 项 | 内容 |
 |---|---|
 | 类别 | 数据 |
 | 适合的句子 | 任何数字、比例 |
 | 建议时长 | 2–3 秒 |
-| 参数 | `unit`, `value`, `zh` |
+| 参数 | `value`, `unit`, `title`（数字上面的一行，写要接着读下去的话，如「每月不得超过」）, `sub`（数字下面的一行小字）, `at`, `zh` |
 | 横屏 / 竖屏 | ✓ / ✓（尺寸用 vmin，竖屏自动缩放） |
 | 人气依据 | YouTube 162.6万播放 |
 
@@ -29,4 +29,6 @@
 }
 ```
 
-**已知坑**：无
+**停在哪一刻**：`at` 写 `"@词"` 或秒数，最后一位就在说到那个词时停住（`"@词$"` 是说完那个词）；不写时，切进来约 1.5 秒后停住。
+
+**已知坑**：整数会自动加千分位；年份请写成文字，如 `"2024"`。

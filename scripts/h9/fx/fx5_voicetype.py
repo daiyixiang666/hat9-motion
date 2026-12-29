@@ -34,7 +34,9 @@ if "h9fx__fx2" not in sys.modules:
     _s.loader.exec_module(sys.modules["h9fx__fx2"])
 A = sys.modules["h9fx__fx2"]
 K = A.K
+from h9 import cards
 from h9 import fit as FT
+from h9 import fonts
 from h9 import voicesync as VS
 
 FPS = 30.0
@@ -55,16 +57,8 @@ CN_RUN = re.compile(r"[零〇一二两三四五六七八九十百千万亿点]+"
 
 
 def _jieba():
-    try:
-        import logging
-        import warnings
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            import jieba
-        jieba.setLogLevel(logging.ERROR)
-        return jieba
-    except Exception:
-        return None
+    from h9 import zhwords
+    return zhwords.cutter()
 
 
 def _cjk(ch):
@@ -316,6 +310,10 @@ def tokenize(text):
     # number ('2600多' + '亿') into the number token so it reads as one quantity
     out = []
     for tk in toks:
+        if out and tk["kind"] == "num" and out[-1]["plain"] == "第" and not tk["br"]:
+            tk = {**tk, "txt": out[-1]["txt"] + tk["txt"], "plain": "第" + tk["plain"], "lo": out[-1]["lo"], "br": out[-1]["br"]}
+            out[-1] = tk
+            continue
         if out and out[-1]["kind"] == "num" and tk["kind"] == "cjk" and tk["plain"] in ("多", "多亿", "亿", "万", "多万", "余", "余亿", "元", "亿元", "万元") and not tk["br"]:
             out[-1]["txt"] += tk["txt"]
             out[-1]["plain"] += tk["plain"]
@@ -338,9 +336,13 @@ def _norm_unit(u):
 def _beat_chars(X, t, d):
     """the spoken glyphs (with punctuation) whose words start inside the beat, as [(ch, s, e)]."""
     out = []
-    for (ch, s, e) in X.chars:
-        if s >= t - 0.06 and s < t + d - 0.04:
-            out.append((ch, s, e))
+    for k in range(len(X.chars)):
+        ch, s, e = X.chars[k]
+        if s < t - 0.06 or s >= t + d - 0.04:
+            continue
+        if not out and k and ch.isascii() and ch.isalnum() and X.chars[k - 1][0].isascii() and X.chars[k - 1][0].isalnum():
+            continue                                 # the end of a Latin word that began in the beat before
+        out.append((ch, s, e))
     # trailing punctuation right after the last glyph
     return out
 
@@ -442,18 +444,20 @@ def _align(F, X, toks, plain, t, d, chars):
         for u, _ in VS.reading_units(toks[k]["plain"]):
             dis.append((_norm_unit(u), k))
     spk = []          # (unit, s, e)
+    word_ends = set()          # a space or a punctuation mark stands before this unit
     for q in range(len(chars)):
         if used[q]:
             continue
         ch = chars[q][0]
         if not ch.strip() or ch in VS.PUN:
+            word_ends.add(len(spk))
             continue
         for u, _ in VS.reading_units(ch):
             spk.append((_norm_unit(u), chars[q][1], chars[q][2]))
     # Latin words arrive glyph by glyph in X.chars: join consecutive ASCII letters back into words
     joined = []
-    for u in spk:
-        if joined and u[0].isascii() and u[0].isalpha() and joined[-1][0].isascii() and joined[-1][0].isalpha() and abs(joined[-1][2] - u[1]) < 0.02:
+    for k, u in enumerate(spk):
+        if joined and k not in word_ends and u[0].isascii() and u[0].isalpha() and joined[-1][0].isascii() and joined[-1][0].isalpha() and abs(joined[-1][2] - u[1]) < 0.02:
             joined[-1] = (joined[-1][0] + u[0], joined[-1][1], u[2])
         else:
             joined.append(u)
@@ -515,6 +519,9 @@ def speech(F, X, t, d, p, require=True):
     if raw is not None and not isinstance(raw, (str, int, float)):
         raise SystemExit(f"{F}: `text` 要写成一句话（字符串），现在是 {type(raw).__name__}")
     fix = (X.v.get("meta") or {}).get("caption_fix") or {}
+    faces = X.S.get("fonts") or {}
+    FACES["display"] = faces.get("display")
+    FACES["num"] = faces.get("num") or faces.get("display")
     has_words = bool(getattr(X, "chars", None))
     est = False
     source = "text"
@@ -634,8 +641,16 @@ def _emphasis(F, toks, plain, p):
 
 
 # ------------------------------------------------------------------------------------------------ measuring
+FACES = {}                                           # the display and number fonts of the style in use (set by speech)
+
+
 def em_w(txt, kind):
-    """estimated advance of a token in em (numbers in the tabular numeral face run a little wider)."""
+    """advance of a token in em: Latin words and numbers as the style's own fonts set them, else an estimate (numbers in the
+    tabular numeral face run a little wider)."""
+    if txt.isascii() and FACES:
+        real = fonts.advance(FACES["num"] if kind == "num" else FACES["display"], txt)
+        if real is not None:
+            return real - (0.02 * len(txt) if kind == "num" else 0.0)        # .num has letter-spacing -.02em
     w = FT.width(txt)
     if kind == "num":
         w *= 1.04
@@ -701,14 +716,23 @@ def geo(X, p):
 
 
 def viewport(G, inner):
-    """9:16: the travelling camera's layer is clipped to the readable box (x ≤ 960, y 210–1360), so a zoomed word
-    never slides under the platform's buttons or top bar; 16:9 needs no clip."""
-    if not G["P"]:
-        return inner
-    mask = "linear-gradient(90deg, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%)"
-    return (f'<div class="f5-vp" style="position:absolute; left:40px; top:210px; width:920px; height:1150px; overflow:hidden; '
-            f'-webkit-mask-image:{mask}; mask-image:{mask}">'
-            f'<div style="position:absolute; left:-40px; top:-210px; width:{G["W"]}px; height:{G["H"]}px">{inner}</div></div>')
+    """9:16: the travelling camera's layer is clipped to the readable block (x 60–960, y 300–1350) with soft edges that
+    lie just outside it: a zoomed word never slides under the platform's buttons or across the topic row (it ends at
+    y 262), and a line as wide as the block keeps its first and last letter. 16:9: the words may run off the other
+    three sides, only the topic row at the top (y 40–82) stays clear of them."""
+    if G["P"]:
+        left, top, w, h = 12, 266, 976, 1118
+        sides = "linear-gradient(90deg, transparent 0, #000 44px, #000 calc(100% - 28px), transparent 100%)"
+        ends = "linear-gradient(180deg, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%)"
+        mask = f"{sides}, {ends}"
+        both = "; -webkit-mask-composite:source-in; mask-composite:intersect"
+    else:
+        left, top, w, h = 0, 90, G["W"], G["H"] - 90
+        mask = "linear-gradient(180deg, transparent 0, #000 44px)"
+        both = ""
+    return (f'<div class="f5-vp" style="position:absolute; left:{left}px; top:{top}px; width:{w}px; height:{h}px; overflow:hidden; '
+            f'-webkit-mask-image:{mask}; mask-image:{mask}{both}">'
+            f'<div style="position:absolute; left:-{left}px; top:-{top}px; width:{G["W"]}px; height:{G["H"]}px">{inner}</div></div>')
 
 
 def register(X, F, toks, t, kind="land", key="s"):
@@ -729,7 +753,7 @@ def register(X, F, toks, t, kind="land", key="s"):
         rows.append({"fx": F, "beat": beat, "word": tk["plain"], "spoken": tk["s"], "land": round(float(L), 4),
                      "frame": int(round(float(L) * FPS)), "err_ms": round((round(float(L) * FPS) / FPS - tk["s"]) * 1000, 1)})
     try:
-        (X.out / "fx5_voicetype_sync.json").write_text(json.dumps(rows, ensure_ascii=False, indent=0))
+        (X.out / "fx5_voicetype_sync.json").write_text(json.dumps(rows, ensure_ascii=False, indent=0), encoding="utf-8")
     except Exception:
         pass
 
@@ -800,20 +824,20 @@ def sfx(X, at, role, vol):
 
 # ================================================================================================ 1. word_ride
 CSS_WR = r"""
-.f5 { position:absolute; inset:0; overflow:hidden; }
-.f5 .abs { position:absolute; left:0; top:0; }
-.f5 .tk { position:absolute; left:0; top:0; white-space:nowrap; line-height:1; transform-origin:0 60%; will-change:transform, opacity; }
-.f5 .tk.num { font-family:var(--f-num, var(--f-display)); font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
-.f5 .wr-cam { position:absolute; left:0; top:0; transform-origin:0 0; }
-.f5 .wr-tk { font-family:var(--f-display); font-weight:900; color:var(--fg); opacity:0; }
-.f5 .wr-tk.fn { color:var(--muted); font-weight:800; }
-.f5 .wr-tk.em { color:var(--mark); }
-.f5 .wr-bar { position:absolute; left:0; top:0; height:10px; background:var(--mark); transform-origin:0 50%; transform:scaleX(0); }
-.f5 .wr-rule { position:absolute; left:0; top:0; height:2px; background:color-mix(in srgb, var(--fg) 22%, transparent); transform-origin:0 50%; transform:scaleX(0); }
-.f5 .wr-slab { position:absolute; left:0; width:100%; background:var(--mark); }
-.f5 .wr-ghost { position:absolute; white-space:nowrap; font-family:var(--f-display); font-weight:900; line-height:1; color:color-mix(in srgb, var(--on-mark) 8%, transparent);
+.f5-root { position:absolute; inset:0; overflow:hidden; }
+.f5-root .abs { position:absolute; left:0; top:0; }
+.f5-root .tk { position:absolute; left:0; top:0; white-space:nowrap; line-height:1; transform-origin:0 60%; will-change:transform, opacity; }
+.f5-root .tk.num { font-family:var(--f-num, var(--f-display)); font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+.f5-root .wr-cam { position:absolute; left:0; top:0; transform-origin:0 0; }
+.f5-root .wr-tk { font-family:var(--f-display); font-weight:900; color:var(--fg); opacity:0; }
+.f5-root .wr-tk.fn { color:var(--muted); font-weight:800; }
+.f5-root .wr-tk.em { color:var(--mark); }
+.f5-root .wr-bar { position:absolute; left:0; top:0; height:10px; background:var(--mark); transform-origin:0 50%; transform:scaleX(0); }
+.f5-root .wr-rule { position:absolute; left:0; top:0; height:2px; background:color-mix(in srgb, var(--fg) 22%, transparent); transform-origin:0 50%; transform:scaleX(0); }
+.f5-root .wr-slab { position:absolute; left:0; width:100%; background:var(--mark); }
+.f5-root .wr-ghost { position:absolute; white-space:nowrap; font-family:var(--f-display); font-weight:900; line-height:1; color:color-mix(in srgb, var(--on-mark) 8%, transparent);
   -webkit-text-stroke:3px color-mix(in srgb, var(--on-mark) 55%, transparent); }
-.f5 .wr-dot { position:absolute; width:18px; height:18px; border-radius:50%; background:var(--mark); left:0; top:0; }
+.f5-root .wr-dot { position:absolute; width:18px; height:18px; border-radius:50%; background:var(--mark); left:0; top:0; }
 """
 
 
@@ -1059,12 +1083,13 @@ def word_ride(X, cid, t, d, p):
         ghosts = ""
         for j, k in enumerate(hot):
             tk = toks[k]
-            gpx = min(420, 1000 / max(1.0, em_w(tk["plain"], tk["kind"])))
+            gpx = min(420, 840 / max(1.0, em_w(tk["plain"], tk["kind"])))     # x 60…≤ 960: clear of the right-hand buttons, entry slide included
             ghosts += f'<div class="wr-ghost g{j}" data-safe="ignore" aria-hidden="true" style="left:60px; top:60px; font-size:{gpx:.0f}px; opacity:0">{esc(tk["plain"])}</div>'
         slab = f'<div class="wr-slab" data-safe="ignore" data-layout-allow-overflow style="top:{G["H"]}px; height:760px">{ghosts}</div>'
-    body = (f'<div class="f2-body f5 wr" style="--mark:{mark}; --on-mark:{on_mark}">{slab}'
+    body = (f'<div class="f2-body f5-root wr" style="--mark:{mark}; --on-mark:{on_mark}">{slab}'
             + viewport(G, f'<div class="wr-cam" data-layout-allow-overflow>{html}</div>') + '</div>')
     X.css("fx-f5", CSS_WR)
+    p.setdefault("caption", False)      # the picture is the spoken line itself
     s, _ = A.stage(X, cid, t, d, p, body)
     # camera keys: [time, cx, cy, zoom, rot] in block coords (the point that sits at the frame centre)
     fcx = (G["x0"] + G["x1"]) / 2
@@ -1092,7 +1117,8 @@ def word_ride(X, cid, t, d, p):
         rot = (1.2 if k % 2 else -1.2) if tk["em"] else 0.0
         keys.append([tk["s"], cx, cy, z, rot])
     end_t = toks[-1]["e"] + 0.2
-    keys.append([max(end_t, toks[-1]["s"] + 0.35), bw / 2, bh / 2, fit_k, 0.0])
+    pull = min(max(end_t, toks[-1]["s"] + 0.35), t + d - 0.55)                  # the whole poster stands before the cut
+    keys.append([max(pull, toks[-1]["s"] + 0.05), bw / 2, bh / 2, fit_k, 0.0])
     for tk in toks:
         tk["land"] = tk["s"]
     register(X, F, toks, t)
@@ -1146,7 +1172,7 @@ F5.drive(D.t, D.d, (T) => {
     for (let j = 0; j < GH.length; j++) {
       const on = j === hk, a = on ? T - D.TL[D.hot[j]] : 0, u = F5.out(a / 0.4);
       GH[j].style.opacity = on ? (0.9 * u).toFixed(3) : 0;
-      GH[j].style.transform = `translateX(${(on ? (1 - u) * 90 - a * 16 : 0).toFixed(1)}px)`;
+      GH[j].style.transform = `translateX(${(on ? (1 - u) * 40 - a * 16 : 0).toFixed(1)}px)`;
     }
   }
 });
@@ -1155,7 +1181,6 @@ F5.drive(D.t, D.d, (T) => {
     for tk in toks:
         if tk["em"]:
             sfx(X, tk["s"], "hit", 0.45 if tk["kind"] == "num" else 0.38)
-    p.setdefault("caption", False)
 
 
 # ================================================================================================ shared: lines, voice level
@@ -1179,7 +1204,10 @@ def inline_lines(toks, width, px, idx=None, scale=None):
     ws = [em_w(toks[k]["txt"], toks[k]["kind"]) * px * sc.get(k, 1.0) for k in idx]
     if max(ws) > width * 1.0001:
         return None
-    gaps = [0.0] + [_gap_em(toks[idx[q - 1]], toks[idx[q]]) * px for q in range(1, n)]
+    gaps = [0.0]
+    for q in range(1, n):                                         # beside a bigger word the space is bigger, too
+        a, b = idx[q - 1], idx[q]
+        gaps.append(_gap_em(toks[a], toks[b]) * px * max(1.0, (sc.get(a, 1.0) + sc.get(b, 1.0)) / 2))
     INF = float("inf")
     best = [INF] * (n + 1)
     prv = [0] * (n + 1)
@@ -1329,22 +1357,22 @@ def wave_html(cls, n, vertical=False):
 
 # ================================================================================================ 2. karaoke_fill
 CSS_KF = r"""
-.f5 .kf-win { position:absolute; overflow:visible; }
-.f5 .kf-cam { position:absolute; left:0; top:0; }
-.f5 .kf-row { position:absolute; left:0; text-align:center; white-space:nowrap; }
-.f5 .kf-w { position:relative; display:inline-block; white-space:nowrap; line-height:1; vertical-align:middle; font-family:var(--f-display); font-weight:900; transform-origin:50% 80%; }
-.f5 .kf-w.num { font-family:var(--f-num, var(--f-display)); font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
-.f5 .kf-o { color:color-mix(in srgb, var(--fg) 7%, transparent); -webkit-text-stroke:var(--kf-stroke) color-mix(in srgb, var(--fg) 46%, transparent); display:block; }
-.f5 .kf-f { position:absolute; left:0; top:0; color:var(--fg); display:block;
+.f5-root .kf-win { position:absolute; overflow:visible; }
+.f5-root .kf-cam { position:absolute; left:0; top:0; }
+.f5-root .kf-row { position:absolute; left:0; text-align:center; white-space:nowrap; }
+.f5-root .kf-w { position:relative; display:inline-block; white-space:nowrap; line-height:1; vertical-align:middle; font-family:var(--f-display); font-weight:900; transform-origin:50% 80%; }
+.f5-root .kf-w.num { font-family:var(--f-num, var(--f-display)); font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+.f5-root .kf-o { color:color-mix(in srgb, var(--fg) 7%, transparent); -webkit-text-stroke:var(--kf-stroke) color-mix(in srgb, var(--fg) 46%, transparent); display:block; }
+.f5-root .kf-f { position:absolute; left:0; top:0; color:var(--fg); display:block;
   -webkit-mask-image:linear-gradient(90deg, #000 0, #000 var(--p0), transparent var(--p1)); mask-image:linear-gradient(90deg, #000 0, #000 var(--p0), transparent var(--p1)); }
-.f5 .kf-w.em .kf-f { color:var(--mark); text-shadow:0 0 .32em color-mix(in srgb, var(--mark) 45%, transparent); }
-.f5 .kf-edge { position:absolute; top:-6%; height:112%; width:4px; border-radius:2px; background:var(--mark); opacity:0; box-shadow:0 0 18px var(--mark); }
-.f5 .kf-glow { position:absolute; left:0; top:0; width:520px; height:520px; margin:-260px 0 0 -260px; border-radius:50%;
+.f5-root .kf-w.em .kf-f { color:var(--mark); text-shadow:0 0 .32em color-mix(in srgb, var(--mark) 45%, transparent); }
+.f5-root .kf-edge { position:absolute; top:-6%; height:112%; width:4px; border-radius:2px; background:var(--mark); opacity:0; box-shadow:0 0 18px var(--mark); }
+.f5-root .kf-glow { position:absolute; left:0; top:0; width:520px; height:520px; margin:-260px 0 0 -260px; border-radius:50%;
   background:radial-gradient(circle, color-mix(in srgb, var(--mark) 26%, transparent) 0, transparent 66%); pointer-events:none; }
-.f5 .wv { position:absolute; left:0; top:0; }
-.f5 .wv i { position:absolute; display:block; border-radius:6px; background:color-mix(in srgb, var(--fg) 26%, transparent); }
-.f5 .wv i.on { background:var(--mark); }
-.f5 .wv-head { position:absolute; background:var(--fg); opacity:.55; }
+.f5-root .wv { position:absolute; left:0; top:0; }
+.f5-root .wv i { position:absolute; display:block; border-radius:6px; background:color-mix(in srgb, var(--fg) 26%, transparent); }
+.f5-root .wv i.on { background:var(--mark); }
+.f5-root .wv-head { position:absolute; background:var(--fg); opacity:.55; }
 """
 
 
@@ -1452,11 +1480,12 @@ def karaoke_fill(X, cid, t, d, p):
         WV, wave = wave_setup(X, G, P, "bottom", t, d)
     else:
         WV, wave = wave_setup(X, G, P, "base", t, d)
-    body = (f'<div class="f2-body f5 kf" style="--mark:{mark}; --on-mark:{on_mark}; --kf-stroke:{stroke:.1f}px">{wave}'
+    body = (f'<div class="f2-body f5-root kf" style="--mark:{mark}; --on-mark:{on_mark}; --kf-stroke:{stroke:.1f}px">{wave}'
             f'<div class="kf-win" style="left:{G["x0"]}px; top:{top:.1f}px; width:{width}px; height:{block_h:.1f}px">'
             f'<i class="kf-glow"></i><div class="kf-cam" data-layout-allow-overflow>{html}</div></div></div>')
     X.css("fx-f5", CSS_WR)
     X.css("fx-f5-kf", CSS_KF)
+    p.setdefault("caption", False)      # the picture is the spoken line itself
     s, _ = A.stage(X, cid, t, d, p, body)
     # line scroll: the line being spoken sits second from the top once there are more lines than fit
     keys = [[t, 0.0]]
@@ -1515,23 +1544,22 @@ F5.drive(D.t, D.d, (T) => {
     for tk in toks:
         if tk["em"]:
             sfx(X, tk["s"], "pop", 0.3)
-    p.setdefault("caption", False)
 
 
 # ================================================================================================ 3. stack_slam
 CSS_SS = r"""
-.f5 .ss-tower { position:absolute; left:0; top:0; }
-.f5 .ss-line { position:absolute; left:0; top:0; transform-origin:0 100%; white-space:nowrap; }
-.f5 .ss-row { position:absolute; left:0; white-space:nowrap; line-height:1; }
-.f5 .ss-w { position:relative; display:inline-block; white-space:nowrap; line-height:1; font-family:var(--f-display); font-weight:900;
+.f5-root .ss-tower { position:absolute; left:0; top:0; }
+.f5-root .ss-line { position:absolute; left:0; top:0; transform-origin:0 100%; white-space:nowrap; }
+.f5-root .ss-row { position:absolute; left:0; white-space:nowrap; line-height:1; }
+.f5-root .ss-w { position:relative; display:inline-block; white-space:nowrap; line-height:1; font-family:var(--f-display); font-weight:900;
   color:color-mix(in srgb, var(--fg) 30%, transparent); }
-.f5 .ss-w.num { font-family:var(--f-num, var(--f-display)); font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
-.f5 .ss-w.on { color:var(--fg); }
-.f5 .ss-w.em.on { color:var(--mark); }
-.f5 .ss-rule { position:absolute; left:0; height:6px; background:var(--fg); transform-origin:0 50%; }
-.f5 .ss-strata { position:absolute; left:0; width:100%; }
-.f5 .ss-strata i { position:absolute; left:0; width:100%; display:block; }
-.f5 .ss-dust { position:absolute; width:10px; height:10px; border-radius:50%; background:var(--fg); opacity:0; }
+.f5-root .ss-w.num { font-family:var(--f-num, var(--f-display)); font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+.f5-root .ss-w.on { color:var(--fg); }
+.f5-root .ss-w.em.on { color:var(--mark); }
+.f5-root .ss-rule { position:absolute; left:0; height:6px; background:var(--fg); transform-origin:0 50%; }
+.f5-root .ss-strata { position:absolute; left:0; width:100%; }
+.f5-root .ss-strata i { position:absolute; left:0; width:100%; display:block; }
+.f5-root .ss-dust { position:absolute; width:10px; height:10px; border-radius:50%; background:var(--fg); opacity:0; }
 """
 
 
@@ -1619,10 +1647,11 @@ def stack_slam(X, cid, t, d, p):
                    'background:repeating-linear-gradient(0deg, color-mix(in srgb, var(--fg) 12%, var(--bg)) 0 18px, color-mix(in srgb, var(--fg) 6%, var(--bg)) 18px 30px)"></b>')
         strata = f'<div class="ss-strata" data-safe="ignore" data-layout-allow-overflow style="top:{floor + 40}px">{strata}</div>'
     dust = "".join(f'<i class="ss-dust"></i>' for _ in range(14))
-    body = (f'<div class="f2-body f5 ss" style="--mark:{mark}; --on-mark:{on_mark}">{strata}'
+    body = (f'<div class="f2-body f5-root ss" style="--mark:{mark}; --on-mark:{on_mark}">{strata}'
             f'<div class="ss-tower" style="left:{G["x0"]}px">{html}</div>{dust}</div>')
     X.css("fx-f5", CSS_WR)
     X.css("fx-f5-ss", CSS_SS)
+    p.setdefault("caption", False)      # the picture is the spoken line itself
     s, _ = A.stage(X, cid, t, d, p, body)
     for tk in toks:
         tk["land"] = tk["s"]
@@ -1708,38 +1737,37 @@ F5.drive(D.t, D.d, (T) => {
     drive(X, t, d, js, data)
     for z in range(len(phs)):
         sfx(X, S[z], "slam" if z == len(phs) - 1 else "hit", 0.5 if z == len(phs) - 1 else 0.36)
-    p.setdefault("caption", False)
 
 
 # ================================================================================================ 4. split_flap
 CSS_SF = r"""
-.f5 .sf-board { position:absolute; border-radius:18px; background:var(--sf-board);
+.f5-root .sf-board { position:absolute; border-radius:18px; background:var(--sf-board);
   box-shadow:0 30px 80px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.08); }
-.f5 .sf-lab { position:absolute; font-family:var(--f-body); font-weight:800; color:color-mix(in srgb, var(--bg) 70%, var(--fg)); white-space:nowrap; line-height:1; letter-spacing:.06em; }
-.f5 .sf-c { position:absolute; perspective:600px; }
-.f5 .sf-h { position:absolute; left:0; width:100%; height:50%; overflow:hidden; background:var(--sf-cell); border-radius:7px;
+.f5-root .sf-lab { position:absolute; font-family:var(--f-body); font-weight:800; color:color-mix(in srgb, var(--bg) 70%, var(--fg)); white-space:nowrap; line-height:1; letter-spacing:.06em; }
+.f5-root .sf-c { position:absolute; perspective:600px; }
+.f5-root .sf-h { position:absolute; left:0; width:100%; height:50%; overflow:hidden; background:var(--sf-cell); border-radius:7px;
   backface-visibility:hidden; }
-.f5 .sf-h.t { top:0; border-bottom-left-radius:0; border-bottom-right-radius:0; transform-origin:50% 100%; }
-.f5 .sf-h.b { top:50%; border-top-left-radius:0; border-top-right-radius:0; transform-origin:50% 0%; }
-.f5 .sf-h b { position:absolute; left:0; width:100%; height:200%; display:flex; align-items:center; justify-content:center;
+.f5-root .sf-h.t { top:0; border-bottom-left-radius:0; border-bottom-right-radius:0; transform-origin:50% 100%; }
+.f5-root .sf-h.b { top:50%; border-top-left-radius:0; border-top-right-radius:0; transform-origin:50% 0%; }
+.f5-root .sf-h b { position:absolute; left:0; width:100%; height:200%; display:flex; align-items:center; justify-content:center;
   font-family:var(--f-display); font-weight:900; color:var(--sf-ink); line-height:1; white-space:nowrap; }
-.f5 .sf-h.t b { top:0; } .f5 .sf-h.b b { top:-100%; }
-.f5 .sf-c.num .sf-h b { font-family:var(--f-num, var(--f-display)); font-variant-numeric:tabular-nums; }
-.f5 .sf-c.em .sf-h b { color:var(--sf-em); }
-.f5 .sf-sh { position:absolute; inset:0; background:#000; opacity:0; pointer-events:none; }
-.f5 .sf-hinge { position:absolute; left:0; top:50%; width:100%; height:2px; margin-top:-1px; background:rgba(0,0,0,.55); z-index:3; }
-.f5 .sf-f1 { z-index:2; } .f5 .sf-f2 { z-index:2; }
-.f5 .sf-hinge { height:3px; margin-top:-1.5px; background:linear-gradient(180deg, rgba(0,0,0,.7), rgba(255,255,255,.12)); }
-.f5 .sf-hinge::before, .f5 .sf-hinge::after { content:""; position:absolute; top:-3px; width:5px; height:9px; border-radius:2px; background:color-mix(in srgb, var(--sf-ink) 30%, #000); }
-.f5 .sf-hinge::before { left:-2px; } .f5 .sf-hinge::after { right:-2px; }
-.f5 .sf-gl { position:absolute; inset:0; z-index:4; pointer-events:none; opacity:0; border-radius:7px;
+.f5-root .sf-h.t b { top:0; } .f5-root .sf-h.b b { top:-100%; }
+.f5-root .sf-c.num .sf-h b { font-family:var(--f-num, var(--f-display)); font-variant-numeric:tabular-nums; }
+.f5-root .sf-c.em .sf-h b { color:var(--sf-em); }
+.f5-root .sf-sh { position:absolute; inset:0; background:#000; opacity:0; pointer-events:none; }
+.f5-root .sf-hinge { position:absolute; left:0; top:50%; width:100%; height:2px; margin-top:-1px; background:rgba(0,0,0,.55); z-index:3; }
+.f5-root .sf-f1 { z-index:2; } .f5-root .sf-f2 { z-index:2; }
+.f5-root .sf-hinge { height:3px; margin-top:-1.5px; background:linear-gradient(180deg, rgba(0,0,0,.7), rgba(255,255,255,.12)); }
+.f5-root .sf-hinge::before, .f5-root .sf-hinge::after { content:""; position:absolute; top:-3px; width:5px; height:9px; border-radius:2px; background:color-mix(in srgb, var(--sf-ink) 30%, #000); }
+.f5-root .sf-hinge::before { left:-2px; } .f5-root .sf-hinge::after { right:-2px; }
+.f5-root .sf-gl { position:absolute; inset:0; z-index:4; pointer-events:none; opacity:0; border-radius:7px;
   background:linear-gradient(105deg, transparent 30%, rgba(255,255,255,.42) 50%, transparent 70%); background-size:300% 100%; }
-.f5 .sf-rail { position:absolute; left:0; width:100%; height:22px; background:linear-gradient(180deg, color-mix(in srgb, var(--sf-ink) 22%, var(--sf-board)), var(--sf-board)); }
-.f5 .sf-screw { position:absolute; width:14px; height:14px; border-radius:50%; background:radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--sf-ink) 55%, #888), color-mix(in srgb, var(--sf-ink) 15%, #222)); }
-.f5 .sf-screw::after { content:""; position:absolute; left:3px; top:6px; width:8px; height:2px; background:rgba(0,0,0,.6); transform:rotate(35deg); }
-.f5 .sf-leg { position:absolute; background:linear-gradient(90deg, color-mix(in srgb, var(--sf-board) 70%, #000), color-mix(in srgb, var(--sf-ink) 14%, var(--sf-board)) 45%, color-mix(in srgb, var(--sf-board) 80%, #000)); }
-.f5 .sf-brace { position:absolute; height:26px; background:color-mix(in srgb, var(--sf-board) 85%, #000); }
-.f5 .sf-base { position:absolute; height:200px; border-radius:14px 14px 0 0; background:linear-gradient(180deg, color-mix(in srgb, var(--sf-ink) 12%, var(--sf-board)), color-mix(in srgb, var(--sf-board) 80%, #000)); }
+.f5-root .sf-rail { position:absolute; left:0; width:100%; height:22px; background:linear-gradient(180deg, color-mix(in srgb, var(--sf-ink) 22%, var(--sf-board)), var(--sf-board)); }
+.f5-root .sf-screw { position:absolute; width:14px; height:14px; border-radius:50%; background:radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--sf-ink) 55%, #888), color-mix(in srgb, var(--sf-ink) 15%, #222)); }
+.f5-root .sf-screw::after { content:""; position:absolute; left:3px; top:6px; width:8px; height:2px; background:rgba(0,0,0,.6); transform:rotate(35deg); }
+.f5-root .sf-leg { position:absolute; background:linear-gradient(90deg, color-mix(in srgb, var(--sf-board) 70%, #000), color-mix(in srgb, var(--sf-ink) 14%, var(--sf-board)) 45%, color-mix(in srgb, var(--sf-board) 80%, #000)); }
+.f5-root .sf-brace { position:absolute; height:26px; background:color-mix(in srgb, var(--sf-board) 85%, #000); }
+.f5-root .sf-base { position:absolute; height:200px; border-radius:14px 14px 0 0; background:linear-gradient(180deg, color-mix(in srgb, var(--sf-ink) 12%, var(--sf-board)), color-mix(in srgb, var(--sf-board) 80%, #000)); }
 """
 
 
@@ -2021,7 +2049,8 @@ def split_flap(X, cid, t, d, p):
         stand = f'<div class="sf-stand" data-safe="ignore" data-layout-allow-overflow>{stand}</div>'
     # a departures board is dark with light type: on a dark page the board is a little lighter than the ground,
     # on a light page it is the ink colour
-    if A._is_dark(pal.get("bg", "#111")):
+    dark = A._is_dark(pal.get("bg", "#111"))
+    if dark:
         board_bg = "color-mix(in srgb, var(--fg) 7%, var(--bg))"
         cell_bg = "color-mix(in srgb, var(--fg) 15%, var(--bg))"
         ink = "var(--fg)"
@@ -2029,13 +2058,15 @@ def split_flap(X, cid, t, d, p):
         board_bg = "var(--fg)"
         cell_bg = "color-mix(in srgb, var(--fg) 84%, var(--bg))"
         ink = "var(--bg)"
-    from h9.aefx import _contrast
-    em_col = pal.get("accent", mark)
-    body = (f'<div class="f2-body f5 sf" style="--mark:{mark}; --on-mark:{on_mark}; --sf-board:{board_bg}; --sf-cell:{cell_bg}; --sf-ink:{ink}; --sf-em:{em_col}">'
+    cell = cards.mix(pal.get("fg"), cards.rgba(pal.get("bg")) or (18, 18, 18, 1.0), 0.15 if dark else 0.84)      # the flap the letters stand on
+    em_col = cards.accent({"card": cell, "accent": pal.get("accent", mark), "card-fg": pal.get("fg" if dark else "bg")},
+                          cards.others(X.S, K.THEMES))
+    body = (f'<div class="f2-body f5-root sf" style="--mark:{mark}; --on-mark:{on_mark}; --sf-board:{board_bg}; --sf-cell:{cell_bg}; --sf-ink:{ink}; --sf-em:{em_col}">'
             f'<div class="sf-world" data-layout-allow-overflow style="position:absolute; inset:0; transform-origin:50% 40%">'
             f'{stand}{frame}{html}</div></div>')
     X.css("fx-f5", CSS_WR)
     X.css("fx-f5-sf", CSS_SF)
+    p.setdefault("caption", False)      # the picture is the spoken line itself
     s, _ = A.stage(X, cid, t, d, p, body)
     for tk in toks:
         tk["land"] = tk["s"]
@@ -2110,29 +2141,28 @@ F5.drive(D.t, D.d, (T) => {
     for ci, c in enumerate(cells):
         if c["ch"] != " ":
             X.sfx(c["S"], "tick", 0.22 if c["lab"] else 0.3, at="hit")
-    p.setdefault("caption", False)
 
 
 # ================================================================================================ 5. emphasis_cam
 CSS_EC = r"""
-.f5 .ec-world { position:absolute; left:0; top:0; }
-.f5 .ec-rib { position:absolute; left:0; top:0; }
-.f5 .ec-band { position:absolute; left:0; border-radius:14px; background:color-mix(in srgb, var(--fg) 7%, var(--bg));
+.f5-root .ec-world { position:absolute; left:0; top:0; }
+.f5-root .ec-rib { position:absolute; left:0; top:0; }
+.f5-root .ec-band { position:absolute; left:0; border-radius:14px; background:color-mix(in srgb, var(--fg) 7%, var(--bg));
   border-top:3px solid color-mix(in srgb, var(--fg) 22%, transparent); border-bottom:3px solid color-mix(in srgb, var(--fg) 22%, transparent); }
-.f5 .ec-w { position:absolute; left:0; top:0; white-space:nowrap; line-height:1; font-family:var(--f-display); font-weight:900;
+.f5-root .ec-w { position:absolute; left:0; top:0; white-space:nowrap; line-height:1; font-family:var(--f-display); font-weight:900;
   color:color-mix(in srgb, var(--fg) 34%, transparent); transform-origin:0 0; }
-.f5 .ec-w.num { font-family:var(--f-num, var(--f-display)); font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
-.f5 .ec-w.said { color:var(--fg); }
-.f5 .ec-w.em.said { color:var(--mark); -webkit-text-stroke:var(--ec-sw, 0px) var(--mark); }
-.f5 .ec-u { position:absolute; left:0; height:12px; border-radius:6px; background:var(--mark); transform-origin:0 50%; transform:scaleX(0); }
-.f5 .ec-ghost { position:absolute; left:0; top:0; opacity:0; filter:blur(5px); pointer-events:none; }
-.f5 .ec-mini { position:absolute; font-family:var(--f-body); font-weight:800; line-height:1.3; color:color-mix(in srgb, var(--fg) 34%, transparent); }
-.f5 .ec-mini span.said { color:var(--fg); }
-.f5 .ec-mini span.em.said { color:var(--mark); }
-.f5 .ec-mini span.now { background:color-mix(in srgb, var(--mark) 22%, transparent); border-radius:4px; }
-.f5 .ec-big { position:absolute; white-space:nowrap; font-family:var(--f-display); font-weight:900; line-height:1; color:color-mix(in srgb, var(--mark) 7%, transparent);
+.f5-root .ec-w.num { font-family:var(--f-num, var(--f-display)); font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+.f5-root .ec-w.said { color:var(--fg); }
+.f5-root .ec-w.em.said { color:var(--mark); -webkit-text-stroke:var(--ec-sw, 0px) var(--mark); }
+.f5-root .ec-u { position:absolute; left:0; height:12px; border-radius:6px; background:var(--mark); transform-origin:0 50%; transform:scaleX(0); }
+.f5-root .ec-ghost { position:absolute; left:0; top:0; opacity:0; filter:blur(5px); pointer-events:none; }
+.f5-root .ec-mini { position:absolute; font-family:var(--f-body); font-weight:800; line-height:1.3; color:color-mix(in srgb, var(--fg) 34%, transparent); }
+.f5-root .ec-mini span.said { color:var(--fg); }
+.f5-root .ec-mini span.em.said { color:var(--mark); }
+.f5-root .ec-mini span.now { background:color-mix(in srgb, var(--mark) 22%, transparent); border-radius:4px; }
+.f5-root .ec-big { position:absolute; white-space:nowrap; font-family:var(--f-display); font-weight:900; line-height:1; color:color-mix(in srgb, var(--mark) 7%, transparent);
   -webkit-text-stroke:3px color-mix(in srgb, var(--mark) 70%, transparent); opacity:0; }
-.f5 .ec-tick { position:absolute; width:3px; background:color-mix(in srgb, var(--fg) 30%, transparent); }
+.f5-root .ec-tick { position:absolute; width:3px; background:color-mix(in srgb, var(--fg) 30%, transparent); }
 """
 
 
@@ -2159,7 +2189,10 @@ def emphasis_cam(X, cid, t, d, p):
     x = 0.0
     for k, tk in enumerate(toks):
         if k:
-            x += max(0.22, _gap_em(toks[k - 1], tk)) * px
+            x += max(0.22, _gap_em(toks[k - 1], tk)) * (tpx[k - 1] + tpx[k]) / 2
+            for q in (k - 1, k):                     # an emphasis word grows by 12 % when it is said: 6 % on either side
+                if toks[q]["em"]:
+                    x += 0.06 * wid[q] + 4
         xs.append(x)
         x += wid[k]
     total = x
@@ -2203,11 +2236,12 @@ def emphasis_cam(X, cid, t, d, p):
             tk = toks[k]
             bpx = min(460, 1040 / max(1.0, em_w(tk["plain"], tk["kind"])))
             big += f'<div class="ec-big h{j}" data-safe="ignore" data-layout-allow-overflow aria-hidden="true" style="left:40px; top:{1500:.0f}px; font-size:{bpx:.0f}px">{esc(tk["plain"])}</div>'
-    body = (f'<div class="f2-body f5 ec" style="--mark:{mark}; --on-mark:{on_mark}">{big}'
+    body = (f'<div class="f2-body f5-root ec" style="--mark:{mark}; --on-mark:{on_mark}">{big}'
             f'<div class="ec-world" data-layout-allow-overflow><div class="ec-rib" style="top:{ry:.0f}px">{band}{ticks}{ghosts}<div class="ec-main">{html}</div></div></div>'
             f'<div class="ec-mini" style="left:{mleft}px; top:{mtop:.0f}px; font-size:{mpx:.1f}px">{mini}</div></div>')
     X.css("fx-f5", CSS_WR)
     X.css("fx-f5-ec", CSS_EC)
+    p.setdefault("caption", False)      # the picture is the spoken line itself
     s, _ = A.stage(X, cid, t, d, p, body)
     for tk in toks:
         tk["land"] = tk["s"]
@@ -2276,7 +2310,7 @@ def emphasis_cam(X, cid, t, d, p):
     data = {"s": s, "t": t, "d": d, "L": [tk["s"] for tk in toks], "E": [tk["e"] for tk in toks], "em": [1 if tk["em"] else 0 for tk in toks],
             "path": path, "zk": zk, "cx": G["W"] * (0.45 if P else 0.4), "fold": fold, "und": und, "tf": tf, "fd": fd,
             "fc": [(fx0 + fx1) / 2, (fy0 + fy1) / 2], "ry": ry + px * 0.5, "total": total, "px": px, "hot": hot,
-            "end": toks[-1]["e"], "P": 1 if P else 0, "W": G["W"]}
+            "end": toks[-1]["e"], "P": 1 if P else 0, "W": G["W"], "w": [round(x, 1) for x in wid]}
     js = r"""
 const R = document.querySelector(D.s + " .ec"); if (!R) return;
 const world = R.querySelector(".ec-world"), rib = R.querySelector(".ec-rib");
@@ -2314,10 +2348,10 @@ F5.drive(D.t, D.d, (T) => {
     if (D.em[i]) {
       const a = F5.out((T - D.L[i]) / 0.3);
       el.style.setProperty("--ec-sw", (said ? 4 * a : 0).toFixed(2) + "px");
-      const s0 = 1 + (said ? 0.12 * a : 0);
-      el.style.transform = `translate(${(f[0] * uF).toFixed(1)}px, ${(f[1] * uF - (s0 - 1) * 60 * (1 - uF)).toFixed(1)}px) scale(${F5.lerp(s0, f[2], uF).toFixed(4)})`;
+      const s0 = 1 + (said ? 0.12 * a : 0), side = (s0 - 1) * D.w[i] / 2 * (1 - uF);      /* it grows to both sides */
+      el.style.transform = `translate(${(f[0] * uF - side).toFixed(1)}px, ${(f[1] * uF - (s0 - 1) * 60 * (1 - uF)).toFixed(1)}px) scale(${F5.lerp(s0, f[2], uF).toFixed(4)})`;
       const u = D.und[i];
-      if (U[i]) U[i].style.transform = `translate(${(u[0] * uF).toFixed(1)}px, ${(u[1] * uF).toFixed(1)}px) scale(${((said ? a : 0) * F5.lerp(1, u[2], uF)).toFixed(4)}, ${F5.lerp(1, 1.4, uF).toFixed(3)})`;
+      if (U[i]) U[i].style.transform = `translate(${(u[0] * uF - side).toFixed(1)}px, ${(u[1] * uF).toFixed(1)}px) scale(${((said ? a : 0) * F5.lerp(s0, u[2], uF)).toFixed(4)}, ${F5.lerp(1, 1.4, uF).toFixed(3)})`;
     } else {
       const a = T - D.L[i];
       const bob = said && a < 0.2 && uF === 0 ? -Math.sin(a / 0.2 * Math.PI) * 0.05 * D.px : 0;
@@ -2338,21 +2372,20 @@ F5.drive(D.t, D.d, (T) => {
     for k in hot:
         sfx(X, toks[k]["s"], "hit", 0.4)
         X.sfx(toks[k]["s"] - 0.12, "whoosh_soft", 0.2)
-    p.setdefault("caption", False)
 
 
 # ================================================================================================ 6. echo_words
 CSS_EW = r"""
-.f5 .ew-cam { position:absolute; left:0; top:0; }
-.f5 .ew-w { position:absolute; left:0; top:0; white-space:nowrap; line-height:1; font-family:var(--f-display); font-weight:900; color:var(--fg); opacity:0; }
-.f5 .ew-w.num { font-family:var(--f-num, var(--f-display)); font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
-.f5 .ew-w.em { color:var(--mark); }
-.f5 .ew-e { position:absolute; left:0; top:0; white-space:nowrap; line-height:1; font-family:var(--f-display); font-weight:900; opacity:0;
+.f5-root .ew-cam { position:absolute; left:0; top:0; }
+.f5-root .ew-w { position:absolute; left:0; top:0; white-space:nowrap; line-height:1; font-family:var(--f-display); font-weight:900; color:var(--fg); opacity:0; }
+.f5-root .ew-w.num { font-family:var(--f-num, var(--f-display)); font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+.f5-root .ew-w.em { color:var(--mark); }
+.f5-root .ew-e { position:absolute; left:0; top:0; white-space:nowrap; line-height:1; font-family:var(--f-display); font-weight:900; opacity:0;
   color:color-mix(in srgb, var(--fg) 7%, transparent); -webkit-text-stroke:2px var(--fg); pointer-events:none; }
-.f5 .ew-e.em { -webkit-text-stroke-color:var(--mark); }
-.f5 .ew-ring { position:absolute; left:0; top:0; border-radius:50%; border:3px solid var(--mark); opacity:0; }
-.f5 svg.ew-net { position:absolute; left:0; top:0; overflow:visible; }
-.f5 svg.ew-net line { stroke:color-mix(in srgb, var(--fg) 30%, transparent); stroke-width:2; }
+.f5-root .ew-e.em { -webkit-text-stroke-color:var(--mark); }
+.f5-root .ew-ring { position:absolute; left:0; top:0; border-radius:50%; border:3px solid var(--mark); opacity:0; }
+.f5-root svg.ew-net { position:absolute; left:0; top:0; overflow:visible; }
+.f5-root svg.ew-net line { stroke:color-mix(in srgb, var(--fg) 30%, transparent); stroke-width:2; }
 """
 
 
@@ -2441,11 +2474,12 @@ def echo_words(X, cid, t, d, p):
         html += f'<i class="ew-ring r{k}"></i>'
         if k:
             net += f'<line class="n{k}" x1="0" y1="0" x2="0" y2="0"/>'
-    body = (f'<div class="f2-body f5 ew" style="--mark:{mark}; --on-mark:{on_mark}">{wave}'
+    body = (f'<div class="f2-body f5-root ew" style="--mark:{mark}; --on-mark:{on_mark}">{wave}'
             + viewport(G, f'<div class="ew-cam" data-layout-allow-overflow><svg class="ew-net" width="10" height="10" data-safe="ignore">{net}</svg>{html}</div>') + '</div>')
     X.css("fx-f5", CSS_WR)
     X.css("fx-f5-kf", CSS_KF)
     X.css("fx-f5-ew", CSS_EW)
+    p.setdefault("caption", False)      # the picture is the spoken line itself
     s, _ = A.stage(X, cid, t, d, p, body)
     for tk in toks:
         tk["land"] = tk["s"]
@@ -2454,15 +2488,23 @@ def echo_words(X, cid, t, d, p):
     fcx = (bx0 + bx1) / 2
     fcy = (by0 + by1) / 2
     keys = [[t, fcx, fcy, 1.0]]
+    z = 1.22
+    slack = 0.0
+    if P:                                          # 9:16: the paragraph already fills the readable box; it is enlarged
+        z = min(1.06, width / max(lw), (by1 - by0) / bh)      # and moved only as far as every line stays whole
+        z = max(1.0, z)
+        slack = max(0.0, width - max(lw) * z) / 2 / z
     for k, tk in enumerate(toks):
         x, y = pos[k]
-        z = 1.06 if P else 1.22                    # 9:16: the paragraph already fills the readable width
         hw = (bx1 - bx0) / 2 / z
         hh = (by1 - by0) / 2 / z
-        cx = min(max(x, bx0 + hw), bx1 - hw)
+        if P:
+            cx = min(max(x + em_w(tk["txt"], tk["kind"]) * pxs[k] / 2, fcx - slack), fcx + slack)
+        else:
+            cx = min(max(x, bx0 + hw), bx1 - hw)
         cy = min(max(y + pxs[k] / 2, top + hh * 0.6), top + bh - hh * 0.6) if bh > 2 * hh else top + bh / 2
         keys.append([tk["s"] + 0.3, cx, cy, z])
-    end = toks[-1]["e"]
+    end = min(toks[-1]["e"], max(toks[-1]["s"], t + d - 0.95))                  # the whole sentence stands before the cut
     keys.append([end + 0.45, fcx, top + bh / 2, 1.0])
     fl = 0.48
     data = {"s": s, "t": t, "d": d, "L": [tk["s"] for tk in toks], "em": [1 if tk["em"] else 0 for tk in toks],
@@ -2538,7 +2580,6 @@ F5.drive(D.t, D.d, (T) => {
         if tk["em"]:
             sfx(X, tk["s"], "pop", 0.32)
     X.sfx(toks[0]["s"], "whoosh_soft", 0.18)
-    p.setdefault("caption", False)
 
 
 FX = {"word_ride": word_ride, "karaoke_fill": karaoke_fill, "stack_slam": stack_slam, "split_flap": split_flap, "emphasis_cam": emphasis_cam, "echo_words": echo_words}

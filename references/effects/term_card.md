@@ -1,8 +1,8 @@
-# `term_card` · 
+# `term_card` · 名词解释 · Term Card
 
 <img src="../../assets/previews/fx/term_card.webp" width="480" alt="term_card 横屏"> <img src="../../assets/previews/fx/term_card_v.webp" width="160" alt="term_card 竖屏">
 
-**怎么动**：
+**怎么动**：词条一个字一个字从模糊中落定，读音打出、词性标签弹出，横线画过，释义逐行升起、关键短语被荧光笔扫过，背后飘着大号空心首字。
 
 | 项 | 内容 |
 |---|---|

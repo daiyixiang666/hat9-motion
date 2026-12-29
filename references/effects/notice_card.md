@@ -1,8 +1,8 @@
-# `notice_card` · 
+# `notice_card` · 公告文件 · Notice Card
 
 <img src="../../assets/previews/fx/notice_card.webp" width="480" alt="notice_card 横屏"> <img src="../../assets/previews/fx/notice_card_v.webp" width="160" alt="notice_card 竖屏">
 
-**怎么动**：
+**怎么动**：一张公文样式的纸升入画面，发文单位、编号和标题在上，条款一行行排出，重点条款被荧光笔划过，镜头向它推近。
 
 | 项 | 内容 |
 |---|---|

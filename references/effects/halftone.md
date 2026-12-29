@@ -1,8 +1,8 @@
-# `halftone` · 
+# `halftone` · 低清图做成风格 · Halftone / Duotone
 
 <img src="../../assets/previews/fx/halftone.webp" width="480" alt="halftone 横屏"> <img src="../../assets/previews/fx/halftone_v.webp" width="160" alt="halftone 竖屏">
 
-**怎么动**：
+**怎么动**：模糊的小图先以马赛克原貌出现并标出实际尺寸，扫描条横扫过去，同一张图变成网点、双色或套色印刷的样子。
 
 | 项 | 内容 |
 |---|---|

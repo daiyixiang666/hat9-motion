@@ -5,21 +5,44 @@
 **一条口播，变成 AE 级动效成片。**<br>
 Turn a voiceover into AE-grade motion graphics — 16:9 and 9:16, from one prompt.
 
-[▶ 看成片](#成片示例) · [🎛 在线看全部 243 个动效](https://daiyixiang666.github.io/hat9-motion/gallery/) · [⚡ 60 秒出第一条](#60-秒出第一条) · [🤖 交给 AI 用](#安装) · [📖 效果目录](docs/effects.md)
+[▶ 看成片](#成片示例) · [🎛 在线看全部 370 个动效](https://daiyixiang666.github.io/hat9-motion/gallery/) · [⚡ 一条命令出片](#一条命令出片) · [🤖 交给 AI 用](#安装) · [📖 效果目录](docs/effects.md)
 
-![MIT](https://img.shields.io/badge/license-MIT-black) ![横竖屏](https://img.shields.io/badge/16%3A9%20%2B%209%3A16-✓-ff6a2b) ![零 key](https://img.shields.io/badge/API%20key-0-green) ![HyperFrames](https://img.shields.io/badge/render-HyperFrames%200.8.191-555) ![version](https://img.shields.io/badge/version-0.22.0-blue)
+![MIT](https://img.shields.io/badge/license-MIT-black) ![横竖屏](https://img.shields.io/badge/16%3A9%20%2B%209%3A16-✓-ff6a2b) ![零 key](https://img.shields.io/badge/API%20key-0-green) ![HyperFrames](https://img.shields.io/badge/render-HyperFrames%200.8.191-555) ![version](https://img.shields.io/badge/version-0.23.0-blue)
 
-<a href="https://daiyixiang666.github.io/hat9-motion/gallery/"><img src="assets/previews/wall.webp" width="1000" alt="16 种风格的示例成片同时在播：上面两排横屏 16:9，下面一排竖屏 9:16"></a>
+<a href="https://daiyixiang666.github.io/hat9-motion/gallery/#3d"><img src="assets/previews/wall3d.webp" width="1000" alt="16 个真 3D 效果同时在播：玻璃字、丝绸揭幕、金库开门、钢化玻璃碎开、霓虹灯管、水晶球、小球装满数字、墨入清水、数据夜城、绒毛字、立体书、液柱、镜屋、金砖、果冻字、海上立字"></a>
 
-<sub>每一格都是仓库里的一条示例成片。上面两排横屏，下面一排竖屏：同一份 video.json，各自排版。</sub>
+<sub>十六个真 3D 效果，都是写一句话、给一个数，由代码直接算出来的。</sub>
 
 </div>
 
 ---
 
+## 真 3D
+
+字、数字、图表和物件可以做成真的立体物体：玻璃会折射，布会垂、会折，墨在水里散开，几千颗球一颗一颗往下落，镜头能绕着走、能走进去。画面全部由代码在渲染时算出来，不用 After Effects，不用 Blender，也不用准备三维模型：和别的动效一样，写一句话、给一个字或一个数就行。
+
+| | | |
+|---|---|---|
+| <a href="references/effects/silk_unveil.md"><img src="assets/previews/fx/silk_unveil.webp" width="320" alt="丝绸揭幕"></a><br>**丝绸揭幕** `silk_unveil`<br><sub>一块真的布盖着字，抽走时会折、会垂</sub> | <a href="references/effects/glass_type.md"><img src="assets/previews/fx/glass_type.webp" width="320" alt="玻璃大字"></a><br>**玻璃大字** `glass_type`<br><sub>厚玻璃做的字，光从里面折过去</sub> | <a href="references/effects/ink_drop.md"><img src="assets/previews/fx/ink_drop.webp" width="320" alt="墨入清水"></a><br>**墨入清水** `ink_drop`<br><sub>两股墨在清水里翻卷散开，再收成字</sub> |
+| <a href="references/effects/liquid_tubes.md"><img src="assets/previews/fx/liquid_tubes.webp" width="320" alt="液柱对比"></a><br>**液柱对比** `liquid_tubes`<br><sub>彩色液体倒进玻璃管，液面有多高就是多少</sub> | <a href="references/effects/vault_open.md"><img src="assets/previews/fx/vault_open.webp" width="320" alt="金库开门"></a><br>**金库开门** `vault_open`<br><sub>密码盘转三下，十二根门栓缩回，门后是答案</sub> | <a href="references/effects/paper_plane.md"><img src="assets/previews/fx/paper_plane.webp" width="320" alt="纸飞机"></a><br>**纸飞机** `paper_plane`<br><sub>镜头跟着一架纸飞机飞过每一站</sub> |
+
+一共 40 个效果和 5 种转场，横屏竖屏各自构图：数据做成实物、机器和设备、材质字、粒子和流体、物理、走进一个地方。[在画廊里只看真 3D](https://daiyixiang666.github.io/hat9-motion/gallery/#3d)，或者看[效果目录里的这一节](docs/effects.md#真-3d)。
+
+复制这一段，把「」里的内容换成你自己的，发给你的 AI 助手：
+
+```text
+用 hat9-motion 做一条 9:16 竖屏视频，用真 3D 效果。第一句「新品今天发布」：一块红绸盖着产品图「product.png」，说到「发布」时把布抽走。第二句「第一天卖了 3680 件」：3680 做成厚玻璃字，说到这个数时到位。先每句出一张静帧给我看，我确认后再渲染。
+```
+
+**要等多久**：真 3D 的每一帧都要算 16 遍光线再合成一张，比普通动效慢。实测（1080p、每秒 30 帧）：40 秒左右的片子，全用普通动效大约 40 秒渲染完；一条 42.5 秒、从头到尾都是真 3D 的片子大约 6 分半，每秒画面约慢 9 倍。只在最关键的一两句用，就只多等那一两句的时间。想先看快一点的小样，在 `video.json` 的 `meta` 里写 `"quality3d": "preview"`，动态模糊和虚化会粗一些，出成片前删掉这一行。
+
 ## 成片示例
 
 27 条成片，每条都横竖屏各排一版，数据来源印在画面上。点图看成片。
+
+<a href="https://daiyixiang666.github.io/hat9-motion/gallery/"><img src="assets/previews/wall.webp" width="1000" alt="16 种风格的示例成片同时在播：上面两排横屏 16:9，下面一排竖屏 9:16"></a>
+
+<sub>每一格都是仓库里的一条示例成片。上面两排横屏，下面一排竖屏：同一份 video.json，各自排版。</sub>
 
 | | | |
 |---|---|---|
@@ -148,18 +171,53 @@ Turn a voiceover into AE-grade motion graphics — 16:9 and 9:16, from one promp
 |---|---|
 | **26 种风格** | `press` 财经刊 · `minimal` 极简讲述 · `poster` 瑞士海报 · `zine` 拼贴杂志 · `screen` AI 工具台 · `hud` 暗场 · `atlas` 地图纪录 · `doc` 实拍纪录 · `papercut` 剪纸 · `sketch` 手绘白板 · `ink` 水墨国风 · `flat` 扁平插画 · `pixel` 像素复古 · `iso3d` 等距微缩 · `chrome3d` Y2K 镀铬 · `riso` 孔版印刷 · `yuefen` 月份牌国货 · `editorial` 影像杂志 · `title` 片头字幕 · `bauhaus` 包豪斯构成 · `thread` 一线长卷 · `teleshop` 电视购物 · `vapor` 蒸汽波桌面 · `studio` 三维影棚 · `clay` 陶土影棚 · `reel` 动效库 |
 | **60 款字体** | 黑体、宋体、书法、手写、像素、展示字……按场景挑，[字体样张](https://daiyixiang666.github.io/hat9-motion/gallery/fonts.html) |
-| **243 个动效** | 218 个效果 + 25 种转场：开场钩子、跟口播的字、字效、物理、镜头空间、光影质感、数据图表、地图、引用、截图录屏、文档、音视频、社交人物、结构、片子类型、讲流程、不说话的时刻……换风格时动效跟着换皮。[在线画廊](https://daiyixiang666.github.io/hat9-motion/gallery/)里每个动效用最合适的风格演示，可以按风格筛选 |
-| **交付** | 16:9 / 9:16 / 1:1 / 4:5 / 3:4、平台字幕预设、AI 生成标识、品牌包、系列片头、多语言、三比例封面、导出剪辑软件（FCPXML）、长片分章渲染 |
+| **370 个动效** | 334 个效果 + 36 种转场：开场钩子、跟口播的字、字效、物理、镜头空间、光影质感、光学表面、环境背景、照片、卡片编排、数据图表、度量和地图、引用、截图录屏、界面演示、文档、音视频、社交人物、AI 智能体、科普图解、结构、片子类型、讲流程、不说话的时刻，还有 45 个[真 3D](#真-3d)……换风格时动效跟着换皮。[在线画廊](https://daiyixiang666.github.io/hat9-motion/gallery/)里每个动效用最合适的风格演示，可以按风格筛选 |
+| **交付** | 16:9 / 9:16 / 1:1 / 4:5 / 3:4、平台字幕预设、AI 生成标识、品牌包、系列片头、多语言、三比例封面、导出剪辑软件（FCPXML）、长片分章渲染、单个效果透明背景导出（见 [`references/alpha.md`](references/alpha.md)） |
+| **审片台** | `hat9.py studio 片子目录` 在浏览器里打开片子：点画面留标记，交给 AI 逐条改；数字、颜色、短文字可以自己在页面里改，构建不过就不写入；每次改动前能存一版，随时对比、恢复。见 [`references/studio.md`](references/studio.md) |
 | **什么素材都能放** | 长短文字、1 到几百张图、视频、PDF、论文、新闻、聊天记录、评论区、录屏、长截图、网址、表格，见[下文](#什么素材都能放) |
 | **给 AI 的说明** | `SKILL.md`（Claude Code 等）· `AGENTS.md`（Codex / Cursor）· `llms.txt` |
 | **做自己的风格** | `hat9.py style new 我的id --from ink`：从任一风格派生，改颜色、字体、质感，或者整份复制改场景；预览、检查、放进画廊各一条命令，见 [`references/styles.md`](references/styles.md#做你自己的风格) |
 | **导演关卡** | 每一关一个命令：`brief`（需求单 + 分镜检查）→ `stills`（每个 beat 一张静帧的板）→ `sample`（最难几秒的动画小样）→ `montage`（卡拍快切，自动挑每段最好看的一秒）→ `review`（静帧板 + 自动检查 + 打分关）；`refs` 从参考片量节奏、排参考板、写原则。见 [`references/director.md`](references/director.md) |
 | **声音和真实界面** | 配乐旁放 `.beats.json` 就自动卡拍，片中快切 `"fx": "montage"`，说话时配乐压低，渲染自动 -14 LUFS；讲产品用 `scripts/ui_capture.py 网址` 抓真实界面组件，配 `ui_lift` 出框，不编界面 |
 | **同一个重点，换着载体说** | 数字可以贴在主体旁、做成信息卡、拼成作品墙、变成仪表或钟、滚成日志；主体（录屏 / 卡通形象 / 真人）常驻画面并换位置，相机或浏览器外框按章节换模式名和底色；`review` 会拦住连续的全屏大字。见 [`references/presenter.md`](references/presenter.md)、[`references/device.md`](references/device.md) |
-| **命令行** | `scripts/hat9.py`：自检、一键出片、分镜、渲染 |
+| **命令行** | `scripts/hat9.py`：自检、一键出片、分镜、渲染、审片台、版本、透明导出 |
 | **钩子 · 跟口播 · 内容转场** | 前三秒的六个钩子（两相对撞、破除误解、以小见大、价签翻面、填空揭晓、单据放大）；六种跟着真实录音逐词走的字（跟读海报、卡拉 OK 填色、叠字塔、机场翻牌、一镜跟读、回声成句）；镜头空间、光影质感、物理各六个新效果；八种借画面内容完成的转场（穿字而过、图形变形、翻牌墙、借物擦除、切片错位、揭页、液态遮罩、虚焦）。横屏竖屏各自构图，示例在 `examples/fx5_*` |
 | **讲流程的片子** | 「我做一条视频分六步」：`meta.nav` 整章常驻一排步骤、当前步骤高亮，`beat.pin` 把清单里的这一条钉在左上角；八个流程效果（作品墙、组件墙、用时圆环、运行时钟、改稿窗口、声画对齐、逐帧检查、前后对照）横屏和竖屏各自排版，不是一版缩放。见 [`references/nav.md`](references/nav.md) |
-| **33 条示例** | `examples/` 里的源文件，改文字就能出自己的片 |
+| **54 条示例** | `examples/` 里的源文件，改文字就能出自己的片 |
+
+## 复制一句话发给 Agent
+
+装好以后，把「」里的内容换成你自己的，整段发给你的 AI 助手。
+
+**文案变视频**
+
+```text
+用 hat9-motion 把下面这段文案做成 9:16 竖屏视频。先给我看分镜：每句话配哪个效果、为什么，我确认后再渲染。文案：「粘贴你的文案」
+```
+
+**录音变视频**
+
+```text
+用 hat9-motion 给我的录音配画面，做成 16:9 横屏。录音是「voice.wav」，稿子是「稿子.txt」。画面和字幕按录音里每个字的时间走，不要改动我的声音。
+```
+
+**只要一个效果**
+
+```text
+用 hat9-motion 单独做一个 4 秒的效果：数字从「0」数到「1,419」，说明文字是「开始渲染」。先从效果目录里挑 3 个合适的告诉我各自什么样，我选定后横屏竖屏各出一版 mp4。
+```
+
+**透明素材，叠到自己的视频上**
+
+```text
+用 hat9-motion 把「第 3 句」的效果导出成透明背景的 .mov，9:16，末尾多停 0.5 秒，音效另存一份。我要放进剪映，叠在自己拍的视频上面。
+```
+
+**成片做好了，想自己点着改**
+
+```text
+用 hat9-motion 打开「work」这条片子的审片台。先存一版。我会在画面上点着留标记，留完告诉你，你逐条改，改完把标记关掉，再告诉我和上一版比改了哪里。
+```
 
 ## 你说 → 会发生什么
 
@@ -173,39 +231,68 @@ Turn a voiceover into AE-grade motion graphics — 16:9 and 9:16, from one promp
 
 ## 安装
 
-按顺序挑一个就行：
+**最省事**：把这段话发给你的 AI 助手（Claude Code、Codex、Cursor、WorkBuddy 都行）：
 
-1. **最省事**：直接对你的 AI 助手说「帮我安装这个 skill：`https://github.com/daiyixiang666/hat9-motion`」。
-2. **Claude Code 插件**：`claude plugin marketplace add daiyixiang666/hat9-motion`，再 `claude plugin install hat9-motion@hat9-motion`
-3. **skills CLI**：`npx skills add daiyixiang666/hat9-motion`
-4. **手动**：把仓库放进 `~/.claude/skills/hat9-motion/`（或项目里的 `.claude/skills/`）。
-5. **Codex / Cursor / WorkBuddy**：clone 仓库，它们会读根目录的 [`AGENTS.md`](AGENTS.md)。
-6. **只能聊天的助手（豆包、DeepSeek 网页版）**：把 Release 里的单文件 `hat9-motion.skill.md` 发给它（`python3 scripts/hat9.py pack` 生成）。
+```text
+帮我安装这个 skill：https://github.com/daiyixiang666/hat9-motion
+按 README「安装」里的轻量装法来，不用下载预览图。装好后运行 python3 scripts/hat9.py doctor，缺什么按提示补齐。
+```
 
-环境自检：
+**自己装（轻量装法，约 60 MB）**：仓库里大部分是画廊的预览图，做视频用不到，跳过它们：
+
+```bash
+git clone --depth 1 --filter=blob:none --no-checkout https://github.com/daiyixiang666/hat9-motion $HOME/.claude/skills/hat9-motion
+cd $HOME/.claude/skills/hat9-motion
+git sparse-checkout set --no-cone '*' '!assets/previews/**'
+git checkout
+```
+
+以后更新，在这个文件夹里运行 `git pull`。不会用 git，就到 [Releases](https://github.com/daiyixiang666/hat9-motion/releases/latest) 下载 `hat9-motion.zip`（约 8 MB），解压后把 `hat9-motion` 文件夹放进 `~/.claude/skills/`。
+
+**第一次用**，先查环境，再下载字体：
 
 ```bash
 python3 scripts/hat9.py doctor
+python3 scripts/hat9.py fonts --get
 ```
 
-需要 Python 3.9+、Node.js 22+、FFmpeg；Chrome 由 HyperFrames 第一次渲染时自动下载。可选 `pip install fonttools jieba`（字体子集化更快、字幕按词断行）。
+Windows：上面的命令在 PowerShell 里也能用，把 `python3` 换成 `python`；FFmpeg 用 `winget install ffmpeg` 装。
 
-## 60 秒出第一条
+国内网络：官方地址连不上时会自动换，字体走 jsDelivr，页面脚本走 npmmirror，渲染用的浏览器改用电脑里的 Chrome 或 Edge。npm 下载慢，先运行 `npm config set registry https://registry.npmmirror.com`。
+
+`doctor` 会说缺什么，并给出对应你系统的安装命令（Python 包是 fonttools、pillow、numpy，推荐再加 jieba 和 faster-whisper）。`fonts --get` 从官方仓库下载四款开源字体（思源黑体、思源宋体、Inter、JetBrains Mono，共 44 MB），真 3D 的字就是从字体文件里取的形状。需要 Python 3.9+、Node.js 22+、FFmpeg；Chrome 由 HyperFrames 第一次渲染时自动下载。
+
+其他装法：
+
+- **Claude Code 插件**：`claude plugin marketplace add daiyixiang666/hat9-motion`，再 `claude plugin install hat9-motion@hat9-motion`（会连预览图一起下载）。
+- **skills CLI**：`npx skills add daiyixiang666/hat9-motion`（同上）。
+- **Codex / Cursor / WorkBuddy**：放在哪个文件夹都行，它们会读根目录的 [`AGENTS.md`](AGENTS.md)。
+- **只能聊天的助手（豆包、DeepSeek 网页版）**：把 [Releases](https://github.com/daiyixiang666/hat9-motion/releases/latest) 里的单文件 `hat9-motion.skill.md` 发给它。
+
+## 一条命令出片
 
 ```bash
-python3 scripts/hat9.py quick "大家都在用 AI。差别不在工具，在判断。百分之九十的人只会多生成几张，再挑一张。" --aspect 9:16
+python3 scripts/hat9.py quick "2024 年底，蜜雪冰城有 46,479 家店，比麦当劳还多。很多人以为它靠加盟费赚钱，其实它靠卖原料和设备。加盟费只占它全年收入的 2.5%。" --aspect 9:16
 ```
 
-3 句文案大约 20 秒出一条竖屏 mp4。想精修就先出分镜再改：
+| 出来的就是这条片子 | 画面是它自己配的 |
+|---|---|
+| <img src="assets/previews/quick.webp" width="270" alt="上面这条命令渲染出来的竖屏片子：一排数字滚轮停在 46,479，刻着错误说法的玻璃被撞碎，一根岩芯亮起 2.5% 的一小段"> | **「有 46,479 家店」** → 一排真 3D 的数字滚轮，说到这个数时刚好停住<br><br>**「很多人以为……，其实……」** → 错的说法刻在玻璃上，说到「其实」时被对的那一句撞碎<br><br>**「只占 2.5%」** → 从地里拔出一根岩芯，亮起来的那一小段就是 2.5%<br><br>字幕、音效、每个动作落在哪个字上，都已经对好。有自己的录音就加 `--voice 录音.wav`，画面按你的录音走。 |
+
+这条 16 秒的片子，在有显卡的电脑上大约一分半钟渲染完（真 3D 先用预览画质）。电脑没有显卡，或者想更快，就加 `--no-3d`：同样三句话换成普通动效，大约半分钟。
+
+长一点的文案，先出分镜，改到满意再渲染：
 
 ```bash
-python3 scripts/hat9.py plan "你的文案" --out work/      # 生成 work/video.json，一句一个 beat
-python3 scripts/hat9.py render work/video.json --aspect 16:9 --preview
+python3 scripts/hat9.py plan "你的文案" --aspect 9:16 --out work/      # 写出 work/video.json：一句一个画面
+python3 scripts/hat9.py render work/video.json --aspect 9:16           # 渲染成片（真 3D 用成品画质）
 ```
 
-## 动效库：按人气复刻，不是自己编
+它先读每句话在说什么，再配画面：数字、百分比、「不是 A，是 B」、「很多人以为」、因果、清单、提问，各有对应的效果；「10 家店里只有 3 家赚钱」变成十个小店亮起三个；「以前 188 个，现在 218 个」落在新的数字上；一句话里几个数字，念到哪个滚出哪个；连着讲的几个年份变成一条真 3D 的时间隧道（都是数字就变成图表），「第一……第二……第三……」合成一页。数字写成 46,479 还是「四万六千」都认得；都不是的句子，用跟着口播走的字。真 3D 场景只放在合适、时间也够的句子上，写不下或时间不够时自动换成普通动效。这是第一版分镜，哪句不满意就换一个 `fx`，全部效果在[画廊](https://daiyixiang666.github.io/hat9-motion/gallery/)里挑。
 
-先统计 VideoHive 销量、YouTube 和 B 站播放量，再逐个用代码复刻（数据见 [`references/ae_popular.md`](references/ae_popular.md)）。每个效果都放在一句真实口播里演示：栏目页眉、整句字幕和关键词，纯文字的页面配主持人形象，所以预览看上去就是成片里的一帧。全部效果、竖屏预览、参数和配方卡在 [在线画廊](https://daiyixiang666.github.io/hat9-motion/gallery/) 和 [`docs/effects.md`](docs/effects.md)。
+## 动效库
+
+第一批照着最受欢迎的 AE 动效做（人气数据见 [`references/ae_popular.md`](references/ae_popular.md)），后来加了界面演示、科普图解、光学表面、物理和真 3D。每个效果都放在一句真实口播里演示：栏目页眉、整句字幕和关键词，纯文字的页面配主持人形象，所以预览看上去就是成片里的一帧。全部效果、竖屏预览、参数和配方卡在 [在线画廊](https://daiyixiang666.github.io/hat9-motion/gallery/) 和 [`docs/effects.md`](docs/effects.md)。
 
 | 照片 | 字效 | 转场 |
 |---|---|---|
@@ -226,7 +313,7 @@ python3 scripts/hat9.py render work/video.json --aspect 16:9 --preview
 | 环节 | 不花钱的默认 | 可以换成 |
 |---|---|---|
 | 配音 | 系统语音 / 本地 TTS / 静音按字数估时 | 你自己的录音（推荐） |
-| 画面 | 243 个代码动效（218 效果 + 25 转场）+ 你的图片、视频、PDF、截图、表格、录音 | 任意生图工具的图片（你自己决定，付费接口会先问你） |
+| 画面 | 370 个代码动效（334 效果 + 36 转场）+ 你的图片、视频、PDF、截图、表格、录音 | 任意生图工具的图片（你自己决定，付费接口会先问你） |
 | 音效 | `scripts/sfx.py` 现场合成，19 种 | — |
 | 背景音乐 | `scripts/music.py` 现场合成（鼓、贝斯、拨弦、铺底，转场处加重音） | 你自己的授权音乐 |
 | 字体 | 思源黑体 / 宋体、得意黑、霞鹜文楷等 OFL 字体 | — |
@@ -237,6 +324,7 @@ python3 scripts/hat9.py render work/video.json --aspect 16:9 --preview
 | 文件 | 说明 |
 |---|---|
 | `renders/<style>_9x16.mp4` / `_16x9.mp4` | 1080×1920 / 1920×1080，30 fps，H.264 + AAC |
+| `alpha/*.mov` | 单个效果的透明背景片段（ProRes 4444），用 `hat9.py alpha` 导出 |
 | `build/<style>_<aspect>/` | 可编辑的 HyperFrames 工程（可在 HyperFrames 桌面版里继续改） |
 | `build/.../captions.srt` | 逐句字幕，直接导入剪映 / Premiere |
 | `previews/*.mp4` | 1280 / 720 宽的网页预览版 |
@@ -259,12 +347,12 @@ flowchart LR
 
 ```
 SKILL.md            给 AI 的入口（路由式）        AGENTS.md / llms.txt   给编码智能体
-scripts/hat9.py     命令行：doctor · quick · plan · build · render · fx · styles · pack
+scripts/hat9.py     命令行：doctor · quick · plan · build · render · fx · styles · studio · notes · snap · versions · alpha · pack
 scripts/h9/aefx.py  AE 动效库（每个效果一个函数）  scripts/build.py      video.json → HyperFrames 工程
 gallery/            在线画廊（index.html · effects.json · llms.txt）
 references/effects/ 每个效果一张配方卡             references/           格式、动效规矩、句型→画面、出图规则
 styles/             press 财经刊 · screen AI 工具台 · atlas 地图纪录 · doc 实拍纪录 · poster 瑞士海报 · reel 动效库 · hud 暗场 · studio 三维影棚 · clay 陶土影棚 …（共 26 种）
-examples/           每种风格一条成片（mixue · screen · atlas · doc · poster · hud · reel · studio · clay …，共 26 条）· fx4（讲流程套件）· fx5_hooks / camera / light / physics / voicetype / transitions（0.22 新效果和转场）· aefx（动效在真实口播里）· stress（素材压力测试）· demo（旧版）
+examples/           每种风格一条成片（mixue · screen · atlas · doc · poster · hud · reel · studio · clay …，共 26 条）· fx4（讲流程套件）· fx5_hooks / camera / light / physics / voicetype / transitions（0.22 新效果和转场）· fx6_ui · fx7_ai / ambient / cards / measures / optical / paths / photo / science / toys / transitions / type · fx8_covers / data / machine / matter / particle / sim / type / world（真 3D）（0.23 新效果和转场）· aefx（动效在真实口播里）· stress（素材压力测试）· demo（旧版）
 ```
 
 ## FAQ
@@ -274,7 +362,7 @@ examples/           每种风格一条成片（mixue · screen · atlas · doc �
 <details><summary>能用豆包 / DeepSeek 吗？</summary>能执行命令的助手直接用；只能聊天的，把单文件 <code>hat9-motion.skill.md</code> 发给它，它能照着写出 HTML，但渲染要在你自己电脑上跑。</details>
 <details><summary>能商用吗？</summary>代码 MIT，可以。字体都是 OFL / Apache；音效是脚本合成的。你放进去的图片和录音，权利归你自己负责。</details>
 <details><summary>竖屏会不会被裁？</summary>效果用 vmin 设计，竖屏自动重排；引线标注、瞳孔穿梭这类依赖图片坐标的效果，竖屏要重新给 x / y（配方卡里写了）。</details>
-<details><summary>中文字体显示成方块？</summary>运行 <code>doctor</code>：缺字体会告诉你从哪下载、放到 <code>assets/fonts/</code>。</details>
+<details><summary>中文字体显示成方块，或者真 3D 报「需要字体文件」？</summary>运行 <code>python3 scripts/hat9.py fonts --get</code>，四款核心字体会自动下载好。某种风格要用的字体：<code>fonts --get 风格id</code>；看还缺哪些：<code>fonts</code>。</details>
 <details><summary>是一键成片吗？</summary><code>quick</code> 能一键出片，但好片子要改分镜：每句话观众看见什么，还是你说了算。</details>
 
 ## 许可
@@ -291,6 +379,7 @@ examples/           每种风格一条成片（mixue · screen · atlas · doc �
 
 ## 更新
 
+- **0.23.0** 真 3D：40 个效果和 5 种转场（玻璃、布料、流体、机械、能走进去的场景）；另有 76 个新效果和 6 种带东西过去的转场：界面演示、AI 智能体、科普图解、度量地图、卡片编排、光学表面、照片、环境背景等；审片台（点画面留标记、存版本、改参数）；单个效果透明背景导出；修正双字幕、竖屏图表下半屏空着等问题。
 - **0.22.0** 30 个新效果和 8 种内容转场：开场钩子、跟口播的字（按真实录音逐词落下）、镜头空间、光影质感、物理；有逐字时间的片子效果页不再重复画一行字幕，只用了共享效果的竖屏片字幕也在安全区里；示例 `examples/fx5_*`。
 - **0.21.0** 声画同步：有配音时画面时间一律从这段录音里量，画面不再比人声早；音效落在动作落地的那一帧，数字滚动和打字逐下出声；音效变体从 31 种到 63 种、按人声自动定音量，新开关 `meta.sfx_level`。
 - **0.20.0** 讲流程的片子：步骤导航 `meta.nav`、钉住的标题 `beat.pin`，八个流程效果 `card_wall` `tilt_board` `time_budget` `run_clock` `doc_edit` `wave_align` `qc_sheet` `pair_check`，横竖屏各自构图；示例 `examples/fx4/`。

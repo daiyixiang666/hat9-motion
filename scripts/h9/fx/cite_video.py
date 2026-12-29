@@ -43,7 +43,7 @@ def cite_video(X, cid, t, d, p):
     bw, bh = vw + 2 * bz, vh + 2 * bz + top
     if P:
         bx, by = x0 + (x1 - x0 - bw) / 2, y0
-        ix, iy, iw, ih = x0, by + bh + 30, x1 - x0, y1 - (by + bh + 30)
+        ix, iy, iw, ih = x0, by + bh + 30, min(x1, X.W - 124) - x0, y1 - (by + bh + 30)
     else:
         bx, by = x0, y0 + (y1 - y0 - bh) / 2
         ix, iy, iw, ih = bx + bw + 60, y0, x1 - (bx + bw + 60), y1 - y0

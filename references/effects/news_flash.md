@@ -1,8 +1,8 @@
-# `news_flash` · 
+# `news_flash` · 新闻快讯 · News Flash
 
 <img src="../../assets/previews/fx/news_flash.webp" width="480" alt="news_flash 横屏"> <img src="../../assets/previews/fx/news_flash_v.webp" width="160" alt="news_flash 竖屏">
 
-**怎么动**：
+**怎么动**：快讯色块闪现，直播红点跳动，时间逐字打出，标题一行行升起并划上红线，后续动态带时间逐条落下，底部字幕持续滚动。
 
 | 项 | 内容 |
 |---|---|

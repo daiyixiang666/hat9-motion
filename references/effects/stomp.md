@@ -1,8 +1,8 @@
-# `stomp` · 重拍排版 Stomp (#4, TypoKing 1.34万份; B站动态歌词排版 898万)
+# `stomp` · 重拍排版 · Stomp
 
 <img src="../../assets/previews/fx/stomp.webp" width="480" alt="stomp 横屏"> <img src="../../assets/previews/fx/stomp_v.webp" width="160" alt="stomp 竖屏">
 
-**怎么动**：one word per beat slams full-frame, sizes alternate, every third beat inverts the frame; a 2-frame jolt on each hit. words: 1–12 (a list, "a|b|c", or just text → split into words). Long words wrap to two lines. With narration timestamps each word lands the moment it is spoken (like lyric typography).
+**怎么动**：每一拍砸进一个占满画面的词，字号一大一小交替，每逢第三拍画面反色；每砸一下画面抖 2 帧。`words` 给 1–12 个（可以是列表、`"a|b|c"`，或直接给一段文字，会自动拆成词）。长词折成两行。有逐字时间时，每个词在说到的那一刻落下。
 
 | 项 | 内容 |
 |---|---|

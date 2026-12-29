@@ -12,7 +12,8 @@ levelup 两条经验条对比 + 升级横幅 · dialog RPG 对话框（打字机
 import hashlib, json, math
 from pathlib import Path
 
-from h9 import fit, fonts
+from h9 import fit, fonts, wordgap
+from h9.fx import own_cut
 
 STYLE = {
     "name": "像素复古游戏风", "en": "Pixel", "benchmarks": ["Celeste", "Stardew Valley", "Shovel Knight", "GBA / SNES UI"],
@@ -26,13 +27,15 @@ STYLE = {
     "fonts": {"display": "fusion-pixel", "body": "fusion-pixel", "pixel": "press-start-2p", "vt": "vt323", "mono": "vt323"},
     "motion": {"ease": "steps(6)", "dur": 0.4, "stagger": 0.05, "cut": "hard", "transition": "cut", "em": "static", "camera": "none"},
     "layers": [],
-    "captions": False,          # the style draws its own bitmap captions (see captions()); beats with "cap": false skip them
-    "safe_exempt": [".hud", "#pxfloor", "b.dn"],     # 9:16 game HUD, the floor's ITEMS bar and the dialogue cursor ▼ are furniture
+    "captions": False,          # the style draws its own bitmap captions (see CAPTIONS()); beats with "cap": false skip them
+    "caption_room": 190,        # 16:9: how high they reach from the bottom edge
+    "safe_exempt": [".hud", ".pxfl", "b.dn"],     # 9:16 game HUD, the floor's ITEMS bar and the dialogue cursor ▼ are furniture
     "mascot": {"mode": "none"},
     # the shared realistic SFX would break the 8-bit world: scenes synthesise chip sounds instead (see chip())
     "sfx": {k: None for k in ("enter", "pop", "hit", "click", "count", "type", "transition", "cut", "wipe", "whoosh", "mascot", "tick")},
     "css": """
 .st-pixel .cap .cp { font-family:var(--f-display); letter-spacing:.04em; }
+.st-pixel .fl { word-spacing:-.2em; }                        /* this font's space is half an em wide; fitted lines count on .28 */
 #root.v.st-pixel .cap { padding:0 140px 0 60px; }
 /* effects drawn in this style: square corners, no blur, hard stepped type shadows, a 6-px dither on the ground,
    photos and video mosaicked + posterised through the #pxmo filter that FX_FRAME puts on the page */
@@ -238,7 +241,7 @@ def _font(px, fid=None):
     px = snap(px) if fid == cjk_font() else px
     key = (px, fid)
     if key not in _FONT:
-        f = ImageFont.truetype(str(fonts.find(fonts.REG[fid]["file"])), px)
+        f = ImageFont.truetype(str(fonts.need(fonts.REG[fid]["file"])), px)          # stops and says how to get it
         if fid == "noto-sans-sc":                 # the variable fallback is set heavy; the pixel font is static
             try: f.set_variation_by_axes([900 if px <= 14 else 800])
             except Exception: pass
@@ -282,7 +285,7 @@ def bitmap_lines(text, max_w_art, px_max=24, max_lines=3, **kw):
 
 # ------------------------------------------------------------------ world map raster (Natural Earth, Chinese view, public domain)
 def _topo_rings(path):
-    d = json.loads(Path(path).read_text())
+    d = json.loads(Path(path).read_text(encoding="utf-8-sig"))
     sx, sy = d["transform"]["scale"]; tx, ty = d["transform"]["translate"]
     arcs = []
     for a in d["arcs"]:
@@ -683,11 +686,6 @@ CSS = r"""
 /* 9:16 handheld layout: HUD bar (0–150) · playfield · RPG caption box at the playfield's foot · game floor + status panel (bottom 30 %) */
 .pxs .hudbar { position:absolute; left:0; right:0; top:0; height:150px; z-index:19; background:var(--ink); box-shadow:0 6px 0 #1d2b53, 0 12px 0 var(--ink); }
 .pxs .hud.v { font-size:32px; text-shadow:4px 4px 0 #1d2b53; }
-.clip.pxcap.v { top:1146px; bottom:auto; left:18px; right:18px; display:block; }
-.pxcap.v .rpg { position:relative; height:180px; background:var(--ink); box-shadow:inset 0 0 0 6px var(--fg), 0 0 0 6px var(--ink); display:flex; align-items:center; gap:24px; padding:0 30px 0 24px; }
-.pxcap.v .slot { flex:none; width:108px; height:108px; background:#1d2b53; box-shadow:0 0 0 6px var(--fg); display:flex; align-items:center; justify-content:center; }
-.pxcap.v .tx { display:flex; align-items:flex-end; }
-.pxcap.v .dn { position:absolute; right:24px; bottom:14px; font-family:var(--f-pixel); font-size:32px; color:#ffec27; line-height:1; font-weight:400; }
 .clip.pxfl { inset:0; pointer-events:none; }
 .pxfl .flr { position:absolute; left:0; right:0; top:1344px; bottom:0; overflow:hidden; background:#1d2b53; box-shadow:inset 0 6px 0 var(--ink); }
 .pxfl img, .pxfl .spr { position:absolute; image-rendering:pixelated; display:block; max-width:none; }
@@ -701,9 +699,32 @@ CSS = r"""
 .clip.pxsrc { inset:0; pointer-events:none; }
 .pxsrc .s { position:absolute; left:174px; right:60px; display:flex; flex-direction:column; gap:4px; }
 .pxsrc img { image-rendering:pixelated; display:block; }
+"""
+
+# the subtitles: a part of their own, they stand over every page of the film
+CAP_CSS = """
 .clip.pxcap { top:auto; height:auto; left:0; right:0; display:flex; justify-content:center; pointer-events:none; }
 .pxcap .in { display:flex; align-items:flex-end; background:var(--ink); padding:12px 21px 15px; box-shadow:0 0 0 6px var(--fg), 0 0 0 12px var(--ink); }
 .pxcap img { image-rendering:pixelated; display:block; }
+.clip.pxcap.v { top:1146px; bottom:auto; left:18px; right:18px; display:block; }
+.pxcap.v .rpg { position:relative; height:180px; background:var(--ink); box-shadow:inset 0 0 0 6px var(--fg), 0 0 0 6px var(--ink); display:flex; align-items:center; gap:24px; padding:0 30px 0 24px; }
+.pxcap.v .slot { flex:none; width:108px; height:108px; background:#1d2b53; box-shadow:0 0 0 6px var(--fg); display:flex; align-items:center; justify-content:center; }
+.pxcap.v .tx { display:flex; align-items:flex-end; }
+.pxcap.v .dn { position:absolute; right:24px; bottom:14px; font-family:var(--f-pixel); font-size:32px; color:#ffec27; line-height:1; font-weight:400; }
+"""
+CAP_TWO = """
+.pxcap .two { display:flex; flex-direction:column; align-items:center; gap:8px; } .pxcap .two .ln { display:flex; align-items:flex-end; }
+.pxcap .tr { display:flex; flex-direction:column; align-items:center; gap:2px; }
+.pxcap.v .two, .pxcap.v .tr { align-items:flex-start; }
+"""
+CAP_SAID = """
+.pxcap .line { position:relative; display:flex; align-items:flex-end; } .pxcap .said { position:absolute; left:0; bottom:0; }
+"""
+CAP_WHO = """
+/* 16:9: left of the box; 9:16: on its top edge */
+.pxcap .in { position:relative; }
+.pxcap .who { position:absolute; right:100%; bottom:0; margin-right:18px; padding:9px 12px 6px; box-shadow:0 0 0 6px var(--ink); }
+.pxcap.v .who { left:156px; right:auto; bottom:auto; top:-18px; margin:0; padding:4px 10px 2px; box-shadow:0 0 0 6px var(--ink), 0 0 0 12px var(--fg); }
 """
 
 
@@ -893,19 +914,32 @@ def big_split(final):
     return ip, ("." + fr if fr else "")
 
 
+def cell_px(final):
+    """screen px per digit pixel: 60, or less (in whole art pixels) for a figure that would run off the page."""
+    units = -1
+    for c in final:
+        units += 2 if c == "." else 4
+    bk = BK
+    while bk > 2 * P and units * bk > 1024:
+        bk -= P
+    return bk
+
+
 def bignum(X, cls, final, x, y, anchor="c", col="y", init=None):
     """300-px bitmap figure at art (x, y): one sprite cell per digit position, a static dot; counts with bigcount().
     A 2-art-px drop shadow in the palette's dark blue. Returns (html, screen width)."""
+    bk = cell_px(final)
+    down = round((5 * BK - 5 * bk) / 2 / P)              # smaller digits stand in the middle of the same row
     url = asset_png(X, f"dig2_{col}", lambda: digit_sheet(col))
     shown = list((init or "0").replace(".", "").rjust(sum(c.isdigit() for c in final))[-sum(c.isdigit() for c in final):])
     di = 0
-    cw, chh = 3 * BK, 5 * BK
+    cw, chh = 3 * bk, 5 * bk
     parts, L = [], 0
     last = max(k for k, c in enumerate(final) if c != ".")
     for k, c in enumerate(final):
         if c == ".":
-            parts.append(f'<i class="dot" style="position:absolute;left:{L}px;top:{4 * BK}px;width:{BK}px;height:{BK}px;background:{PAL[col]}"></i>')
-            L += 2 * BK
+            parts.append(f'<i class="dot" style="position:absolute;left:{L}px;top:{4 * bk}px;width:{bk}px;height:{bk}px;background:{PAL[col]}"></i>')
+            L += 2 * bk
         else:
             if c.isdigit():
                 ch_ = shown[di]; di += 1
@@ -913,12 +947,12 @@ def bignum(X, cls, final, x, y, anchor="c", col="y", init=None):
             else:
                 ix, cl = DIG_IX.get(c, 10), "dgs"         # + and % stand still while the digits count
             parts.append(f'<span class="{cl}" style="position:absolute;left:{L}px;top:0;width:{cw}px;height:{chh}px;background-image:url({url});'
-                         f'background-size:{39 * BK}px {chh}px;background-position:-{ix * 3 * BK}px 0;image-rendering:pixelated"></span>')
-            L += 4 * BK
-    W = L - BK
+                         f'background-size:{39 * bk}px {chh}px;background-position:-{ix * 3 * bk}px 0;image-rendering:pixelated"></span>')
+            L += 4 * bk
+    W = L - bk
     left = x * P - (W / 2 if anchor == "c" else W if anchor == "r" else 0)
     left = round(left / P) * P
-    return (f'<div class="bign {cls}" style="position:absolute;z-index:6;left:{left}px;top:{round(y * P)}px;width:{W}px;height:{chh}px;'
+    return (f'<div class="bign {cls}" data-word="{final}" data-cell="{cw}" style="position:absolute;z-index:6;left:{left}px;top:{round((y + down) * P)}px;width:{W}px;height:{chh}px;'
             f'filter:drop-shadow({2 * P}px {2 * P}px 0 {PAL["b"]})">{"".join(parts)}</div>'), W
 
 
@@ -926,17 +960,18 @@ def bigcount(X, sel, t, val, dur, dec, big_dec=None, steps=16, v0=None):
     """count the 300-px figure up to val (the digits shown follow big_dec decimals; blank cells left of the number)."""
     bd = dec if big_dec is None else big_dec
     v0 = round(val * 0.4, bd) if v0 is None else v0       # counts start from a visible value, never a lone 0
-    X.tw(f'(()=>{{const o={{v:{v0}}}, els=[...document.querySelectorAll("{sel} .dg")]; if(!els.length) return; '
+    X.tw(f'(()=>{{const o={{v:{v0}}}, els=[...document.querySelectorAll("{sel} .dg")]; if(!els.length) return; const w=+els[0].parentNode.dataset.cell; '
          f'const show=()=>{{const s=(Math.floor(o.v*{10 ** bd}+1e-6)/{10 ** bd}).toFixed({bd}).replace(".",""); const pad=Math.max(0, els.length-s.length); '
-         f'els.forEach((e,k)=>{{const c=k<pad?10:+s[k-pad]; e.style.backgroundPosition=(-c*{3 * BK})+"px 0";}});}}; '
+         f'els.forEach((e,k)=>{{const c=k<pad?10:+s[k-pad]; e.style.backgroundPosition=(-c*w)+"px 0";}});}}; '
          f'tl.to(o, {{v:{val}, duration:{max(dur, 0.1):.3f}, ease:"steps({steps})", onUpdate:show}}, {t:.3f});}})();')
     if bd != dec:        # the decimals line lands with the count (it would contradict a figure still counting)
         X.tw(f'tl.set("{sel}r", {{visibility:"visible"}}, {t + max(dur, 0.1):.3f});')
 
 
-def bigrow(X, cls, val, dec, unit, y, ucol="y"):
+def bigrow(X, cls, val, dec, unit, y, ucol="y", beside=False):
     """9:16 hero figure: the 300-px digits centred at art row y, the rest (decimals that do not fit) + the unit on a line
-    under it in 72-px type. Returns (html, bottom art y, big_dec for bigcount)."""
+    under it in 72-px type; beside=True keeps the left half of that line free for a legend.
+    Returns (html, bottom art y, big_dec for bigcount)."""
     AW = art(X)[0]
     final = f"{val:.{dec}f}"
     bigs, rest = big_split(final)
@@ -949,22 +984,28 @@ def bigrow(X, cls, val, dec, unit, y, ucol="y"):
         uu, uw, uh = btext(X, unit, 24, ucol, "k", "b")
         tail += f'<img src="{uu}" alt="" style="position:relative;width:{uw * UK}px;height:{uh * UK}px">'
     if tail:
-        h += f'<div class="row {cls}r" style="left:0;right:0;justify-content:center;top:{round(yb * P)}px;gap:18px{";visibility:hidden" if rest else ""}">{tail}</div>'
+        side = f"left:50%;right:{12 * P}px;justify-content:flex-end" if beside and rest else "left:0;right:0;justify-content:center"
+        h += f'<div class="row {cls}r" style="{side};top:{round(yb * P)}px;gap:18px{";visibility:hidden" if rest else ""}">{tail}</div>'
         yb += 14
     X.used_text.update(final)
     return h, yb, (dec if not rest else 0)
 
 
-def bust():
-    """the host as an 8-bit portrait (32×32, PICO-8 colours): black hair, peach skin, navy sweater over a white collar."""
+LOOKS = (("k", "b"), ("t", "g"), ("d", "p"), ("o", "m"))      # hair and sweater of the people who speak, in turn
+
+
+def bust(look=0):
+    """the host as an 8-bit portrait (32×32, PICO-8 colours): black hair, peach skin, navy sweater over a white collar.
+    look 1, 2, 3 = the other people of a talk (meta.speakers)."""
+    hair, wool = LOOKS[look % len(LOOKS)]
     im, d = _canvas(32, 32)
-    d.rectangle([4, 25, 27, 31], fill=rgb("b")); d.rectangle([2, 27, 29, 31], fill=rgb("b"))      # shoulders
+    d.rectangle([4, 25, 27, 31], fill=rgb(wool)); d.rectangle([2, 27, 29, 31], fill=rgb(wool))    # shoulders
     d.polygon([(12, 24), (16, 29), (20, 24)], fill=rgb("w"))                                       # collar
     d.rectangle([13, 21, 18, 25], fill=rgb("c"))                                                    # neck
     d.rectangle([9, 7, 22, 21], fill=rgb("c"))                                                      # face
     d.rectangle([8, 11, 8, 16], fill=rgb("c")); d.rectangle([23, 11, 23, 16], fill=rgb("c"))       # ears
-    d.rectangle([8, 3, 23, 8], fill=rgb("k")); d.rectangle([7, 5, 9, 12], fill=rgb("k")); d.rectangle([22, 5, 24, 11], fill=rgb("k"))
-    d.rectangle([11, 2, 20, 3], fill=rgb("k")); d.rectangle([17, 8, 21, 9], fill=rgb("k"))        # hair + fringe
+    d.rectangle([8, 3, 23, 8], fill=rgb(hair)); d.rectangle([7, 5, 9, 12], fill=rgb(hair)); d.rectangle([22, 5, 24, 11], fill=rgb(hair))
+    d.rectangle([11, 2, 20, 3], fill=rgb(hair)); d.rectangle([17, 8, 21, 9], fill=rgb(hair))      # hair + fringe
     d.rectangle([12, 13, 13, 14], fill=rgb("k")); d.rectangle([18, 13, 19, 14], fill=rgb("k"))    # eyes
     d.rectangle([11, 11, 14, 11], fill=rgb("m")); d.rectangle([17, 11, 20, 11], fill=rgb("m"))    # brows
     d.point([(10, 16), (21, 16)], fill=rgb("u"))                                                    # cheeks
@@ -1022,6 +1063,13 @@ def seam_out(X, cid, t_end, i):
 
 
 # ------------------------------------------------------------------ page furniture: HUD, footer, pixel captions
+def player(X, room):
+    """the name beside the hearts: the channel's, cut to the room there is"""
+    name = _cut(str(X.v.get("meta", {}).get("channel") or ""), room)
+    X.used_text.update(name)
+    return core_esc(name)
+
+
 def hud(X, b, t, d, cid):
     """lives + channel, world number, coin count, countdown timer — persistent on every page."""
     i = X.beat["i"]
@@ -1031,11 +1079,11 @@ def hud(X, b, t, d, cid):
     coins = getattr(X, "_px_coins", 0)
     D = X.duration or (t + d)
     top = 6 if X.portrait else 6
-    X.used_text.update(f"HAT9 WORLD {world} TIME 0123456789×")
+    X.used_text.update(f"WORLD {world} TIME 0123456789×")
     h = ""
     if X.portrait:        # 9:16: the HUD is a solid bar across the top 150 px, like a handheld's status strip
         h += f'<div class="hudbar"></div>'
-    h += f'<div class="hud{" v" if X.portrait else ""}" style="left:{8 * P}px;top:{top * P}px">{hearts}<span style="margin-left:6px">HAT9</span></div>'
+    h += f'<div class="hud{" v" if X.portrait else ""}" style="left:{8 * P}px;top:{top * P}px">{hearts}<span style="margin-left:6px">{player(X, 300 if X.portrait else 480)}</span></div>'
     if X.portrait:
         h += f'<div class="hud v" style="left:{8 * P}px;top:{(top + 8) * P}px;color:{PAL["c"]}">WORLD {core_esc(world)}</div>'
     else:
@@ -1065,8 +1113,9 @@ NUMS = set("零一二三四五六七八九十百千万亿两点")
 
 
 def pages(ws, mx, pun):
-    """caption pages: one per spoken phrase (split at punctuation and pauses); a phrase longer than mx glyphs is cut
-    into the fewest, most even pieces at word boundaries (差不多每两个 | 中国人里就有一个, never 中国 | 人)."""
+    """caption pages [start, end, text, speaker, words]: one per spoken phrase (split at punctuation, pauses and where another
+    person speaks); a phrase longer than mx glyphs is cut into the fewest, most even pieces at word boundaries
+    (差不多每两个 | 中国人里就有一个, never 中国 | 人). words = (start, share of the line that has been said) of each word."""
     import itertools
     phrases, cur = [], []
     for w in ws:
@@ -1075,7 +1124,7 @@ def pages(ws, mx, pun):
         if all(c in pun for c in tok):
             if cur: phrases.append(cur); cur = []
             continue
-        if cur and w["s"] - cur[-1]["e"] > 0.45: phrases.append(cur); cur = []
+        if cur and (w["s"] - cur[-1]["e"] > 0.45 or w.get("spk") != cur[-1].get("spk")): phrases.append(cur); cur = []
         cur.append(dict(w, w=tok))
     if cur: phrases.append(cur)
     out = []
@@ -1093,15 +1142,52 @@ def pages(ws, mx, pun):
         a = 0
         for z in best:
             grp = ph[a:z]; a = z
-            out.append([grp[0]["s"], grp[-1]["e"], "".join(w["w"] for w in grp)])
+            text = wordgap.join(grp)
+            whole = max(1.0, _font(12).getlength(text))
+            said = [(w["s"], _font(12).getlength(wordgap.join(grp[:j + 1])) / whole) for j, w in enumerate(grp)]
+            out.append([grp[0]["s"], grp[-1]["e"], text, grp[0].get("spk"), said])
     return out
 
 
-def captions(X):
+def second_line(X, text, wide, k):
+    """the translation under a caption: grey 12-px type, k screen px per bitmap px, wrapped to wide screen px."""
+    html = ""
+    for line in wrap(text, wide / k, 12):
+        url, w, h = btext(X, line.strip(), 12, "e", "k", None)
+        html += f'<img src="{url}" alt="" style="width:{w * k}px;height:{h * k}px">'
+    return f'<div class="tr">{html}</div>'
+
+
+def said_over(X, cid, body, text, px, k, spoken):
+    """karaoke: the line once more in white on top of itself, uncovered word by word."""
+    url, w, h = btext(X, text, px, "w", "k", "b")
+    X.tw(f'tl.set("#{cid} .said", {{clipPath:"inset(0% 100% 0% 0%)"}}, 0);')
+    for start, share in spoken:
+        X.tw(f'tl.set("#{cid} .said", {{clipPath:"inset(0% {100 - 100 * share:.1f}% 0% 0%)"}}, {start:.3f});')
+    return f'<div class="line">{body}<img class="said" src="{url}" alt="" style="width:{w * k}px;height:{h * k}px"></div>'
+
+
+def name_tag(X, person):
+    """who speaks (meta.speakers): the name in black on the light palette colour nearest to theirs."""
+    name = str((person or {}).get("name") or "")
+    if not name:
+        return ""
+    want = rgb(str(person.get("color") or PAL["y"])[:7])
+    best, colour = None, "y"
+    for key in "yolsuce":
+        have = rgb(key)
+        far = sum((want[i] - have[i]) ** 2 for i in range(3))
+        if best is None or far < best:
+            best, colour = far, key
+    url, w, h = btext(X, name, 12, "k", None, None)
+    k = 2 if X.portrait else 3
+    return f'<div class="who" style="background:{PAL[colour]}"><img src="{url}" alt="" style="width:{w * k}px;height:{h * k}px"></div>'
+
+
+def CAPTIONS(X):
     """the style's own captions: bitmap glyphs in a dialogue box (the default caption font would break the pixel grid)."""
-    if getattr(X, "_px_cap", False) or not X.chars: return
-    X._px_cap = True
     from h9 import captions as C
+    X.css("pixel-cap", CAP_CSS)
     meta = X.v.get("meta", {})
     fr = 1 / X.fps
     mx = int(meta.get("caption_len") or (12 if X.portrait else 12))
@@ -1111,6 +1197,12 @@ def captions(X):
         if ws and tok and tok[0] in NUMS and str(ws[-1]["w"]).strip()[-1:] in NUMS: ws[-1] = dict(ws[-1], w=ws[-1]["w"] + tok, e=w["e"])
         else: ws.append(dict(w))
     pg = pages(ws, mx, C.PUN)
+    said = C.sentences(X._words)
+    tr = meta.get("caption_tr") or []
+    if tr: X.css("pixel-cap-tr", CAP_TWO)
+    if meta.get("speakers"): X.css("pixel-cap-who", CAP_WHO)
+    seconds = [C._translation(said, tr, p[0]) for p in pg]
+    people = meta.get("speakers") or {}
     for p in pg:
         for a, z in (meta.get("caption_fix") or {}).items(): p[2] = p[2].replace(a, z)
     for i, p in enumerate(pg):
@@ -1120,30 +1212,45 @@ def captions(X):
             p[1] = nxt if nxt - p[1] < 0.3 else min(p[1], nxt)
         p[1] = max(p[1], p[0] + 0.8)
         if i + 1 < len(pg): p[1] = min(p[1], pg[i + 1][0] - 2 * fr)
-    beats = X.v.get("beats", []); off = []          # beats with "cap": false show the words themselves (dialogue box, title)
-    for k, b in enumerate(beats):
-        if b.get("cap") is False and not (X.portrait and b.get("scene") == "dialog"):   # 9:16 dialogue is spoken in the standard caption box
-            a = X.T(b.get("t", 0)); z = X.T(beats[k + 1]["t"]) if k + 1 < len(beats) else X.duration + 99
+    beats = X.v.get("beats", [])
+    off = list(getattr(X, "caption_mute", None) or [])          # "caption": false, "caption_until"
+    low = []                                                    # 9:16: effect pages fill the frame down to y 1296
+    for b, (a, d) in zip(beats, X.beat_times):
+        z = a + d
+        if b.get("cap") is False and not (X.portrait and b.get("scene") == "dialog"):   # the page shows the words itself (dialogue box, title); 9:16 dialogue is spoken in the standard caption box
             off.append((a, z))
+        elif b.get("fx") and b.get("line"):                     # the frame of the effect page speaks the line
+            off.append((a, z))
+        elif b.get("fx"):
+            low.append((a, z))
     hl = meta.get("caption_hl") or []
+    follow = meta.get("caption_mode") == "karaoke"      # the line stands dark, and each word lights up as it is said
+    if follow: X.css("pixel-cap-said", CAP_SAID)
     cpx = 24                     # pixel font at 24 px, 3 screen px per art px: 72-px glyphs
-    for i, (a, z, txt) in enumerate(pg):
+    for i, (a, z, txt, who, spoken) in enumerate(pg):
         mid = (a + z) / 2
         if any(o0 - 0.05 <= mid < o1 for o0, o1 in off): continue
-        runs = [(txt, "w")]
-        mark = next((m for m in hl if m in txt), None)
+        runs = [(txt, "d" if follow else "w")]
+        mark = None if follow else next((m for m in hl if m in txt), None)
         if mark:
             j = txt.index(mark); runs = [r for r in ((txt[:j], "w"), (mark, "y"), (txt[j + len(mark):], "w")) if r[0]]
         cid = f"pxc{i}"
-        if X.portrait:     # 9:16: an RPG dialogue box across the foot of the playfield — the host's 8-bit portrait, 36-px type typed out, a blinking ▼
+        tag = name_tag(X, people.get(who))
+        look = list(people).index(who) if who in people else 0
+        seat = C._beat_pos(X, a)                       # a place of its own: "caption_pos", or beside a speaker
+        if X.portrait and not seat:     # 9:16: an RPG dialogue box across the foot of the playfield — the host's 8-bit portrait, 36-px type typed out, a blinking ▼
             body = ""
             for s_, col in runs:
                 url, w, h = btext(X, s_, 12, col, "k", "b")
                 body += f'<img src="{url}" alt="" style="width:{w * 4}px;height:{h * 4}px">'
-            bu = asset_png(X, "bust", bust)
+            if follow: body = said_over(X, cid, body, txt, 12, 4, spoken)
+            if seconds[i]:
+                body = f'<div class="two"><div class="ln">{body}</div>{second_line(X, seconds[i], 800, 2)}</div>'
+            bu = asset_png(X, f"bust{look or ''}", lambda: bust(look))
             X.used_text.update("▼")
             X.clip(cid, a, z - a, f'<div class="rpg"><div class="slot"><img src="{bu}" alt="" style="width:{32 * 3}px;height:{32 * 3}px;image-rendering:pixelated"></div>'
-                   f'<div class="tx">{body}</div><b class="dn">▼</b></div>', "pxcap v", 35, track=9)
+                   f'<div class="tx">{body}</div><b class="dn">▼</b>{tag}</div>', "pxcap v", 35, track=9,
+                   sty="top:1326px" if any(o0 - 0.05 <= mid < o1 for o0, o1 in low) else "")
             n = max(1, len(txt))
             X.tw(f'tl.fromTo("#{cid} .tx", {{clipPath:"inset(0 100% 0 0)"}}, {{clipPath:"inset(0 0% 0 0)", duration:{min(0.55, n * 0.045):.3f}, ease:"steps({n})"}}, {a:.3f});')
             toggle(X, f"#{cid} .dn", a + 0.3, max(0.2, z - a - 0.3), 0.25, 0, 1)
@@ -1152,9 +1259,10 @@ def captions(X):
         for s, col in runs:
             url, w, h = btext(X, s, cpx, col, "k", "b")
             body += f'<img src="{url}" alt="" style="width:{w * UK}px;height:{h * UK}px">'
-
-        bot = 520 if X.portrait else 66
-        X.clip(cid, a, z - a, f'<div class="in">{body}</div>', "pxcap", 35, track=9, sty=f"bottom:{bot}px")
+        if follow: body = said_over(X, cid, body, txt, cpx, UK, spoken)
+        if seconds[i]:
+            body = f'<div class="two"><div class="ln">{body}</div>{second_line(X, seconds[i], X.frame[0] * 0.7, 2)}</div>'
+        X.clip(cid, a, z - a, f'<div class="in">{body}{tag}</div>', "pxcap", 35, track=9, sty=seat or ("bottom:52px" if seconds[i] else "bottom:66px"))
         X.tw(f'tl.from("#{cid} .in", {{scale:0.7, duration:0.08, ease:"steps(2)"}}, {a:.3f});')
 
 
@@ -1166,6 +1274,7 @@ def lead(X, k=None):
     k = X.beat["i"] - int(meta.get("beat_offset", 0)) if k is None else k
     beats = X.v.get("beats", [])
     if k <= 0 or k >= len(beats): return 0.0
+    if not own_cut(beats[k]): return 0.0                 # a transition the beat names joins the two pages at the cut itself
     return float(beats[k].get("lead", meta.get("seam_lead", 0.3)))
 
 
@@ -1177,12 +1286,11 @@ def t_in(X, t):
 def page(X, b, t, d, cid, body):
     """wrap a scene: background + content, HUD, seams in / out (in the pre-roll), optional CRT scanlines."""
     X.css("pixel", CSS)
-    captions(X)
     i, n = X.beat["i"], X.beat["n"]
     k = i - int(X.v.get("meta", {}).get("beat_offset", 0))
     beats = X.v.get("beats", [])
-    cut_in = b.get("seam") == "cut"                                              # "seam": "cut" = a hard cut on the word
-    cut_out = k + 1 < len(beats) and beats[k + 1].get("seam") == "cut"          # (for a page split in mid-sentence)
+    cut_in = b.get("seam") == "cut" or not X.beat["own_in"]                      # "seam": "cut" = a hard cut on the word
+    cut_out = k + 1 < len(beats) and beats[k + 1].get("seam") == "cut" or not X.beat["own_out"]     # (for a page split in mid-sentence)
     t0 = t - lead(X)
     svg = ""
     if X.portrait:      # 9:16: tile-reveal straight from page to page (no black between); the old page ends under the new one
@@ -1194,7 +1302,7 @@ def page(X, b, t, d, cid, body):
     X.clip(cid, t0, t + d - t0, f'{svg}<div class="pxs">{body}{hud(X, b, t, d, cid)}{scan}{dz}</div>', "scene", 2, track=1 + i % 2)
     if X.portrait:
         X._px_spans = getattr(X, "_px_spans", []) + [(i, b, t, d)]
-        if i == n - 1: floor(X)
+        if i == n - 1 or X.speaker: floor(X)
 
 
 FACT_KEY = {"stage": "at_hit", "treasure": "at_end", "world": "at_end", "online": "at_peak", "crowd": "at_lit", "levelup": "at_up"}
@@ -1225,35 +1333,42 @@ def floor(X):
     """9:16 bottom 30 %: the game floor under the playfield, the same for the whole film — a back layer and a ground strip
     scrolling at two speeds, the runner on it (jumps when a figure is collected), coins that land and stack, and a status
     panel: the inventory of figures collected so far, plus the current page's source."""
-    AW, AH = art(X); D = X.duration
+    run = X.lasting("pixel")
+    if run is None: return
+    tag, start, D = run
+    fl, track = ".pxfl", 8
+    if tag:                                              # the floor of this one page: up as early as the page is
+        fl, track = f"#pxfloor{tag}", 18 + X.beat["i"] % 2
+        start, D = start - lead(X), D + lead(X)
+    AW, AH = art(X)
     LW = AW * 6
     h = ""
     back = asset_png(X, f"flback{LW}", lambda: ridge(LW, 22, "g", seed=12, amp=.5, base=.45, rough=1.2))
     gnd = asset_png(X, f"flgnd{LW}", lambda: ground(LW, 20))
     h += f'<div class="lay fb" style="top:{2 * P}px;width:{LW * P}px">{img(back, 0, 0, LW, 22)}</div>'
     h += f'<div class="lay fg" style="top:{20 * P}px;width:{LW * P}px">{img(gnd, 0, 0, LW, 20)}</div>'
-    pan(X, ".pxfl .fb", 0, D, dx=-round(4 * D))
-    pan(X, ".pxfl .fg", 0, D, dx=-round(min(LW - AW - 2, 30 * D)))
+    pan(X, f"{fl} .fb", start, D, dx=-round(4 * D))
+    pan(X, f"{fl} .fg", start, D, dx=-round(min(LW - AW - 2, 30 * D)))
     mu, mw, mh = sheet(X, "monkey", monkey, 4)
     h += spr(mu, mw, mh, 4, 18, 22 - mh, "rn")
-    run_frames(X, ".pxfl .rn", mw, 4, 0, D, fps=10)
+    run_frames(X, f"{fl} .rn", mw, 4, start, D, fps=10)
     fs = facts(X)
     for tk, _, _ in fs:            # hop on each collected figure
-        X.tw(f'tl.to(".pxfl .rn", {{y:{-14 * P}, duration:0.18, ease:"steps(4)"}}, {tk - 0.18:.3f}); tl.to(".pxfl .rn", {{y:0, duration:0.22, ease:"steps(5)"}}, {tk + 0.02:.3f});')
-        chip(X, tk - 0.18, "jump", 0.12)
+        X.tw(f'tl.to("{fl} .rn", {{y:{-14 * P}, duration:0.18, ease:"steps(4)"}}, {tk - 0.18:.3f}); tl.to("{fl} .rn", {{y:0, duration:0.22, ease:"steps(5)"}}, {tk + 0.02:.3f});')
+        if start <= tk < start + D: chip(X, tk - 0.18, "jump", 0.12)
     # coins land on a stack at the right of the lane, one per coin the scenes collect
     su = asset_png(X, "coin0", lambda: coin(0)); cw_, ch_ = png_size(X, su)
     got = sorted(getattr(X, "_px_got", []))[:24]
     for k, tc in enumerate(got):
         x = 128 + (k // 8) * (cw_ + 4); y = 21 - ch_ - (k % 8) * 3
         h += img(su, x, y, cw_, ch_, f"sc sc{k}", sty="opacity:0")
-        X.tw(f'tl.set(".pxfl .sc{k}", {{opacity:1}}, {tc:.3f}); tl.from(".pxfl .sc{k}", {{y:{-18 * P}, duration:0.2, ease:"steps(4)"}}, {tc:.3f});')
+        X.tw(f'tl.set("{fl} .sc{k}", {{opacity:1}}, {tc:.3f}); tl.from("{fl} .sc{k}", {{y:{-18 * P}, duration:0.2, ease:"steps(4)"}}, {tc:.3f});')
     # the status panel: ITEMS + the inventory (2 columns × 3 rows)
     h += f'<div class="box" style="left:{3 * P}px;top:{38 * P}px;width:{(AW - 6) * P}px;height:{56 * P}px"></div>'
     cu, cw, ch = sheet(X, "coin", coin, 4)
     h += spr(cu, cw, ch, 4, 9, 42, "pic", k=UK) + pf(X, "ITEMS", 16, 42, 32, PAL["y"])
     X.used_text.update("ITEMS")
-    run_frames(X, ".pxfl .pic", cw, 4, 0, D, fps=8, k=UK)
+    run_frames(X, f"{fl} .pic", cw, 4, start, D, fps=8, k=UK)
     icons = {"star": star, "bag": bag, "coin": coin_stack, "heart": heart, "phone": phone}
     for j, (tk, icn, txt) in enumerate(fs[:6]):
         cx = 9 + (j % 2) * 86; cy = 50 + (j // 2) * 10
@@ -1263,14 +1378,14 @@ def floor(X):
         h += (f'<div class="slotr it{j}" style="left:{cx * P}px;top:{cy * P}px;opacity:0"><img src="{iu}" alt="" style="width:{round(iw * sc_)}px;height:{round(ih * sc_)}px">'
               f'<img src="{tu}" alt="" style="width:{tw * UK}px;height:{th * UK}px"></div>')
         X.used_text.update(txt)
-        X.tw(f'tl.set(".pxfl .it{j}", {{opacity:1}}, {tk:.3f}); tl.from(".pxfl .it{j}", {{scale:0, duration:0.15, ease:"steps(3)", transformOrigin:"0 50%"}}, {tk:.3f});')
-        flash(X, f".pxfl .it{j}", tk + 0.16, 2)
-        chip(X, tk, "select", 0.2)
-    X.clip("pxfloor", 0, D, f'<div class="flr">{h}</div>', "pxfl", 30, track=8)
+        X.tw(f'tl.set("{fl} .it{j}", {{opacity:1}}, {tk:.3f}); tl.from("{fl} .it{j}", {{scale:0, duration:0.15, ease:"steps(3)", transformOrigin:"0 50%"}}, {tk:.3f});')
+        flash(X, f"{fl} .it{j}", tk + 0.16, 2)
+        if start <= tk < start + D: chip(X, tk, "select", 0.2)
+    X.clip(f"pxfloor{tag}", start, D, f'<div class="flr">{h}</div>', "pxfl", 30, track=track)
     # the current page's source, small, at the foot of the panel
     for i, b, t, d in getattr(X, "_px_spans", []):
         src = b.get("src")
-        if not src: continue
+        if not src or X.speaker and i != X.beat["i"]: continue
         txt = f"SOURCE · {src}"
         W = (AW * P - 174 - 60) / 2                     # inside the dialogue box, under the line, right of the portrait (24-px type)
         lines = [txt] if _font(12).getlength(txt) <= W else wrap(txt, W, 12)
@@ -1381,7 +1496,7 @@ def online(b, X, t, d, cid):
     AW, AH = art(X); V = X.portrait; s = f"#{cid}"
     ti = t_in(X, t)
     tT = T(X, b, "at_title", t, ti); tV = T(X, b, "at_peak", t, t + d * 0.8)
-    val = float(b.get("value", 3000000)); dec = int(b.get("dec", 0)); unit = b.get("unit", "")
+    val = float(b["value"]); dec = int(b.get("dec", 0)); unit = b.get("unit", "")
     h = sprite(X, f"night{AW}x{AH}", lambda: sky(AW, AH, ("b", "b", "d")), 0, 0)[0]
     lx = 12 if V else 14
     ys = dict(date=34, title=40, label=56, bar=64, num=74, leg=135) if V else dict(date=26, title=36, label=70, bar=84, num=98, leg=114)   # 9:16: the date under the top tabs (y ≥ 204)
@@ -1408,15 +1523,18 @@ def online(b, X, t, d, cid):
     X.used_text.update(final)
     uh, uw, _ = bimg(X, unit, 0, 0, 12, "y", UK, "un") if unit else ("", 0, 0)
     if V:
-        bh, yb2, bd = bigrow(X, "nm", val, dec, unit, ys["num"])
+        bh, yb2, bd = bigrow(X, "nm", val, dec, unit, ys["num"], beside=True)
         h += bh
     else:
         h += (f'<div class="row nm" style="left:{lx * P}px;top:{ys["num"] * P}px;gap:12px"><div class="pf s48 num" style="width:{len(final) * 48}px;'
               f'text-align:right;color:{PAL["y"]}">0</div>{uh}</div>')
     tag = b.get("peak_tag", "MAX")
     if tag: h += pf(X, tag, lx + bw, (ys["bar"] - 9) if V else (ys["num"] + 1), 32, PAL["r"] if tag == "MAX" else PAL["l"], "mx", anchor="r", sty="opacity:0")
-    per = float(b.get("count", val)) / (cols * rows)
+    times = 1e8 if unit.startswith("亿") else 1e4 if unit.startswith("万") else 1
+    per = float(b.get("count", val * times)) / (cols * rows)
     leg = b.get("unit_label", "每个小人 ≈ {n}人").replace("{n}", f"{per:,.0f} " if per < 1e5 else f"{per / 1e4:,.0f} 万")
+    if per < 1 and "unit_label" not in b:
+        leg = ""                                  # fewer people than figures in the stand
     X.used_text.update(leg)
     h += f'<div class="vt hi lg" style="left:{lx * P}px;top:{ys["leg"] * P}px">{core_esc(leg)}</div>'
     n_ = len(final)
@@ -1539,7 +1657,7 @@ def crowd(b, X, t, d, cid):
     gw = (cols - 1) * sx_ + 11
     gx, gy = (AW - gw) // 2, (fy - (rows - 1) * sy_ - 16 - (14 if V else 6))
     bu = asset_png(X, "bang", bang)
-    try: num, den = (int(v) for v in str(b.get("lit", b.get("ratio", "1/2"))).strip("~≈ ").split("/"))
+    try: num, den = (int(v) for v in str(b.get("lit") or b["ratio"]).strip("~≈ ").split("/"))
     except ValueError: num, den = 1, 2
     ppl = ""
     for r in range(rows):
@@ -1814,7 +1932,7 @@ def dialog(b, X, t, d, cid):
         X.tw(f'tl.set("{s} .it{k}, {s} .il{k}", {{opacity:1}}, {ta:.3f}); tl.from("{s} .it{k}", {{y:{-14 * P}, duration:0.24, ease:"steps(4)"}}, {ta:.3f});')
         toggle(X, f"{s} .it{k}", ta + 0.3, t + d - ta - 0.3, 0.2, -2 * P, 0, "y")
         chip(X, ta, "select", 0.28)
-    if V:              # 9:16: the line is spoken in the standard RPG caption box (captions()); the field fills the playfield
+    if V:              # 9:16: the line is spoken in the standard RPG caption box (CAPTIONS()); the field fills the playfield
         page(X, b, t, d, cid, h)
         return
     # dialogue box + typewriter on the spoken glyph times
@@ -1826,9 +1944,9 @@ def dialog(b, X, t, d, cid):
     need = len(lines) * ((px + 9) * kk / P) + 6
     if need > boxh: boxy -= need - boxh; boxh = need        # more text: the box grows upward over the field
     h += f'<div class="box db" style="left:{bxx * P}px;top:{boxy * P}px;width:{bw * P}px;height:{boxh * P}px"></div>'
-    name = b.get("name", "HAT9")
+    name = b.get("name", X.v.get("meta", {}).get("channel") or "")
     X.used_text.update(name)
-    h += f'<div class="tag nt" style="left:{(bxx + 6) * P}px;top:{(boxy - 9) * P}px"><span class="pf s24" style="position:relative;color:{PAL["y"]}">{core_esc(name)}</span></div>'
+    if name: h += f'<div class="tag nt" style="left:{(bxx + 6) * P}px;top:{(boxy - 9) * P}px"><span class="pf s24" style="position:relative;color:{PAL["y"]}">{core_esc(name)}</span></div>'
     times = _char_times(X, text, t, d)
     k0 = 0
     ly = boxy + 5
@@ -1927,6 +2045,11 @@ def _cut(text, max_px, size=24):
     return text + "…"
 
 
+# effects whose picture is a screen, a page or a document: the viewer reads it, so it keeps its detail (colours only)
+READS = {"screencast", "spotlight", "scroll_shot", "ui_lift", "app_flow", "cursor", "cursor_tour", "device_spin", "doc_flip",
+         "doc_photo", "doc_pick", "slides", "cite_pdf", "cite_article", "scanline", "scribble", "heat_map", "xray_scan", "qc_sheet"}
+
+
 def FX_FRAME(X, cid, t, d, p, parts):
     """the page around an effect drawn as a game screen: a bezel in the theme's ink, a status bar with the HUD (hearts,
     topic, world, coin, countdown), the spoken line in an RPG text box (Fusion Pixel, the keyword in gold, typed on, a
@@ -1935,6 +2058,12 @@ def FX_FRAME(X, cid, t, d, p, parts):
     X.css("pixel", CSS); X.css("pixel-fx", FX_CSS)
     V = X.portrait; W, H = X.W, X.H
     s = f"#{cid}c"
+    if p.get("fx") in READS:
+        pictures = []
+        for part in (cid, f"{cid}_scr", f"{cid}_st"):            # the page, its device layer, its media layer
+            pictures.append(f"#{part} img:not(.mx-cov)")
+            pictures.append(f"#{part} video:not(.mx-cov)")
+        X.css(f"pixel-read-{cid}", ", ".join(pictures) + " { filter:url(#pxlv) !important; image-rendering:auto !important; }")
     i = X.beat["i"]
     # bezel with stepped (one-pixel-rounded) corners
     e = 12
@@ -1951,8 +2080,9 @@ def FX_FRAME(X, cid, t, d, p, parts):
         url, tw, thh = btext(X, topic, 12, "w", "k", None)
         th = f'<img src="{url}" alt="" style="width:{tw * UK}px;height:{thh * UK}px;margin-left:12px">'
     world = f"WORLD {i // 4 + 1}-{i % 4 + 1}"
-    X.used_text.update(world + " HAT9 TIME 0123456789×")
-    hud_l = f'<div class="hud" style="left:18px">{hearts}<span style="margin-left:6px;color:#fff1e8">HAT9</span>{th}</div>'
+    X.used_text.update(world + " TIME 0123456789×")
+    room = (430 if V else 560) - (tw * UK + 12 if topic else 0)              # what the topic leaves of the bar's left part
+    hud_l = f'<div class="hud" style="left:18px">{hearts}<span style="margin-left:6px;color:#fff1e8">{player(X, room) if room > 60 else ""}</span>{th}</div>'
     hud_c = "" if V else f'<div class="hud" style="left:0;right:0;justify-content:center;color:#ffccaa">{world}</div>'
     hud_r = (f'<div class="hud" style="right:18px;color:#fff1e8"><span class="spr coinic" style="width:{cw * UK}px;height:{ch * UK}px;display:block;'
              f'background-image:url({cu});background-size:{cw * UK * 4}px {ch * UK}px"></span><span>×{(i + 1) * 7:02d}</span>'
@@ -1988,10 +2118,12 @@ def FX_FRAME(X, cid, t, d, p, parts):
         n = len(ln.strip())
         X.tw(f'tl.fromTo("{s} .r{j}", {{clipPath:"inset(0 100% 0 0)"}}, {{clipPath:"inset(0 0% 0 0)", duration:{max(0.1, n * 0.035):.3f}, ease:"steps({max(n, 1)})"}}, {t + 0.2 + n_all * 0.035:.3f});')
         n_all += n
-    fxid = str(p.get("fxid") or p.get("fx", "")).upper()
+    from h9 import aefx
+    fxid = (aefx.page_label(X, p) or fit.plain(p.get("topic") or "") or X.channel).upper()      # who speaks in the dialogue box
     X.used_text.update(fxid + "▼")
     plate_pos = "top:1326px" if V else "bottom:54px"
-    h += (f'<div class="plate" style="{plate_pos}"><div class="in"><div class="nt">{core_esc(fxid)}</div>{rows}'
+    tag = f'<div class="nt">{core_esc(fxid)}</div>' if fxid else ""
+    h += (f'<div class="plate" style="{plate_pos}"><div class="in">{tag}{rows}'
           f'<div class="cur">▼</div></div></div>')
     X.tw(f'tl.from("{s} .plate .in", {{y:30, opacity:0, duration:0.16, ease:"steps(4)"}}, {t + 0.04:.3f});')
     tend = t + 0.2 + n_all * 0.035
@@ -2017,6 +2149,8 @@ def FX_FRAME(X, cid, t, d, p, parts):
           '<feGaussianBlur in="SourceGraphic" stdDeviation="4" edgeMode="duplicate" result="s"/>'
           '<feFlood x="5" y="5" width="2" height="2"/><feComposite width="12" height="12"/><feTile result="a"/>'
           '<feComposite in="s" in2="a" operator="in"/><feMorphology operator="dilate" radius="6"/>'
+          f'<feComponentTransfer><feFuncR type="discrete" tableValues="{lv}"/><feFuncG type="discrete" tableValues="{lv}"/><feFuncB type="discrete" tableValues="{lv}"/></feComponentTransfer>'
+          '</filter><filter id="pxlv" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'
           f'<feComponentTransfer><feFuncR type="discrete" tableValues="{lv}"/><feFuncG type="discrete" tableValues="{lv}"/><feFuncB type="discrete" tableValues="{lv}"/></feComponentTransfer>'
           '</filter></svg>')
     if X.v.get("meta", {}).get("crt", True): h += '<div class="scan"></div>'

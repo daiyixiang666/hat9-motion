@@ -563,6 +563,9 @@ function studioWorld() {
     const half = Math.max(0.05, (hi - lo) / 2);
     q.ap = Math.min(1, 0.0008 / (half * AP0));
   }
+  // an effect beat ("fx") is drawn by its own page over the canvas: an empty station, no camera work, no wall, no light
+  B.fx = () => ({ hero: new THREE.Group(), anim: () => {} });
+  const isFx = (i) => i >= 0 && i < CFG.beats.length && CFG.beats[i].kind === "fx";
   const stations = [];
   CFG.beats.forEach((c, i) => {
     const G = new THREE.Group(); G.position.copy(origin(i)); scene.add(G);
@@ -573,7 +576,7 @@ function studioWorld() {
 
   // camera pose per station (A = arrival, B = end of the hold: a slow 0.4° orbit and a 3 % dolly-in)
   const poses = stations.map(({ c, G, built }, i) => {
-    if (c.kind === "outro") return null;
+    if (c.kind === "outro" || c.kind === "fx") return null;
     const o = { ...COMP, ...(built.opt || {}) };
     if (!built.chart && !(built.opt && built.opt.cx)) o.cx = P ? 510 : W / 2;
     o.wantW = toPx(o.wantW); o.maxH = toPy(o.maxH);
@@ -622,7 +625,7 @@ function studioWorld() {
   const finLineCool = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x9cc2ff).multiplyScalar(0.42), toneMapped: false });
   const walls = [];
   stations.forEach(({ c, G, built }, i) => {
-    if (c.kind === "outro") return;
+    if (c.kind === "outro" || c.kind === "fx") return;
     const hb = boxOf(built.hero), size = hb.getSize(new THREE.Vector3()), ctr = hb.getCenter(new THREE.Vector3());
     const wall = new THREE.Group(); const span = Math.max(size.x * 1.6, 8), n = 10, hgt = Math.max(size.y * 2.0, 7);
     const gap = Math.max(4, size.x * 0.45), half = size.x / 2 * (1 + gap / 40) + 0.3;
@@ -653,6 +656,7 @@ function studioWorld() {
   const POOL = new THREE.Color(CFG.pool || "#3a3e4a").multiplyScalar(CFG.poolGain || 0.9);
   const poolMat = () => new THREE.MeshBasicMaterial({ map: poolTex, color: POOL, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
   stations.forEach(({ c, G, built }) => {
+    if (c.kind === "fx") return;
     const hb = boxOf(built.hero), size = hb.getSize(new THREE.Vector3()), ctr = hb.getCenter(new THREE.Vector3());
     const R = Math.max(size.x, 4) * 1.6;
     const gap = Math.max(4, size.x * 0.45);
@@ -666,7 +670,7 @@ function studioWorld() {
   // behind the recap plinths
   stations.forEach(({ c, G, built }, i) => {
     if (c.kind !== "outro") return;
-    const cen = new THREE.Vector3(); let m = 0; stations.forEach((s, j) => { if (j !== i) { cen.add(s.G.position); m++; } }); if (m) cen.divideScalar(m);
+    const cen = new THREE.Vector3(); let m = 0; stations.forEach((s, j) => { if (j !== i && s.c.kind !== "fx") { cen.add(s.G.position); m++; } }); if (m) cen.divideScalar(m);
     const az = Math.atan2(G.position.x - cen.x, G.position.z - cen.z) / DEG;
     // the plinths face the camera squarely; fit to their oriented box (an axis-aligned box of a turned group is too big)
     const lb = boxOf(built.hero);
@@ -689,13 +693,16 @@ function studioWorld() {
   const pick = (q) => { const o = {}; KEYS.forEach((k) => (o[k] = q[k])); return o; };
   const flights = [];
   CFG.beats.forEach((c, i) => {
+    if (c.kind === "fx") return;
     const ps = poses[i]; const next = CFG.beats[i + 1];
-    const fl = i ? (c.kind === "outro" ? FLY_OUT : FLY) : 0;
+    const opens = i === 0 || isFx(i - 1);        // nothing to fly from: the room opens on this station with a short settle
+    const fl = opens ? 0 : (c.kind === "outro" ? FLY_OUT : FLY);
     const arrive = i ? c.t - 0.5 + fl : 0;
-    const end = next ? next.t - 0.5 : D;
-    if (i === 0) {
-      tl.fromTo(cam, { ...pick(ps.a), d: ps.a.d * 1.12, f: ps.a.f * 1.12, el: ps.a.el + 4 * DEG }, { ...pick(ps.a), duration: 0.9, ease: "power2.out", immediateRender: true }, 0);
-      tl.fromTo(cam, { ...pick(ps.a) }, { ...pick(ps.b), duration: Math.max(0.3, end - 0.9), ease: "sine.inOut", immediateRender: false }, 0.9);
+    const end = next ? (isFx(i + 1) ? next.t : next.t - 0.5) : D;
+    if (opens) {
+      const t0 = i ? c.t : 0;
+      tl.fromTo(cam, { ...pick(ps.a), d: ps.a.d * 1.12, f: ps.a.f * 1.12, el: ps.a.el + 4 * DEG }, { ...pick(ps.a), duration: 0.9, ease: "power2.out", immediateRender: i === 0 }, t0);
+      tl.fromTo(cam, { ...pick(ps.a) }, { ...pick(ps.b), duration: Math.max(0.3, end - t0 - 0.9), ease: "sine.inOut", immediateRender: false }, t0 + 0.9);
     } else {
       const t0 = c.t - 0.5;
       flights.push([t0, fl, i % 2 ? 1 : -1]);
@@ -714,7 +721,13 @@ function studioWorld() {
 
   // ---------- build every station's tweens
   // a station starts building while the camera is still arriving (arrival = t + 0.3), so no frame is half-empty
-  stations.forEach(({ c, built }, i) => built.anim(i ? c.t - 0.6 : c.t));     // the incoming station builds during the flight
+  // the incoming station builds during the flight; after an effect page there is no flight and the page hides the room, so it starts late enough to be seen
+  stations.forEach(({ c, built }, i) => {
+    let lead = 0.6;
+    if (i === 0) lead = 0;
+    else if (isFx(i - 1)) lead = 0.3;
+    built.anim(c.t - lead);
+  });
 
   // ---------- post: depth of field (focus follows the camera distance), no wide bloom
   const composer = new EffectComposer(renderer);
@@ -732,8 +745,12 @@ function studioWorld() {
     fragmentShader: "uniform sampler2D tDiffuse; uniform vec3 uLift; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); gl_FragColor = vec4(uLift + c.rgb * (1.0 - uLift), 1.0); }",
   }));
 
+  const pages = CFG.beats.filter((c) => c.kind === "fx");
   function renderAt(t) {
     t = Math.max(0, t);
+    const covered = pages.some((c) => t >= c.t - 1e-3 && t < c.t + c.d - 1e-3);      // an effect page is up: the room is dark and not drawn
+    canvas.style.opacity = covered ? "0" : "1";
+    if (covered) return;
     tl.seek(t, false);
     for (const f of ticks) f(t);
     // the arc + focus pull of the current flight

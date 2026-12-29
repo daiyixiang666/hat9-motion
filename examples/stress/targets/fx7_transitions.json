@@ -1,0 +1,639 @@
+{
+ "base": "examples/fx7_transitions",
+ "beat": 3,
+ "note": "fx7 物体承载转场：每个目标一条链，后七拍都用这个转场（圆环、一排步骤、长标题、聊天窗口、卡片、大数字最短 0.3 秒、柱子最长 1.2 秒），夹带各自的参数变体。需要 stress.py 的 compose() 保留变体自己写的 tr。 allow：im_chat 自己的标题栏（div.wpi-hd，「对方正在输入…」）在 3 秒拍里出框的 info 级提示，和转场无关，所有目标都一样。",
+ "targets": {
+  "field_cascade": [
+   {
+    "scene": "title",
+    "title": "100 个回合",
+    "line": "短标题。"
+   },
+   {
+    "fx": "donut",
+    "value": 62,
+    "text": "一个占比",
+    "line": "一个圆环。",
+    "tr": "field_cascade",
+    "tr_colors": [
+     "#f5d63d"
+    ]
+   },
+   {
+    "fx": "steps",
+    "items": [
+     "写稿",
+     "分镜",
+     "渲染",
+     "自检"
+    ],
+    "title": "四步出片",
+    "line": "一排四个步骤。",
+    "tr": "field_cascade",
+    "tr_dir": "left"
+   },
+   {
+    "scene": "title",
+    "title": "一个很长很长很长很长的标题，看转场会不会出问题",
+    "line": "很长的标题。",
+    "tr": "field_cascade"
+   },
+   {
+    "fx": "im_chat",
+    "messages": [
+     [
+      "对方",
+      "这条视频用的什么转场？"
+     ],
+     [
+      "我",
+      "一个立方体转面"
+     ]
+    ],
+    "title": "小王",
+    "line": "聊天窗口。",
+    "tr": "field_cascade",
+    "tr_anchor": "小王"
+   },
+   {
+    "fx": "share_card",
+    "quote": "先定谁来*口播*，再做动效",
+    "by": "示例频道",
+    "line": "一张卡片。",
+    "tr": "field_cascade",
+    "tr_colors": [
+     "#1f3bff",
+     "#f2f2ef"
+    ]
+   },
+   {
+    "scene": "number",
+    "value": 12345678,
+    "label": "很大的数字",
+    "viz": "none",
+    "line": "很大的数字。",
+    "tr_dur": 0.3,
+    "tr": "field_cascade"
+   },
+   {
+    "fx": "bars",
+    "items": [
+     [
+      "一",
+      3
+     ],
+     [
+      "二",
+      5
+     ],
+     [
+      "三",
+      8
+     ],
+     [
+      "四",
+      6
+     ],
+     [
+      "五",
+      2
+     ],
+     [
+      "六",
+      9
+     ]
+    ],
+    "title": "六根柱子",
+    "line": "六根柱子。",
+    "tr_dur": 1.2,
+    "tr": "field_cascade"
+   }
+  ],
+  "occluder_pass": [
+   {
+    "scene": "title",
+    "title": "100 个回合",
+    "line": "短标题。"
+   },
+   {
+    "fx": "donut",
+    "value": 62,
+    "text": "一个占比",
+    "line": "一个圆环。",
+    "tr": "occluder_pass",
+    "tr_shape": "leaf"
+   },
+   {
+    "fx": "steps",
+    "items": [
+     "写稿",
+     "分镜",
+     "渲染",
+     "自检"
+    ],
+    "title": "四步出片",
+    "line": "一排四个步骤。",
+    "tr": "occluder_pass",
+    "tr_shape": "card",
+    "tr_dir": "left"
+   },
+   {
+    "scene": "title",
+    "title": "一个很长很长很长很长的标题，看转场会不会出问题",
+    "line": "很长的标题。",
+    "tr": "occluder_pass",
+    "tr_blur": 30
+   },
+   {
+    "fx": "im_chat",
+    "messages": [
+     [
+      "对方",
+      "这条视频用的什么转场？"
+     ],
+     [
+      "我",
+      "一个立方体转面"
+     ]
+    ],
+    "title": "小王",
+    "line": "聊天窗口。",
+    "tr": "occluder_pass",
+    "tr_shape": "pillar",
+    "tr_tint": "#202020"
+   },
+   {
+    "fx": "share_card",
+    "quote": "先定谁来*口播*，再做动效",
+    "by": "示例频道",
+    "line": "一张卡片。",
+    "tr": "occluder_pass",
+    "tr_shape": "leaf",
+    "tr_dir": "left"
+   },
+   {
+    "scene": "number",
+    "value": 12345678,
+    "label": "很大的数字",
+    "viz": "none",
+    "line": "很大的数字。",
+    "tr_dur": 0.3,
+    "tr": "occluder_pass"
+   },
+   {
+    "fx": "bars",
+    "items": [
+     [
+      "一",
+      3
+     ],
+     [
+      "二",
+      5
+     ],
+     [
+      "三",
+      8
+     ],
+     [
+      "四",
+      6
+     ],
+     [
+      "五",
+      2
+     ],
+     [
+      "六",
+      9
+     ]
+    ],
+    "title": "六根柱子",
+    "line": "六根柱子。",
+    "tr_dur": 1.2,
+    "tr": "occluder_pass",
+    "tr_shape": "card"
+   }
+  ],
+  "out_of_screen": [
+   {
+    "scene": "title",
+    "title": "100 个回合",
+    "line": "短标题。"
+   },
+   {
+    "fx": "donut",
+    "value": 62,
+    "text": "一个占比",
+    "line": "一个圆环。",
+    "tr": "out_of_screen",
+    "tr_device": "phone"
+   },
+   {
+    "fx": "steps",
+    "items": [
+     "写稿",
+     "分镜",
+     "渲染",
+     "自检"
+    ],
+    "title": "四步出片",
+    "line": "一排四个步骤。",
+    "tr": "out_of_screen"
+   },
+   {
+    "scene": "title",
+    "title": "一个很长很长很长很长的标题，看转场会不会出问题",
+    "line": "很长的标题。",
+    "tr": "out_of_screen",
+    "tr_device": "browser"
+   },
+   {
+    "fx": "im_chat",
+    "messages": [
+     [
+      "对方",
+      "这条视频用的什么转场？"
+     ],
+     [
+      "我",
+      "一个立方体转面"
+     ]
+    ],
+    "title": "小王",
+    "line": "聊天窗口。",
+    "tr": "out_of_screen"
+   },
+   {
+    "fx": "share_card",
+    "quote": "先定谁来*口播*，再做动效",
+    "by": "示例频道",
+    "line": "一张卡片。",
+    "tr": "out_of_screen",
+    "tr_item": "小王"
+   },
+   {
+    "scene": "number",
+    "value": 12345678,
+    "label": "很大的数字",
+    "viz": "none",
+    "line": "很大的数字。",
+    "tr_dur": 0.3,
+    "tr": "out_of_screen"
+   },
+   {
+    "fx": "bars",
+    "items": [
+     [
+      "一",
+      3
+     ],
+     [
+      "二",
+      5
+     ],
+     [
+      "三",
+      8
+     ],
+     [
+      "四",
+      6
+     ],
+     [
+      "五",
+      2
+     ],
+     [
+      "六",
+      9
+     ]
+    ],
+    "title": "六根柱子",
+    "line": "六根柱子。",
+    "tr_dur": 1.2,
+    "tr": "out_of_screen"
+   }
+  ],
+  "parade_push": [
+   {
+    "scene": "title",
+    "title": "100 个回合",
+    "line": "短标题。"
+   },
+   {
+    "fx": "donut",
+    "value": 62,
+    "text": "一个占比",
+    "line": "一个圆环。",
+    "tr": "parade_push"
+   },
+   {
+    "fx": "steps",
+    "items": [
+     "写稿",
+     "分镜",
+     "渲染",
+     "自检"
+    ],
+    "title": "四步出片",
+    "line": "一排四个步骤。",
+    "tr": "parade_push"
+   },
+   {
+    "scene": "title",
+    "title": "一个很长很长很长很长的标题，看转场会不会出问题",
+    "line": "很长的标题。",
+    "tr": "parade_push",
+    "tr_items": [
+     "¥",
+     "¥",
+     "¥",
+     "¥",
+     "¥",
+     "¥"
+    ]
+   },
+   {
+    "fx": "im_chat",
+    "messages": [
+     [
+      "对方",
+      "这条视频用的什么转场？"
+     ],
+     [
+      "我",
+      "一个立方体转面"
+     ]
+    ],
+    "title": "小王",
+    "line": "聊天窗口。",
+    "tr": "parade_push",
+    "tr_count": 12
+   },
+   {
+    "fx": "share_card",
+    "quote": "先定谁来*口播*，再做动效",
+    "by": "示例频道",
+    "line": "一张卡片。",
+    "tr": "parade_push"
+   },
+   {
+    "scene": "number",
+    "value": 12345678,
+    "label": "很大的数字",
+    "viz": "none",
+    "line": "很大的数字。",
+    "tr_dur": 0.3,
+    "tr": "parade_push",
+    "tr_dir": "left"
+   },
+   {
+    "fx": "bars",
+    "items": [
+     [
+      "一",
+      3
+     ],
+     [
+      "二",
+      5
+     ],
+     [
+      "三",
+      8
+     ],
+     [
+      "四",
+      6
+     ],
+     [
+      "五",
+      2
+     ],
+     [
+      "六",
+      9
+     ]
+    ],
+    "title": "六根柱子",
+    "line": "六根柱子。",
+    "tr_dur": 1.2,
+    "tr": "parade_push"
+   }
+  ],
+  "cube_turn": [
+   {
+    "scene": "title",
+    "title": "100 个回合",
+    "line": "短标题。"
+   },
+   {
+    "fx": "donut",
+    "value": 62,
+    "text": "一个占比",
+    "line": "一个圆环。",
+    "tr": "cube_turn",
+    "tr_dir": "right"
+   },
+   {
+    "fx": "steps",
+    "items": [
+     "写稿",
+     "分镜",
+     "渲染",
+     "自检"
+    ],
+    "title": "四步出片",
+    "line": "一排四个步骤。",
+    "tr": "cube_turn"
+   },
+   {
+    "scene": "title",
+    "title": "一个很长很长很长很长的标题，看转场会不会出问题",
+    "line": "很长的标题。",
+    "tr": "cube_turn",
+    "tr_axis": "y"
+   },
+   {
+    "fx": "im_chat",
+    "messages": [
+     [
+      "对方",
+      "这条视频用的什么转场？"
+     ],
+     [
+      "我",
+      "一个立方体转面"
+     ]
+    ],
+    "title": "小王",
+    "line": "聊天窗口。",
+    "tr": "cube_turn",
+    "tr_depth": 0.8
+   },
+   {
+    "fx": "share_card",
+    "quote": "先定谁来*口播*，再做动效",
+    "by": "示例频道",
+    "line": "一张卡片。",
+    "tr": "cube_turn"
+   },
+   {
+    "scene": "number",
+    "value": 12345678,
+    "label": "很大的数字",
+    "viz": "none",
+    "line": "很大的数字。",
+    "tr_dur": 0.3,
+    "tr": "cube_turn"
+   },
+   {
+    "fx": "bars",
+    "items": [
+     [
+      "一",
+      3
+     ],
+     [
+      "二",
+      5
+     ],
+     [
+      "三",
+      8
+     ],
+     [
+      "四",
+      6
+     ],
+     [
+      "五",
+      2
+     ],
+     [
+      "六",
+      9
+     ]
+    ],
+    "title": "六根柱子",
+    "line": "六根柱子。",
+    "tr_dur": 1.2,
+    "tr": "cube_turn",
+    "tr_dir": "down",
+    "tr_axis": "x"
+   }
+  ],
+  "clock_wipe": [
+   {
+    "scene": "title",
+    "title": "100 个回合",
+    "line": "短标题。"
+   },
+   {
+    "fx": "donut",
+    "value": 62,
+    "text": "一个占比",
+    "line": "一个圆环。",
+    "tr": "clock_wipe",
+    "tr_dir": "ccw"
+   },
+   {
+    "fx": "steps",
+    "items": [
+     "写稿",
+     "分镜",
+     "渲染",
+     "自检"
+    ],
+    "title": "四步出片",
+    "line": "一排四个步骤。",
+    "tr": "clock_wipe",
+    "tr_pivot": "number"
+   },
+   {
+    "scene": "title",
+    "title": "一个很长很长很长很长的标题，看转场会不会出问题",
+    "line": "很长的标题。",
+    "tr": "clock_wipe",
+    "tr_pivot": [
+     0.3,
+     0.4
+    ]
+   },
+   {
+    "fx": "im_chat",
+    "messages": [
+     [
+      "对方",
+      "这条视频用的什么转场？"
+     ],
+     [
+      "我",
+      "一个立方体转面"
+     ]
+    ],
+    "title": "小王",
+    "line": "聊天窗口。",
+    "tr": "clock_wipe",
+    "tr_hand": false
+   },
+   {
+    "fx": "share_card",
+    "quote": "先定谁来*口播*，再做动效",
+    "by": "示例频道",
+    "line": "一张卡片。",
+    "tr": "clock_wipe"
+   },
+   {
+    "scene": "number",
+    "value": 12345678,
+    "label": "很大的数字",
+    "viz": "none",
+    "line": "很大的数字。",
+    "tr_dur": 0.3,
+    "tr": "clock_wipe"
+   },
+   {
+    "fx": "bars",
+    "items": [
+     [
+      "一",
+      3
+     ],
+     [
+      "二",
+      5
+     ],
+     [
+      "三",
+      8
+     ],
+     [
+      "四",
+      6
+     ],
+     [
+      "五",
+      2
+     ],
+     [
+      "六",
+      9
+     ]
+    ],
+    "title": "六根柱子",
+    "line": "六根柱子。",
+    "tr_dur": 1.2,
+    "tr": "clock_wipe"
+   }
+  ]
+ },
+ "allow": [
+  [
+   "*",
+   "text_box_overflow",
+   "wpi-hd"
+  ]
+ ]
+}

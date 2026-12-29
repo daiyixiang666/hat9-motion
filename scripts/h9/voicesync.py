@@ -37,6 +37,9 @@ import subprocess
 import sys
 from array import array
 from pathlib import Path
+from h9 import wordgap
+from h9.core import not_there
+from h9.system import put
 
 VERSION = "1"
 PUN = set("，。、；：！？,.;:!?…—“”‘’（）《》「」\"'()[]【】·～~ ")
@@ -161,7 +164,7 @@ def reading_units(text):
 # ------------------------------------------------------------------ honest estimate (no voice yet)
 def estimate(text, rate=4.6, lead=0.35):
     """per-token word times for a script that has no recording yet. Chinese glyphs at `rate` per second, digits
-    as their reading, Latin words by syllable, 0.22 s after ，、；： and 0.45 s after 。！？. Every entry has
+    as their reading, Latin words by syllable, 0.22 s after ，、；： and 0.45 s after 。！？ (and . ! ?). Every entry has
     "est": true (a voice added later re-times the film instead of being laid over this guess)."""
     per = 1.0 / rate
     words = []
@@ -173,9 +176,16 @@ def estimate(text, rate=4.6, lead=0.35):
         if not ch.strip():
             i += 1
             continue
+        if ch in "'\u2019" and words and i > 0 and i + 1 < n and text[i - 1].isalpha() and text[i + 1].isalpha() and text[i - 1].isascii():
+            j = i + 1                                    # it's, don't: one word
+            while j < n and text[j].isascii() and text[j].isalpha():
+                j += 1
+            words[-1]["w"] += text[i:j]
+            i = j
+            continue
         if ch in PUN:
             words.append({"w": ch, "s": round(t, 3), "e": round(t, 3), "est": True})
-            if ch in STOP:
+            if ch in STOP or (ch == "." and (i + 1 >= n or not text[i + 1].strip())):      # an English full stop, not the one in "v2.0"
                 t += 0.45
             elif ch in SOFT:
                 t += 0.22
@@ -209,7 +219,7 @@ def estimate(text, rate=4.6, lead=0.35):
         words.append({"w": ch, "s": round(t, 3), "e": round(t + per, 3), "est": True})
         t += per
         i += 1
-    return words
+    return wordgap.from_script(words, text)
 
 
 def is_estimate(words):
@@ -227,7 +237,7 @@ def estimated_meta(vpath, meta):
     p = Path(vpath).parent / wrel
     if not p.exists():
         return False
-    return is_estimate(flat(json.loads(p.read_text(encoding="utf-8"))))
+    return is_estimate(flat(json.loads(p.read_text(encoding="utf-8-sig"))))
 
 
 # ------------------------------------------------------------------ the recording: where is speech
@@ -454,6 +464,46 @@ def moved_count(before, after):
     return n
 
 
+def has_speakers(words):
+    """does any word say who speaks it ("spk", a film with several speakers)?"""
+    for w in words:
+        if w.get("spk") is not None:
+            return True
+    return False
+
+
+def keep_speakers(before, after):
+    """the "spk" marks of the given words, carried over to the same words timed again on the recording."""
+    if not has_speakers(before):
+        return after
+    said = []                                          # the spoken characters in order, each with its speaker
+    for w in before:
+        for c in str(w.get("w", "")):
+            if c not in PUN:
+                said.append((c.lower(), w.get("spk")))
+    at = 0
+    who = said[0][1]
+    out = []
+    for w in after:
+        found = False
+        for c in str(w.get("w", "")):
+            if c in PUN:
+                continue
+            hit = at
+            while hit < len(said) and hit < at + 8 and said[hit][0] != c.lower():
+                hit += 1
+            if hit < len(said) and hit < at + 8:       # else a character the aligner writes another way: passed over
+                if not found:
+                    who = said[hit][1]
+                    found = True
+                at = hit + 1
+        mine = dict(w)
+        if who is not None:
+            mine["spk"] = who
+        out.append(mine)
+    return out
+
+
 # ------------------------------------------------------------------ alignment on the recording
 def _align_mod():
     here = Path(__file__).resolve().parents[1]
@@ -486,7 +536,7 @@ def asr_align(voice, script):
             continue
         text = script
         if not text:
-            text = "".join(w["w"] for w in asr)
+            text = wordgap.join(wordgap.mark(asr))
         times, sc = align.match(text, asr)
         return align.to_words(text, times), be
     return None, "；".join(tried)
@@ -526,7 +576,7 @@ def read_sidecar(words_path):
     if not p.exists():
         return {}
     try:
-        return json.loads(p.read_text(encoding="utf-8"))
+        return json.loads(p.read_text(encoding="utf-8-sig"))
     except Exception:
         return {}
 
@@ -541,21 +591,36 @@ def voice_path(vpath, meta):
     return p
 
 
+def script_words(vpath, script):
+    """the words file of a film without a recording: times estimated from meta.script (`hat9.py plan` writes the script).
+    Named after the film: two films in one folder must not read each other's words."""
+    folder = Path(vpath).parent / "assets" / "audio"
+    folder.mkdir(parents=True, exist_ok=True)
+    name = Path(vpath).stem
+    path = folder / ("script.words.json" if name == "video" else f"{name}.script.words.json")
+    text = json.dumps(estimate(str(script).strip()), ensure_ascii=False)
+    if not path.exists() or path.read_text(encoding="utf-8") != text:
+        put(path, text)
+    return path
+
+
 def resolve(vpath, meta=None, log=print):
     """the words file the film must be timed by (see module doc). None when the film has neither voice nor words."""
     vpath = Path(vpath)
     src = vpath.parent
     if meta is None:
-        meta = json.loads(vpath.read_text(encoding="utf-8")).get("meta", {})
+        meta = json.loads(vpath.read_text(encoding="utf-8-sig")).get("meta", {})
     wrel = meta.get("words")
     wpath = src / wrel if wrel else None
     if wpath is not None and not wpath.exists():
-        raise SystemExit(f"meta.words 指向的文件不存在：{wpath}")
+        raise SystemExit("meta.words：" + not_there(wpath))
     vp = voice_path(vpath, meta)
     if vp is None:
+        if wpath is None and str(meta.get("script") or "").strip():
+            return script_words(vpath, meta["script"])
         return wpath
     if not vp.exists():
-        raise SystemExit(f"meta.voice 指向的录音不存在：{vp}")
+        raise SystemExit("meta.voice：" + not_there(vp))
     cache_dir = src / "assets" / "audio"
     cache_dir.mkdir(parents=True, exist_ok=True)
     cache = cache_dir / f"{vp.stem}.sync-words.json"
@@ -564,13 +629,18 @@ def resolve(vpath, meta=None, log=print):
     key = VERSION + ":" + vsha + ":" + (_sha(wpath) if wpath else "-")
     if stamp.exists() and cache.exists():
         try:
-            st = json.loads(stamp.read_text(encoding="utf-8"))
+            st = json.loads(stamp.read_text(encoding="utf-8-sig"))
         except Exception:
             st = {}
         if st.get("key") == key:
+            given = flat(json.loads(wpath.read_text(encoding="utf-8-sig"))) if wpath else []
+            kept = json.loads(cache.read_text(encoding="utf-8"))
+            if has_speakers(given) and not has_speakers(kept):
+                put(cache, json.dumps(keep_speakers(given, kept), ensure_ascii=False))
             return cache
     spans, dur = speech_spans(vp)
-    words = flat(json.loads(wpath.read_text(encoding="utf-8"))) if wpath else []
+    words = flat(json.loads(wpath.read_text(encoding="utf-8-sig"))) if wpath else []
+    given = words
     side = read_sidecar(wpath) if wpath else {}
     facts = {}
     reason = ""
@@ -586,7 +656,7 @@ def resolve(vpath, meta=None, log=print):
     if not trusted:
         # word times not measured on THIS recording (TTS estimates, another take, a guess from the text):
         # measure them now, the script being the words' own text
-        script = "".join(str(w.get("w", "")) for w in words) if words else (meta.get("script") or "")
+        script = wordgap.join(wordgap.mark(words)) if words else (meta.get("script") or "")
         got, why = asr_align(vp, script)
         if got:
             words = got
@@ -602,19 +672,20 @@ def resolve(vpath, meta=None, log=print):
             status = "aligned"
             log(f"voice-sync: {reason} → 按录音的停顿重新对时（没装语音对齐：{why}）；单个词更准：pip install faster-whisper")
         else:
-            rel = os.path.relpath(vp, src)
+            rel = vp.name if vp.drive != src.resolve().drive else os.path.relpath(vp, src)       # Windows: another drive has no relative path
             out_rel = wrel or "assets/audio/words.json"
             raise SystemExit(
                 f"✗ 有录音 {rel}，但{reason}，也没有稿子可以对齐（{why}）。画面必须按真实录音对时：\n"
                 f"  装上对齐模型再构建一次（会自动对齐）：pip install faster-whisper\n"
                 f"  或者手动对齐：python3 scripts/align.py {rel} 稿子.txt --out {out_rel}"
                 + ("" if wrel else f"，并在 meta 里写 \"words\": \"{out_rel}\""))
+    words = keep_speakers(given, words)
     fixed = refine(words, spans, dur)
     moved = moved_count(words, fixed)
-    cache.write_text(json.dumps(fixed, ensure_ascii=False), encoding="utf-8")
+    put(cache, json.dumps(fixed, ensure_ascii=False))
     info = {"key": key, "status": status, "backend": backend, "reason": reason, "voice": vp.name,
             "words": wrel, "moved_out_of_pauses": moved, "facts": facts}
-    stamp.write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8")
+    put(stamp, json.dumps(info, ensure_ascii=False, indent=1))
     if moved and status != "measured":
         log(f"voice-sync: {moved} 个字原本落在录音的停顿里，已挪到说出来的那一刻")
     return cache

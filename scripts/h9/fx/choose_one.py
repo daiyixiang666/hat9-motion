@@ -36,7 +36,7 @@ def choose_one(X, cid, t, d, p):
     pick = pick if pick is not None and 0 <= pick < n else 0
     P = X.portrait
     x0, y0, x1, y1 = W.box(X)
-    qs, ql = W.fit_px(X, p.get("q", ""), x1 - x0, 150, 60 if not P else 54, 28, 2)
+    qs, ql = W.fit_px(X, p.get("q", ""), x1 - x0 - W.mock_room(p), 150, 60 if not P else 54, 28, 2)
     top = y0 + (qs * 1.15 * len(ql) + 30 if ql else 0)
     if P: cols = 1 if n <= 4 else 2
     else: cols = n if n <= 4 else math.ceil(n / 2)
@@ -56,7 +56,7 @@ def choose_one(X, cid, t, d, p):
         ls, ll = W.fit_px(X, lab, cw - 60, ch * 0.42, 52 if not P else 44, 22, 2)
         val = f'<div class="cov w3k"><span class="n">0</span><small>{X.rich(unit)}</small></div>' if v is not None else ""
         cards.append(f'<div class="coc{" pk" if i == pick else ""}" data-i="{i}" style="left:{x:.0f}px; top:{y:.0f}px; width:{cw:.0f}px; height:{ch:.0f}px">'
-                     f'<i class="cok">{chr(65 + i)}</i><div class="col" style="font-size:{ls:.0f}px">{W.lines_html(X, ll)}</div>'
+                     f'<i class="cok">{chr(65 + i)}</i><div class="cot" style="font-size:{ls:.0f}px">{W.lines_html(X, ll)}</div>'
                      + (f'<div class="cos">{X.rich(sub)}</div>' if sub else "") + val
                      + f'<i class="coy">{W.icon_svg("check")}</i></div>')
     X.css("fx-choose", """
@@ -64,7 +64,7 @@ def choose_one(X, cid, t, d, p):
 .fx .co .coc { position:absolute; text-align:left; align-items:flex-start; border-radius:14px; background:var(--card); border:3px solid color-mix(in srgb, var(--fg) 14%, transparent); padding:22px 26px;
   display:flex; flex-direction:column; justify-content:center; gap:8px; color:var(--card-fg); }
 .fx .co .cok { position:absolute; left:18px; top:14px; font:800 20px var(--f-mono, monospace); color:var(--muted); font-style:normal; }
-.fx .co .col { font-family:var(--f-display); font-weight:900; line-height:1.15; } .fx .co .col .fl { display:block; white-space:nowrap; }
+.fx .co .cot { font-family:var(--f-display); font-weight:900; line-height:1.15; } .fx .co .cot .fl { display:block; white-space:nowrap; }
 .fx .co .cos { font:500 20px var(--f-body); color:var(--muted); }
 .fx .co .cov { font-size:42px; color:var(--muted); } .fx .co .cov small { font-size:.5em; margin-left:.1em; }
 .fx .co .coc.pk .cov { color:var(--accent); }
@@ -87,7 +87,7 @@ def choose_one(X, cid, t, d, p):
         r, c = divmod(i, cols)
         pos.append((x0 + c * (cw + gap) - 8, oy + r * (ch + gap) - 8))
     sel = f'<i class="cosel" style="left:0; top:0; width:{cw + 16:.0f}px; height:{ch + 16:.0f}px"></i>'
-    inner = (f'<div class="w3 co"><div class="coq" style="left:{x0}px; top:{y0}px; font-size:{qs:.0f}px">{W.lines_html(X, ql)}</div>'
+    inner = (f'<div class="w3-root co"><div class="coq" style="left:{x0}px; top:{y0}px; font-size:{qs:.0f}px">{W.lines_html(X, ql)}</div>'
              f'{"".join(cards)}{sel}{W.mock_tag(X, p, x1 - 70, y0)}</div>')
     X.used_text.update("ABCDEFGH0123456789.,")
     _clip(X, cid, t, d, inner, p)

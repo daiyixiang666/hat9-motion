@@ -46,7 +46,7 @@ def _ep(v):
 
 def opener(X, cid, t, d, p):
     P = X.portrait
-    show = fit.as_text(p.get("show") or "栏目")
+    show = fit.as_text(p.get("show"))
     pre, digits, suf = _ep(p.get("ep", ""))
     title = fit.as_text(p.get("title") or p.get("text") or "")
     sub, chn, en = fit.as_text(p.get("sub")), fit.as_text(p.get("channel")), fit.as_text(p.get("en"))
@@ -64,12 +64,13 @@ def opener(X, cid, t, d, p):
     suf_em = 0.22 * fit.width(suf) + 0.06 if suf else 0
     ep_em = pre_em + nd * 0.72 + suf_em
     shpx = G.vm(X, 4.2 if not P else 4.6)
+    show_h = shpx * 1.5 if show else 0
     if P:
         epx = min(h * 0.26, w * 0.8 / ep_em)
         sw = w
         tf = fit.fit_text(title, sw, h * 0.34, G.vm(X, 9.5), G.vm(X, 4), max_lines=3, lh=1.1) if title else None
         spx_, enpx_ = G.vm(X, 3), G.vm(X, 1.9)
-        stack = epx * 1.08 + g * 1.4 + shpx * 1.5 + (tf.n * tf.px * 1.1 + g if tf else 0) + (spx_ * 1.5 if sub else 0) + (enpx_ * 2 if en else 0)
+        stack = epx * 1.08 + g * 1.4 + show_h + (tf.n * tf.px * 1.1 + g if tf else 0) + (spx_ * 1.5 if sub else 0) + (enpx_ * 2 if en else 0)
         room = h - (G.vm(X, 2.8) * 2.6 if chn else 0)
         ex, ey = x + (w - ep_em * epx) / 2, y + max(0.0, (room - stack) * 0.42)
         sx, sy = x, ey + epx * 1.08 + g * 1.4
@@ -87,14 +88,15 @@ def opener(X, cid, t, d, p):
                     f'{f"<span class=pre>{X.rich(pre)}</span>" if pre and not P else ""}{reels}{f"<span class=suf>{X.rich(suf)}</span>" if suf else ""}</div>')
     if not P: tf = fit.fit_text(title, sw, h * 0.36, G.vm(X, 9), G.vm(X, 4), max_lines=2, lh=1.1) if title else None
     spx, enpx, chpx = G.vm(X, 3), G.vm(X, 1.9), G.vm(X, 2.8)
-    blk = shpx * 1.5 + (tf.n * tf.px * 1.1 + g if tf else 0) + (spx * 1.5 if sub else 0) + (enpx * 2 if en else 0)
+    blk = show_h + (tf.n * tf.px * 1.1 + g if tf else 0) + (spx * 1.5 if sub else 0) + (enpx * 2 if en else 0)
     if sy is None: sy = cym - blk / 2
     def xal(wd): return sx + (sw - wd) / 2 if align == "center" else sx
     showw = fit.width(show) * shpx * 1.25
-    html.append(f'<div class="op-show" style="left:{xal(showw):.0f}px; top:{sy:.0f}px; font-size:{shpx:.0f}px; letter-spacing:.2em">'
-                + "".join(f"<i>{X.rich(ch)}</i>" if ch.strip() else " " for ch in show) + "</div>")
+    if show:
+        html.append(f'<div class="op-show" style="left:{xal(showw):.0f}px; top:{sy:.0f}px; font-size:{shpx:.0f}px; letter-spacing:.2em">'
+                    + "".join(f"<i>{X.rich(ch)}</i>" if ch.strip() else " " for ch in show) + "</div>")
     if not P: html.append(f'<i class="op-bar" style="left:{sx - g * 1.2:.0f}px; top:{sy:.0f}px; width:{G.vm(X, 0.8):.0f}px; height:{blk:.0f}px"></i>')
-    yy = sy + shpx * 1.5
+    yy = sy + show_h
     if tf:
         tw_ = max(fit.width(l) for l in tf.lines) * tf.px
         html.append(f'<div class="op-t" style="left:{xal(tw_):.0f}px; top:{yy:.0f}px; font-size:{tf.px}px; text-align:{align}">{G.line_html(X, tf)}<i class="op-sweep"></i></div>')
@@ -121,7 +123,7 @@ def opener(X, cid, t, d, p):
             X.tw(f'tl.fromTo("{s} .op-ep .reel.r{k} i", {{yPercent:0}}, {{yPercent:{-100 * int(ch)}, duration:{0.55 + 0.12 * k:.2f}, ease:"steps({max(1, int(ch))})"}}, {t + 0.2 + 0.08 * k:.3f});')
         X.tw(f'tl.from("{s} .op-ep", {{opacity:0, y:30, duration:0.45, ease:"expo.out"}}, {t + 0.15:.3f});')
         X.sfx(t + 0.2, "count")
-    X.tw(f'tl.from("{s} .op-show i", {{opacity:0, x:(i)=>({len(show)} / 2 - i) * -18, duration:0.6, ease:"expo.out"}}, {t + 0.45:.3f});')
+    if show: X.tw(f'tl.from("{s} .op-show i", {{opacity:0, x:(i)=>({len(show)} / 2 - i) * -18, duration:0.6, ease:"expo.out"}}, {t + 0.45:.3f});')
     if not P: X.tw(f'tl.from("{s} .op-bar", {{scaleY:0, duration:0.5, ease:"expo.out"}}, {t + 0.4:.3f});')
     if tf:
         X.tw(f'tl.from("{s} .op-t .gl > span", {{yPercent:110, duration:0.7, ease:"expo.out", stagger:0.1}}, {t + 0.6:.3f});')

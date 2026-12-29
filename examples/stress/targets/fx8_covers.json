@@ -1,0 +1,519 @@
+{
+ "base": "examples/fx8_covers",
+ "beat": 3,
+ "note": "fx8 立体转场：每个目标一条链，后七拍都用这个转场（圆环、一排步骤、长标题、三维玻璃字、聊天窗口、大数字最短 0.8 秒、柱子最长 1.6 秒），夹带方向、颜色、种子的变体；第 5、6 拍检查上一拍或下一拍是三维画面的情况。",
+ "targets": {
+  "silk_sweep": [
+   {
+    "scene": "title",
+    "title": "100 个回合",
+    "line": "短标题。"
+   },
+   {
+    "fx": "donut",
+    "value": 62,
+    "text": "一个占比",
+    "line": "一个圆环。",
+    "tr": "silk_sweep"
+   },
+   {
+    "fx": "steps",
+    "items": [
+     "写稿",
+     "分镜",
+     "渲染",
+     "自检"
+    ],
+    "title": "四步出片",
+    "line": "一排四个步骤。",
+    "tr": "silk_sweep",
+    "tr_dir": "left"
+   },
+   {
+    "scene": "title",
+    "title": "一个很长很长很长很长的标题，看转场会不会出问题",
+    "line": "很长的标题。",
+    "tr": "silk_sweep",
+    "tr_color": "#d8b26a",
+    "tr_seed": 99
+   },
+   {
+    "fx": "glass_type",
+    "text": "玻璃",
+    "line": "下一拍是三维。",
+    "tr": "silk_sweep",
+    "tr_dir": "down"
+   },
+   {
+    "fx": "im_chat",
+    "messages": [
+     [
+      "对方",
+      "这条视频用的什么转场？"
+     ],
+     [
+      "我",
+      "真的物体挡一下"
+     ]
+    ],
+    "title": "小王",
+    "line": "上一拍是三维。",
+    "tr": "silk_sweep",
+    "tr_color": "accent2"
+   },
+   {
+    "scene": "number",
+    "value": 12345678,
+    "label": "很大的数字",
+    "viz": "none",
+    "line": "很大的数字。",
+    "tr": "silk_sweep",
+    "tr_dur": 0.8
+   },
+   {
+    "fx": "bars",
+    "items": [
+     [
+      "一",
+      3
+     ],
+     [
+      "二",
+      5
+     ],
+     [
+      "三",
+      8
+     ],
+     [
+      "四",
+      6
+     ],
+     [
+      "五",
+      2
+     ],
+     [
+      "六",
+      9
+     ]
+    ],
+    "title": "六根柱子",
+    "line": "六根柱子。",
+    "tr": "silk_sweep",
+    "tr_dur": 1.6
+   }
+  ],
+  "ball_flood": [
+   {
+    "scene": "title",
+    "title": "100 个回合",
+    "line": "短标题。"
+   },
+   {
+    "fx": "donut",
+    "value": 62,
+    "text": "一个占比",
+    "line": "一个圆环。",
+    "tr": "ball_flood"
+   },
+   {
+    "fx": "steps",
+    "items": [
+     "写稿",
+     "分镜",
+     "渲染",
+     "自检"
+    ],
+    "title": "四步出片",
+    "line": "一排四个步骤。",
+    "tr": "ball_flood",
+    "tr_dir": "left"
+   },
+   {
+    "scene": "title",
+    "title": "一个很长很长很长很长的标题，看转场会不会出问题",
+    "line": "很长的标题。",
+    "tr": "ball_flood",
+    "tr_color": "#2fae7a",
+    "tr_seed": 99
+   },
+   {
+    "fx": "glass_type",
+    "text": "玻璃",
+    "line": "下一拍是三维。",
+    "tr": "ball_flood",
+    "tr_dir": "left"
+   },
+   {
+    "fx": "im_chat",
+    "messages": [
+     [
+      "对方",
+      "这条视频用的什么转场？"
+     ],
+     [
+      "我",
+      "真的物体挡一下"
+     ]
+    ],
+    "title": "小王",
+    "line": "上一拍是三维。",
+    "tr": "ball_flood",
+    "tr_color": "accent2"
+   },
+   {
+    "scene": "number",
+    "value": 12345678,
+    "label": "很大的数字",
+    "viz": "none",
+    "line": "很大的数字。",
+    "tr": "ball_flood",
+    "tr_dur": 0.8
+   },
+   {
+    "fx": "bars",
+    "items": [
+     [
+      "一",
+      3
+     ],
+     [
+      "二",
+      5
+     ],
+     [
+      "三",
+      8
+     ],
+     [
+      "四",
+      6
+     ],
+     [
+      "五",
+      2
+     ],
+     [
+      "六",
+      9
+     ]
+    ],
+    "title": "六根柱子",
+    "line": "六根柱子。",
+    "tr": "ball_flood",
+    "tr_dur": 1.6
+   }
+  ],
+  "blast_doors": [
+   {
+    "scene": "title",
+    "title": "100 个回合",
+    "line": "短标题。"
+   },
+   {
+    "fx": "donut",
+    "value": 62,
+    "text": "一个占比",
+    "line": "一个圆环。",
+    "tr": "blast_doors"
+   },
+   {
+    "fx": "steps",
+    "items": [
+     "写稿",
+     "分镜",
+     "渲染",
+     "自检"
+    ],
+    "title": "四步出片",
+    "line": "一排四个步骤。",
+    "tr": "blast_doors",
+    "tr_dir": "updown"
+   },
+   {
+    "scene": "title",
+    "title": "一个很长很长很长很长的标题，看转场会不会出问题",
+    "line": "很长的标题。",
+    "tr": "blast_doors",
+    "tr_color": "#f2c230",
+    "tr_seed": 99
+   },
+   {
+    "fx": "glass_type",
+    "text": "玻璃",
+    "line": "下一拍是三维。",
+    "tr": "blast_doors",
+    "tr_dir": "updown"
+   },
+   {
+    "fx": "im_chat",
+    "messages": [
+     [
+      "对方",
+      "这条视频用的什么转场？"
+     ],
+     [
+      "我",
+      "真的物体挡一下"
+     ]
+    ],
+    "title": "小王",
+    "line": "上一拍是三维。",
+    "tr": "blast_doors",
+    "tr_color": "accent2"
+   },
+   {
+    "scene": "number",
+    "value": 12345678,
+    "label": "很大的数字",
+    "viz": "none",
+    "line": "很大的数字。",
+    "tr": "blast_doors",
+    "tr_dur": 0.8
+   },
+   {
+    "fx": "bars",
+    "items": [
+     [
+      "一",
+      3
+     ],
+     [
+      "二",
+      5
+     ],
+     [
+      "三",
+      8
+     ],
+     [
+      "四",
+      6
+     ],
+     [
+      "五",
+      2
+     ],
+     [
+      "六",
+      9
+     ]
+    ],
+    "title": "六根柱子",
+    "line": "六根柱子。",
+    "tr": "blast_doors",
+    "tr_dur": 1.6
+   }
+  ],
+  "paper_storm": [
+   {
+    "scene": "title",
+    "title": "100 个回合",
+    "line": "短标题。"
+   },
+   {
+    "fx": "donut",
+    "value": 62,
+    "text": "一个占比",
+    "line": "一个圆环。",
+    "tr": "paper_storm"
+   },
+   {
+    "fx": "steps",
+    "items": [
+     "写稿",
+     "分镜",
+     "渲染",
+     "自检"
+    ],
+    "title": "四步出片",
+    "line": "一排四个步骤。",
+    "tr": "paper_storm",
+    "tr_dir": "left"
+   },
+   {
+    "scene": "title",
+    "title": "一个很长很长很长很长的标题，看转场会不会出问题",
+    "line": "很长的标题。",
+    "tr": "paper_storm",
+    "tr_color": "#0aa5a0",
+    "tr_seed": 99
+   },
+   {
+    "fx": "glass_type",
+    "text": "玻璃",
+    "line": "下一拍是三维。",
+    "tr": "paper_storm",
+    "tr_dir": "left"
+   },
+   {
+    "fx": "im_chat",
+    "messages": [
+     [
+      "对方",
+      "这条视频用的什么转场？"
+     ],
+     [
+      "我",
+      "真的物体挡一下"
+     ]
+    ],
+    "title": "小王",
+    "line": "上一拍是三维。",
+    "tr": "paper_storm",
+    "tr_color": "accent2"
+   },
+   {
+    "scene": "number",
+    "value": 12345678,
+    "label": "很大的数字",
+    "viz": "none",
+    "line": "很大的数字。",
+    "tr": "paper_storm",
+    "tr_dur": 0.8
+   },
+   {
+    "fx": "bars",
+    "items": [
+     [
+      "一",
+      3
+     ],
+     [
+      "二",
+      5
+     ],
+     [
+      "三",
+      8
+     ],
+     [
+      "四",
+      6
+     ],
+     [
+      "五",
+      2
+     ],
+     [
+      "六",
+      9
+     ]
+    ],
+    "title": "六根柱子",
+    "line": "六根柱子。",
+    "tr": "paper_storm",
+    "tr_dur": 1.6
+   }
+  ],
+  "ring_portal": [
+   {
+    "scene": "title",
+    "title": "100 个回合",
+    "line": "短标题。"
+   },
+   {
+    "fx": "donut",
+    "value": 62,
+    "text": "一个占比",
+    "line": "一个圆环。",
+    "tr": "ring_portal"
+   },
+   {
+    "fx": "steps",
+    "items": [
+     "写稿",
+     "分镜",
+     "渲染",
+     "自检"
+    ],
+    "title": "四步出片",
+    "line": "一排四个步骤。",
+    "tr": "ring_portal",
+    "tr_dir": "left"
+   },
+   {
+    "scene": "title",
+    "title": "一个很长很长很长很长的标题，看转场会不会出问题",
+    "line": "很长的标题。",
+    "tr": "ring_portal",
+    "tr_color": "#ff4d6d",
+    "tr_seed": 99
+   },
+   {
+    "fx": "glass_type",
+    "text": "玻璃",
+    "line": "下一拍是三维。",
+    "tr": "ring_portal",
+    "tr_dir": "left"
+   },
+   {
+    "fx": "im_chat",
+    "messages": [
+     [
+      "对方",
+      "这条视频用的什么转场？"
+     ],
+     [
+      "我",
+      "真的物体挡一下"
+     ]
+    ],
+    "title": "小王",
+    "line": "上一拍是三维。",
+    "tr": "ring_portal",
+    "tr_color": "accent2"
+   },
+   {
+    "scene": "number",
+    "value": 12345678,
+    "label": "很大的数字",
+    "viz": "none",
+    "line": "很大的数字。",
+    "tr": "ring_portal",
+    "tr_dur": 0.8
+   },
+   {
+    "fx": "bars",
+    "items": [
+     [
+      "一",
+      3
+     ],
+     [
+      "二",
+      5
+     ],
+     [
+      "三",
+      8
+     ],
+     [
+      "四",
+      6
+     ],
+     [
+      "五",
+      2
+     ],
+     [
+      "六",
+      9
+     ]
+    ],
+    "title": "六根柱子",
+    "line": "六根柱子。",
+    "tr": "ring_portal",
+    "tr_dur": 1.6
+   }
+  ]
+ },
+ "allow": [
+  [
+   "*",
+   "text_box_overflow",
+   "wpi-hd"
+  ]
+ ]
+}

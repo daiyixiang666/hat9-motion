@@ -8,6 +8,19 @@
 
 每个角色会变成 CSS 变量 `--f-<角色>`（如 `--f-display`）。构建时只把用到的字裁出来放进工程，所以中文字体再大也不拖慢渲染。全部样张见 [`gallery/fonts.html`](../gallery/fonts.html)。
 
+## 下载
+
+仓库里不带字体文件，用命令补齐：
+
+```bash
+python3 scripts/hat9.py fonts                    # 看还缺哪些：多大、什么许可、哪些风格在用
+python3 scripts/hat9.py fonts --get              # 四款核心字体（思源黑体、思源宋体、Inter、JetBrains Mono，44 MB）
+python3 scripts/hat9.py fonts --get ink          # 某一种风格要用的；也可以写字体 id，几个一起写用空格隔开
+python3 scripts/hat9.py fonts --get all          # 能自动下载的全部补齐
+```
+
+都从官方仓库下载，核对大小和校验值以后才用，放在 `~/.cache/hat9-motion/fonts`，更新 skill 不会丢。标「不随仓库分发」的几款和得意黑、缝合像素要自己到官方页面下载，放进同一个文件夹；`fonts` 会列出它们的官方地址。
+
 ## 目录
 
 ### 黑体
@@ -160,7 +173,7 @@
 
 - **OFL 1.1 / Apache 2.0 / IPA**：可以商用、改造、随项目分发（不能单独卖字体本身）。
 - **免费商用（非开源许可）**：`zcool-gaoduanhei`、`zcool-kuhei`、`alibaba-puhuiti`、`alibaba-puhuiti-heavy`、`harmonyos-sans`、`harmonyos-sans-black`、`misans`。成片里可以用，但字体文件**不随仓库分发**（`fonts.json` 里标了 `"redistribute": false`），需要自己到官方下载；商用前以官方许可原文为准。
-- 本仓库**不打包任何字体文件**。构建时按 `fonts.json` 的文件名到这些地方找：`assets/fonts/`、`$H9_FONT_DIRS`、`$H9_MEDIA/fonts`、系统字体目录。找不到会打印下载地址，并回退到 `fallback` 里写的系统字体。
+- 本仓库**不打包任何字体文件**。构建时按 `fonts.json` 的文件名到这些地方找：`assets/fonts/`、`$H9_FONT_DIRS`、`$H9_MEDIA/fonts`、`~/.cache/hat9-motion/fonts`、系统字体目录。找不到会打印补齐它的命令，并回退到 `fallback` 里写的系统字体；真 3D 的字要从字体文件取形状，没有就停下来。
 - 标「可选」的日文、韩文、繁体、阿拉伯文、希伯来文字体没装时，会回退到系统字体，字能显示，字形不是最佳。
 
 ## 加一款字体
@@ -176,5 +189,5 @@
 
    可变字体把 `weight` 写成范围（`"100 900"`）。免费商用但不能再分发的，`redistribute` 写 `false`。
 4. 重新生成样张：`python3 assets/previews/fonts/make_specimens.py`（会同时更新 `gallery/fonts.html` 的数据）。
-5. 在风格的 `fonts` 里用新 id，构建一次，确认没有打印「not found」。
+5. 在风格的 `fonts` 里用新 id，构建一次，确认没有打印「本机找不到」。
 

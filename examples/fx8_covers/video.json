@@ -1,0 +1,313 @@
+{
+ "meta": {
+  "title": "五种立体转场",
+  "aspect": "9:16",
+  "style": "reel",
+  "silent": true,
+  "caption_len": 16,
+  "caption_mode": "reading",
+  "duration": 34.9,
+  "channel": "示例频道",
+  "mascot_mode": "off"
+ },
+ "beats": [
+  {
+   "scene": "fx",
+   "fx": "stack_build",
+   "image": "$H9_MEDIA/demo/img/apollo11_launch.jpg",
+   "subject_focus": [
+    0.5,
+    0.35
+   ],
+   "kicker": "真的物体挡住镜头，再让开",
+   "lines": [
+    "五种",
+    "立体转场"
+   ],
+   "line": "五种转场，每种都是真的物体。",
+   "src": "照片：NASA，公有领域",
+   "d": 1.8,
+   "t": 0.0,
+   "at": [
+    0.1,
+    0.32
+   ],
+   "hold": "static",
+   "caption": false
+  },
+  {
+   "scene": "fx",
+   "fx": "glass_type",
+   "text": "5",
+   "unit": "种",
+   "label": "立体转场",
+   "anchor": false,
+   "tr": "silk_sweep",
+   "line": "丝绸掠过镜头，画面就换了。",
+   "src": "数字见 SOURCES.md",
+   "d": 3.2,
+   "t": 1.8
+  },
+  {
+   "scene": "fx",
+   "fx": "card_wall",
+   "media": [
+    "assets/material_01.jpg",
+    "assets/material_02.jpg",
+    "assets/material_03.jpg",
+    "assets/material_04.jpg",
+    "assets/material_05.jpg",
+    "assets/material_06.jpg",
+    "assets/material_07.jpg",
+    "assets/material_08.jpg",
+    "assets/material_09.jpg",
+    "assets/material_10.jpg",
+    "assets/material_11.jpg",
+    "assets/material_12.jpg",
+    "assets/material_13.jpg",
+    "assets/material_14.jpg",
+    "assets/material_15.jpg",
+    "assets/material_16.jpg",
+    "assets/material_17.jpg",
+    "assets/material_18.jpg",
+    "assets/material_19.jpg",
+    "assets/material_20.jpg",
+    "assets/material_21.jpg",
+    "assets/material_22.jpg",
+    "assets/material_23.jpg",
+    "assets/material_24.jpg",
+    "assets/material_25.jpg",
+    "assets/material_26.jpg",
+    "assets/material_27.jpg"
+   ],
+   "value": 28,
+   "title": "种现成材质",
+   "sub": "还有 8 套灯光、6 种地面",
+   "resolve": "none",
+   "tr": "ball_flood",
+   "line": "材质、灯光、地面，都是现成的。",
+   "src": "数字见 SOURCES.md",
+   "d": 3.4,
+   "t": 5.0
+  },
+  {
+   "scene": "fx",
+   "fx": "divider_reveal",
+   "before": "assets/balls_dark.jpg",
+   "after": "assets/balls_light.jpg",
+   "labels": [
+    "深色风格",
+    "浅色风格"
+   ],
+   "stops": [
+    {
+     "x": 0.5,
+     "y": 0.5,
+     "label": "同一种转场"
+    }
+   ],
+   "tr": "blast_doors",
+   "line": "颜色自动跟着风格走。",
+   "src": "画面都由代码画出来",
+   "d": 3.2,
+   "t": 8.4
+  },
+  {
+   "scene": "fx",
+   "fx": "stack_cover",
+   "items": [
+    {
+     "title": "地球升起",
+     "image": "$H9_MEDIA/demo/img/earthrise_1968.jpg",
+     "fx": 0.5,
+     "fy": 0.45,
+     "at": 0.0,
+     "number": "1968",
+     "unit": "年"
+    },
+    {
+     "title": "人在月面",
+     "image": "$H9_MEDIA/demo/img/aldrin_moon.jpg",
+     "fx": 0.5,
+     "fy": 0.4,
+     "at": 1.15,
+     "number": "1969",
+     "unit": "年"
+    },
+    {
+     "title": "空间站",
+     "image": "$H9_MEDIA/demo/img/cde_iss_sts132.jpg",
+     "fx": 0.5,
+     "fy": 0.5,
+     "at": 1.95,
+     "number": "2010",
+     "unit": "年"
+    }
+   ],
+   "tr": "paper_storm",
+   "line": "照片多的画面也盖得住。",
+   "src": "照片：NASA，公有领域",
+   "d": 3.6,
+   "t": 11.6
+  },
+  {
+   "scene": "fx",
+   "fx": "foil_balloon",
+   "text": "16",
+   "color": "gold",
+   "label": "成片每一帧至少画 16 遍",
+   "anchor": false,
+   "tr": "ring_portal",
+   "line": "圆环里面，就是下一个画面。",
+   "src": "数字见 SOURCES.md",
+   "d": 3.4,
+   "t": 15.2
+  },
+  {
+   "scene": "fx",
+   "fx": "cover_flow",
+   "items": [
+    {
+     "title": "丝绸",
+     "sub": "掠过镜头",
+     "image": "assets/cover_silk.jpg",
+     "at": 0.0
+    },
+    {
+     "title": "小球",
+     "sub": "涌满画面",
+     "image": "assets/cover_balls.jpg",
+     "at": 1.0
+    },
+    {
+     "title": "闸门",
+     "sub": "合上再打开",
+     "image": "assets/cover_doors.jpg",
+     "at": 2.0
+    },
+    {
+     "title": "纸张",
+     "sub": "被风卷进来",
+     "image": "assets/cover_paper.jpg",
+     "at": 3.0
+    },
+    {
+     "title": "圆环",
+     "sub": "镜头穿过去",
+     "image": "assets/cover_ring.jpg",
+     "at": 4.0
+    }
+   ],
+   "tr": "silk_sweep",
+   "tr_dir": "down",
+   "tr_color": "#d8b26a",
+   "line": "挡住镜头的，就是这五样东西。",
+   "src": "画面都由代码画出来",
+   "d": 5.6,
+   "t": 18.6
+  },
+  {
+   "scene": "fx",
+   "fx": "icon_unit",
+   "total": 12,
+   "icon": "chip",
+   "legend": "1 格 = 1 个方向",
+   "text": "丝绸 4 · 其余四种各 2",
+   "tr": "blast_doors",
+   "tr_dir": "updown",
+   "line": "五种加起来，一共12个方向。",
+   "src": "数字见 SOURCES.md",
+   "d": 2.5,
+   "value": 12,
+   "unit": "个方向",
+   "t": 24.2
+  },
+  {
+   "scene": "fx",
+   "fx": "shuffle_deck",
+   "items": [
+    {
+     "title": "神奈川冲浪里",
+     "image": "$H9_MEDIA/demo/img/cde_great_wave.jpg",
+     "fx": 0.4,
+     "fy": 0.5,
+     "at": 0.0,
+     "number": "约1830",
+     "unit": "年"
+    },
+    {
+     "title": "雨、蒸汽和速度",
+     "image": "$H9_MEDIA/demo/img/lss_rain_steam_speed.jpg",
+     "fx": 0.6,
+     "fy": 0.6,
+     "at": 1.0,
+     "number": "1844",
+     "unit": "年"
+    },
+    {
+     "title": "水晶宫",
+     "image": "$H9_MEDIA/demo/img/lss_crystal_palace.jpg",
+     "fx": 0.5,
+     "fy": 0.5,
+     "at": 1.9,
+     "number": "1851",
+     "unit": "年"
+    }
+   ],
+   "tr": "ring_portal",
+   "tr_dir": "left",
+   "line": "圆环也能从右边飞进来。",
+   "src": "三幅画都在公有领域，出处见 SOURCES.md",
+   "d": 3.0,
+   "t": 26.7
+  },
+  {
+   "scene": "fx",
+   "fx": "side_stat",
+   "values": [
+    {
+     "v": "0.8",
+     "unit": "秒",
+     "cap": "最短，一闪而过",
+     "at": 0.0
+    },
+    {
+     "v": "1.6",
+     "unit": "秒",
+     "cap": "最长，看清每个动作",
+     "at": 1.5
+    }
+   ],
+   "tr": "ball_flood",
+   "tr_dir": "left",
+   "tr_seed": 3,
+   "line": "长短自己定，0.8到1.6秒。",
+   "src": "数字见 SOURCES.md",
+   "d": 3.4,
+   "t": 29.7
+  },
+  {
+   "scene": "fx",
+   "fx": "stack_build",
+   "image": "$H9_MEDIA/demo/img/cde_blue_sky.jpg",
+   "kicker": "写在下一个画面上",
+   "lines": [
+    "换个名字",
+    "就换一种"
+   ],
+   "tr": "paper_storm",
+   "tr_dir": "left",
+   "tr_seed": 5,
+   "line": "换个名字，就换一种转场。",
+   "src": "照片：Jeffrey Betts，CC0",
+   "d": 1.8,
+   "t": 33.1,
+   "at": [
+    0.45,
+    0.62
+   ],
+   "hold": "static",
+   "caption": false
+  }
+ ]
+}

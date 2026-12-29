@@ -183,7 +183,9 @@ class Sheet:
         X.used_text.update(str(value) + suffix + "0123456789.,+")
         body = f'<span class="nv">{value if start is None else start}</span>' + (f'<span class="u">{X.rich(suffix)}</span>' if suffix else "")
         for k in knock:
-            self.pl[k].append(f'<div class="t nm {cls}" data-safe="ignore" style="left:{x:.0f}px;top:{y:.0f}px;font-size:{px:.0f}px;color:#fff">{body}</div>')
+            cut = f'<div class="t nm {cls}" data-safe="ignore" style="left:{x:.0f}px;top:{y:.0f}px;font-size:{px:.0f}px;color:#fff">{body}</div>'
+            self.pl[k].append(cut)
+            self.hit[k].append(cut)            # the second hit leaves the figure open too
         if main and main not in knock:
             self.pl[main].append(f'<div class="t nm {cls}" data-safe="ignore" style="left:{x:.0f}px;top:{y:.0f}px;font-size:{px:.0f}px;color:{INK[main]}">{body}</div>')
         if ghost:
@@ -288,12 +290,13 @@ def page(X, b, cid, t, d, sh, src=True):
     D = X.duration or (t + d)
     last = t + d >= D - 0.01
     first = i == 0
-    t_in = t if first else t - 2 / FPS
-    end = t + d if last else t + d + 0.25          # stays on top while it is pulled off
+    pulled = not last and X.beat["own_out"]        # a transition named by the next beat takes the sheet away itself
+    t_in = t if first or not X.beat["own_in"] else t - 2 / FPS
+    end = t + d + 0.25 if pulled else t + d        # stays on top while it is pulled off
     html = f'<div class="rzw"><div class="rz"><div class="fib"></div>{sh.html(i)}</div></div>'
     X.clip(cid, t_in, end - t_in, html, "scene", 40 - i, track=1 + i % 2, attrs="data-layout-allow-overflow")
     s = f"#{cid}"
-    if not last:
+    if pulled:
         X.tw(f'tl.to("{s} .rzw", {{yPercent:-110, duration:{7 / FPS:.3f}, ease:"power2.in"}}, {t + d:.3f});')
         X.sfx(t + d - 0.02, "transition")
     land = passes(X, s, t_in, 1 if first else GAP)
@@ -401,38 +404,64 @@ def hero(b, X, t, d, cid):
     jitter(X, s, t + 1.0, d - 1.0, "p")
 
 
+def chord_end(centre, r, top, bottom):
+    """how far to the right a disc reaches along the whole strip between two heights."""
+    away = max(abs(top - centre[1]), abs(bottom - centre[1]))
+    if away >= r:
+        return centre[0]
+    return centre[0] + math.sqrt(r * r - away * away)
+
+
 def circles(b, X, t, d, cid):
     """对比 = 两个叠印圆，面积按真实比例：蓝圆、粉圆各印一版，重叠处是二次色紫；数字印好就是终值，之后粉圆第二遍加深、重叠更紫。"""
+    from h9 import fit
     P, W, H = X.portrait, X.W, X.H
     sh = Sheet(X, cid)
     a, c = b.get("a", {}), b.get("b", {})
     va, vb = float(a.get("value", 1)), float(c.get("value", 1))
     big = max(va, vb)
     headline(sh, b.get("head", ""), w=(W - 144) if P else 900)
+    shown_a, unit_a = str(a.get("show", "")), a.get("unit", "")
+    shown_b, unit_b = str(c.get("show", "")), c.get("unit", "")
     if P:
         R = 600
-        ca, cb = (290, 1440), (800, 1000)
-        la, lb = (72, 1010), (72, 470)
-        npx = 300
+        cb = (800, 1000)
+        la, lb = (72, 905), (72, 450)          # both blocks end above the captions
+        size, room = 300, 880
     else:
         R = 470
         ca, cb = (1180, 780), (1600, 420)
         la, lb = (96, 590), (96, 290)
-        npx = 210
+        size, room = 210, 640
     ra, rb = R * math.sqrt(va / big), R * math.sqrt(vb / big)
+    lp = 60 if P else 52
+    lpa = lp
+    room_a = room - 50
+    inside = P and ra >= 300                   # the first figure is cut out of its own disc, if the disc is large enough
+    if inside:
+        ca = (290, 820 + ra)
+        room_a = chord_end(ca, ra, la[1] + lp * 1.2 + 20, la[1] + lp * 1.2 + size) - la[0] - 16
+        label_room = chord_end(ca, ra, la[1], la[1] + lp) - la[0] - 16
+        lpa = min(lp, label_room / max(1.0, fit.width(a.get("label", ""))))
+    elif P:
+        ca = (700, 1300 + ra)
+        room_a = room
+    npx_a = numfit(shown_a, unit_a, room_a, 110, size)[0]
+    npx_b = numfit(shown_b, unit_b, room, 110, size)[0]
     sh.circle("b", ca[0], ca[1], ra, "ca")
     sh.circle("p", cb[0], cb[1], rb, "cb")
     sh.circle("p", cb[0], cb[1], rb, "cb2", tint=0.5, hit=True)
     sh.circle("b", ca[0], ca[1], ra, "ca2", tint=0.3, hit=True)
-    lp = 60 if P else 52
     sh.small(lb[0], lb[1], lp, c.get("label", ""), "cn lbb")
-    sh.numeral(lb[0], lb[1] + lp * 1.2, npx, c.get("show", ""), c.get("unit", ""), "b", "p", "nb")
-    if P:
-        sh.ko("b", f'<div class="t cn lba" style="left:{la[0]:.0f}px;top:{la[1]:.0f}px;font-size:{lp}px;color:{{c}}">{X.rich(a.get("label", ""))}</div>')
-        sh.numeral(la[0], la[1] + lp * 1.2, npx, a.get("show", ""), a.get("unit", ""), None, "p", "na", knock="b")
+    sh.numeral(lb[0], lb[1] + lp * 1.2, npx_b, shown_b, unit_b, "b", "p", "nb")
+    if inside:
+        cut = f'<div class="t cn lba" style="left:{la[0]:.0f}px;top:{la[1]:.0f}px;font-size:{lpa:.1f}px;color:#fff">{X.rich(a.get("label", ""))}</div>'
+        sh.ko("b", cut)
+        sh.hit["b"].append(cut)                # the second hit leaves the words open too
+        sh.numeral(la[0], la[1] + lp * 1.2, npx_a, shown_a, unit_a, None, "p", "na", knock="b")
     else:
         sh.small(la[0], la[1], lp, a.get("label", ""), "cn lba")
-        sh.numeral(la[0], la[1] + lp * 1.2, npx, a.get("show", ""), a.get("unit", ""), "b", "y", "na")
+        sh.numeral(la[0], la[1] + lp * 1.2, npx_a, shown_a, unit_a, "b", "y", "na")
     X.used_text.update(a.get("label", "") + c.get("label", ""))
     s, land = page(X, b, cid, t, d, sh)
     second(X, s, "p", t + 1.3)
@@ -490,7 +519,7 @@ def grid(b, X, t, d, cid):
     """占比 = 10×10 网点格：蓝版 100 个网点，粉版压在占比那几格上（粉压蓝成紫），印好即是终值；之后粉版第二遍把占比压得更深。"""
     P, W, H = X.portrait, X.W, X.H
     sh = Sheet(X, cid)
-    pct = max(0.0, min(100.0, float(b.get("pct", 50))))
+    pct = max(0.0, min(100.0, float(b["pct"])))
     headline(sh, b.get("head", ""), w=(W - 144) if P else 820)
     big, suf = str(b.get("big", f"{pct:g}")), b.get("suffix", "%")
     if P:
@@ -642,7 +671,7 @@ def statement(b, X, t, d, cid):
     sh = Sheet(X, cid)
     headline(sh, b.get("head", ""), w=(W - 144) if P else 1500)
     lines = [x for x in str(b.get("say", "")).split("|") if x]
-    pct = float(b.get("pct", 50))
+    pct = float(b["pct"])
     parts = b.get("parts", [])
     if P:
         top = 560
@@ -722,19 +751,20 @@ FX_CSS = r"""
 .fx .dn .dntr { stroke:color-mix(in srgb, var(--accent) 22%, var(--bg)); }
 /* the page around an effect card (FX_FRAME): slug + swatches, registration crosses, colour bar, blue caption strip */
 .ctx.rzc .hd { left:96px; right:96px; top:34px; height:auto; border:none; display:flex; justify-content:space-between; align-items:center; }
-.ctx.rzc .hd .slug { font-family:var(--f-mono); font-size:24px; letter-spacing:.06em; color:#00388f; background:#fff8; padding:2px 10px; }
+.ctx.rzc .hd .slug { font-family:var(--f-mono); font-size:24px; letter-spacing:.06em; color:#00388f; background:rgba(251,249,243,.9); padding:2px 10px; }
 .ctx.rzc .hd .sw { display:flex; gap:12px; } .ctx.rzc .hd .sw i { width:26px; height:26px; border-radius:50%; mix-blend-mode:multiply; }
 .ctx.rzc .cross { position:absolute; width:40px; height:40px; mix-blend-mode:multiply; }
 .ctx.rzc .cbar { position:absolute; left:0; right:0; bottom:0; height:36px; display:flex; }
 .ctx.rzc .cbar i { flex:1; mix-blend-mode:multiply; }
 .ctx.rzc .cap { left:96px; right:auto; bottom:96px; text-align:left; }
-.ctx.rzc .cap > span { display:inline-block; background:#00388f; color:#f2efe6; font-family:var(--f-body); font-weight:700; padding:16px 28px; border-radius:0;
+.ctx.rzc .cap > span { display:inline-block; max-width:none; white-space:nowrap; background:#00388f; color:#f2efe6; font-family:var(--f-body); font-weight:700; padding:16px 28px; border-radius:0;
   -webkit-mask:linear-gradient(#000 0 0) left/calc(100% - 12px) 100% no-repeat, radial-gradient(circle, #000 3.6px, transparent 4.2px) right top/12px 12px repeat-y; }
 .ctx.rzc .cap .em .emt { color:#ffe800; background:none !important; box-shadow:none !important; padding:0; }
 .ctx.rzc .cap .em .emb { display:none !important; }
-.ctx.rzc .ft { left:96px; right:96px; bottom:44px; opacity:1; color:#00388f; font-size:17px; }
+.ctx.rzc .ft { left:96px; right:96px; bottom:44px; opacity:1; color:var(--muted); font-size:17px; }
+.ctx.rzc.photo .ft { color:#fbf9f3; text-shadow:0 1px 8px rgba(0,0,30,.65); }
 #root.v .ctx.rzc .hd { left:72px; right:120px; top:204px; }
-#root.v .ctx.rzc .cap { left:72px; right:auto; top:auto; bottom:520px; padding:0; max-width:860px; }
+#root.v .ctx.rzc .cap { left:72px; right:auto; top:1310px; bottom:auto; padding:0; max-width:860px; }
 #root.v .ctx.rzc .ft { left:72px; right:180px; top:1452px; bottom:auto; flex-direction:column; align-items:flex-start; gap:6px; }
 """
 FIBRE_FX = FIBRE.replace("0 0 0 -2.2 1.25", "0 0 0 -.3 .17")       # the same fibre at ~ 13 % for effect pages
@@ -755,9 +785,11 @@ def FX_FRAME(X, cid, t, d, p, parts):
     bar = "".join(f'<i style="background:{c}"></i>' for c in (YEL, PINK, BLUE, "#ff4800", NAVY, "#007800", "#ff48b0", "#0078bf"))
     sw = "".join(f'<i style="background:{c}"></i>' for c in (YEL, PINK, BLUE))
     src = f'<div>{parts["src"]}</div>' if parts["src"] else ""
-    inner = (crosses + f'<div class="cbar">{bar}</div>'
-             + f'<div class="hd"><div class="slug">RISO · {parts["topic"]}</div><div class="sw">{sw}</div></div>'
-             + f'<div class="cap"><span style="font-size:{max(40, parts["cap_px"])}px">{parts["cap"]}</span></div>'
+    from h9 import aefx
+    cap, cpx = aefx.cap_fit(X, p, 800 if X.portrait else 1100, 44 if X.portrait else 40, 30, 3 if X.portrait else 2)
+    inner = (('<div class="scrim"></div>' if parts["photo"] else "") + crosses + f'<div class="cbar">{bar}</div>'
+             + f'<div class="hd"><div class="slug">RISO{" · " + parts["topic"] if parts["topic"] else ""}</div><div class="sw">{sw}</div></div>'
+             + f'<div class="cap"><span style="font-size:{cpx}px">{cap}</span></div>'
              + f'<div class="ft"><div>{parts["foot"]}</div>{src}</div>')
     X.used_text.update("RISO · ")
     X.clip(f"{cid}c", t, d, inner, f"ctx rzc{' photo' if parts['photo'] else ''}", 30, track=20, sty=parts["sty"])

@@ -1,8 +1,8 @@
-# `combo` · 
+# `combo` · 计数连击 · Combo
 
 <img src="../../assets/previews/fx/combo.webp" width="480" alt="combo 横屏"> <img src="../../assets/previews/fx/combo_v.webp" width="160" alt="combo 竖屏">
 
-**怎么动**：
+**怎么动**：一次次命中越来越快，每次大号计数加一、光环炸开、画面一震，旁边叠上加一小牌，数字颜色逐渐变亮，最后进度条满格，打出结语。
 
 | 项 | 内容 |
 |---|---|

@@ -35,7 +35,7 @@ _CACHE = {}
 # ---------------------------------------------------------------- geometry (build time)
 def _topo():
     if "t" in _CACHE: return _CACHE["t"]
-    t = json.loads(DATA.read_text())
+    t = json.loads(DATA.read_text(encoding="utf-8-sig"))
     sx, sy = t["transform"]["scale"]; tx, ty = t["transform"]["translate"]
     arcs = []
     for a in t["arcs"]:
@@ -242,7 +242,7 @@ def china_map(X, cid, t, d, p):
             v = values.get(i); bar = (v / vmax * 100) if v else 100
             rows.append(f'<div class="wpm-r" data-i="{i}"><em>{rk + 1}</em><b>{X.rich(short(provs[i]["name"]))}</b><span>{X.rich(fmt(values.get(i, hl_lab.get(i, ""))))}{X.rich(p.get("unit", "")) if values else ""}</span>'
                         f'<i style="width:{bar:.1f}%"></i></div>')
-        if P: lx, ly, lw = 70, 990, W - 140
+        if P: lx, ly, lw = 70, 990, W - 70 - 124
         else: lx, ly, lw = 1240, 220, W - 1240 - 130
         cols = 2 if (P and len(rows) > 3) else 1
         ht = p.get("legend") or p.get("title") or ""

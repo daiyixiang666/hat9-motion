@@ -76,7 +76,7 @@ def logo_wall(X, cid, t, d, p):
 .lw-ring { position:absolute; inset:0; border-radius:14px; box-shadow:0 18px 50px rgba(0,0,0,.28), inset 0 0 0 2.5px var(--accent); opacity:0; pointer-events:none; }
 .lw-sub { position:absolute; text-align:center; font-family:var(--f-body); font-weight:800; color:var(--fg); line-height:1.25; }
 """)
-    _clip(X, cid, t, d, f'<div class="d2 lw">{head}{"".join(h for _, _, h in tiles)}{sub_html}</div>', p)
+    _clip(X, cid, t, d, f'<div class="d2-root lw">{head}{"".join(h for _, _, h in tiles)}{sub_html}</div>', p)
     S = f"#{cid}"
     rank = fit.seeded_order(n, X.rand)
     if head: X.tw(f'tl.from("{S} .lw-ttl .ct-l > span, {S} .d2-kick", {{yPercent:100, opacity:0, duration:0.55, ease:"expo.out", stagger:0.06}}, {t:.3f});')

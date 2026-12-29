@@ -1,8 +1,8 @@
-# `doc_photo` · 
+# `doc_photo` · 拍照文档摆正 · Document Scan
 
 <img src="../../assets/previews/fx/doc_photo.webp" width="480" alt="doc_photo 横屏"> <img src="../../assets/previews/fx/doc_photo_v.webp" width="160" alt="doc_photo 竖屏">
 
-**怎么动**：
+**怎么动**：歪斜带阴影的手机照片先原样落下，四角被找出并连成框，页面拉正成平整清晰的一张，扫描线划过后，重点段落被逐一标出。
 
 | 项 | 内容 |
 |---|---|

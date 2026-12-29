@@ -1,8 +1,8 @@
-# `screencast` · 
+# `screencast` · 真实录屏推近 · Screencast
 
 <img src="../../assets/previews/fx/screencast.webp" width="480" alt="screencast 横屏"> <img src="../../assets/previews/fx/screencast_v.webp" width="160" alt="screencast 竖屏">
 
-**怎么动**：
+**怎么动**：真实录屏在浏览器或手机框里播放，每次点击时镜头缓缓推向指针、荡开水波，旁边步骤清单前进一格，重点区域可框出、其余变暗。
 
 | 项 | 内容 |
 |---|---|

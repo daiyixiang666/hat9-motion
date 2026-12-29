@@ -106,7 +106,7 @@ def peaks(X, src, a=0.0, b=None, n=96):
 def load_chars(X, words):
     """words.json (relative to the example, or absolute) → [(char, s, e)] like core.load_words, punctuation kept with s=e."""
     pth = src_abs(X, words)
-    data = json.loads(Path(pth).read_text())
+    data = json.loads(Path(pth).read_text(encoding="utf-8-sig"))
     ws = []
     for x in data: ws += x["words"] if isinstance(x, dict) and "words" in x else [x]
     out = []
@@ -295,10 +295,10 @@ def kara_tweens(X, sel, lines, t0, end, ink="var(--fg)"):
     X.css("av-wave", WAVE_CSS)
     for i, (_, chars) in enumerate(lines):
         if not chars: continue
-        a = t0 + chars[0][1] - 0.12
+        a = t0 + chars[0][1] - (0.02 if i else 0.12)          # a line that follows another one waits until its place is free
         b = (t0 + lines[i + 1][1][0][1] - 0.12) if i + 1 < len(lines) and lines[i + 1][1] else end
         L = f'{sel} .kl[data-i="{i}"]'
-        X.tw(f"tl.fromTo('{L}', {{opacity:0, y:18}}, {{opacity:1, y:0, duration:0.22, ease:'power3.out', immediateRender:false}}, {a:.3f});")
-        X.tw(f"tl.to('{L}', {{opacity:0, y:-14, duration:0.16, ease:'power2.in', immediateRender:false}}, {max(a + 0.25, b - 0.02):.3f});")
+        X.tw(f"tl.fromTo('{L}', {{opacity:0, y:18}}, {{opacity:1, y:0, duration:{0.18 if i else 0.22}, ease:'power3.out', immediateRender:false}}, {a:.3f});")
+        X.tw(f"tl.to('{L}', {{opacity:0, y:-14, duration:0.1, ease:'power2.in', immediateRender:false}}, {max(a + 0.19, b):.3f});")
         for j, (_, s, _) in enumerate(chars):
             X.tw(f"tl.set('{L} i:nth-child({j + 1})', {{color:'{ink}'}}, {t0 + s:.3f});")

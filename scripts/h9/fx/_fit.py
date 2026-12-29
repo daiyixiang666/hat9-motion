@@ -1,20 +1,18 @@
 """input-adaptive helpers for the plugin effects (files starting with _ are not effects; load by path).
 
 fit(): pick a font size (vmin) and balanced line breaks so any text — 1 glyph to a sentence — fills a box
-without overflowing; breaks fall between words (jieba for Chinese, Latin runs kept whole), never inside one.
+without overflowing; breaks fall between words, by the rules of h9/fit.py, never inside one.
 compact(): scale huge numbers to 万 / 亿 (or K / M / B) so counters stay ≤ ~5 digits.
 """
-import re
-
-PUNCT_TAIL = re.compile(r"^[，。、！？；：,.!?;:）)」』”’%‰·]+$")
 
 
 def em(s):
-    """approximate advance width in em (CJK 1.0; Latin ~0.55; digits 0.6)."""
+    """approximate advance width in em (CJK 1.0; Latin ~0.55; digits 0.6); the * around marked words is not printed."""
     w = 0.0
     for ch in str(s):
         o = ord(ch)
-        if ch == " ": w += 0.3
+        if ch == "*": continue
+        elif ch == " ": w += 0.3
         elif o >= 0x2E80: w += 1.0
         elif ch.isdigit(): w += 0.6
         elif ch.isupper(): w += 0.68
@@ -23,33 +21,24 @@ def em(s):
     return w
 
 
-def tokens(s):
-    from h9.core import words
-    out = []
-    for w in words(str(s)):
-        if out and (not w.strip() or PUNCT_TAIL.match(w)): out[-1] += w; continue
-        out.append(w)
-    return out or [str(s)]
+def on_lines(s, n, room=0.0):
+    """(lines, what the breaks cost): the text on at most n lines, broken by the common rules of h9/fit.py: a line does not
+    begin with a punctuation mark, a number keeps its unit, *marked* words stay together. room: up to this width (em) a
+    line costs no size."""
+    from h9 import fit as common
+    segments, marked = common._parse(str(s))
+    flat = "".join(segments)
+    marks = tuple(marked) if any(marked) else ()
+    lines, toll = common._split(flat, max(1, n), room=room, marks=marks)
+    lines = [line for line in lines if line.strip()] or [flat]
+    if marks:
+        lines = common._remark(lines, list(flat), marked)
+    return lines, toll
 
 
 def balance(s, n):
-    """split into n lines with the smallest possible widest line (contiguous words)."""
-    tk = tokens(s); n = max(1, min(n, len(tk)))
-    ws = [em(x) for x in tk]
-    pre = [0.0]
-    for w in ws: pre.append(pre[-1] + w)
-    T = len(tk); INF = float("inf")
-    best = [[INF] * (T + 1) for _ in range(n + 1)]; cut = [[0] * (T + 1) for _ in range(n + 1)]
-    best[0][0] = 0
-    for k in range(1, n + 1):
-        for j in range(1, T + 1):
-            for i in range(k - 1, j):
-                v = max(best[k - 1][i], pre[j] - pre[i])
-                if v < best[k][j]: best[k][j] = v; cut[k][j] = i
-    lines, j = [], T
-    for k in range(n, 0, -1):
-        i = cut[k][j]; lines.append("".join(tk[i:j]).strip()); j = i
-    return lines[::-1]
+    """the text on at most n lines"""
+    return on_lines(s, n)[0]
 
 
 def fit(s, box_w, box_h, max_size, min_size=1.6, max_lines=3, lh=1.12):
@@ -61,9 +50,9 @@ def fit(s, box_w, box_h, max_size, min_size=1.6, max_lines=3, lh=1.12):
         return max(min_size, size), lines
     best = None
     for n in range(1, max_lines + 1):
-        lines = balance(s, n)
+        lines, toll = on_lines(s, n, box_w / max_size)
         size = min(max_size, box_w / max(max(em(x) for x in lines), 0.5), box_h / (len(lines) * lh))
-        score = size * (1 - 0.07 * (len(lines) - 1))
+        score = size * (1 - 0.07 * (len(lines) - 1)) * 0.95 ** toll      # a good place to break counts like some more size
         if best is None or score > best[0] + 1e-9: best = (score, size, lines)
     return max(min_size, best[1]), best[2]
 

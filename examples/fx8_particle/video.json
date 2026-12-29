@@ -1,0 +1,22 @@
+{
+ "meta": {
+  "title": "水晶宫：六种粒子与流体",
+  "aspect": "16:9",
+  "style": "reel",
+  "silent": true,
+  "caption_len": 16,
+  "caption_mode": "reading",
+  "words": "assets/audio/words.json",
+  "duration": 42.5,
+  "channel": "示例频道",
+  "mascot_mode": "off"
+ },
+ "beats": [
+  {"scene": "fx", "fx": "ink_drop", "t": 0, "d": 7.0, "text": "草图", "label": "1850.6.11|吸墨纸上的几笔", "cue": "@草图", "line": "1850年6月11日，园艺师帕克斯顿随手画了一张草图。", "src": "Wikipedia: The Crystal Palace", "anchor": false},
+  {"scene": "fx", "fx": "swarm_morph", "t": 7.0, "d": 8.0, "states": [{"text": "293000", "label": "这么多块玻璃"}, {"icon": "house", "label": "搭成一座房子", "cue": "@房子"}, {"text": "水晶宫", "label": "大家这样叫它"}], "line": "二十九万三千块玻璃，搭成了一座房子。后来，大家都叫它水晶宫。", "src": "Wikipedia: The Crystal Palace", "anchor": false},
+  {"scene": "fx", "fx": "snow_globe", "t": 15.0, "d": 6.5, "text": "1851", "label": "伦敦 · 海德公园", "cue": "@海德公园", "line": "1851年，它立在伦敦的海德公园。", "src": "Wikipedia: The Crystal Palace", "anchor": false},
+  {"scene": "fx", "fx": "photo_cloud", "t": 21.5, "d": 7.0, "images": [{"src": "$H9_MEDIA/demo/img/lss_coalbrookdale.jpg", "focus": [0.52, 0.5], "caption": "1801 · 夜里的炼铁炉"}, {"src": "$H9_MEDIA/demo/img/lss_crystal_palace.jpg", "focus": [0.42, 0.55], "caption": "1851 · 玻璃大厅"}], "cue": "@五十年", "line": "从夜里的炼铁炉，到明亮的玻璃大厅，中间隔了五十年。", "src": "P. J. de Loutherbourg 1801 / J. McNeven · Wikimedia Commons", "anchor": false},
+  {"scene": "fx", "fx": "thread_weave", "t": 28.5, "d": 6.5, "text": "纺纱成布", "label": "展厅里看得到全过程", "cue": "@成布", "line": "参观的人能亲眼看到，棉花怎么从纺纱到成布。", "src": "Wikipedia: Great Exhibition", "anchor": false},
+  {"scene": "fx", "fx": "paper_burn", "t": 35.0, "d": 7.5, "top": ["水晶宫", "1851 — 1936", "伦敦"], "bottom": "几小时烧毁", "note": "1936.11.30", "from": "br", "cue": "@烧毁", "line": "1936年11月30日，一场大火，几个小时就把它烧毁了。", "src": "Wikipedia: The Crystal Palace", "anchor": false}
+ ]
+}

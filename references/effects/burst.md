@@ -1,8 +1,8 @@
-# `burst` · 形状元素爆发 (Shape Elements burst)
+# `burst` · 放射爆发 · Shape Burst
 
 <img src="../../assets/previews/fx/burst.webp" width="480" alt="burst 横屏"> <img src="../../assets/previews/fx/burst_v.webp" width="160" alt="burst 竖屏">
 
-**怎么动**：radial lines + ring + dots fire as the word slams in.
+**怎么动**：大字砸进画面的同时，放射线、圆环和小点一起炸开。
 
 | 项 | 内容 |
 |---|---|

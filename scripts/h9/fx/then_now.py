@@ -85,7 +85,7 @@ def then_now(X, cid, t, d, p):
 """)
     seam_el = (f'<i class="tnseam" style="left:{seam[0]:.0f}px; top:{seam[1] - 2:.0f}px; width:{seam[2] - seam[0]:.0f}px; height:4px"></i>' if P
                else f'<i class="tnseam" style="left:{seam[0] - 2:.0f}px; top:{seam[1]:.0f}px; width:4px; height:{seam[3] - seam[1]:.0f}px"></i>')
-    inner = (f'<div class="w3 tn">{hh}{A}{B}{seam_el}' + (f'<div class="tnbad" style="left:{bx:.0f}px; top:{by:.0f}px">{X.rich(change)}</div>' if change else "")
+    inner = (f'<div class="w3-root tn">{hh}{A}{B}{seam_el}' + (f'<div class="tnbad" style="left:{bx:.0f}px; top:{by:.0f}px">{X.rich(change)}</div>' if change else "")
              + f'{W.mock_tag(X, p, x1 - 70, y0)}</div>')
     X.used_text.update(str(change) + "×−+0123456789.,%")
     _clip(X, cid, t, d, inner, p)

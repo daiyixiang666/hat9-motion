@@ -1,8 +1,8 @@
-# `scramble` · 乱码解码 (Decoder / Scramble)
+# `scramble` · 乱码解码 · Decoder
 
 <img src="../../assets/previews/fx/scramble.webp" width="480" alt="scramble 横屏"> <img src="../../assets/previews/fx/scramble_v.webp" width="160" alt="scramble 竖屏">
 
-**怎么动**：every slot is a reel of random glyphs that steps (not slides) onto its real character, slots settling left→right. Pure transforms with a steps() ease, so it seeks in any order.
+**怎么动**：每个字位都是一条随机字符的转轮，一格一格地跳到正确的字上（不是滑过去），从左到右依次停稳。
 
 | 项 | 内容 |
 |---|---|

@@ -1,8 +1,8 @@
-# `gif_clip` · 
+# `gif_clip` · GIF 动图 · GIF Clip
 
 <img src="../../assets/previews/fx/gif_clip.webp" width="480" alt="gif_clip 横屏"> <img src="../../assets/previews/fx/gif_clip_v.webp" width="160" alt="gif_clip 竖屏">
 
-**怎么动**：
+**怎么动**：一张动图装在贴纸、手机或窗口边框里呈现，在整段时间内循环播放，配上标题和说明。竖屏时画面在上、说明在下。
 
 | 项 | 内容 |
 |---|---|

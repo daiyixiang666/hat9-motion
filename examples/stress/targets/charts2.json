@@ -71,6 +71,38 @@
    "topic": "压力测试"
   },
   {
+   "scene": "fx",
+   "fx": "icon_unit",
+   "theme": "paper",
+   "total": 12,
+   "value": 5,
+   "unit": "/ 12",
+   "icon": "day",
+   "text": "12 个月里|有 5 个月在亏钱",
+   "at": 1.6,
+   "caption": false,
+   "line": "12 个月里，有 5 个月在亏钱。",
+   "mock": "示意",
+   "src": "示意数据（压力测试）",
+   "topic": "压力测试"
+  },
+  {
+   "scene": "fx",
+   "fx": "icon_unit",
+   "theme": "ink",
+   "total": 3,
+   "value": 1,
+   "unit": "/ 3",
+   "icon": "video",
+   "text": "每三条视频里|就有一条没人看完",
+   "at": 0.3,
+   "caption": false,
+   "line": "每三条视频里，就有一条没人看完。",
+   "mock": "示意",
+   "src": "示意数据（压力测试）",
+   "topic": "压力测试"
+  },
+  {
    "fx": "scatter",
    "theme": "ink",
    "topic": "商业拆解",

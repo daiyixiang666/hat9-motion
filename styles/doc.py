@@ -32,6 +32,8 @@ STYLE = {
         "cap-bg": "none", "cap-pad": "0 12px", "f-cap": "var(--f-serif)",
         "mascot-bg": "#0c0c0c",
     },
+    # effect pages: where the film's timed subtitle pages sit (this style's FX_FRAME caption slot) and their colours there
+    "fx_cap": {"v": {"pos": "top:1322px; bottom:auto", "color": "--cap-fg:{fg}; --cap-em:{accent}; --dc-sh:{bg}; --dc-halo:color-mix(in srgb, {bg} 62%, transparent)"}},
     "fonts": {"display": "noto-serif-sc", "serif": "noto-serif-sc", "num": ["playfair", "noto-serif-sc"], "numi": ["playfair-italic", "noto-serif-sc"],
               "body": "noto-sans-sc", "mono": ["ibm-plex-mono", "noto-sans-sc"], "latin": "inter"},
     "motion": {"ease": "expo.out", "dur": 0.6, "stagger": 0.03, "cut": "hard", "transition": "flash", "em": "static", "camera": "none"},
@@ -45,10 +47,10 @@ STYLE = {
     # black with grain, hairline and perforations only. The caption is a white serif italic line on the window's lower edge
     # over a soft dark gradient (caption_plate False keeps the generic dark footage plate off). Host off.
     "css": """
-.st-doc .cap .cp { font-style:italic; font-weight:500; letter-spacing:.04em; text-shadow:0 1px 2px #000; }
+.st-doc .cap .cp { font-style:italic; font-weight:500; letter-spacing:.04em; text-shadow:0 1px 2px var(--dc-sh, #000); }
 #root.v.st-doc { --cap-bottom:878px; --cap-em:#ffd84a; }   /* 9:16: on the lower edge of the footage window (window bottom y 1062): caption y ≈ 992–1042 */
 #root.v.st-doc .clip.cap { padding-left:90px; padding-right:90px; }
-#root.v.st-doc .cap .cp { line-height:1.3; letter-spacing:.01em; padding:16px 64px; background:radial-gradient(closest-side, rgba(0,0,0,.5), rgba(0,0,0,0)); }
+#root.v.st-doc .cap .cp { line-height:1.3; letter-spacing:.01em; padding:16px 64px; background:radial-gradient(closest-side, var(--dc-halo, rgba(0,0,0,.5)), transparent); }
 .st-doc .mascot { display:none !important; }
 """,
     "sfx": {"transition": ("whoosh_deep", 0.35), "hit": ("hit", 0.32), "count": ("type", 0.25), "line": ("click", 0.25), "lock": ("beep", 0.12),
@@ -209,10 +211,11 @@ def em(s): return sum(_w(c) for c in str(s).replace("*", ""))
 
 def _tokens(s):
     """words that must not be split: jieba words for Chinese, runs for Latin/numbers; punctuation sticks to the left."""
-    try:
-        import jieba
+    from h9 import zhwords
+    jieba = zhwords.cutter()
+    if jieba is not None:
         parts = list(jieba.cut(s))
-    except ImportError:
+    else:
         parts = re.findall(r"[A-Za-z0-9.,%$¥€'’\-–·]+\s*|\*|.", s)
     toks = []
     for p in parts:
@@ -420,7 +423,10 @@ def _dust(X, cid, t, d):
 
 # ---------------------------------------------------------------- persistent bug
 def _persistent(X):
-    """the running bug and the rolling year counter, once, for the whole film."""
+    """the running bug and the rolling year counter, once, for the whole film (with a person in it: on every page)."""
+    run = X.lasting("doc")
+    if run is None: return
+    tag, start, length = run
     meta = X.v.get("meta", {})
     yr = meta.get("year_roll")
     cols = ""
@@ -433,31 +439,33 @@ def _persistent(X):
             cols = "".join(f'<span class="col"><span>{y if y.strip() else "&nbsp;"}</span><span>{x if x.strip() else "&nbsp;"}</span></span>' for x, y in zip(a, z))
         else:
             cols = "".join(f'<span class="col"><span>{x if x.strip() else "&nbsp;"}</span><span>{y if y.strip() else "&nbsp;"}</span></span>' for x, y in zip(a, z))
-    mark = f'<div class="d-mark"><b>{X.rich(X.channel)}</b>{X.rich(meta.get("section", "商业拆解"))}</div>'
+    mark = f'<div class="d-mark"><b>{X.rich(X.channel)}</b>{X.rich(meta.get("section", ""))}</div>'
     X.used_text.update("YEAR")
-    X.clip("dbug", 0, X.duration, f'<div class="d-top"></div><div class="d-bug"><div class="d-yr">{"<small>YEAR</small>" if yr else ""}<span class="dg">{cols}</span></div>{mark}</div>',
+    X.clip(f"dbug{tag}", start, length, f'<div class="d-top"></div><div class="d-bug"><div class="d-yr">{"<small>YEAR</small>" if yr else ""}<span class="dg">{cols}</span></div>{mark}</div>',
            "dov dbug", 60, track=24, attrs="data-layout-allow-overflow")
-    X.tw('tl.from("#dbug .d-bug", {opacity:0, duration:0.6, ease:"power2.out"}, 0.15);')
+    if not tag:
+        X.tw('tl.from("#dbug .d-bug", {opacity:0, duration:0.6, ease:"power2.out"}, 0.15);')
     grade = ('<svg width="0" height="0" style="position:absolute"><filter id="dgrade" color-interpolation-filters="sRGB"><feComponentTransfer>'
              '<feFuncR type="table" tableValues="0.055 0.29 0.56 0.83 1"/><feFuncG type="table" tableValues="0.075 0.3 0.545 0.79 0.95"/>'
              '<feFuncB type="table" tableValues="0.095 0.305 0.515 0.72 0.86"/></feComponentTransfer></filter></svg>')
     bars = '<div class="bt"></div><div class="bb"></div><i class="hl"></i><i class="sp"></i><i class="sp b"></i>' if X.portrait else ""
-    X.clip("dbars", 0, X.duration, grade + bars, "dov d-bars", 10, track=23, attrs="data-layout-allow-overflow")
+    X.clip(f"dbars{tag}", start, length, grade + bars, "dov d-bars", 10, track=23, attrs="data-layout-allow-overflow")
     if yr:
         ta = float(X.T(yr["at"]))
         if X.portrait:
-            X.tw('tl.set("#dbug .col span", {yPercent:-100}, 0);')
-            X.tw(f'tl.to("#dbug .col span", {{yPercent:0, duration:0.55, ease:"expo.inOut", stagger:0.07}}, {ta:.3f});')
+            X.tw(f'tl.set("#dbug{tag} .col span", {{yPercent:-100}}, 0);')
+            X.tw(f'tl.to("#dbug{tag} .col span", {{yPercent:0, duration:0.55, ease:"expo.inOut", stagger:0.07}}, {ta:.3f});')
         else:
-            X.tw(f'tl.to("#dbug .col span", {{yPercent:-100, duration:0.55, ease:"expo.inOut", stagger:0.07}}, {ta:.3f});')
-        X.sfx(ta, "count")
+            X.tw(f'tl.to("#dbug{tag} .col span", {{yPercent:-100, duration:0.55, ease:"expo.inOut", stagger:0.07}}, {ta:.3f});')
+        if start <= ta < start + length:
+            X.sfx(ta, "count")
 
 
 # ---------------------------------------------------------------- scenes
 def shot(b, X, t, d, cid):
     """one shot: media (see the module doc) + whatever sits on it. Every text block is auto-fitted."""
     X.css("doc", CSS)
-    if X.beat["i"] == 0: _persistent(X)
+    if X.beat["i"] == 0 or X.speaker: _persistent(X)
     _media(X, b, t, d, cid)
     P = X.portrait
     BOX = 950 if P else 1100                      # text column width for callouts / lists / lower thirds
@@ -667,7 +675,7 @@ def shot(b, X, t, d, cid):
 def card(b, X, t, d, cid):
     """chapter card or outro: black, serif title (auto-fitted, up to 2 balanced lines), a mono line."""
     X.css("doc", CSS)
-    if X.beat["i"] == 0: _persistent(X)
+    if X.beat["i"] == 0 or X.speaker: _persistent(X)
     P = X.portrait
     tpx, ttx = fit(b["title"], X.W - (128 if P else 240), 140 if P else 120, 56 if P else 64, maxlines=2, track=0.06)
     k = f'<div class="k">{X.rich(b.get("kicker", ""))}</div>' if b.get("kicker") else ""
@@ -692,8 +700,8 @@ def card(b, X, t, d, cid):
 
 # ---------------------------------------------------------------- effects in this style
 # Every gallery effect rendered in doc sits in the same frame as the film: the letterbox bars carry the furniture
-# (16:9: top bar = FX counter + effect name + show mark, a hairline and a mono metadata row; bottom bar = the spoken line
-# as a film subtitle). In 9:16 the same pieces sit at the platform-safe positions (header 206, caption 1330, foot 1478).
+# (16:9: top bar = FX counter + effect name + show mark over a hairline; bottom bar = the spoken line as a film subtitle
+# with the mono metadata row under it). In 9:16 the same pieces sit at the platform-safe positions (header 206, caption 1330, foot 1478).
 FX_CSS = r"""
 .ctx.dfx { pointer-events:none; }
 .dfx .dfx-hd { position:absolute; left:96px; right:96px; top:30px; height:48px; display:flex; align-items:center; justify-content:space-between; gap:28px; color:#f4efe6; }
@@ -718,6 +726,13 @@ FX_CSS = r"""
   color:#f4efe6; letter-spacing:.02em; text-shadow:0 1px 2px rgba(0,0,0,.6); }
 .ctx.dfx .cap .em .emt { background:none; color:#f0a640; padding:0; } .ctx.dfx .cap .em .emb { display:none; }
 .dfx .dfx-tg, .dfx .dfx-bg { display:none; }
+/* 16:9: subtitle and metadata row share the bottom bar. A 3D scene is shot for the whole frame: the bars open for its page */
+#root.h .dfx .dfx-ft { top:auto; bottom:14px; }
+#root.h .dfx .dfx-capw { top:942px; height:98px; }
+#root.h .dfx.over3d .dfx-ft { color:rgba(244,239,230,.88); }
+#root.h .dfx.over3d.lt .dfx-nm, #root.h .dfx.over3d.lt .dfx-mk, #root.h .dfx.over3d.lt .dfx-mk b, #root.h .dfx.over3d.lt .dfx-id small, #root.h .dfx.over3d.lt .dfx-ft, #root.h .dfx.over3d.lt .dfx-ft .tg { color:var(--fg); }
+#root.h .dfx.over3d.dk .cap > span { text-shadow:0 2px 14px rgba(0,0,0,.85), 0 1px 2px #000; }
+#root.h .dfx.over3d.lt .cap > span { color:var(--fg); text-shadow:0 0 3px var(--bg), 0 0 10px var(--bg), 0 0 20px var(--bg); }
 /* 9:16: platform-safe positions; dark grounds get soft scrims, light grounds (paper / lemon) take the theme ink with a paper halo */
 #root.v .dfx .dfx-hd { left:56px; right:56px; top:206px; }
 #root.v .dfx .dfx-rl { display:none; }
@@ -725,12 +740,14 @@ FX_CSS = r"""
 #root.v .dfx .dfx-capw { position:static; }
 #root.v .ctx.dfx .cap { position:absolute; left:0; right:0; top:1330px; padding:0 120px; }
 #root.v .ctx.dfx .cap > span { font-weight:600; text-shadow:0 2px 14px rgba(0,0,0,.85), 0 1px 2px #000; }
-#root.v .dfx.dk .dfx-tg { display:block; position:absolute; left:0; right:0; top:0; height:520px; background:linear-gradient(180deg, rgba(0,0,0,.66), rgba(0,0,0,.58) 52%, rgba(0,0,0,0)); }
+#root.v .dfx.dk.ph .dfx-tg { display:block; position:absolute; left:0; right:0; top:0; height:330px; background:linear-gradient(180deg, rgba(0,0,0,.66), rgba(0,0,0,.55) 66%, rgba(0,0,0,0)); }   /* over a picture; a dark page needs none */
 #root.v .dfx.dk .dfx-hd { text-shadow:0 1px 3px rgba(0,0,0,.8), 0 0 14px rgba(0,0,0,.6); }
-#root.v .dfx.dk .dfx-bg { display:block; position:absolute; left:0; right:0; top:1230px; height:420px; background:linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.5) 35%, rgba(0,0,0,.5) 65%, rgba(0,0,0,0)); }
+#root.v .dfx.dk .dfx-bg { display:block; position:absolute; left:0; right:0; top:1280px; height:370px; background:linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.5) 35%, rgba(0,0,0,.5) 65%, rgba(0,0,0,0)); }
 #root.v .dfx.lt .dfx-hd, #root.v .dfx.lt .dfx-nm, #root.v .dfx.lt .dfx-mk b { color:var(--fg); }
 #root.v .dfx.lt .dfx-id small, #root.v .dfx.lt .dfx-mk, #root.v .dfx.lt .dfx-ft { color:var(--fg); }
-#root.v .dfx.lt .dfx-hd { left:0; right:0; top:204px; height:64px; padding:0 56px; background:color-mix(in srgb, var(--bg) 94%, transparent); border-bottom:1px solid var(--line); }
+#root.v .dfx.lt .dfx-hd { left:0; right:0; top:200px; height:56px; padding:0 56px; background:color-mix(in srgb, var(--bg) 94%, transparent); }
+#root.v .dfx.own .dfx-hd, #root.v .dfx.own .dfx-tg { display:none; }                 /* the page sets its own headline up there: the channel's name goes to the small print */
+.dfx .dfx-ft .mk { margin-right:14px; font:500 17px var(--f-body); letter-spacing:.12em; }
 #root.v .dfx.lt .dfx-id .dg { color:var(--accent); } #root.v .dfx.lt .dfx-nm em { opacity:1; color:var(--fg); } #root.v .dfx.lt .dfx-dv { background:var(--line); }
 #root.v .dfx.lt .dfx-ft .tg { color:var(--fg); border-color:var(--muted); }
 #root.v .ctx.dfx.lt .cap > span { color:var(--fg); text-shadow:0 0 3px var(--bg), 0 0 10px var(--bg), 0 0 20px var(--bg); }
@@ -741,7 +758,7 @@ FX_CSS = r"""
 .fx .sub { font-family:var(--f-mono); letter-spacing:.32em; }
 .fx img:not(.mb), .fxv video:not([src*="host"]) { filter:saturate(.8) contrast(1.06) sepia(.07); }
 /* tags & chips -> amber mono labels (the film's tracking label) */
-.fx .mx-lab .mx-pill, .fx .pp-tag i, .fx .ff-lab b, .fx .sr-badge span, .fx .fg-band span, .fx .fg-l3 span, .fx .cv-tb em, .fx .ezlab em, .fx .sm .smrl, .fx .w3 .w3tag, .fx .w3 .w3mock {
+.fx .mx-lab .mx-pill, .fx .pp-tag i, .fx .ff-lab b, .fx .sr-badge span, .fx .fg-band span, .fx .fg-l3 span, .fx .cv-tb em, .fx .ezlab em, .fx .sm .smrl, .fx .w3-root .w3tag, .fx .w3-root .w3mock {
   font-family:var(--f-mono); font-weight:600; letter-spacing:.08em; background:#f0a640; color:#14110c; border-radius:0; text-shadow:none; }
 .fx .ff-lab b { font-size:28px; padding:4px 12px; }
 /* boxes -> square, hairline-edged prints */
@@ -784,8 +801,8 @@ FX_CSS = r"""
 .fx .tlw .tlm i { border-radius:0; border:0; width:.45vmin; height:3.6vmin; left:-.22vmin; top:-1.8vmin; background:var(--fg); }
 .fx .tlw .tlm.last i { background:var(--accent); width:.7vmin; left:-.35vmin; }
 .fx .tlw .tlm .tlc { font-family:var(--f-serif); font-weight:600; }
-.fx .w3 .w3t::before { content:''; position:absolute; left:-24px; top:.16em; bottom:.16em; width:4px; background:var(--accent); }
-.fx .w3 .w3n { letter-spacing:.12em; }
+.fx .w3-root .w3t::before { content:''; position:absolute; left:-24px; top:.16em; bottom:.16em; width:4px; background:var(--accent); }
+.fx .w3-root .w3n { letter-spacing:.12em; }
 .fx .ao .aol i { border-radius:0; }
 .fx .ao .aob, .fx .ao .aoa { stroke-width:2; }
 .fx .sm .smp b { font-family:var(--f-serif); }
@@ -798,7 +815,7 @@ STYLE["css"] = STYLE.get("css", "") + FX_CSS     # style css lands after every e
 def _fx_name(p):
     """'#2 2.5D 照片视差 · Photo Parallax' -> ('2.5D 照片视差', 'Photo Parallax')."""
     lab = re.sub(r"^(#\d+|[A-Z]\d+)\s+", "", str(p.get("label") or "").strip())
-    if not lab: return str(p.get("fxid") or p.get("fx", "")), ""
+    if not lab: return "", ""
     zh, _, en = lab.partition(" · ")
     return zh.strip(), en.strip()
 
@@ -816,7 +833,11 @@ def FX_FRAME(X, cid, t, d, p, parts):
     i = X.beat["i"]
     a, z = f"{i:02d}", f"{i + 1:02d}"
     cols = "".join(f'<span class="col"><span>{x}</span><span>{y}</span></span>' for x, y in zip(a, z))
+    from h9 import aefx, fit
     zh, en = _fx_name(p)
+    label = aefx.page_label(X, p)
+    if not zh:                                           # nothing written: the page's topic (16:9 has it on the right already)
+        zh = label or (fit.plain(p.get("topic") or "") if P else "")
     mark_w = 140 if P else 380
     room = (X.W - 112 - 130 - 40 - mark_w - 28) if P else (X.W - 192 - 150 - 40 - mark_w - 28)
     # effect name: Chinese serif + English italic on one line; the English goes first when it does not fit
@@ -827,26 +848,47 @@ def FX_FRAME(X, cid, t, d, p, parts):
     name = f'<b style="font-size:{zpx:.0f}px">{X.rich(zh)}</b>' + (f'<em style="font-size:{zpx * 0.86:.0f}px">{X.rich(en)}</em>' if en else "")
     topic = "" if P else parts["topic"]
     mark = f'<div class="dfx-mk"><b>{X.rich(X.channel)}</b>{topic}</div>'
-    fxid = X.rich(p.get("fxid") or p.get("fx", ""))
+    fxid = f'<span class="tg">{X.rich(label)}</span>' if label else ""
     ref = X.rich(p.get("ref", ""))
     src = f'来源：{parts["src"]}' if parts["src"] else ""
-    foot = f'<div><span class="tg">{fxid}</span>{ref}</div><div>{src}</div>'
+    own = P and parts["own"]
+    name_low = f'<span class="mk">{X.rich(X.channel)}</span>' if own else ""
+    foot = f'<div>{name_low}{fxid}{ref}</div><div>{src}</div>'
     # caption: the film's subtitle. 16:9 sits in the bottom bar (one line 34 px, two lines 30 px); 9:16 keeps aefx's fit
     n = len(parts["cap_lines"])
     cpx = parts["cap_px"] if P else (min(34.0, parts["cap_px"]) if n == 1 else min(30.0, parts["cap_px"] * 1.07))
     light = _bg_light(parts["sty"]) and not parts["photo"]
-    X.used_text.update(f"FX{a}{z}{X.channel}来源：" + zh + en)
+    X.used_text.update(f"FXNO.{a}{z}{X.channel}来源：" + zh + en)
+    bar = '<i class="dfx-dv"></i>' if zh else ""
     inner = (f'<div class="dfx-tg"></div><div class="dfx-bg"></div>'
-             f'<div class="dfx-hd"><div class="dfx-l"><div class="dfx-id"><small>FX</small><span class="dg">{cols}</span></div><i class="dfx-dv"></i>'
+             f'<div class="dfx-hd"><div class="dfx-l"><div class="dfx-id"><small>{"FX" if label else "NO."}</small><span class="dg">{cols}</span></div>{bar}'
              f'<div class="dfx-nm">{name}</div></div>{mark}</div><i class="dfx-rl"></i><div class="dfx-ft">{foot}</div>'
              f'<div class="dfx-capw"><div class="cap"><span style="font-size:{cpx:.0f}px">{parts["cap"]}</span></div></div>')
-    X.clip(f"{cid}c", t, d, inner, f"ctx dfx {'lt' if light else 'dk'}", 45, track=20, sty=parts["sty"])
+    X.clip(f"{cid}c", t, d, inner, f"ctx dfx {'lt' if light else 'dk'}{' ph' if parts['photo'] else ''}{' own' if own else ''}", 45, track=20, sty=parts["sty"])
+    if not P and aefx.scene3d(X, cid, p):
+        X.tw(f'tl.set(".ov-lb", {{autoAlpha:0}}, {t:.3f});')
+        X.tw(f'tl.set(".ov-lb", {{autoAlpha:1}}, {t + d:.3f});')
+    elif not P:             # effects set their headline from y 100: the top bar keeps only the header row on these pages
+        full = round((X.H - X.W / 2.39) / 2)
+        X.tw(f'tl.set(".ov-lb .u", {{height:92}}, {t:.3f});')
+        X.tw(f'tl.set(".ov-lb .u", {{height:{full}}}, {t + d:.3f});')
     q = f"#{cid}c"
     X.tw(f'tl.to("{q} .dfx-id .col span", {{yPercent:-100, duration:0.5, ease:"expo.inOut", stagger:0.06}}, {t + 0.05:.3f});')
     X.tw(f'tl.set("{q} .dfx-id .col span:first-child", {{visibility:"hidden"}}, {t + 0.7:.3f});')   # the rolled-out digit is gone, not just masked
     X.tw(f'tl.from("{q} .dfx-nm", {{clipPath:"inset(0 100% 0 0)", duration:0.5, ease:"power3.out"}}, {t + 0.1:.3f});')
     X.tw(f'tl.from("{q} .dfx-ft", {{opacity:0, duration:0.4}}, {t + 0.3:.3f});')
     X.tw(f'tl.from("{q} .cap > span", {{opacity:0, duration:0.16, ease:"none"}}, {t + 0.08:.3f});')
+
+
+def FX_BARE(X, cid, t, d, p):
+    """an effect page without a spoken line: nothing stands in the letterbox bars, so they draw back to a thin strip and
+    the effect's own first and last lines stay in sight."""
+    W, H = X.frame
+    if H > W:
+        return
+    full = round((H - W / 2.39) / 2)
+    X.tw(f'tl.set(".ov-lb i", {{height:56}}, {t:.3f});')
+    X.tw(f'tl.set(".ov-lb i", {{height:{full}}}, {t + d:.3f});')
 
 
 SCENES = {"shot": shot, "card": card}

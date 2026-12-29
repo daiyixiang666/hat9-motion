@@ -10,6 +10,7 @@ passage size); missing quote → the page still lands, the card shows the text; 
 9:16 = viewer on top + card below. Needs `pip install pymupdf`.
 """
 import hashlib, importlib.util, pathlib, re, sys
+from h9 import core
 from h9.aefx import _clip
 
 
@@ -30,7 +31,7 @@ def _render(X, p):
         import fitz
     except ImportError:
         raise SystemExit("cite_pdf needs PyMuPDF: pip install pymupdf")
-    src = pathlib.Path(p["pdf"]); src = src if src.is_absolute() else X.src / src
+    src = X.src / core.local_path(p["pdf"])
     if not src.exists(): raise SystemExit(f"cite_pdf: missing pdf {src}")
     doc = fitz.open(str(src))
     want = re.sub(r"\s+", " ", str(p.get("hl") or p.get("quote") or "")).strip()

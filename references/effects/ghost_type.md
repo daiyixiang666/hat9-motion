@@ -1,8 +1,8 @@
-# `ghost_type` · 巨型虚影背景字 (Ghost / outline background type)
+# `ghost_type` · 巨型虚影背景字 · Ghost Type
 
 <img src="../../assets/previews/fx/ghost_type.webp" width="480" alt="ghost_type 横屏"> <img src="../../assets/previews/fx/ghost_type_v.webp" width="160" alt="ghost_type 竖屏">
 
-**怎么动**：a huge outlined word drifts behind small foreground copy.
+**怎么动**：一个巨大的描边字在后面缓缓飘移，前面是一段小字说明。
 
 | 项 | 内容 |
 |---|---|

@@ -26,6 +26,8 @@ SO = _load("_social")
 ME = {"我", "me", "right", "r", "self", "user", "自己"}
 THEM = {"对方", "them", "left", "l", "other", "ta", "他", "她"}
 WAVE = '<svg viewBox="0 0 24 24"><path d="M6 12h.01M10 8.5a5 5 0 0 1 0 7M14 5a10 10 0 0 1 0 14"/></svg>'
+# the three dots of the header are drawn: as glyphs a fallback font sets them a full square apart, wider than their column
+MORE = '<svg viewBox="0 0 24 6"><circle cx="3" cy="3" r="2.4"/><circle cx="12" cy="3" r="2.4"/><circle cx="21" cy="3" r="2.4"/></svg>'
 
 
 def _norm(v):
@@ -94,9 +96,10 @@ def im_chat(X, cid, t, d, p):
     X.css("fx-wpi", """
 .fx .wpi { position:relative; border-radius:3vmin; overflow:hidden; background:color-mix(in srgb, var(--card-fg) 5%, var(--card)); color:var(--card-fg);
   box-shadow:0 0 0 .3vmin color-mix(in srgb, var(--card-fg) 14%, transparent), 0 4vmin 10vmin rgba(0,0,0,.28); font-family:var(--f-body); }
-#root.v .fx .wpi { margin-top:-15vmin; }
+#root.v .fx .wpi { margin-top:-26vmin; }
 .fx .wpi-hd { height:7.6vmin; display:grid; grid-template-columns:8vmin 1fr 8vmin; align-items:center; background:var(--card); border-bottom:.2vmin solid color-mix(in srgb, var(--card-fg) 10%, transparent); }
-.fx .wpi-hd > i { font-style:normal; font-size:3.6vmin; opacity:.6; text-align:center; }
+.fx .wpi-hd > i { font-style:normal; font-size:3.6vmin; line-height:1.7; opacity:.6; text-align:center; }
+.fx .wpi-hd svg { display:inline-block; width:3.6vmin; height:.9vmin; fill:currentColor; vertical-align:middle; }
 .fx .wpi-tt { position:relative; height:7.6vmin; text-align:center; }
 .fx .wpi-tt span { position:absolute; left:0; right:0; top:50%; transform:translateY(-50%); font-weight:700; font-size:2.7vmin; white-space:nowrap; }
 .fx .wpi-tt .ty { font-weight:500; font-size:2.2vmin; opacity:0; }
@@ -125,10 +128,10 @@ def im_chat(X, cid, t, d, p):
 """)
     mock = f'<i class="wp-mock" style="right:9vmin; top:2.2vmin">{X.rich(p.get("mock_label", "示意"))}</i>' if p.get("mock") else ""
     inner = (f'<div class="wpi" style="width:{ww:.1f}vmin; height:{wh:.1f}vmin">'
-             f'<div class="wpi-hd"><i>‹</i><div class="wpi-tt"><span class="nm">{X.rich(title)}</span><span class="ty">对方正在输入…</span></div><i>···</i></div>{mock}'
-             f'<div class="wpi-v" style="height:{area:.1f}vmin"><div class="wpi-l" style="height:{total:.1f}vmin">{"".join(r[3] for r in rows)}</div></div>'
+             f'<div class="wpi-hd"><i>‹</i><div class="wpi-tt"><span class="nm">{X.rich(title)}</span><span class="ty">对方正在输入…</span></div><i>{MORE}</i></div>{mock}'
+             f'<div class="wpi-v" data-layout-allow-overflow style="height:{area:.1f}vmin"><div class="wpi-l" style="height:{total:.1f}vmin">{"".join(r[3] for r in rows)}</div></div>'
              f'<div class="wpi-in"><i>◉</i><b></b><i>☺</i><i>+</i></div></div>')
-    X.used_text.update("‹···对方正在输入…你撤回了一条消息已读″◉☺+0123456789群聊")
+    X.used_text.update("‹对方正在输入…你撤回了一条消息已读″◉☺+0123456789群聊")
     _clip(X, cid, t, d, inner, p)
     s = f"#{cid}"
     X.tw(f'tl.from("{s} .wpi", {{y:60, opacity:0, scale:0.97, duration:0.55, ease:"expo.out"}}, {t:.3f});')

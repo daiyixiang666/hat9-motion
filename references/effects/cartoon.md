@@ -1,8 +1,8 @@
-# `cartoon` · 卡通冲击特效 (#7, 140 Flash FX 1.47万份)
+# `cartoon` · 卡通冲击特效 · Flash FX
 
 <img src="../../assets/previews/fx/cartoon.webp" width="480" alt="cartoon 横屏"> <img src="../../assets/previews/fx/cartoon_v.webp" width="160" alt="cartoon 竖屏">
 
-**怎么动**：speed lines, a jagged impact star, smoke puffs — on twos (12 fps steps).
+**怎么动**：速度线、锯齿状的冲击星和一团团烟雾，每两帧动一次（每秒 12 帧），一格一格地跳。
 
 | 项 | 内容 |
 |---|---|

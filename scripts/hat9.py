@@ -2,9 +2,11 @@
 """hat9 — 九帽动效的统一命令行。
 
   python3 scripts/hat9.py doctor                         检查环境（Node / HyperFrames / FFmpeg / Chrome / 字体）
-  python3 scripts/hat9.py quick "一段文案" [--aspect 9:16] [--style reel] [--voice my.wav] [--out dir]
-                                                         文案 → 自动分镜 → 配音 → 渲染 mp4（60 秒出第一条）
-  python3 scripts/hat9.py plan "一段文案" --out dir       只生成 video.json（自动分镜），给 AI / 人再改
+  python3 scripts/hat9.py fonts [--get [风格或字体 id … | all]]   看缺哪些字体；--get 从官方仓库自动下载（不写 id：四款核心字体）
+  python3 scripts/hat9.py quick "一段文案" [--aspect 9:16] [--style reel] [--voice my.wav] [--no-3d] [--out dir]
+                                                         文案 → 自动分镜 → 配音 → 渲染 mp4（真 3D 用预览画质）
+  python3 scripts/hat9.py plan "一段文案" --out dir [--aspect 9:16] [--style reel] [--no-3d]
+                                                         只生成 video.json（自动分镜），给 AI / 人再改
   python3 scripts/hat9.py build|render <video.json> [--style s] [--aspect a] [--force]
                                                          render 自带关卡：先 brief check（P0 不渲染，--force 例外），
                                                          渲完自动出每秒 2 帧静帧板 + 自动检查，有 P0 退出码 1
@@ -13,19 +15,21 @@
   python3 scripts/hat9.py review 成片.mp4 --video video.json   交付前自检（静帧板 + 自动检查）
   python3 scripts/hat9.py style new 我的id --from ink    从现有风格派生自己的（再 style preview / check / publish）
   python3 scripts/hat9.py pack                           打包单文件 skill + zip
+  python3 scripts/hat9.py alpha <片子目录> [--beat N] [--format prores|webm|png]   透明背景片段（叠到自己的视频上）
 """
-import argparse, json, re, shutil, subprocess, sys, wave
+import argparse, difflib, json, os, re, shutil, subprocess, sys, wave
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent
 sys.path.insert(0, str(HERE))
 PY = sys.executable
-HF = ["npx", "--yes", "hyperframes@0.8.191"]
+from h9 import filmfile, net  # noqa: E402
+from h9.system import PYTHON, hf  # noqa: E402
 
 
 def sh(cmd, **kw):
-    return subprocess.run(cmd, capture_output=True, text=True, **kw)
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", **kw)
 
 
 # ------------------------------------------------------------------ doctor
@@ -40,11 +44,17 @@ def doctor(_):
     node = shutil.which("node"); line(f"Node.js {sh(['node', '-v']).stdout.strip() if node else ''}", node, "安装 Node.js 22+ (https://nodejs.org)")
     line("FFmpeg", shutil.which("ffmpeg"), "macOS: brew install ffmpeg · Windows: winget install ffmpeg")
     if node:
-        r = sh(HF + ["--version"]); line(f"HyperFrames {r.stdout.strip()[:20]}", r.returncode == 0, "首次会自动下载；检查网络后重试")
-    from h9 import fonts
-    miss = [k for k in ("noto-sans-sc", "noto-serif-sc", "inter", "jetbrains-mono") if not fonts.find(fonts.REG[k]["file"])]
-    line("核心字体（思源黑体 / 思源宋体 / Inter / JetBrains Mono）", not miss, f"缺 {', '.join(miss)}：{fonts.HOW}，地址见 assets/fonts.json")
-    # every style's registered fonts: a missing one silently falls back to a system face, so name it here
+        r = sh(hf(["--version"])); line(f"HyperFrames {r.stdout.strip()[:20]}", r.returncode == 0, "首次会自动下载；检查网络后重试")
+    state, path = net.browser()
+    seen = {"own": "已经在这台电脑上", "set": path, "download": "第一次渲染时自动下载（约 100 MB）", "installed": f"下载地址连不上，用电脑里的 {path}"}
+    line(f"渲染用的浏览器：{seen.get(state, '没有')}", state != "none", net.NO_BROWSER)
+    from h9 import fonts, packages
+    lost = packages.missing()
+    line("Python 包 fonttools / pillow / numpy（真 3D 的字、照片类效果、成片检查都要用）", not lost, f"缺 {'、'.join(lost)}。运行：{packages.command(lost)}")
+    miss = [k for k in fonts.CORE if not fonts.find(fonts.REG[k]["file"])]
+    size = sum(fonts.REG[k]["get"]["bytes"] for k in miss) / 1000000
+    line("核心字体（思源黑体 / 思源宋体 / Inter / JetBrains Mono）", not miss, f"缺 {', '.join(miss)}。运行 {PYTHON} scripts/hat9.py fonts --get 自动下载（{size:.0f} MB，开源，官方仓库）")
+    # every style's registered fonts: a missing one is replaced by the next font of its role, so say how many there are
     from h9 import derive
     by_font = {}
     for p in sorted((SKILL / "styles").glob("[!_]*.py")):
@@ -55,10 +65,8 @@ def doctor(_):
         for fid, fname, _url in fonts.missing(st):
             by_font.setdefault((fid, fname), []).append(p.stem)
     if by_font:
-        print(f"  ! 风格字体缺 {len(by_font)} 款（不报错，但这些风格会退回系统字体；chrome3d / iso3d / studio / clay 的三维字缺了构建不了）：")
-        for (fid, fname), sids in sorted(by_font.items()):
-            print(f"      {fid}（{fname}）← {', '.join(sids)}")
-        print(f"    修复：{fonts.HOW}")
+        print(f"  ! 风格字体缺 {len(by_font)} 款：用到它们的风格先拿别的字体代替，字形和示例不一样")
+        print(f"    看清单和大小：{PYTHON} scripts/hat9.py fonts；补一种风格：fonts --get <风格 id>；全部补齐：fonts --get all")
     else:
         print("  ✓ 所有风格的字体都找得到")
     # recommended: the caption gate and word timings depend on these two
@@ -70,98 +78,20 @@ def doctor(_):
             print(f"  ✓ {pkg}（推荐）")
         except ImportError:
             missing.append(pkg)
-            print(f"  ✗ {pkg} 未安装（推荐）：{why}   → pip install {pkg}")
+            print(f"  ✗ {pkg} 未安装（推荐）：{why}")
     if missing:
-        print(f"    一次装齐：pip install {' '.join(missing)}")
-    for mod, pkg, why in (("fontTools", "fonttools", "字体子集化，渲染更快"),
-                          ("whisperx", "whisperx", "更准的强制对齐，和 faster-whisper 二选一即可")):
+        print(f"    一次装齐：{packages.command(lost + missing)}")
+    for mod, pkg, why in (("whisperx", "whisperx", "更准的强制对齐，和 faster-whisper 二选一即可"),):
         try: __import__(mod); print(f"  ✓ {mod}（可选）")
         except ImportError: print(f"  · {mod} 未安装（可选：pip install {pkg}，{why}）")
     print("  · 没装对齐模型也行：scripts/align.py --backend silence 按停顿切分（也可用 --transcript 导入已有逐字时间）")
     opt = [k for k in ("noto-sans-jp", "noto-sans-kr", "noto-sans-tc") if k in fonts.REG and not fonts.find(fonts.REG[k]["file"])]
-    if opt: print(f"  · 可选字体未装：{', '.join(opt)}（做日文 / 韩文 / 繁体版时用，地址见 assets/fonts.json；不装也能显示，用系统字体）")
+    if opt: print(f"  · 可选字体未装：{', '.join(opt)}（做日文 / 韩文 / 繁体版时用：fonts --get <字体 id>；不装也能显示，用系统字体）")
     ven = Path(__file__).resolve().parent.parent / "assets" / "vendor"
     have = all((ven / f).exists() for f in ("d3-array.min.js", "d3-geo.min.js", "topojson-client.min.js"))
     print(f"  {'✓' if have else '·'} 地图库本地副本（assets/vendor，离线也能渲染地图）" + ("" if have else "：没有时从 jsdelivr 加载"))
-    print("  · GSAP 始终从 jsdelivr 加载（许可不允许随仓库分发）：完全离线渲染需要本机浏览器缓存过它")
+    print("  · 渲染时要联网加载 GSAP（许可不允许随仓库分发）；jsdelivr 连不上会自动换 npmmirror 镜像")
     print("全部就绪 ✓" if ok else "有缺项，按提示补齐后再试")
-
-
-# ------------------------------------------------------------------ planner: text -> beats
-NUM = re.compile(r"(百分之[一二三四五六七八九十百零两\d]+|\d+(?:\.\d+)?\s*[%％倍万亿]|[一二三四五六七八九十百千万]+倍)")
-CN = {"零": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
-
-
-def cn2num(s):
-    s = s.replace("百分之", "")
-    if s.isdigit(): return int(s)
-    if "十" in s:
-        a, _, b = s.partition("十"); return (CN.get(a, 1) if a else 1) * 10 + (CN.get(b, 0) if b else 0)
-    return CN.get(s, 0)
-
-
-def sentences(text):
-    parts = re.split(r"(?<=[。！？!?；;])\s*|\n+", text.strip())
-    return [p.strip() for p in parts if p.strip()]
-
-
-def plan(text, aspect="16:9"):
-    """one sentence → one beat. Sentence type → effect, chosen from what ranks highest for that job (references/ae_popular.md)."""
-    ss = sentences(text)
-    beats, rot = [], ["apple_blur", "mask_up", "stomp", "impact", "blur_focus", "tracking", "flip3d"]
-    k = 0
-    for i, s in enumerate(ss):
-        clean = re.sub(r"[，。！？、；：,.!?;:\s]", "", s)
-        b = {"scene": "fx", "t": f"@{clean[:3]}"}
-        m = NUM.search(s)
-        if i == 0:
-            b.update(fx="pop" if len(clean) <= 10 else "mask_up", text=_wrap(s))
-        elif i == len(ss) - 1 and len(ss) > 2:
-            b.update(fx="lower3", text=s.rstrip("。！!"), sub="关注")
-        elif m:
-            raw = m.group(1); unit = "%" if ("百分之" in raw or "%" in raw or "％" in raw) else ("倍" if "倍" in raw else "")
-            val = cn2num(raw) if not raw[0].isdigit() else re.match(r"\d+(?:\.\d+)?", raw).group(0)
-            b.update(fx="odometer", value=str(val), unit=unit, sub=s.replace(raw, "").strip("，。 "))
-        elif re.search(r"有人.+有人|一边.+一边|不是.+而是|不在.+在", s):
-            parts = [p for p in re.split(r"[，,]", s) if p]
-            b.update(fx="stomp", words=_chunks(s))
-        elif len(clean) <= 6:
-            b.update(fx="impact", text=clean)
-        else:
-            fx = rot[k % len(rot)]; k += 1
-            if fx == "stomp": b.update(fx=fx, words=_chunks(s))
-            else: b.update(fx=fx, text=_wrap(s.rstrip("。")))
-        beats.append(b)
-    beats[0]["t"] = 0
-    for b in beats[1:]: b["tr"] = "hard"
-    if len(beats) > 3: beats[len(beats) // 2]["tr"] = "zoomin"
-    return {"meta": {"title": ss[0][:12] if ss else "hat9", "aspect": aspect}, "beats": beats}
-
-
-def _wrap(s, n=10):
-    s = s.strip("。！？!? ")
-    if len(s) <= n: return s
-    cut = max((m.end() for m in re.finditer(r"[，,、]", s) if m.end() <= len(s) - 2), default=len(s) // 2)
-    return s[:cut].rstrip("，,、") + "|" + s[cut:]
-
-
-def _chunks(s):
-    """stomp pages: clause by clause; a long clause is cut into ≤4-glyph word groups (never across a comma)."""
-    try:
-        import jieba
-        cut = lambda x: [t for t in jieba.cut(x) if t.strip()]
-    except ImportError:
-        cut = lambda x: [x[i:i + 2] for i in range(0, len(x), 2)]
-    out = []
-    for clause in re.split(r"[，,。！？、；;：\s]+", s):
-        if not clause: continue
-        if len(clause) <= 5: out.append(clause); continue
-        cur = ""
-        for t in cut(clause):
-            if len(cur) + len(t) > 4 and cur: out.append(cur); cur = ""
-            cur += t
-        if cur: out.append(cur)
-    return out[:8]
 
 
 # ------------------------------------------------------------------ voice: user file > local TTS > macOS say > silent
@@ -187,44 +117,147 @@ def _estimate_words(text, a):
     every entry marked "est": a voice added later always re-times the film (h9/voicesync.py)."""
     from h9 import voicesync
     words = voicesync.estimate(text.strip())
-    p = a / "words.json"; p.write_text(json.dumps(words, ensure_ascii=False)); return p
+    p = a / "words.json"; p.write_text(json.dumps(words, ensure_ascii=False), encoding="utf-8"); return p
+
+
+def recorded(wav, words):
+    """how long the voice speaks, in seconds: its last word when the voice came with word times, else the audio file;
+    None without a voice"""
+    if not wav:
+        return None
+    said = json.loads(words.read_text(encoding="utf-8-sig"))
+    if said and not said[-1].get("est"):
+        return float(said[-1]["e"])
+    r = sh(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(wav)])
+    try:
+        return float(r.stdout.strip())
+    except ValueError:
+        return None
+
+
+def scenes_3d(v):
+    """how many beats of a storyboard are real 3D scenes"""
+    from h9 import autoplan
+    return sum(1 for b in v["beats"] if b.get("fx") in autoplan.REAL_3D)
 
 
 def quick(a):
     out = Path(a.out or f"hat9-out/{re.sub(r'[^0-9A-Za-z一-龥]', '', a.text)[:8] or 'video'}").resolve()
     out.mkdir(parents=True, exist_ok=True)
-    print(f"① 分镜：{len(sentences(a.text))} 句 → {len(sentences(a.text))} 个画面")
-    v = plan(a.text, a.aspect)
-    print("② 配音 …")
+    from h9 import autoplan
+    print("① 配音 …", flush=True)
     wav, words = voice_for(a.text, out, a.voice)
-    if wav: v["meta"]["voice"] = str(wav.relative_to(out))
-    v["meta"]["words"] = str(words.relative_to(out))
+    v = autoplan.plan(a.text, a.aspect, seconds=recorded(wav, words), three_d=not a.no_3d)
+    print(f"② 分镜：{len(autoplan.sentences(a.text))} 句 → {len(v['beats'])} 个画面，其中真 3D 场景 {scenes_3d(v)} 个")
+    v["meta"]["style"] = a.style                          # so that a later `render` keeps the look
+    if wav: v["meta"]["voice"] = wav.relative_to(out).as_posix()
+    v["meta"]["words"] = words.relative_to(out).as_posix()
     if not wav:
-        v["meta"]["duration"] = round(json.loads(words.read_text())[-1]["e"] + 0.8, 2)
+        v["meta"]["duration"] = round(json.loads(words.read_text(encoding="utf-8-sig"))[-1]["e"] + v["meta"]["tail"], 2)
         print("   （没有可用的 TTS，先出静音版；加 --voice 你的录音.wav 即可带声音）")
-    (out / "video.json").write_text(json.dumps(v, ensure_ascii=False, indent=1))
-    print("③ 渲染 …")
-    r = subprocess.run([PY, str(HERE / "render.py"), str(out / "video.json"), "--styles", a.style, "--aspect", a.aspect])
+    (out / "video.json").write_text(json.dumps(v, ensure_ascii=False, indent=1), encoding="utf-8")
+    print("③ 渲染 …", flush=True)
+    env = dict(os.environ)
+    env.setdefault("H9_3D", "preview")                    # a first look: 4 light samples a frame, not the 16 of the final film
     mp4 = out / "renders" / f"{a.style}_{a.aspect.replace(':', 'x')}.mp4"
-    print(f"✓ {mp4}" if mp4.exists() else "渲染没有完成，看上面的报错")
-    print(f"  想改哪一句：编辑 {out / 'video.json'} 后运行  python3 scripts/hat9.py render {out / 'video.json'}")
+    before = mp4.stat().st_mtime_ns if mp4.exists() else 0
+    subprocess.run([PY, str(HERE / "render.py"), str(out / "video.json"), "--styles", a.style, "--aspect", a.aspect], env=env)
+    if not mp4.exists() or mp4.stat().st_mtime_ns == before:          # a film of an earlier run is not this one
+        raise SystemExit("渲染没有完成，看上面的报错")
+    print(f"✓ {mp4}")
+    print(f"  想改哪一句：编辑 {out / 'video.json'} 后运行  {PYTHON} scripts/hat9.py render {out / 'video.json'}")
+    if scenes_3d(v) and env["H9_3D"] == "preview":
+        print("  真 3D 场景现在是预览画质；上面这条 render 命令出的是最终画质，会慢几倍")
 
 
 def cmd_plan(a):
     out = Path(a.out).resolve(); out.mkdir(parents=True, exist_ok=True)
-    (out / "video.json").write_text(json.dumps(plan(a.text, a.aspect), ensure_ascii=False, indent=1))
+    from h9 import autoplan
+    v = autoplan.plan(a.text, a.aspect, three_d=not a.no_3d)
+    v["meta"]["style"] = a.style or ("reel" if a.aspect == "9:16" else "press")          # build and render take the look from here
+    v["meta"]["script"] = a.text.strip()                # "@词" needs word times: estimated from the script until a voice is set
+    (out / "video.json").write_text(json.dumps(v, ensure_ascii=False, indent=1), encoding="utf-8")
     print(out / "video.json")
+    print("  还没有录音：时间按字数估，渲染出来是静音版。有录音就写进 meta.voice 再构建，画面会按录音重新对时。")
+
+
+def effect_card(name):
+    """the recipe card of an effect or a transition (references/effects/<name>.md) without its preview pictures; "" = none"""
+    path = SKILL / "references" / "effects" / f"{name}.md"
+    if not path.exists():
+        return ""
+    rows = []
+    for row in path.read_text(encoding="utf-8").splitlines():
+        if row.startswith("<img"):
+            continue
+        if not row.strip() and rows and not rows[-1].strip():
+            continue                                  # one blank line is enough where the pictures were
+        rows.append(row.replace("\\|", "|"))          # escaped only for the tables on GitHub
+    return "\n".join(rows).strip()
+
+
+def effect_groups():
+    """{effect or transition: its category in the gallery}"""
+    path = SKILL / "gallery" / "effects.json"
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
+    groups = {}
+    for entry in data.get("effects", []):
+        groups[entry["id"]] = entry.get("cat") or "其他"
+    for entry in data.get("transitions", []):
+        groups[entry["id"]] = "转场"
+    return groups
+
+
+def effect_line(name, text):
+    """(category of the card, "name  Chinese title — the sentences it fits") from a recipe card"""
+    title = ""
+    group = "其他"
+    fits = ""
+    for row in text.splitlines():
+        if row.startswith("# ") and "·" in row and not title:
+            title = row.split("·", 1)[1].split("(")[0].split("（")[0].strip()
+        if row.startswith("| 类别 |"):
+            group = row.split("|")[2].strip()
+        if row.startswith("| 适合的句子 |"):
+            fits = row.split("|")[2].strip()
+    if group.startswith("转场"):
+        group = "转场"
+    if len(fits) > 46:
+        fits = fits[:45] + "…"
+    return group, f"  {name:<18} {title} — {fits}" if fits else f"  {name:<18} {title}"
 
 
 def fx(a):
-    from h9 import aefx
+    """no name: every effect and transition by category; a name: its recipe card; any other word: the effects whose card
+    has it in its title or its sentences"""
+    names = sorted(p.stem for p in (SKILL / "references" / "effects").glob("[!_]*.md"))
     if a.name:
-        f = aefx.FX.get(a.name)
-        print((f.__doc__ or "").strip() if f else f"没有 {a.name}")
+        text = effect_card(a.name)
+        if not text:
+            from h9 import aefx
+            f = aefx.FX.get(a.name)
+            text = (f.__doc__ or "").strip() if f else ""
+        if text:
+            print(text)
+            return
+    known = effect_groups()
+    groups = {}
+    for name in names:
+        group, line = effect_line(name, effect_card(name))
+        if a.name and a.name not in line:
+            continue
+        groups.setdefault(known.get(name, group), []).append(line)
+    if a.name and not groups:
+        near = difflib.get_close_matches(a.name, names, 3, 0.6)
+        print(f"没有 {a.name}" + (f"，是不是要找 {' / '.join(near)}？" if near else "。不带名字运行 fx 可以列出全部效果"))
         return
-    for k in sorted(aefx.FX):
-        doc = (aefx.FX[k].__doc__ or "").strip().splitlines()
-        print(f"  {k:<12} {(doc[0] if doc else '')[:70]}")
+    for group in sorted(groups, key=lambda g: (g == "转场", -len(groups[g]))):
+        print(f"{group}（{len(groups[group])}）")
+        print("\n".join(groups[group]))
+    if not a.name:
+        print(f"看一个效果的说明、参数和可以直接复制的写法：{PYTHON} scripts/hat9.py fx 名字；按意思找：fx 价格")
 
 
 def styles(_):
@@ -255,7 +288,7 @@ def cmd_render(a):
     if a.style:
         cmd += ["--styles", a.style]
     else:
-        style = json.loads(Path(a.video).read_text()).get("meta", {}).get("style")
+        style = filmfile.read(a.video).get("meta", {}).get("style")
         if not style:
             style = "press"          # one film, one style: never fall through to rendering every style
             print("没有写 meta.style，用 press 财经刊渲染（换风格：--style <id>，见 references/styles.md）")
@@ -270,10 +303,20 @@ def cmd_render(a):
 
 
 PASS = {"brief": "brief.py", "stills": "stills.py", "sample": "sample.py", "montage": "montage.py",
-        "review": "review.py", "refs": "ref_board.py", "style": "style_kit.py"}
+        "review": "review.py", "refs": "ref_board.py", "style": "style_kit.py", "fonts": "font_get.py"}
+
+
+STUDIO = ("studio", "notes", "snap", "versions")     # review page, markers, checkpoints: scripts/studio.py
+ALPHA = "alpha"                                       # transparent clips for editors: scripts/alpha.py
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == ALPHA:
+        raise_code(subprocess.run([PY, str(HERE / "alpha.py")] + sys.argv[2:]).returncode)
+        return
+    if len(sys.argv) > 1 and sys.argv[1] in STUDIO:
+        raise_code(subprocess.run([PY, str(HERE / "studio.py")] + sys.argv[1:]).returncode)
+        return
     # gate and style commands hand every argument (including leading --options) straight to their script
     if len(sys.argv) > 2 and sys.argv[1] in PASS:
         raise_code(subprocess.run([PY, str(HERE / PASS[sys.argv[1]])] + sys.argv[2:]).returncode)
@@ -283,7 +326,10 @@ def main():
     sp.add_parser("doctor").set_defaults(fn=doctor)
     q = sp.add_parser("quick"); q.add_argument("text"); q.add_argument("--aspect", default="16:9"); q.add_argument("--style", default="reel")
     q.add_argument("--voice"); q.add_argument("--out"); q.set_defaults(fn=quick)
+    q.add_argument("--no-3d", action="store_true", help="分镜里不用真 3D 场景（没有显卡的机器渲染快很多）")
     p = sp.add_parser("plan"); p.add_argument("text"); p.add_argument("--aspect", default="16:9"); p.add_argument("--out", required=True); p.set_defaults(fn=cmd_plan)
+    p.add_argument("--style", help="风格，写进 meta.style；不写时竖屏用 reel、横屏用 press")
+    p.add_argument("--no-3d", action="store_true", help="分镜里不用真 3D 场景（没有显卡的机器渲染快很多）")
     x = sp.add_parser("build")
     x.add_argument("video")
     x.add_argument("--style")
@@ -296,8 +342,13 @@ def main():
     x.add_argument("--preview", action="store_true")
     x.add_argument("--force", action="store_true", help="brief check 有 P0 也先渲染出来看")
     x.set_defaults(fn=cmd_render)
-    f = sp.add_parser("fx"); f.add_argument("name", nargs="?"); f.set_defaults(fn=fx)
+    f = sp.add_parser("fx", help="列出全部效果 / 看一个效果的说明和写法 / 按一个词找效果")
+    f.add_argument("name", nargs="?")
+    f.set_defaults(fn=fx)
     sp.add_parser("styles").set_defaults(fn=styles)
+    k = sp.add_parser("fonts", help="看缺哪些字体；--get 从官方仓库自动下载（见 scripts/font_get.py）")
+    k.add_argument("rest", nargs=argparse.REMAINDER)
+    k.set_defaults(fn=lambda a: raise_code(subprocess.run([PY, str(HERE / "font_get.py")] + a.rest).returncode))
     gates = [("brief", "关卡 1：需求单 new / 分镜检查 check（见 scripts/brief.py）"),
              ("stills", "关卡 2：每个 beat 一张静帧的板（见 scripts/stills.py）"),
              ("sample", "关卡 3：最难的几秒出动画小样（见 scripts/sample.py）"),
@@ -313,6 +364,12 @@ def main():
     k.add_argument("rest", nargs=argparse.REMAINDER)
     k.set_defaults(fn=lambda a: raise_code(subprocess.run([PY, str(HERE / "style_kit.py")] + a.rest).returncode))
     sp.add_parser("pack").set_defaults(fn=lambda a: subprocess.run([PY, str(HERE / "pack.py")]))
+    for name, help_text in (("studio", "审片台：本机网页里点画面留标记、看版本、改参数（见 scripts/studio.py）"),
+                            ("notes", "列出审片台的标记给 agent 读；--done 编号 关闭"),
+                            ("snap", "保存一个版本：snap 片子目录 -m 说明"),
+                            ("versions", "列出版本；--diff A [B] 逐拍对比；--restore N 恢复")):
+        sp.add_parser(name, help=help_text).add_argument("rest", nargs=argparse.REMAINDER)
+    sp.add_parser(ALPHA, help="透明背景导出：效果叠到自己的视频上（剪映 / 达芬奇；见 scripts/alpha.py）").add_argument("rest", nargs=argparse.REMAINDER)
     a = ap.parse_args(); a.fn(a)
 
 

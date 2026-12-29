@@ -1,0 +1,918 @@
+{
+ "base": ".",
+ "note": "fx7 cards：fan_deal / cover_flow / stack_cover / shuffle_deck / filter_collapse / pack_up / condense_card — 最少参数、典型、极长文字、参数超界、只有图 / 只有字",
+ "beat": 6,
+ "beats": [
+  {
+   "fx": "fan_deal",
+   "items": [
+    "甲",
+    "乙",
+    "丙"
+   ],
+   "line": "最少参数：三张纯文字卡。"
+  },
+  {
+   "fx": "fan_deal",
+   "items": [
+    {
+     "title": "编辑部",
+     "number": "12",
+     "image": "assets/previews/editorial_9x16.jpg"
+    },
+    {
+     "title": "纪录",
+     "number": "7",
+     "sub": "实拍素材",
+     "image": "assets/previews/doc_9x16.jpg"
+    },
+    {
+     "title": "像素风",
+     "number": "30",
+     "image": "assets/previews/pixel_9x16.jpg"
+    },
+    {
+     "title": "瑞士海报",
+     "number": "5",
+     "image": "assets/previews/poster_9x16.jpg"
+    },
+    {
+     "title": "水墨",
+     "number": "9",
+     "image": "assets/previews/ink_9x16.jpg"
+    }
+   ],
+   "pick": 1,
+   "line": "典型：五张图卡，抽第二张。"
+  },
+  {
+   "fx": "fan_deal",
+   "items": [
+    {
+     "title": "一个特别特别长的标题",
+     "number": "12345678",
+     "sub": "一句很长很长很长很长很长的副标题文字"
+    },
+    {
+     "title": "一个特别特别长的标题",
+     "number": "12345678",
+     "sub": "一句很长很长很长很长很长的副标题文字"
+    },
+    {
+     "title": "一个特别特别长的标题",
+     "number": "12345678",
+     "sub": "一句很长很长很长很长很长的副标题文字"
+    },
+    {
+     "title": "一个特别特别长的标题",
+     "number": "12345678",
+     "sub": "一句很长很长很长很长很长的副标题文字"
+    },
+    {
+     "title": "一个特别特别长的标题",
+     "number": "12345678",
+     "sub": "一句很长很长很长很长很长的副标题文字"
+    },
+    {
+     "title": "一个特别特别长的标题",
+     "number": "12345678",
+     "sub": "一句很长很长很长很长很长的副标题文字"
+    },
+    {
+     "title": "一个特别特别长的标题",
+     "number": "12345678",
+     "sub": "一句很长很长很长很长很长的副标题文字"
+    }
+   ],
+   "spread": 30,
+   "pick": 6,
+   "line": "七张、超长文字、spread 超界。"
+  },
+  {
+   "fx": "fan_deal",
+   "title": "一个正好写满十六个字的很长大标题",
+   "items": [
+    {
+     "title": "甲",
+     "number": "1"
+    },
+    {
+     "title": "乙",
+     "number": "2",
+     "image": "assets/previews/ink_9x16.jpg"
+    },
+    {
+     "title": "丙",
+     "number": "3"
+    },
+    {
+     "title": "丁",
+     "number": "4"
+    }
+   ],
+   "pick": "乙",
+   "line": "最长标题。"
+  },
+  {
+   "fx": "cover_flow",
+   "items": [
+    "一",
+    "二"
+   ],
+   "line": "最少参数：两张纯文字。"
+  },
+  {
+   "fx": "cover_flow",
+   "items": [
+    {
+     "title": "编辑部",
+     "number": "2024",
+     "sub": "真实照片",
+     "image": "assets/previews/editorial_16x9.jpg"
+    },
+    {
+     "title": "纪录",
+     "number": "7",
+     "image": "assets/previews/doc_16x9.jpg"
+    },
+    {
+     "title": "像素风",
+     "image": "assets/previews/pixel_16x9.jpg"
+    },
+    {
+     "title": "等距",
+     "number": "3",
+     "image": "assets/previews/iso3d_16x9.jpg"
+    },
+    {
+     "title": "剪纸",
+     "number": "8",
+     "image": "assets/previews/papercut_16x9.jpg"
+    },
+    {
+     "title": "水墨",
+     "number": "9",
+     "image": "assets/previews/ink_16x9.jpg"
+    }
+   ],
+   "line": "典型：六张，环形。"
+  },
+  {
+   "fx": "cover_flow",
+   "items": [
+    "assets/previews/riso_16x9.jpg",
+    "assets/previews/flat_16x9.jpg",
+    "assets/previews/hud_16x9.jpg"
+   ],
+   "seq": [
+    2,
+    0,
+    1
+   ],
+   "line": "只有图，自定顺序。"
+  },
+  {
+   "fx": "stack_cover",
+   "items": [
+    "第一个坑",
+    "第二个坑"
+   ],
+   "line": "最少参数。"
+  },
+  {
+   "fx": "stack_cover",
+   "items": [
+    {
+     "kicker": "第一个坑",
+     "number": "30%",
+     "title": "选题太宽",
+     "sub": "没人知道你是谁",
+     "image": "assets/previews/riso_9x16.jpg"
+    },
+    {
+     "kicker": "第二个坑",
+     "number": "2 周",
+     "title": "更新太慢",
+     "image": "assets/previews/doc_9x16.jpg"
+    },
+    {
+     "kicker": "第三个坑",
+     "number": "0",
+     "title": "没有回头客",
+     "sub": "最致命",
+     "image": "assets/previews/zine_9x16.jpg"
+    },
+    {
+     "title": "第四个",
+     "number": "4"
+    }
+   ],
+   "max_visible": 9,
+   "line": "典型 + 超界。"
+  },
+  {
+   "fx": "shuffle_deck",
+   "items": [
+    "甲",
+    "乙"
+   ],
+   "line": "最少参数。"
+  },
+  {
+   "fx": "shuffle_deck",
+   "items": [
+    {
+     "kicker": "候选",
+     "number": "A",
+     "title": "方案一"
+    },
+    {
+     "kicker": "候选",
+     "number": "B",
+     "title": "方案二",
+     "image": "assets/previews/clay_9x16.jpg"
+    },
+    {
+     "kicker": "候选",
+     "number": "C",
+     "title": "方案三"
+    },
+    {
+     "kicker": "答案",
+     "number": "D",
+     "title": "就是它",
+     "sub": "剩下的这张",
+     "image": "assets/previews/studio_9x16.jpg"
+    }
+   ],
+   "final": "就是它",
+   "cycle": 5,
+   "line": "典型 + cycle 超界。"
+  },
+  {
+   "fx": "shuffle_deck",
+   "items": [
+    {
+     "title": "一个写满十个字的标题",
+     "number": "12345678",
+     "unit": "公斤",
+     "sub": "没有照片的长数字"
+    },
+    {
+     "title": "乙",
+     "number": "3",
+     "unit": "次"
+    },
+    {
+     "title": "丙"
+    }
+   ],
+   "line": "没有照片：数字只在色板上。"
+  },
+  {
+   "fx": "filter_collapse",
+   "items": [
+    {
+     "label": "项目1",
+     "pass": false
+    },
+    {
+     "label": "项目2",
+     "pass": true
+    },
+    {
+     "label": "项目3",
+     "pass": false
+    },
+    {
+     "label": "项目4",
+     "pass": false
+    },
+    {
+     "label": "项目5",
+     "pass": true
+    },
+    {
+     "label": "项目6",
+     "pass": false
+    }
+   ],
+   "filter": "能盈利",
+   "line": "最少：6 个。"
+  },
+  {
+   "fx": "filter_collapse",
+   "items": [
+    {
+     "label": "第1号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第2号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第3号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第4号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第5号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第6号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第7号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第8号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第9号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第10号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第11号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第12号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第13号",
+     "pass": true,
+     "sub": "通过"
+    },
+    {
+     "label": "第14号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第15号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第16号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第17号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第18号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第19号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第20号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第21号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第22号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第23号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第24号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第25号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第26号",
+     "pass": true,
+     "sub": "通过"
+    },
+    {
+     "label": "第27号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第28号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第29号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第30号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第31号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第32号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第33号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第34号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第35号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第36号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第37号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第38号",
+     "pass": false,
+     "sub": "通过"
+    },
+    {
+     "label": "第39号",
+     "pass": true,
+     "sub": "通过"
+    },
+    {
+     "label": "第40号",
+     "pass": false,
+     "sub": "通过"
+    }
+   ],
+   "filter": "符合全部三个条件的项目",
+   "before": "个项目",
+   "after": "个通过",
+   "line": "40 个、长条件。"
+  },
+  {
+   "fx": "filter_collapse",
+   "items": [
+    {
+     "label": "很长很长的名字",
+     "pass": true
+    },
+    {
+     "label": "x0"
+    },
+    {
+     "label": "x1"
+    },
+    {
+     "label": "x2"
+    },
+    {
+     "label": "x3"
+    },
+    {
+     "label": "x4"
+    },
+    {
+     "label": "x5"
+    },
+    {
+     "label": "x6"
+    },
+    {
+     "label": "x7"
+    },
+    {
+     "label": "x8"
+    }
+   ],
+   "filter": "留下",
+   "count": false,
+   "line": "长标签、不计数。"
+  },
+  {
+   "fx": "filter_collapse",
+   "items": [
+    {
+     "label": "特别长的八个字啊",
+     "pass": false,
+     "fail": 0,
+     "sub": "小字"
+    },
+    {
+     "label": "Mercury8",
+     "pass": false,
+     "fail": 1,
+     "sub": "小字"
+    },
+    {
+     "label": "双子星 12号",
+     "pass": false,
+     "fail": 2,
+     "sub": "小字"
+    },
+    {
+     "label": "特别长的八个字啊",
+     "pass": false,
+     "fail": 0,
+     "sub": "小字"
+    },
+    {
+     "label": "Mercury8",
+     "pass": true,
+     "fail": 1,
+     "sub": "小字"
+    },
+    {
+     "label": "双子星 12号",
+     "pass": false,
+     "fail": 2,
+     "sub": "小字"
+    },
+    {
+     "label": "特别长的八个字啊",
+     "pass": false,
+     "fail": 0,
+     "sub": "小字"
+    },
+    {
+     "label": "Mercury8",
+     "pass": false,
+     "fail": 1,
+     "sub": "小字"
+    },
+    {
+     "label": "双子星 12号",
+     "pass": false,
+     "fail": 2,
+     "sub": "小字"
+    },
+    {
+     "label": "特别长的八个字啊",
+     "pass": false,
+     "fail": 0,
+     "sub": "小字"
+    },
+    {
+     "label": "Mercury8",
+     "pass": false,
+     "fail": 1,
+     "sub": "小字"
+    },
+    {
+     "label": "双子星 12号",
+     "pass": true,
+     "fail": 2,
+     "sub": "小字"
+    },
+    {
+     "label": "特别长的八个字啊",
+     "pass": false,
+     "fail": 0,
+     "sub": "小字"
+    },
+    {
+     "label": "Mercury8",
+     "pass": false,
+     "fail": 1,
+     "sub": "小字"
+    },
+    {
+     "label": "双子星 12号",
+     "pass": false,
+     "fail": 2,
+     "sub": "小字"
+    },
+    {
+     "label": "特别长的八个字啊",
+     "pass": false,
+     "fail": 0,
+     "sub": "小字"
+    },
+    {
+     "label": "Mercury8",
+     "pass": false,
+     "fail": 1,
+     "sub": "小字"
+    },
+    {
+     "label": "双子星 12号",
+     "pass": false,
+     "fail": 2,
+     "sub": "小字"
+    },
+    {
+     "label": "特别长的八个字啊",
+     "pass": false,
+     "fail": 0,
+     "sub": "小字"
+    },
+    {
+     "label": "Mercury8",
+     "pass": true,
+     "fail": 1,
+     "sub": "小字"
+    },
+    {
+     "label": "双子星 12号",
+     "pass": false,
+     "fail": 2,
+     "sub": "小字"
+    },
+    {
+     "label": "特别长的八个字啊",
+     "pass": false,
+     "fail": 0,
+     "sub": "小字"
+    },
+    {
+     "label": "Mercury8",
+     "pass": false,
+     "fail": 1,
+     "sub": "小字"
+    },
+    {
+     "label": "双子星 12号",
+     "pass": false,
+     "fail": 2,
+     "sub": "小字"
+    }
+   ],
+   "filter": [
+    "第一个条件",
+    "第二个条件",
+    "最后一个很长的筛选条件"
+   ],
+   "tray": "没通过的",
+   "line": "三个条件、长标签折行、fail 分组。"
+  },
+  {
+   "fx": "pack_up",
+   "items": [
+    "素材",
+    "脚本"
+   ],
+   "label": "课程",
+   "line": "最少参数。"
+  },
+  {
+   "fx": "pack_up",
+   "items": [
+    {
+     "title": "录屏",
+     "image": "assets/previews/screen_16x9.jpg"
+    },
+    {
+     "title": "讲义",
+     "sub": "32 页"
+    },
+    {
+     "title": "案例",
+     "image": "assets/previews/editorial_16x9.jpg"
+    },
+    {
+     "title": "模板",
+     "sub": "12 套"
+    },
+    {
+     "title": "答疑",
+     "sub": "每周一次"
+    }
+   ],
+   "label": {
+    "title": "一套能卖的课",
+    "number": "199",
+    "unit": "元",
+    "sub": "打包上架"
+   },
+   "line": "典型：五件。"
+  },
+  {
+   "fx": "pack_up",
+   "items": [
+    {
+     "title": "文件夹"
+    },
+    {
+     "title": "纸袋"
+    },
+    {
+     "title": "八个字的标题啊"
+    }
+   ],
+   "container": "folder",
+   "label": {
+    "title": "十二个字的标签标题也可以",
+    "number": "12345678"
+   },
+   "line": "文件夹、长标签。"
+  },
+  {
+   "fx": "pack_up",
+   "items": [
+    {
+     "title": "一"
+    },
+    {
+     "title": "二"
+    },
+    {
+     "title": "三"
+    }
+   ],
+   "container": "bag",
+   "label": {
+    "title": "纸袋",
+    "number": "3",
+    "unit": "件"
+   },
+   "line": "纸袋。"
+  },
+  {
+   "fx": "pack_up",
+   "items": [
+    {
+     "title": "素材0",
+     "sub": "一行说明"
+    },
+    {
+     "title": "素材1",
+     "image": "assets/previews/ink_9x16.jpg"
+    },
+    {
+     "title": "素材2",
+     "sub": "一行说明"
+    },
+    {
+     "title": "素材3",
+     "image": "assets/previews/ink_9x16.jpg"
+    },
+    {
+     "title": "素材4",
+     "sub": "一行说明"
+    },
+    {
+     "title": "素材5",
+     "image": "assets/previews/ink_9x16.jpg"
+    },
+    {
+     "title": "素材6",
+     "sub": "一行说明"
+    },
+    {
+     "title": "素材7",
+     "image": "assets/previews/ink_9x16.jpg"
+    }
+   ],
+   "label": {
+    "title": "八件",
+    "number": "8",
+    "unit": "件"
+   },
+   "line": "八件，图文混排。"
+  },
+  {
+   "fx": "condense_card",
+   "card": "会员卡",
+   "line": "最少参数：只有标题。"
+  },
+  {
+   "fx": "condense_card",
+   "card": {
+    "logo": "HAT9 CLUB",
+    "title": "年度会员",
+    "number": "365",
+    "unit": "天",
+    "sub": "所有这些，浓缩成一张卡"
+   },
+   "colors": [
+    "#1a0b2e",
+    "#6a1fd1",
+    "#f0a8ff"
+   ],
+   "line": "典型。"
+  },
+  {
+   "fx": "condense_card",
+   "card": {
+    "title": "十四个字的标题写满了它吧",
+    "number": "12345678",
+    "sub": "二十四个字的副标题文字写满写满写满写满写满写"
+   },
+   "ratio": 9,
+   "colors": "#000|#fff",
+   "line": "超长 + ratio 超界。"
+  },
+  {
+   "fx": "condense_card",
+   "card": {
+    "logo": "LOGO",
+    "number": "12345.67",
+    "unit": "公斤",
+    "title": "一个写满十四个字的卡片标题",
+    "sub": "一行小字说明",
+    "lines": [
+     "第一行支持信息正好写满二十个字看看会不会",
+     "第二行",
+     "第三行 · 2024"
+    ]
+   },
+   "line": "三行支持信息、超宽数字。"
+  },
+  {
+   "fx": "condense_card",
+   "card": {
+    "title": "只有标题"
+   },
+   "from": [
+    "一"
+   ],
+   "line": "from 只有一个字，没有数字。"
+  },
+  {
+   "fx": "condense_card",
+   "card": {
+    "number": "16",
+    "unit": "项",
+    "title": "十六个长条目"
+   },
+   "from": [
+    "第1个写得比较长的素材条目二十字左右",
+    "第2个写得比较长的素材条目二十字左右",
+    "第3个写得比较长的素材条目二十字左右",
+    "第4个写得比较长的素材条目二十字左右",
+    "第5个写得比较长的素材条目二十字左右",
+    "第6个写得比较长的素材条目二十字左右",
+    "第7个写得比较长的素材条目二十字左右",
+    "第8个写得比较长的素材条目二十字左右",
+    "第9个写得比较长的素材条目二十字左右",
+    "第10个写得比较长的素材条目二十字左右",
+    "第11个写得比较长的素材条目二十字左右",
+    "第12个写得比较长的素材条目二十字左右",
+    "第13个写得比较长的素材条目二十字左右",
+    "第14个写得比较长的素材条目二十字左右",
+    "第15个写得比较长的素材条目二十字左右",
+    "第16个写得比较长的素材条目二十字左右"
+   ],
+   "line": "from 十六条长文字。"
+  }
+ ]
+}

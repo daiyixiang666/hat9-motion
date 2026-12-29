@@ -47,6 +47,14 @@ def _stops(X, p, sw, sh, meta):
     return out
 
 
+def _settle(view, full, mid):
+    """where a picture of length `full` starts in a window of length `view` so that its point `mid` is in the middle;
+    it never shows a gap at an edge, and one that is smaller than the window stands in the middle"""
+    if full <= view:
+        return (view - full) / 2
+    return min(0.0, max(view - full, view / 2 - mid))
+
+
 def scroll_shot(X, cid, t, d, p):
     P = X.portrait
     src = p.get("image") or p.get("shot")
@@ -59,10 +67,12 @@ def scroll_shot(X, cid, t, d, p):
     x0, y0, x1, y1 = S.area(X, p)
     aw, ah = x1 - x0, y1 - y0
     toc = p.get("toc", True) and any(s["label"] for s in stops) and len(stops) >= 2
-    # viewport aspect: phones are 9:19.5; browser windows ~4:3 (16:9 output) or ~4:5 (9:16) unless the shot is wider
-    if kind == "phone": var = 9 / 19.5
-    elif P: var = max(1.0, min(1.4, ar_src)) if ar_src > 1 else 1.04
-    else: var = max(1.25, min(1.78, ar_src)) if ar_src > 1 else 1.3
+    # viewport aspect: phones are 9:19.5, browser windows ~4:3 (16:9 output) or ~1:1 (9:16); a picture too wide to scroll
+    # in such a window stands whole in one of its own shape
+    if kind == "phone": var = max(9 / 19.5, min(0.8, ar_src))
+    else:
+        var = 1.04 if P else 1.3
+        if ar_src * 1.12 > var: var = ar_src
     if P:
         bw, bh = aw, ah - (min(ah * 0.24, 70 * len(stops) + 30) if toc else 0)
     else:
@@ -84,8 +94,8 @@ def scroll_shot(X, cid, t, d, p):
     hls, tags = [], []
     for i, s in enumerate(stops):
         bx, by, bw_, bh_ = s["box"]
-        X_, Y_, W_, H_ = ox + bx * k - 8, oy + by * k - 8, bw_ * k + 16, bh_ * k + 16
-        X_ = max(ox + 6, X_); W_ = min(W_, ox + dw - 6 - X_)
+        X_, Y_, W_, H_ = bx * k - 8, by * k - 8, bw_ * k + 16, bh_ * k + 16
+        X_ = max(6, X_); W_ = min(W_, dw - 6 - X_)
         r = f"left:{X_:.0f}px; top:{Y_:.0f}px; width:{W_:.0f}px; height:{H_:.0f}px"
         hls.append(f'<div class="ss-hole" data-i="{i}" style="{r}"></div><div class="scr-hl ss-hl" data-i="{i}" style="{r}"></div>')
         if s["label"] and not toc:
@@ -154,9 +164,9 @@ def scroll_shot(X, cid, t, d, p):
         ta = max(ta, prev_t + 0.35)
         if zoom_mode:
             z = max(1.0, min(2.6, 0.62 * min(vw / (bw_ * k + 40), vh / (bh_ * k + 40))))
-            cx, cy = ox + (bx + bw_ / 2) * k, oy + (by + bh_ / 2) * k
-            zx, zy = S.zoom_xy(vw, vh, z, cx, cy)
-            X.tw(f'tl.to("{s} .ss-doc", {{x:{zx - ox * (z - 1):.0f}, y:{zy - oy * (z - 1):.0f}, scale:{z:.3f}, transformOrigin:"0 0", duration:0.9, ease:"power3.inOut"}}, {ta - 0.75:.3f});')
+            zx = _settle(vw, dw * z, (bx + bw_ / 2) * k * z)
+            zy = _settle(vh, doc_h * z, (by + bh_ / 2) * k * z)
+            X.tw(f'tl.to("{s} .ss-doc", {{x:{zx - ox:.0f}, y:{zy - oy:.0f}, scale:{z:.3f}, transformOrigin:"0 0", duration:0.9, ease:"power3.inOut"}}, {ta - 0.75:.3f});')
             land = ta
         else:
             target = max(0.0, min(room, by * k - vh * 0.3))

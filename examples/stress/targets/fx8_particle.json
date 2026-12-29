@@ -1,0 +1,30 @@
+{
+ "base": ".",
+ "note": "fx8 particle：ink_drop / photo_cloud / swarm_morph / paper_burn / thread_weave / snow_globe — 最少参数、典型、最长文字、单位、媒体、颜色",
+ "beat": 6,
+ "beats": [
+  {"fx": "ink_drop", "text": "静", "line": "最少参数：一个字。"},
+  {"fx": "ink_drop", "text": "山水之间", "label": "一条非常非常长的说明，用来测试它会不会换行、会不会撞到下面的主体", "line": "四个字，说明很长。"},
+  {"fx": "ink_drop", "text": "202612", "ground": "white", "cue": 0.1, "line": "最长数字，指定白底，时刻太早会被推迟。"},
+  {"fx": "ink_drop", "text": "入水", "ground": "dark", "colors": ["#1f6f8b", "#e0a030"], "label": "两种颜色", "line": "深底，自定两种颜色。"},
+  {"fx": "photo_cloud", "images": ["$H9_MEDIA/demo/img/cde_great_wave.jpg"], "line": "最少参数：一张图，散开又合上。"},
+  {"fx": "photo_cloud", "images": ["$H9_MEDIA/demo/img/lss_coalbrookdale.jpg", "$H9_MEDIA/demo/img/lss_crystal_palace.jpg"], "captions": ["炉火", "大厅"], "line": "两张图，两条说明。"},
+  {"fx": "photo_cloud", "images": [{"src": "$H9_MEDIA/demo/img/einstein_1947.jpg", "focus": [0.5, 0.3], "caption": "一条非常非常长的说明，用来测试它会不会换行、会不会撞到下面的主体"}, "$H9_MEDIA/demo/img/earthrise_1968.jpg", "$H9_MEDIA/demo/img/cde_shanghai_tower.jpg"], "depth": 2, "line": "三张图，竖图、宽图混用，深度最大。"},
+  {"fx": "swarm_morph", "states": ["起点", "终点"], "line": "最少：两个状态。"},
+  {"fx": "swarm_morph", "states": ["每天一点", "365", {"icon": "star", "label": "图标"}, "千里之行"], "label": "一条非常非常长的说明，用来测试它会不会换行、会不会撞到下面的主体", "line": "四个状态：字、数、图标、字。"},
+  {"fx": "swarm_morph", "states": [{"svg": "M50 8 L92 88 L8 88 Z", "viewBox": [0, 0, 100, 100], "label": "自己的形状"}, {"text": "999,999", "label": "最长数字"}], "line": "自带 SVG 路径，最长数字。"},
+  {"fx": "paper_burn", "top": "旧说法", "bottom": "新说法", "line": "最少参数。"},
+  {"fx": "paper_burn", "top": ["这是第一行文字", "这是第二行文字", "这是第三行文字", "这是第四行文字", "这是第五行文字", "这是第六行文字"], "bottom": "留下来的一句话啊", "note": "一条说明写在下面", "from": "tr", "line": "六行正文，八个字，右上角起火。"},
+  {"fx": "paper_burn", "top": "$H9_MEDIA/demo/img/cde_us_constitution.jpg", "bottom": "¥0", "from": "bl", "label": "图片当上层", "line": "上层是一张图片。"},
+  {"fx": "thread_weave", "text": "线", "line": "最少参数：一个字。"},
+  {"fx": "thread_weave", "text": "千丝万缕", "colors": ["#1f6f8b", "#e0a030", "#f2f2f2"], "label": "一条非常非常长的说明，用来测试它会不会换行、会不会撞到下面的主体", "line": "四个字，三种颜色，说明很长。"},
+  {"fx": "thread_weave", "text": "999999", "cue": 0.2, "line": "最长数字。"},
+  {"fx": "thread_weave", "data": [["一月", 12], ["二月", 31], ["三月", 58]], "line": "最少三个点。"},
+  {"fx": "thread_weave", "data": [["2019", 980000], ["2020", 120000], ["2021", 540000], ["2022", 0], ["2023", 760000], ["2024", 1280000], ["2025", 1999999]], "unit": "人次", "label": "七个点，数字很长", "line": "七个点，有零，有回落。"},
+  {"fx": "thread_weave", "data": [["一季度", 96], ["二季度", 58], ["三季度", 31], ["四季度", 12]], "unit": "%", "label": "往下走", "line": "往下走的线。"},
+  {"fx": "snow_globe", "text": "家", "line": "最少参数：一个字。"},
+  {"fx": "snow_globe", "text": "新年快乐", "season": "gold", "label": "一条非常非常长的说明，用来测试它会不会换行、会不会撞到下面的主体", "line": "四个字，金色，说明很长。"},
+  {"fx": "snow_globe", "text": "999999", "season": "petal", "cue": 0.2, "line": "最长数字，花瓣。"},
+  {"fx": "snow_globe", "image": "$H9_MEDIA/demo/img/sputnik_replica.jpg", "label": "一张图片", "line": "球里放一张图片。"}
+ ]
+}

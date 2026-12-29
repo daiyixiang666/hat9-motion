@@ -1,8 +1,8 @@
-# `media` · 
+# `media` · 图片视频墙 · Media Layouts
 
-<img src="../../assets/previews/fx/media.webp" width="480" alt="media 横屏"> <img src="../../assets/previews/fx/media_v.webp" width="160" alt="media 竖屏">
+<img src="../../assets/previews/fx/media-3.webp" width="480" alt="media 横屏"> <img src="../../assets/previews/fx/media-3_v.webp" width="160" alt="media 竖屏">
 
-**怎么动**：
+**怎么动**：按图片和视频的数量自动换编排：一张铺满推近，两张斜向划开对比，几张发牌或拼格，几十张成墙后飞向重点，上百张则从一张拉远成图海。
 
 | 项 | 内容 |
 |---|---|

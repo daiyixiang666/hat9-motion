@@ -10,6 +10,7 @@ file start, lands on the motion) and how loud it is through a phone speaker (so 
 """
 import json, math, random, struct, subprocess, wave
 from pathlib import Path
+import h9  # noqa: E402,F401  (UTF-8 on Windows too)
 
 SR = 44100
 OUT = Path(__file__).resolve().parent.parent / "assets" / "sfx"
@@ -260,7 +261,7 @@ def phone_loudness(p, phone=True):
     hp = "highpass=f=150:p=2," if phone else ""
     r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(p), "-af",
                         hp + "apad=pad_dur=0.5,ebur128=metadata=1,ametadata=print:key=lavfi.r128.M:file=-",
-                        "-f", "null", "-"], capture_output=True, text=True)
+                        "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     ms = [float(x) for x in __import__("re").findall(r"lavfi\.r128\.M=(-?[\d.]+)", r.stdout)]
     return round(max(ms), 2) if ms else None
 
@@ -272,7 +273,7 @@ def manifest():
         on, pk = peak_of(xs, sr)
         out[p.stem] = {"dur": round(len(xs) / sr, 3), "onset": round(on, 3), "peak": round(pk, 3),
                        "loud": phone_loudness(p), "loud_full": phone_loudness(p, False), "sample_peak_db": round(20 * math.log10(max(abs(x) for x in xs) + 1e-9), 2)}
-    (OUT / "manifest.json").write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
+    (OUT / "manifest.json").write_text(json.dumps(out, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print("manifest ->", OUT / "manifest.json", f"({len(out)} files)")
 
 

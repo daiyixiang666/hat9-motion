@@ -1,8 +1,8 @@
-# `im_chat` · 
+# `im_chat` · 聊天记录 · IM Chat
 
 <img src="../../assets/previews/fx/im_chat.webp" width="480" alt="im_chat 横屏"> <img src="../../assets/previews/fx/im_chat_v.webp" width="160" alt="im_chat 竖屏">
 
-**怎么动**：
+**怎么动**：聊天气泡按顺序从各自一侧弹出，对方发话前顶部显示「对方正在输入…」，可穿插时间、语音和撤回提示，内容多了向上滚动，末条可变已读。
 
 | 项 | 内容 |
 |---|---|

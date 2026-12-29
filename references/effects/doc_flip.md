@@ -1,8 +1,8 @@
-# `doc_flip` · 
+# `doc_flip` · 多页文档翻阅 · Document Flip
 
 <img src="../../assets/previews/fx/doc_flip.webp" width="480" alt="doc_flip 横屏"> <img src="../../assets/previews/fx/doc_flip_v.webp" width="160" alt="doc_flip 竖屏">
 
-**怎么动**：
+**怎么动**：长文档一页页翻动，先慢、再快成一片虚影、又慢下来，页码同步跳动，停在目标页后镜头推近，引用的段落被标记出来。
 
 | 项 | 内容 |
 |---|---|

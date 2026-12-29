@@ -1,0 +1,157 @@
+{
+ "meta": {
+  "title": "从加加林到登月：六种照片处理",
+  "aspect": "16:9",
+  "style": "reel",
+  "silent": true,
+  "caption_len": 16,
+  "caption_mode": "reading",
+  "words": "assets/audio/words.json",
+  "duration": 41.5,
+  "channel": "示例频道",
+  "mascot_mode": "off"
+ },
+ "beats": [
+  {
+   "scene": "fx",
+   "fx": "spiral_engrave",
+   "t": 0,
+   "d": 6.5,
+   "image": "$H9_MEDIA/demo/img/lss_gagarin.jpg",
+   "focus": {
+    "x": 0.5,
+    "y": 0.22
+   },
+   "center": {
+    "x": 0.5,
+    "y": 0.24
+   },
+   "title": "尤里·加加林",
+   "value": "108",
+   "unit": "分钟",
+   "label": "人类第一次|太空飞行",
+   "at": "@108",
+   "line": "1961年4月12日，加加林第一个飞进太空，只用了108分钟。",
+   "src": "Commons: Yuri Gagarin (1961) - Restoration.jpg · Wikipedia: Vostok 1",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "slit_time",
+   "t": 6.5,
+   "d": 6.5,
+   "image": "$H9_MEDIA/demo/img/freedom7_launch.jpg",
+   "focus": {
+    "x": 0.47,
+    "y": 0.3
+   },
+   "title": "自由 7 号",
+   "value": "15",
+   "unit": "分钟",
+   "label": "谢泼德的亚轨道飞行|1961.5.5",
+   "at": "@15",
+   "line": "23天后，谢泼德乘自由7号升空，整个飞行只有15分钟。",
+   "src": "NASA · Commons: Launch of Freedom 7 (GPN-2000-000859) · Wikipedia: Mercury-Redstone 3",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "divider_reveal",
+   "t": 13.0,
+   "d": 7.0,
+   "before": "$H9_MEDIA/demo/img/kennedy_rice.jpg",
+   "after": "edges",
+   "focus": {
+    "x": 0.5,
+    "y": 0.3
+   },
+   "labels": [
+    "照片",
+    "算出的轮廓"
+   ],
+   "stops": [
+    {
+     "x": 0.55,
+     "y": 0.21,
+     "label": "肯尼迪"
+    },
+    {
+     "x": 0.42,
+     "y": 0.4,
+     "label": "总统徽章"
+    }
+   ],
+   "at": "@轮廓",
+   "line": "1962年，肯尼迪在莱斯大学演讲。左边是照片，右边是电脑算出的轮廓。",
+   "src": "NASA · Commons: Kennedy at Rice University (GPN-2000-001618)",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "redact_lift",
+   "t": 20.0,
+   "d": 7.0,
+   "kicker": "RICE UNIVERSITY · 1962.09.12",
+   "title": "Address on the Space Effort",
+   "lines": [
+    "We choose to go to the moon.",
+    "We choose to go to the moon in this decade",
+    "and do the other things,",
+    "not because they are easy,",
+    "but because they are hard,",
+    "because that goal will serve to organize",
+    "and measure the best of our energies and skills,",
+    "because that challenge is one that we are willing to accept,",
+    "one we are unwilling to postpone,",
+    "and one which we intend to win, and the others, too."
+   ],
+   "reveal": [
+    3,
+    4
+   ],
+   "callout": "不是因为它们容易，|而是因为它们困难。",
+   "source": "肯尼迪 · 莱斯大学演讲",
+   "at": "@引用",
+   "line": "这篇演讲里，有一句后来被反复引用。",
+   "src": "JFK Library: Address at Rice University on the Nation's Space Effort",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "cinemagraph",
+   "t": 27.0,
+   "d": 6.5,
+   "image": "$H9_MEDIA/demo/img/apollo11_launch.jpg",
+   "focus": {
+    "x": 0.68,
+    "y": 0.62
+   },
+   "mask": "lower",
+   "dir": "up",
+   "strength": 5,
+   "title": "阿波罗 11 号",
+   "label": "1969.7.16 · 肯尼迪航天中心",
+   "line": "1969年7月16日，阿波罗11号离开发射台。",
+   "src": "NASA · Commons: Apollo 11 Launch (GPN-2000-000630)",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "ascii_pass",
+   "t": 33.5,
+   "d": 8.0,
+   "image": "$H9_MEDIA/demo/img/lss_apollo_crew.jpg",
+   "focus": {
+    "x": 0.5,
+    "y": 0.35
+   },
+   "value": "2048",
+   "unit": "字",
+   "label": "阿波罗导航计算机的|可擦写内存",
+   "at": "@2048",
+   "line": "在程序员眼里，世界就是一堆字符。他们登月时，飞船电脑只有2048个字的内存。",
+   "src": "NASA · Commons: Apollo 11 Crew.jpg · Wikipedia: Apollo Guidance Computer",
+   "anchor": false
+  }
+ ]
+}

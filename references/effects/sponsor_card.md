@@ -1,8 +1,8 @@
-# `sponsor_card` · 
+# `sponsor_card` · 口播广告位 · Sponsor Slot
 
 <img src="../../assets/previews/fx/sponsor_card.webp" width="480" alt="sponsor_card 横屏"> <img src="../../assets/previews/fx/sponsor_card_v.webp" width="160" alt="sponsor_card 竖屏">
 
-**怎么动**：
+**怎么动**：带「广告」标记的卡片滑入，赞助方标志和名称落下，卖点逐条打勾，优惠码打进虚线框，行动按钮跳动，圆环倒数广告时间。
 
 | 项 | 内容 |
 |---|---|

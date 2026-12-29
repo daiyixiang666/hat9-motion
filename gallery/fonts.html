@@ -3,7 +3,8 @@
 <title>九帽字体样张</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;800&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;800&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;800&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap"></noscript>
 <style>
 /* layout: same dark screening wall as the effects gallery — sticky filter bar, then a single column of specimen cards */
 :root {
@@ -27,6 +28,8 @@ h1 { font: 800 clamp(30px, 4.6vw, 54px)/1.15 var(--f-display); margin: 8px 0 6px
   margin: 26px 0 18px; padding-block: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; border-bottom: 1px solid var(--rule); }
 .chip { font: 500 14px var(--f-body); color: var(--dim); background: transparent; border: 1px solid var(--rule); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
 .chip[aria-pressed="true"] { border-color: var(--hot); color: var(--ink); }
+#cats { order: 1; flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 6px; }
+#cats .chip { flex: none; white-space: nowrap; }
 select, .search { font: 14px var(--f-body); color: var(--ink); background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 7px 10px; }
 .search { flex: 1 1 200px; min-width: 0; }
 label.tog { font-size: 13px; color: var(--dim); display: inline-flex; gap: 6px; align-items: center; }
@@ -48,6 +51,13 @@ h2 { font: 800 22px var(--f-display); margin: 40px 0 12px; }
   font: 600 14px var(--f-body); padding: 8px 16px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
 .toast.on { opacity: 1; }
 .empty { color: var(--dim); padding: 40px 0; }
+@media (max-width: 640px) {
+  .bar { top: calc(env(safe-area-inset-top, 0px) - 54px); gap: 10px 8px; }
+  .bar .search { order: -1; flex: 1 1 100%; height: 42px; font-size: 16px; }
+  .bar .count { display: none; }
+  #cats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
+  #cats::-webkit-scrollbar { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
 </style>
 </head><body>

@@ -1,8 +1,8 @@
-# `collage` · 拼贴剪纸 (#21, Fakeplastictree Collage 203.5万)
+# `collage` · 拼贴剪纸 · Collage
 
 <img src="../../assets/previews/fx/collage.webp" width="480" alt="collage 横屏"> <img src="../../assets/previews/fx/collage_v.webp" width="160" alt="collage 竖屏">
 
-**怎么动**：torn-edge photo pieces land on paper on twos, tape, a hand-drawn arrow. images: 1–9 of any aspect (each piece keeps its picture's shape; clips play inside their frames); text: the handwritten note.
+**怎么动**：撕边的照片碎片每两帧动一次，一格一格地落在纸面上，配胶带和一支手绘箭头。`images` 给 1–9 张，比例不限（每块保持原图的形状；视频片段在自己的框里播放）；`text` 是手写便条的内容。
 
 | 项 | 内容 |
 |---|---|

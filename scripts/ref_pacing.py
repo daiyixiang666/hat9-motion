@@ -12,11 +12,12 @@
 """
 import argparse, json, re, statistics, subprocess
 from pathlib import Path
+import h9  # noqa: E402,F401  (UTF-8 on Windows too)
 
 
 def cuts(path, thr):
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path), "-vf", f"select='gt(scene,{thr})',showinfo", "-an", "-f", "null", "-"],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     ts = [float(m) for m in re.findall(r"pts_time:([\d.]+)", r.stderr)]
     d = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)]))
     out = [0.0]
@@ -46,7 +47,7 @@ def main():
     print("  shots per 10 s:", " ".join(map(str, st["per_10s"])))
     res = {"reference": str(a.ref), **st}
     if a.video:
-        vp = Path(a.video); v = json.loads(vp.read_text())
+        vp = Path(a.video); v = json.loads(vp.read_text(encoding="utf-8-sig"))
         beats = v["beats"]
         flags = []
         for i, bt in enumerate(beats):
@@ -57,13 +58,13 @@ def main():
                 if a.apply and n: bt["cuts"] = n
         if a.apply:
             for bt in beats[1:]: bt.setdefault("tr", "hard")
-            outp = vp.with_suffix(".paced.json"); outp.write_text(json.dumps(v, ensure_ascii=False, indent=1))
+            outp = vp.with_suffix(".paced.json"); outp.write_text(json.dumps(v, ensure_ascii=False, indent=1), encoding="utf-8")
             print("  →", outp)
         res["beats_over_p75"] = flags
         if flags: print(f"  {len(flags)} beat(s) longer than the reference's p75 — the reference would cut inside them:", flags[:6])
         else: print("  (beats without explicit d are timed from the narration; pass a built storyboard to compare, or read the numbers above)")
     out = Path(a.out) if a.out else Path(a.ref).with_suffix(".pacing.json")
-    out.write_text(json.dumps(res, ensure_ascii=False, indent=1))
+    out.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     print("  →", out)
 
 

@@ -1,8 +1,8 @@
-# `glitch` · 故障 RGB 分离 (Glitch / RGB split)
+# `glitch` · 故障分离 · Glitch
 
 <img src="../../assets/previews/fx/glitch.webp" width="480" alt="glitch 横屏"> <img src="../../assets/previews/fx/glitch_v.webp" width="160" alt="glitch 竖屏">
 
-**怎么动**：red & cyan copies jitter on stepped frames, then lock.
+**怎么动**：红色和青色的两份重影一格一格地抖动，然后对齐锁定。
 
 | 项 | 内容 |
 |---|---|

@@ -9,6 +9,7 @@ not the minutes a full render takes. Watch it; when the feel is right, render th
 """
 import argparse, json, subprocess, sys, tempfile
 from pathlib import Path
+import h9  # noqa: E402,F401  (UTF-8 on Windows too)
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -33,7 +34,7 @@ def main():
         times.append(t0 + k / a.fps)
     out = Path(a.out).resolve() if a.out else vpath.parent / "samples" / f"sample_{t0:g}-{t1:g}.mp4"
     out.parent.mkdir(parents=True, exist_ok=True)
-    meta = json.loads(vpath.read_text()).get("meta", {})
+    meta = json.loads(vpath.read_text(encoding="utf-8-sig")).get("meta", {})
     with tempfile.TemporaryDirectory() as tmp:
         pngs = stills.snapshot(build_dir, times, Path(tmp) / "f")
         listing = Path(tmp) / "list.txt"
@@ -42,7 +43,7 @@ def main():
             lines.append(f"file '{p}'")
             lines.append(f"duration {1 / a.fps:.6f}")
         lines.append(f"file '{pngs[-1]}'")
-        listing.write_text("\n".join(lines) + "\n")
+        listing.write_text("\n".join(lines) + "\n", encoding="utf-8")
         cmd = ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(listing)]
         voice = meta.get("voice")
         if voice:

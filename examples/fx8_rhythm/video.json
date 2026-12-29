@@ -1,0 +1,25 @@
+{
+ "meta": {
+   "title": "跑进两小时",
+   "aspect": "16:9",
+   "style": "reel",
+   "silent": true,
+   "caption_len": 16,
+   "caption_mode": "reading",
+   "words": "assets/audio/words.json",
+   "duration": 37.6,
+   "channel": "示例频道",
+   "mascot_mode": "off"
+ },
+ "beats": [
+  {"scene": "fx", "fx": "blur_focus", "t": 0.0, "d": 4.0, "theme": "ink", "text": "*两小时*|跑完 42.195 公里？", "line": "马拉松能不能跑进两小时？", "anchor": false},
+  {"scene": "fx", "fx": "reaction", "t": 4.0, "d": 4.0, "mood": "funny", "image": "assets/start_1896.jpg", "fit": "whole", "focus": [0.5, 0.36], "text": "五个人，五种起跑", "text_at": "top", "src": "1896 年雅典奥运会百米决赛起跑（画）", "line": "1896年，大家连起跑都还没统一。", "anchor": false},
+  {"scene": "fx", "fx": "think_loop", "t": 8.0, "d": 3.3, "theme": "lemon", "text": "为什么是 42.195？", "line": "马拉松为什么是42.195公里？", "anchor": false},
+  {"scene": "fx", "fx": "pop", "t": 11.3, "d": 4.3, "theme": "paper", "text": "终点定在|*国王包厢*前", "sub": "1908 年 · 伦敦奥运会", "line": "终点定在国王包厢前，那是1908年伦敦。", "anchor": false},
+  {"scene": "fx", "fx": "chapter_breather", "t": 15.6, "d": 4.6, "theme": "ink", "done": "距离怎么定的", "next": "纪录怎么降的", "n": 2, "total": 3, "recap": ["1908 年：终点在国王包厢前", "1921 年：定为 42.195 公里"], "line": "1921年，这个距离成了标准。", "anchor": false},
+  {"scene": "fx", "fx": "line_csv", "t": 20.2, "d": 5.0, "theme": "paper", "csv": "assets/marathon_record.csv", "x": "年份", "y": "世界纪录（分钟）", "unit": " 分钟", "dec": 1, "title": "男子马拉松世界纪录", "note": "每十年末，最后一点是 2026 年", "line": "世界纪录，116年快了41分钟。", "anchor": false},
+  {"scene": "fx", "fx": "loading", "t": 25.2, "d": 4.4, "theme": "ink", "label": "离「撞墙」还有多远", "steps": ["10 公里", "20 公里", "30 公里：糖原见底"], "done": "撞墙", "line": "跑到30公里左右，身体常常会撞墙。", "anchor": false},
+  {"scene": "fx", "fx": "slice_text", "t": 29.6, "d": 4.4, "theme": "red", "text": "1:59:30", "line": "2026年伦敦，萨维跑进了两小时。", "anchor": false},
+  {"scene": "fx", "fx": "dual", "t": 34.0, "d": 3.6, "theme": "ink", "img_h": "assets/still_16x9.jpg", "img_v": "assets/still_9x16.jpg", "text": "同一份分镜，两种画幅", "line": "这条片，横屏竖屏各出一版。", "anchor": false}
+ ]
+}

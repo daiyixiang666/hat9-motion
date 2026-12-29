@@ -23,52 +23,52 @@ A = sys.modules["h9fx__fx2"]
 K = A.K
 
 CSS = r"""
-.f3 .gs-field { position:absolute; inset:0; }
-.f3 .gs-g { position:absolute; left:0; top:0; font:700 28px var(--f-mono, var(--f-body)); line-height:1; color:var(--fg); white-space:nowrap; will-change:transform, opacity; }
-.f3 .gs-core { position:absolute; border-radius:50%;
+.f3-root .gs-field { position:absolute; inset:0; }
+.f3-root .gs-g { position:absolute; left:0; top:0; font:700 28px var(--f-mono, var(--f-body)); line-height:1; color:var(--fg); white-space:nowrap; will-change:transform, opacity; }
+.f3-root .gs-core { position:absolute; border-radius:50%;
   background:radial-gradient(circle, color-mix(in srgb, var(--accent) 55%, #fff) 0%, var(--accent) 22%, color-mix(in srgb, var(--accent) 35%, transparent) 48%, transparent 70%); }
-.f3 .gs-solid { position:absolute; left:0; right:0; text-align:center; font-weight:900; color:var(--fg); white-space:nowrap; opacity:0; }
-.f3 .gs-label { position:absolute; left:0; right:0; text-align:center; font-family:var(--f-body); font-weight:800; color:var(--muted); letter-spacing:.08em; white-space:nowrap; }
-.f3 .gs-sub { position:absolute; left:0; right:0; text-align:center; font-family:var(--f-body); font-weight:700; color:var(--fg); white-space:nowrap; opacity:0; }
+.f3-root .gs-solid { position:absolute; left:0; right:0; text-align:center; font-weight:900; color:var(--fg); white-space:nowrap; opacity:0; }
+.f3-root .gs-label { position:absolute; left:0; right:0; text-align:center; font-family:var(--f-body); font-weight:800; color:var(--muted); letter-spacing:.08em; white-space:nowrap; }
+.f3-root .gs-sub { position:absolute; left:0; right:0; text-align:center; font-family:var(--f-body); font-weight:700; color:var(--fg); white-space:nowrap; opacity:0; }
 
-.f3 .wr-dim { position:absolute; inset:0; background:rgba(0,0,0,.55); }
-.f3 .wr-rain { position:absolute; inset:0; overflow:hidden; opacity:.12; }
-.f3 .wr-col { position:absolute; top:0; width:40px; font:700 30px var(--f-mono, var(--f-body)); line-height:1.15; color:var(--accent); text-align:center; word-break:break-all; }
-.f3 .wr-layer { position:absolute; inset:0; }
-.f3 .wr-cards { position:absolute; inset:0; }
-.f3 .wr-card { position:absolute; box-sizing:border-box; }
-.f3 .wr-real .wr-card { background:var(--card); color:var(--card-fg); border-radius:var(--k-r); box-shadow:var(--k-sh);
+.f3-root .wr-dim { position:absolute; inset:0; background:rgba(0,0,0,.55); }
+.f3-root .wr-rain { position:absolute; inset:0; overflow:hidden; opacity:.12; }
+.f3-root .wr-col { position:absolute; top:0; width:40px; font:700 30px var(--f-mono, var(--f-body)); line-height:1.15; color:var(--accent); text-align:center; word-break:break-all; }
+.f3-root .wr-layer { position:absolute; inset:0; }
+.f3-root .wr-cards { position:absolute; inset:0; }
+.f3-root .wr-card { position:absolute; box-sizing:border-box; }
+.f3-root .wr-real .wr-card { background:var(--card); color:var(--card-fg); border-radius:var(--k-r); box-shadow:var(--k-sh);
   border:var(--k-bw) solid color-mix(in srgb, var(--card-fg) 14%, transparent); }
-.f3 .wr-real .wr-card.hero { box-shadow:0 26px 60px rgba(0,0,0,.34), 0 0 0 3px var(--mark, var(--accent)); }
-.f3 .wr-t { position:absolute; font-family:var(--f-body); font-weight:800; white-space:nowrap; }
-.f3 .wr-v { position:absolute; font-family:var(--f-num, var(--f-display)); font-weight:900; white-space:nowrap; font-variant-numeric:tabular-nums; line-height:1; }
-.f3 .wr-track { position:absolute; border-radius:999px; }
-.f3 .wr-fill { position:absolute; left:0; top:0; bottom:0; border-radius:999px; }
-.f3 .wr-real .wr-track { background:color-mix(in srgb, var(--card-fg) 12%, transparent); }
-.f3 .wr-real .wr-fill { background:var(--mark, var(--accent)); }
-.f3 .wr-real .wr-v { color:var(--card-fg); }
-.f3 .wr-real .hero .wr-v { color:var(--mark, var(--accent)); }
-.f3 .wr-wire .wr-t, .f3 .wr-wire .wr-v { color:transparent; -webkit-text-stroke:2px var(--accent); filter:drop-shadow(0 0 6px var(--accent)); }
-.f3 .wr-svg { position:absolute; left:0; top:0; overflow:visible; filter:drop-shadow(0 0 8px var(--accent)); }
-.f3 .wr-svg rect { fill:none; stroke:var(--accent); stroke-width:3; }
-.f3 .wr-line { position:absolute; left:0; right:0; height:6px; margin-top:-3px; background:color-mix(in srgb, var(--accent) 40%, #fff);
+.f3-root .wr-real .wr-card.hero { box-shadow:0 26px 60px rgba(0,0,0,.34), 0 0 0 3px var(--mark, var(--accent)); }
+.f3-root .wr-t { position:absolute; font-family:var(--f-body); font-weight:800; white-space:nowrap; }
+.f3-root .wr-v { position:absolute; font-family:var(--f-num, var(--f-display)); font-weight:900; white-space:nowrap; font-variant-numeric:tabular-nums; line-height:1; }
+.f3-root .wr-track { position:absolute; border-radius:999px; }
+.f3-root .wr-fill { position:absolute; left:0; top:0; bottom:0; border-radius:999px; }
+.f3-root .wr-real .wr-track { background:color-mix(in srgb, var(--card-fg) 12%, transparent); }
+.f3-root .wr-real .wr-fill { background:var(--mark, var(--accent)); }
+.f3-root .wr-real .wr-v { color:var(--card-fg); }
+.f3-root .wr-real .hero .wr-v { color:var(--mark, var(--accent)); }
+.f3-root .wr-wire .wr-t, .f3-root .wr-wire .wr-v { color:transparent; -webkit-text-stroke:2px var(--accent); filter:drop-shadow(0 0 6px var(--accent)); }
+.f3-root .wr-svg { position:absolute; left:0; top:0; overflow:visible; filter:drop-shadow(0 0 8px var(--accent)); }
+.f3-root .wr-svg rect { fill:none; stroke:var(--accent); stroke-width:3; }
+.f3-root .wr-line { position:absolute; left:0; right:0; height:6px; margin-top:-3px; background:color-mix(in srgb, var(--accent) 40%, #fff);
   box-shadow:0 0 60px 18px color-mix(in srgb, var(--accent) 70%, transparent), 0 0 14px 4px var(--accent); opacity:0; }
 
-.f3 .cn-label { position:absolute; left:0; right:0; text-align:center; font-family:var(--f-display); font-weight:900; color:var(--fg); white-space:nowrap; }
-.f3 .cn-sub { position:absolute; left:0; right:0; text-align:center; font-family:var(--f-body); font-weight:700; color:var(--muted); white-space:nowrap; }
-.f3 .cn-view { position:absolute; perspective:2000px; perspective-origin:50% 50%; }
-.f3 .cn-board { position:absolute; left:0; top:0; transform-style:preserve-3d; transform-origin:50% 50%; }
-.f3 .cn-top { position:absolute; inset:0; background-color:var(--board);
+.f3-root .cn-label { position:absolute; left:0; right:0; text-align:center; font-family:var(--f-display); font-weight:900; color:var(--fg); white-space:nowrap; }
+.f3-root .cn-sub { position:absolute; left:0; right:0; text-align:center; font-family:var(--f-body); font-weight:700; color:var(--muted); white-space:nowrap; }
+.f3-root .cn-view { position:absolute; perspective:2000px; perspective-origin:50% 50%; }
+.f3-root .cn-board { position:absolute; left:0; top:0; transform-style:preserve-3d; transform-origin:50% 50%; }
+.f3-root .cn-top { position:absolute; inset:0; background-color:var(--board);
   background-image:linear-gradient(to right, var(--gap) 2px, transparent 2px), linear-gradient(to bottom, var(--gap) 2px, transparent 2px); }
-.f3 .cn-edge { position:absolute; left:0; background:color-mix(in srgb, var(--board) 70%, #000); transform-origin:50% 0; }
-.f3 .cn-cube { position:absolute; transform-style:preserve-3d; --z:0; --sz:1;
+.f3-root .cn-edge { position:absolute; left:0; background:color-mix(in srgb, var(--board) 70%, #000); transform-origin:50% 0; }
+.f3-root .cn-cube { position:absolute; transform-style:preserve-3d; --z:0; --sz:1;
   transform:translateZ(calc(var(--z) * 1px)) scale3d(1, 1, var(--sz)); transform-origin:50% 50% 0; }
-.f3 .cn-cube.new { opacity:0; }
-.f3 .cn-cube i { position:absolute; display:block; left:0; top:0; }
-.f3 .cn-cube .ft { background:var(--cube); }
-.f3 .cn-cube .fr { background:color-mix(in srgb, var(--cube) 74%, #000); transform-origin:50% 0; }
-.f3 .cn-cube .sh { background:radial-gradient(closest-side, rgba(0,0,0,.6), rgba(0,0,0,0)); opacity:calc(0.8 - var(--z) * 0.0013); }
-.f3 .cn-unit { position:absolute; font-family:var(--f-display); font-weight:900; color:var(--fg); line-height:1; white-space:nowrap; opacity:0; }
+.f3-root .cn-cube.new { opacity:0; }
+.f3-root .cn-cube i { position:absolute; display:block; left:0; top:0; }
+.f3-root .cn-cube .ft { background:var(--cube); }
+.f3-root .cn-cube .fr { background:color-mix(in srgb, var(--cube) 74%, #000); transform-origin:50% 0; }
+.f3-root .cn-cube .sh { background:radial-gradient(closest-side, rgba(0,0,0,.6), rgba(0,0,0,0)); opacity:calc(0.8 - var(--z) * 0.0013); }
+.f3-root .cn-unit { position:absolute; font-family:var(--f-display); font-weight:900; color:var(--fg); line-height:1; white-space:nowrap; opacity:0; }
 """
 
 
@@ -297,7 +297,7 @@ def glyph_sphere(X, cid, t, d, p):
     core = f'<div class="gs-core" style="left:{cx - core_r:.0f}px; top:{cy - core_r:.0f}px; width:{core_r * 2}px; height:{core_r * 2}px"></div>'
     inner = (label_html + core + f'<div class="gs-field" data-safe="ignore" data-layout-ignore>{"".join(glyph_html)}</div>' + solid + sub_html)
     _css(X)
-    s, k_ = A.stage(X, cid, t, d, p, f'<div class="f2-body f3">{inner}</div>')
+    s, k_ = A.stage(X, cid, t, d, p, f'<div class="f2-body f3-root">{inner}</div>')
 
     # one proxy tween drives the whole field: draw() computes every glyph from the beat time alone
     X.tw(f'''(()=>{{
@@ -374,7 +374,7 @@ def glyph_sphere(X, cid, t, d, p):
         X.tw(f'tl.fromTo("{s} .gs-label", {{opacity:0, y:-24}}, {{opacity:1, y:0, duration:0.45, ease:"power3.out", immediateRender:true}}, {at + spread + fly * 0.6:.3f});')
     if sub:
         X.tw(f'tl.fromTo("{s} .gs-sub", {{opacity:0, y:14}}, {{opacity:1, y:0, duration:0.35, ease:"power2.out", immediateRender:true}}, {landed + 0.1:.3f});')
-    A.hold_push(X, f"{s} .f3", landed + 0.3, t + d, 1.03, origin=f"50% {cy:.0f}px")
+    A.hold_push(X, f"{s} .f3-root", landed + 0.3, t + d, 1.03, origin=f"50% {cy:.0f}px")
     X.sfx(at, "whoosh_soft")
     X.sfx(landed, "pop")
 
@@ -536,7 +536,7 @@ def wire_resolve(X, cid, t, d, p):
              f'<div class="wr-line"></div>' + head)
     _css(X)
     mark = _mark_on(X, p, "card")
-    s, k_ = A.stage(X, cid, t, d, p, f'<div class="f2-body f3" style="--mark:{mark}">{inner}</div>')
+    s, k_ = A.stage(X, cid, t, d, p, f'<div class="f2-body f3-root" style="--mark:{mark}">{inner}</div>')
     if head:
         A.head_in(X, s, t, k_)
 
@@ -849,7 +849,7 @@ def cube_number(X, cid, t, d, p):
                 best_c = _contrast(c, tile)
         cube = best
     _css(X)
-    s, k_ = A.stage(X, cid, t, d, p, f'<div class="f2-body f3" style="--cube:{cube}; --board:{tile}; --gap:{ground}">{inner}</div>')
+    s, k_ = A.stage(X, cid, t, d, p, f'<div class="f2-body f3-root" style="--cube:{cube}; --board:{tile}; --gap:{ground}">{inner}</div>')
     if label:
         K.hl_tween(X, f"{s} .cn-label", t + 0.5, k_)
         X.tw(f'tl.fromTo("{s} .cn-label", {{opacity:0, y:-20}}, {{opacity:1, y:0, duration:0.45, ease:"power3.out", immediateRender:true}}, {t + 0.05:.3f});')
@@ -895,7 +895,7 @@ def cube_number(X, cid, t, d, p):
         X.tw(f'tl.fromTo("{s} .u-new", {{opacity:0, y:-18}}, {{opacity:1, y:0, duration:0.3, ease:"power3.out", immediateRender:true}}, {done - 0.05:.3f});')
     if sub:
         X.tw(f'tl.fromTo("{s} .cn-sub", {{opacity:0, y:12}}, {{opacity:1, y:0, duration:0.35, ease:"power2.out", immediateRender:true}}, {done + 0.15:.3f});')
-    A.hold_push(X, f"{s} .f3", done + 0.3, t + d, 1.03, origin=f"50% {cy:.0f}px")
+    A.hold_push(X, f"{s} .f3-root", done + 0.3, t + d, 1.03, origin=f"50% {cy:.0f}px")
     X.sfx(build, "tick", 0.4)
     X.sfx(done - 0.1, "hit", 0.5)
 

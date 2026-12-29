@@ -4,7 +4,8 @@ milestones dim, the last one lands in the accent.
 
 Adapts: 2–12+ milestones (spacing, type size and tracking speed scale with the count and the time available),
 years as any short label ("1997", "2025.3", "Q4"), captions from a word to a sentence (fitted, ≤ 3 lines).
-p: items [[year, caption], ...] · hl (index that gets the accent; default last)
+p: items [[year, caption], ...] · hl (index that gets the accent; default last) · at [cues] (default: when the narration
+says each year or its caption; evenly spread when it says neither)
 """
 from h9.aefx import _clip
 import importlib.util, pathlib, sys
@@ -12,10 +13,18 @@ if "h9fx__fit" not in sys.modules:
     _s = importlib.util.spec_from_file_location("h9fx__fit", pathlib.Path(__file__).with_name("_fit.py"))
     sys.modules["h9fx__fit"] = importlib.util.module_from_spec(_s); _s.loader.exec_module(sys.modules["h9fx__fit"])
 F = sys.modules["h9fx__fit"]
+if "h9fx__struct" not in sys.modules:
+    _s = importlib.util.spec_from_file_location("h9fx__struct", pathlib.Path(__file__).with_name("_struct.py"))
+    sys.modules["h9fx__struct"] = importlib.util.module_from_spec(_s); _s.loader.exec_module(sys.modules["h9fx__struct"])
+S = sys.modules["h9fx__struct"]
 
 
 def timeline(X, cid, t, d, p):
-    items = [(str(y), str(c)) for y, c in p["items"]]
+    items = []
+    for row in p["items"]:
+        if isinstance(row, dict):                      # {"year": …, "text": …} reads the same as ["year", "text"]
+            row = (row.get("year", row.get("date", "")), row.get("text", row.get("label", "")))
+        items.append((str(row[0]), str(row[1])))
     n = len(items)
     hl = int(p.get("hl", n - 1))
     Wv, Hv = F.frame_vmin(X)
@@ -45,11 +54,14 @@ def timeline(X, cid, t, d, p):
     inner = f'<div class="tlw"><i class="tlr" style="width:{total:.0f}px"></i><i class="tlf" style="width:{total:.0f}px"></i>{"".join(ms)}</div>'
     _clip(X, cid, t, d, inner, p)
     s = f"#{cid}"
-    per = max(0.22, (d - 0.6) / n)
-    mv = min(0.6, per * 0.9)
+    even = max(0.22, (d - 0.6) / n)
+    T = S.beats(X, p, t, d, n, start=0.25, share=even * n / d, texts=[(y, c) for y, c in items])
     X.tw(f'tl.from("{s} .tlw .tlr", {{scaleX:0, transformOrigin:"0 50%", duration:0.6, ease:"expo.out"}}, {t:.3f});')
+    X.tw(f'tl.set("{s} .tlw .tlf", {{scaleX:0}}, {t:.3f});')
     for i in range(n):
-        ti = t + 0.25 + i * per
+        ti = T[i]
+        per = max(0.22, T[i + 1] - ti) if i < n - 1 else even
+        mv = min(0.6, (per if i == 0 else max(0.22, ti - T[i - 1])) * 0.9)
         target = max(0, x0 + i * step * vm - (X.W * (0.5 if X.portrait else 0.42)))
         X.tw(f'tl.to("{s} .tlw", {{x:{-target:.0f}, duration:{mv:.2f}, ease:"power3.inOut"}}, {ti - 0.1:.3f});')
         X.tw(f'tl.fromTo("{s} .tlw .tlf", {{scaleX:{(x0 + (i - 1) * step * vm) / total if i else 0:.4f}}}, {{scaleX:{(x0 + i * step * vm) / total:.4f}, duration:{min(0.5, per):.2f}, ease:"power2.out", immediateRender:false}}, {ti - 0.1:.3f});')

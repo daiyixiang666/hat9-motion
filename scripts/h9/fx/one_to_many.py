@@ -54,7 +54,8 @@ CSS = """
 .fx .om .om-one > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .fx .om .om-one .txt { position:absolute; inset:0; display:grid; place-items:center; font-family:var(--f-display); font-weight:900; color:var(--card-fg); }
 .fx .om .om-num { position:absolute; display:flex; align-items:baseline; gap:.08em; color:var(--accent); transform-origin:0 100%;
-  background:var(--bg); padding:.04em .18em .08em; border-radius:var(--mt-r); }
+  padding:.04em .18em .08em; isolation:isolate; }
+.fx .om .om-num .pl { position:absolute; inset:0; z-index:-1; background:var(--bg); border-radius:var(--mt-r); }
 .fx .om .om-num .us { display:inline-grid; } .fx .om .om-num .us small { grid-area:1 / 1; }
 .fx .om .om-num small { font-family:var(--f-body); font-weight:900; font-size:.36em; color:var(--fg); }
 .fx .om .om-ttl { position:absolute; text-align:center; }
@@ -81,7 +82,7 @@ def one_to_many(X, cid, t, d, p):
     kind = p.get("kind", "terminal")
     # grid over the whole frame (a 2×2 block in the middle is the one)
     pad = 26
-    top = 110 if not P else 250
+    top = 110 if not P else 280          # under the page's topic row (it ends at y 262)
     bottom = 96 if not P else 420
     aw = W - 2 * pad
     ah = H - top - bottom
@@ -101,7 +102,9 @@ def one_to_many(X, cid, t, d, p):
     bw = 2 * cw + gap
     bh = 2 * chh + gap
     names = p.get("names") or NAMES
-    pool_lines = p.get("lines") or LINES
+    pool_lines = LINES
+    if p.get("lines"):
+        pool_lines = [X.rich(str(line)) for line in p["lines"]]
     tile_font = max(9.0, min(cw / 15.0, chh / 7.5))
     url = None
     if kind == "image":
@@ -168,12 +171,16 @@ def one_to_many(X, cid, t, d, p):
     # the one: big and centred first, then into its 2×2 block
     big_w = W * (0.38 if not P else 0.62)
     big_h = big_w * bh / bw
-    if big_h > H * 0.42:
-        big_h = H * 0.42
+    most = H * 0.42 if not P else 640
+    if big_h > most:
+        big_h = most
         big_w = big_h * bw / bh
-    num_px = big_h * 0.8
+    num_px = big_h * (0.8 if not P else 0.46)
     one_x = (W - big_w) / 2 - (num_px * 0.35 if not P else 0)
-    one_y = (H - big_h) / 2 - (0 if not P else 60)
+    one_y = (H - big_h) / 2
+    if P:                                 # the tile and the "1" under it stand together above the caption
+        both = big_h + 20 + num_px * 1.12
+        one_y = 240 + (1050 - both) / 2
     k_scale = big_w / bw
     src = p.get("subject")
     one_html = ""
@@ -191,14 +198,14 @@ def one_to_many(X, cid, t, d, p):
                     f'<img src="{X.asset(src)}" alt="" style="object-position:{fit.focus_css(p.get("subject_focus"))}"></div>')
     else:
         one = p.get("one", "你")
-        o_px, o_lines, _ = M.fit_text(X, one, bw * 0.9, bh * 0.8, bh * 0.5, 16, 2)
+        o_px, o_lines, _ = M.fit_text(X, one, bw * 0.9, bh * 0.46, bh * 0.42, 16, 2)
         one_html = (f'<div class="om-one" style="left:{bx:.0f}px; top:{by:.0f}px; width:{bw:.0f}px; height:{bh:.0f}px">'
                     f'<div class="txt" style="font-size:{o_px:.0f}px">{o_lines}</div></div>')
     # the number: "1" beside the big tile, later at the block's corner counting to the total
     unit1 = p.get("one_unit", "")
     unit = p.get("unit", unit1)
     X.used_text.update(str(unit1) + str(unit) + "0123456789")
-    num_html = (f'<div class="om-num mt-k" style="left:0; top:0; font-size:{num_px:.0f}px"><span class="n">1</span>'
+    num_html = (f'<div class="om-num mt-k" style="left:0; top:0; font-size:{num_px:.0f}px"><i class="pl"></i><span class="n">1</span>'
                 f'<span class="us"><small class="u1">{X.rich(unit1)}</small><small class="u2" style="opacity:0">{X.rich(unit)}</small></span></div>')
     if P:
         n1x = W / 2 - num_px * 0.35
@@ -206,11 +213,17 @@ def one_to_many(X, cid, t, d, p):
     else:
         n1x = one_x + big_w + 40
         n1y = one_y + big_h - num_px
-    end_px = min(bh * 0.42, 150)
+    count_em = fit.width(str(count + 1)) + 0.36 * fit.width(str(unit)) + 0.44          # digits, unit, the plate's padding
+    end_px = min(bh * 0.42, 150, (bw - 28) / count_em)
     # the element scales about its bottom-left corner: park that corner just inside the block's bottom-left
     n2x = bx + 14
     n2y = by + bh - num_px * 1.12 - 10
     k2 = end_px / num_px
+    small = not src and bh < 210          # hundreds of tiles: the block is too small for its words and the count together
+    if small:
+        n2y = by + bh / 2 + end_px * 0.62 - num_px * 1.12
+    if src:                               # a face or a product fills the block: the count hangs on its lower edge, not over it
+        n2y = by + bh + end_px * 0.62 - num_px * 1.12
     title = p.get("title", "")
     ttl_html = ""
     if title:
@@ -220,7 +233,7 @@ def one_to_many(X, cid, t, d, p):
         tt_y = max(tt_y, 150 if not P else 250)
         ttl_html = f'<div class="om-ttl mt-t" style="left:{(W - tt_w) / 2:.0f}px; top:{tt_y:.0f}px; width:{tt_w:.0f}px; font-size:{tt_px:.0f}px">{tt_lines}</div>'
     lab_html = ""
-    grid = f'<div class="om-grid" data-layout-allow-overlap style="width:{W}px; height:{H}px">{"".join(tiles)}</div>'
+    grid = f'<div class="om-grid" data-layout-allow-overlap data-safe="ignore" style="width:{W}px; height:{H}px">{"".join(tiles)}</div>'
     mock = M.mock_tag(X, p, W - 160, 150 if not P else 250)
     _clip(X, cid, t, d, M.wrap(X, sk, grid + one_html + lab_html + ttl_html + mock, "om"), p)
     s = f"#{cid}"
@@ -231,14 +244,19 @@ def one_to_many(X, cid, t, d, p):
     big_dx = one_x - bx
     big_dy = one_y - by
     X.tw(f'tl.set("{one_sel}", {{x:{big_dx:.1f}, y:{big_dy:.1f}, scale:{k_scale:.4f}, transformOrigin:"0 0"}}, {t:.3f});')
-    X.tw(f'tl.from("{one_sel}", {{opacity:0, y:"+=60", duration:0.55, ease:"{e}"}}, {t + 0.02:.3f});')
+    X.tw(f'tl.fromTo("{one_sel}", {{opacity:0, y:{big_dy + 60:.1f}}}, {{opacity:1, y:{big_dy:.1f}, duration:0.55, ease:"{e}", immediateRender:false}}, {t + 0.02:.3f});')
     X.tw(f'tl.set("{sn} .om-num", {{x:{n1x:.1f}, y:{n1y:.1f}, scale:1}}, {t:.3f});')
     X.tw(f'tl.from("{sn} .om-num", {{opacity:0, scale:0.5, duration:0.45, ease:"back.out(2.2)"}}, {t + 0.3:.3f});')
     X.sfx(t + 0.3, "pop")
     # 2 · the one settles into the grid, the many ripple out
     X.tw(f'tl.to("{one_sel}", {{x:0, y:0, scale:1, duration:0.8, ease:"expo.inOut"}}, {t1:.3f});')
     X.tw(f'tl.to("{sn} .om-num", {{x:{n2x:.1f}, y:{n2y:.1f}, scale:{k2:.4f}, duration:0.8, ease:"expo.inOut"}}, {t1:.3f});')
+    if not src:
+        X.tw(f'tl.to("#{cid} .om-one .txt", {{y:{-bh * 0.23:.1f}, duration:0.8, ease:"expo.inOut"}}, {t1:.3f});')
+        if small:
+            X.tw(f'tl.to("#{cid} .om-one .txt", {{opacity:0, duration:0.25}}, {t1 + 0.35:.3f});')
     X.tw(f'tl.to("{sn} .om-num .u1", {{opacity:0, duration:0.2}}, {t1:.3f});')
+    X.tw(f'tl.from("{sn} .om-num .pl", {{opacity:0, duration:0.2}}, {t1 + 0.55:.3f});')       # its plate comes when it lands on the tiles
     X.sfx(t1, "whoosh")
     for ring in range(10):
         X.tw(f'tl.from("{s} .om-t.q{ring}", {{scale:0, opacity:0, duration:0.4, ease:"back.out(1.8)"}}, {t1 + 0.35 + ring * 0.06:.3f});')

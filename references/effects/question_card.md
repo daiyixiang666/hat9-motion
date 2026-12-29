@@ -1,8 +1,8 @@
-# `question_card` · 
+# `question_card` · 设问卡 · Question Card
 
 <img src="../../assets/previews/fx/question_card.webp" width="480" alt="question_card 横屏"> <img src="../../assets/previews/fx/question_card_v.webp" width="160" alt="question_card 竖屏">
 
-**怎么动**：
+**怎么动**：带晃动大问号的卡片落下，问题逐行升起；有选项时依次发出，停顿片刻后错的变灰、对的填色打勾；没有选项时卡片翻面露出答案。
 
 | 项 | 内容 |
 |---|---|

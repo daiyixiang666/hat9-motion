@@ -8,11 +8,13 @@ frame()     device chrome around a viewport: browser (tab + address bar) · phon
 vtag()      the timed <video> for a viewport (cover)
 cursor()    the pointer, drawn in viewport space so it scales with the zoom
 pt()        a point/box given as 0–1 fractions or source pixels → viewport pixels
+window()    the viewport's aspect for a still: its own, or one screen of it when it is the picture of a whole page
+scrolled()  how far a picture larger than its window has moved so that a target stands in it
 """
 import hashlib
 from pathlib import Path
 from h9 import fit
-from h9.aefx import THEMES, _cap_clear
+from h9.aefx import THEMES, _cap_clear, captioned
 
 CSS = r"""
 .scr-root { pointer-events:none; }
@@ -31,7 +33,8 @@ CSS = r"""
 .scr-vp { position:absolute; overflow:hidden; background:var(--scr-page); }
 .scr-frame.phone .scr-vp { border-radius:calc(var(--scr-r) - var(--scr-pad)); }
 .scr-zoom { position:absolute; left:0; top:0; transform-origin:0 0; }
-.scr-zoom > img, .scr-zoom > video { position:absolute; left:0; top:0; display:block; }
+.scr-zoom > img, .scr-zoom > video, .scr-page > img, .scr-page > video { position:absolute; left:0; top:0; display:block; }
+.scr-page { position:absolute; left:0; top:0; }
 .scr-cur { position:absolute; left:0; top:0; width:34px; height:34px; margin:-3px 0 0 -6px; z-index:8; filter:drop-shadow(0 3px 6px rgba(0,0,0,.45)); }
 .scr-rip { position:absolute; left:0; top:0; width:90px; height:90px; margin:-45px 0 0 -45px; border-radius:50%; border:4px solid var(--accent); background:color-mix(in srgb, var(--accent) 22%, transparent); opacity:0; z-index:7; }
 .scr-hl { position:absolute; border:4px solid var(--accent); border-radius:10px; box-shadow:0 0 0 9999px rgba(0,0,0,0); z-index:5; opacity:0; }
@@ -47,8 +50,9 @@ def area(X, p):
     """(x0, y0, x1, y1) px for the content: under the page header, above the caption pill (or the 9:16 caption band)."""
     W, H = X.W, X.H
     if X.portrait:
-        return 56, 248, W - 56, (1304 if p.get("line") else 1460)
-    bot = H - (_cap_clear(X, p) if p.get("line") else 56) - 6
+        top = 248 if p.get("title") else 284          # without a title of its own the page's topic row stands at y 220–262
+        return 56, top, W - 56, (1304 if captioned(X, p) else 1460)
+    bot = H - (_cap_clear(X, p) if captioned(X, p) else 56) - 6
     return 96, 104 if p.get("line") else 64, W - 96, bot
 
 
@@ -69,7 +73,8 @@ def stage(X, cid, t, d, inner, p, z=4, dark_chrome=None):
 
 
 def prep(X, src, max_w=1600, max_h=16000):
-    """(url, w, h) of a still; oversized ones are scaled down once and cached in the build (Chrome won't paint >16k px)."""
+    """(url, w, h) of a still; oversized ones are scaled down once and cached in the build (Chrome won't paint >16k px).
+    w × h stay the source's own pixels: positions are given in them, and the page sets the drawn size itself."""
     a = fit._abs(X, src)
     sz = fit.size(a) or (1280, 800)
     w, h = sz
@@ -84,7 +89,7 @@ def prep(X, src, max_w=1600, max_h=16000):
         dst.parent.mkdir(parents=True, exist_ok=True)
         with Image.open(a) as im:
             im.convert("RGB").resize((nw, nh), Image.LANCZOS).save(dst, quality=88)
-    return f"assets/img/{dst.name}", nw, nh
+    return f"assets/img/{dst.name}", w, h
 
 
 def sidecar(X, src):
@@ -93,9 +98,38 @@ def sidecar(X, src):
     j = fit._abs(X, src).with_suffix(".json")
     if j.exists():
         import json
-        try: return json.loads(j.read_text())
+        try: return json.loads(j.read_text(encoding="utf-8-sig"))
         except Exception: return {}
     return {}
+
+
+LONG = 2.6      # a still this many times taller than wide shows a whole page, not one screen (phones: up to 2.35)
+
+
+def is_page(src, sw, sh):
+    return not fit.is_video(src) and sh / sw > LONG
+
+
+def page_kind(X, src, sw):
+    """the device for the picture of a whole page: narrow ones were taken on a phone"""
+    width = sidecar(X, src).get("width") or sw
+    return "phone" if width <= 820 else "browser"
+
+
+def window(kind, P):
+    """the viewport's aspect (w/h) for one screen of a whole page"""
+    if kind == "phone":
+        return 9 / 19.5
+    return 1.04 if P else 1.3
+
+
+def scrolled(off, lo, hi, view, full):
+    """how far a picture of length `full` is moved inside a window of length `view` so that lo…hi (picture px) stands in
+    it; unchanged while that part is in view already"""
+    if lo - off >= view * 0.12 and hi - off <= view * 0.86:
+        return off
+    want = min((lo + hi) / 2 - view * 0.46, lo - view * 0.12)
+    return max(0.0, min(max(0.0, full - view), want))
 
 
 def frame_geom(kind, box_w, box_h, ar, P):

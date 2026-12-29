@@ -31,6 +31,13 @@ STYLE = {
         "cap-bg": PLASTER, "cap-fg": DARK, "cap-size": "44px", "cap-weight": "700", "cap-pad": "12px 40px 14px", "cap-radius": "38px",
         "cap-shadow": "none", "cap-em": TERRA_INK, "cap-bottom": "460px",
     },
+    # effect pages: the plaster sweep, a fired-brown clay, terracotta, ochre
+    "fx_themes": {
+        "paper": {"bg": "#e9e2d6", "fg": "#3a332d", "muted": "#6f665c", "accent": "#a8461f", "card": "#f6f1e7", "card-fg": "#3a332d", "line": "#d6ccbd"},
+        "ink":   {"bg": "#3a322b", "fg": "#f4ecde", "muted": "#c3b5a3", "accent": "#e8935f", "card": "#4b4138", "card-fg": "#f4ecde", "line": "#63564a"},
+        "red":   {"bg": "#a8461f", "fg": "#fbf1e2", "muted": "#f3d8c4", "accent": "#2f261f", "card": "#f6f1e7", "card-fg": "#3a332d", "line": "rgba(251,241,226,.32)"},
+        "lemon": {"bg": "#d8ab58", "fg": "#33281c", "muted": "#5d4826", "accent": "#8f3512", "card": "#f6f1e7", "card-fg": "#3a332d", "line": "rgba(51,40,28,.22)"},
+    },
     "fonts": {"display": ["noto-serif-sc", "fraunces"], "body": "noto-sans-sc", "num": ["fraunces", "noto-serif-sc"],
               "mono": "jetbrains-mono", "cap": "noto-sans-sc"},
     "motion": {"ease": "expo.out", "dur": 0.5, "stagger": 0.04, "heading": "rise", "text": "rise", "camera": "none", "cut": "hard",
@@ -52,20 +59,24 @@ NOMINAL = {"title": 3.0, "number": 2.7, "compare": 3.3, "share": 2.7, "rank": 3.
 
 FX_CSS = r"""
 /* an effect page in clay: the sweep ground with a soft horizon, a printed serif headline, a plaster caption pill */
-.fx { background:radial-gradient(120% 70% at 50% 62%, #f1ebe1 0%, #e9e2d6 46%, #ddd4c5 100%) !important; }
-.fx::after { content:""; position:absolute; left:-10%; right:-10%; top:64%; height:22%; pointer-events:none;
+.fx:not(.fx-clear) { background:radial-gradient(120% 70% at 50% 62%, color-mix(in srgb, var(--bg) 82%, #fffaf0) 0%, var(--bg) 46%, color-mix(in srgb, var(--bg) 92%, #4a3420) 100%) !important; }
+.fx:not(.fx-clear)::before { content:""; position:absolute; left:-10%; right:-10%; top:64%; height:22%; pointer-events:none;
   background:radial-gradient(60% 50% at 50% 0%, rgba(58,40,25,.10), rgba(58,40,25,0) 70%); }
-.fx .big { color:#3a332d; text-shadow:0 .03em 0 rgba(255,255,255,.55), 0 .1em .18em rgba(58,40,25,.16); }
-.ctx.clx .hd { left:110px; right:110px; top:52px; height:auto; border:none; display:block; }
-.ctx.clx .hd b { font-family:var(--f-display); font-weight:800; font-size:40px; color:#3a332d; letter-spacing:.01em; }
-.ctx.clx .hd span { font-family:var(--f-body); font-size:28px; color:#5f574e; opacity:1; margin-left:16px; }
+.fx .big { color:var(--fg); text-shadow:0 .03em 0 color-mix(in srgb, #fff 55%, transparent), 0 .1em .18em rgba(58,40,25,.16); }
+.fx.cl-dark .big { text-shadow:0 .1em .18em rgba(20,12,6,.4); }
+.ctx.clx .hd { left:96px; right:110px; top:40px; height:auto; border:none; display:block; }      /* ends above y 90: effects set their headline from y 100 */
+.ctx.clx .hd b { font-family:var(--f-display); font-weight:800; font-size:34px; color:var(--fg); letter-spacing:.01em; }
+.ctx.clx .hd span { font-family:var(--f-body); font-size:24px; color:var(--muted); opacity:1; margin-left:16px; }
+.ctx.clx.photo .hd b, .ctx.clx.photo .hd span, .ctx.clx.photo .ft { color:#fff8ec; text-shadow:0 2px 14px rgba(0,0,0,.6); }
+.ctx.clx.photo .scrim { background:linear-gradient(180deg, rgba(38,28,20,.55) 0%, rgba(38,28,20,.4) 13%, rgba(38,28,20,0) 23%, rgba(38,28,20,0) 64%, rgba(38,28,20,.5) 82%, rgba(38,28,20,.25) 100%); }
 .ctx.clx .hd .fxid { display:none; }
 .ctx.clx .cap > span { background:#f6f1e7; color:#3a332d; border-radius:38px; padding:12px 40px 14px; font-weight:700;
   box-shadow:0 10px 24px rgba(58,40,25,.16), 0 2px 0 rgba(58,40,25,.06); }
 .ctx.clx .cap .em .emt { background:none; color:#a8461f; padding:0; }
-.ctx.clx .ft { opacity:1; color:#5f574e; font-family:var(--f-body); font-size:22px; }
-#root.v .ctx.clx .hd { left:110px; right:120px; top:230px; } #root.v .ctx.clx .hd b { font-size:56px; display:block; } #root.v .ctx.clx .hd span { display:block; margin:10px 0 0; font-size:30px; }
-#root.v .ctx.clx .cap { top:1384px; bottom:auto; padding:0 120px 0 110px; }
+.ctx.clx .ft { opacity:1; color:var(--muted); font-family:var(--f-body); font-size:22px; }
+#root.v .ctx.clx .hd { left:110px; right:120px; top:200px; } #root.v .ctx.clx .hd b { font-size:36px; } #root.v .ctx.clx .hd span { font-size:26px; }      /* one row, ends above y 262, where effects begin */
+#root.v .ctx.clx .cap { top:auto; bottom:464px; padding:0 120px 0 110px; }   /* stands on the source line: a second line grows upwards */
+.ctx.clx.own .hd { display:none; }   /* the effect sets its own headline in this place */
 #root.v .ctx.clx .ft { left:110px; right:120px; top:1474px; font-size:22px; }
 """
 
@@ -86,10 +97,17 @@ def FX_FRAME(X, cid, t, d, p, parts):
     """the page around an effect card in clay: headline printed like the wall type, the spoken line on a plaster pill,
     source in warm grey."""
     src = f'<div>{parts["src"]}</div>' if parts["src"] else ""
-    inner = (f'<div class="hd"><b>{X.rich(X.channel)}</b><span>{parts["topic"]}</span><div class="fxid">{parts["fxid"]}</div></div>'
-             + f'<div class="cap"><span style="font-size:{max(42, parts["cap_px"])}px">{parts["cap"]}</span></div>'
+    from h9 import aefx
+    cap, cpx = aefx.cap_fit(X, p, 760 if X.portrait else 1440, 44 if X.portrait else 42, 30, 3 if X.portrait else 2)
+    inner = (('<div class="scrim"></div>' if parts["photo"] else "")
+             + f'<div class="hd"><b>{X.rich(X.channel)}</b><span>{parts["topic"]}</span><div class="fxid">{parts["fxid"]}</div></div>'
+             + f'<div class="cap"><span style="font-size:{cpx}px">{cap}</span></div>'
              + f'<div class="ft"><div>{parts["foot"]}</div>{src}</div>')
-    X.clip(f"{cid}c", t, d, inner, "ctx clx", 30, track=20, sty=parts["sty"])
+    X.clip(f"{cid}c", t, d, inner, f"ctx clx{' photo' if parts['photo'] else ''}", 30, track=20, sty=parts["sty"])
+    if p.get("theme") in ("ink", "red"):                          # light words on a deep clay: no white edge under them
+        for k in range(len(X.els)):
+            if X.els[k].startswith(f'<div id="{cid}" class="clip scene fx'):
+                X.els[k] = X.els[k].replace('class="clip scene fx', 'class="clip scene fx cl-dark', 1)
     X.tw(f'tl.from("#{cid}c .cap > span", {{scaleY:0.2, scaleX:1.08, transformOrigin:"50% 100%", duration:0.32, ease:"back.out(2)"}}, {t + 0.05:.3f});')
 
 
@@ -134,7 +152,7 @@ def _params(b, X, t):
         p["items"] = [{"label": it.get("label", ""), "value": _num(it.get("value")) or 0.0,
                        "display": it.get("display") if it.get("display") is not None else str(it.get("value", ""))} for it in (items or [])]
     elif k == "share":
-        p["value"] = _num(b.get("value", 50))
+        p["value"] = _num(b["value"])
         p["display"] = b.get("display")
         p["label"] = b.get("label") if b.get("head") else None
         p["rest"] = b.get("rest")
@@ -192,7 +210,7 @@ def WORLD(beats, times, X, D):
     X.used_text.update("".join(used).replace("*", ""))
     cfg = {"w": X.W, "h": X.H, "duration": D,
            "beats": [{k2: a[k2] for k2 in ("kind", "t", "d", "p", "head", "sub", "nominal")} for a in acts]}
-    js = (SKILL / "runtime" / "clay3d.js").read_text()
+    js = (SKILL / "runtime" / "clay3d.js").read_text(encoding="utf-8")
     X.extra_head = ('<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",'
                     '"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>')
     X.extra_body = ('<script>window.__hf=window.__hf||{};window.__hf.buildReady=window.__hf.buildReady||{};'
@@ -210,9 +228,5 @@ def WORLD(beats, times, X, D):
             X.sfx(t - 0.4, "fly")
         X.sfx(t + 0.9, "pop")
         if a["kind"] == "fx":
-            from h9 import aefx
-            X.beat = {"t": t, "d": d, "i": i, "n": len(acts)}
-            cid = a["b"].get("id") or X.uid("s")
-            fn = aefx.FX.get(a["b"].get("fx"))
-            if fn:
-                fn(X, cid, t, d, a["b"])
+            from h9 import worldpages
+            worldpages.page(X, a["b"], t, d, i, len(acts))

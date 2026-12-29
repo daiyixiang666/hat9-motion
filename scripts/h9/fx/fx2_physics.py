@@ -15,37 +15,38 @@ A = sys.modules["h9fx__fx2"]
 K = A.K
 
 CSS = r"""
-.f2 .ds-u { position:absolute; border-radius:var(--k-rs); display:flex; align-items:center; justify-content:center; overflow:hidden; white-space:nowrap;
+.f2-root .ds-u { position:absolute; border-radius:var(--k-rs); display:flex; align-items:center; justify-content:center; overflow:hidden; white-space:nowrap;
   font-family:var(--f-body); font-weight:800; color:var(--bg); will-change:transform; }
-.f2 .ds-u.a { background:color-mix(in srgb, var(--fg) 88%, var(--bg)); } .f2 .ds-u.b { background:color-mix(in srgb, var(--fg) 70%, var(--bg)); }
-.f2 .ds-u.top { background:var(--accent); color:var(--k-on); }
-.f2 .ds-ghost { position:absolute; border:3px dashed color-mix(in srgb, var(--fg) 34%, transparent); border-radius:var(--k-rs); }
-.f2 .ds-tick { position:absolute; height:3px; background:color-mix(in srgb, var(--fg) 45%, transparent); }
-.f2 .ds-tl { position:absolute; font:700 26px var(--f-mono, monospace); color:var(--muted); white-space:nowrap; transform:translateY(-50%); }
-.f2 .ds-cnt { position:absolute; text-align:left; }
-.f2 .ds-cnt .f2-num { display:block; color:var(--fg); transform-origin:0 80%; }
-.f2 .ds-cnt .u { display:block; font:800 44px var(--f-body); color:var(--muted); margin-top:4px; white-space:nowrap; }
-.f2 .ds-tk { position:absolute; font:800 44px var(--f-body); color:var(--fg); white-space:nowrap; opacity:0; visibility:hidden; }
-.f2 .pf-svg { position:absolute; left:0; top:0; overflow:visible; }
-.f2 .pf-num { position:absolute; text-align:center; }
-.f2 .pf-num .f2-num { display:block; }
-.f2 .pf-cap { position:absolute; font:700 32px var(--f-body); color:var(--muted); white-space:nowrap; text-align:center; }
-.f2 .tp-sl { position:absolute; border-radius:var(--k-rs); display:flex; align-items:center; justify-content:center; overflow:hidden; will-change:transform; }
-.f2 .tp-sl.a { background:var(--fg); color:var(--bg); } .f2 .tp-sl.b { background:var(--accent); color:var(--k-on); }
-.f2 .tp-sl span { display:block; white-space:nowrap; font-family:var(--f-display); font-weight:900; line-height:1; transform:rotate(-90deg); }
-.f2 .tp-mir { position:absolute; left:0; top:0; width:100%; height:100%; opacity:.26; }
-.f2 .tp-plinth { position:absolute; left:0; right:0; bottom:0; border-top:6px solid var(--fg); overflow:hidden;
+.f2-root .ds-u.a { background:color-mix(in srgb, var(--fg) 88%, var(--bg)); } .f2-root .ds-u.b { background:color-mix(in srgb, var(--fg) 70%, var(--bg)); }
+.f2-root .ds-u.top { background:var(--accent); color:var(--k-on); }
+.f2-root .ds-ghost { position:absolute; border:3px dashed color-mix(in srgb, var(--fg) 34%, transparent); border-radius:var(--k-rs); }
+.f2-root .ds-tick { position:absolute; height:3px; background:color-mix(in srgb, var(--fg) 45%, transparent); }
+.f2-root .ds-tl { position:absolute; font:700 26px var(--f-mono, monospace); color:var(--muted); white-space:nowrap; transform:translateY(-50%); }
+.f2-root .ds-cnt { position:absolute; text-align:left; }
+.f2-root .ds-cnt .f2-num { display:block; color:var(--fg); transform-origin:0 80%; }
+.f2-root .ds-cnt .u { display:block; font:800 44px var(--f-body); color:var(--muted); margin-top:4px; white-space:nowrap; }
+.f2-root .ds-tk { position:absolute; font:800 44px var(--f-body); color:var(--fg); white-space:nowrap; opacity:0; visibility:hidden; }
+.f2-root .pf-svg { position:absolute; left:0; top:0; overflow:visible; }
+.f2-root .pf-num { position:absolute; text-align:center; }
+.f2-root .pf-num .f2-num { display:block; }
+.f2-root .pf-num.sunk .f2-num, .f2-root .pf-cap.sunk { color:var(--k-on) !important; }   /* the level has risen past the number */
+.f2-root .pf-cap { position:absolute; font:700 32px var(--f-body); color:var(--muted); white-space:nowrap; text-align:center; }
+.f2-root .tp-sl { position:absolute; border-radius:var(--k-rs); display:flex; align-items:center; justify-content:center; overflow:hidden; will-change:transform; }
+.f2-root .tp-sl.a { background:var(--fg); color:var(--bg); } .f2-root .tp-sl.b { background:var(--accent); color:var(--k-on); }
+.f2-root .tp-sl span { display:block; white-space:nowrap; font-family:var(--f-display); font-weight:900; line-height:1; transform:rotate(-90deg); }
+.f2-root .tp-mir { position:absolute; left:0; top:0; width:100%; height:100%; opacity:.26; }
+.f2-root .tp-plinth { position:absolute; left:0; right:0; bottom:0; border-top:6px solid var(--fg); overflow:hidden;
   background:repeating-linear-gradient(0deg, transparent 0 70px, color-mix(in srgb, var(--fg) 14%, transparent) 70px 73px), color-mix(in srgb, var(--fg) 9%, var(--bg)); }
-.f2 .tp-ball { position:absolute; border-radius:50%; background:var(--accent); box-shadow:inset -10px -12px 0 color-mix(in srgb, #000 22%, transparent); }
-.f2 .tp-hd { position:absolute; font-family:var(--f-display); font-weight:900; line-height:1.1; color:var(--fg); }
-.f2 .tp-hd .sl { display:block; white-space:nowrap; }
-.f2 .tp-dust { position:absolute; width:18px; height:18px; border-radius:50%; background:color-mix(in srgb, var(--fg) 40%, transparent); opacity:0; }
-.f2 .ms-chip { position:absolute; left:0; top:0; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:var(--f-body);
+.f2-root .tp-ball { position:absolute; border-radius:50%; background:var(--accent); box-shadow:inset -10px -12px 0 color-mix(in srgb, #000 22%, transparent); }
+.f2-root .tp-hd { position:absolute; font-family:var(--f-display); font-weight:900; line-height:1.1; color:var(--fg); }
+.f2-root .tp-hd .sl { display:block; white-space:nowrap; }
+.f2-root .tp-dust { position:absolute; width:18px; height:18px; border-radius:50%; background:color-mix(in srgb, var(--fg) 40%, transparent); opacity:0; }
+.f2-root .ms-chip { position:absolute; left:0; top:0; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:var(--f-body);
   font-weight:900; background:color-mix(in srgb, var(--fg) 34%, var(--bg)); color:var(--fg); will-change:transform; box-shadow:inset 0 0 0 3px color-mix(in srgb, var(--fg) 50%, transparent); }
-.f2 .ms-lab { position:absolute; white-space:nowrap; font:900 52px var(--f-display); color:var(--fg); }
-.f2 .ms-tal { position:absolute; white-space:nowrap; }
-.f2 .ms-mag { position:absolute; overflow:visible; }
-.f2 .ms-ring { position:absolute; border-radius:50%; border:4px solid var(--accent); opacity:0; }
+.f2-root .ms-lab { position:absolute; white-space:nowrap; font:900 52px var(--f-display); color:var(--fg); }
+.f2-root .ms-tal { position:absolute; white-space:nowrap; }
+.f2-root .ms-mag { position:absolute; overflow:visible; }
+.f2-root .ms-ring { position:absolute; border-radius:50%; border:4px solid var(--accent); opacity:0; }
 """
 
 
@@ -96,7 +97,7 @@ def drop_stack(X, cid, t, d, p):
     if p.get("title") or p.get("note"):
         head, hh = A.head(X, p, G["x0"], G["y0"], G["w"])
     col_w = 424 if P else 520
-    colx = G["x0"] if P else G["x0"] + 30
+    colx = G["tx1"] - col_w if P else G["x0"] + 30     # 9:16: on the right; the topic and source rows keep the left
     floor = X.H - 6                          # the stack grows from the bottom edge
     col_top = G["y0"] + hh + (10 if P else 4)
     slot = min(132.0 if P else 96.0, (floor - col_top) / n)
@@ -104,8 +105,8 @@ def drop_stack(X, cid, t, d, p):
     bh = slot - gap
     top_final = floor - n * slot
     # counter (right of the column)
-    cx0 = colx + col_w + (44 if P else 120)
-    cw = (X.W - 24 - cx0) if P else (G["x1"] - cx0)
+    cx0 = G["x0"] if P else colx + col_w + 120
+    cw = (colx - 44 - cx0) if P else (G["x1"] - cx0)
     ctop = col_top if P else max(G["y0"] + hh, (G["y0"] + G["y1"]) / 2 - 300)
     vs = A.fmt(val, dec)
     npx, _ = A.fit_px(vs, cw, 520, 470 if P else 440, 60, max_lines=1, lh=1.0)
@@ -117,7 +118,8 @@ def drop_stack(X, cid, t, d, p):
         step = 10
     for k in range(step, n + 1, step):
         y = floor - k * slot
-        html.append(f'<i class="ds-tick" style="left:{colx + col_w + 8:.0f}px; top:{y:.0f}px; width:{18 if P else 22}px"></i>')
+        tick_x = colx - 26 if P else colx + col_w + 8
+        html.append(f'<i class="ds-tick" style="left:{tick_x:.0f}px; top:{y:.0f}px; width:{18 if P else 22}px"></i>')
         if not P:
             html.append(f'<div class="ds-tl" style="left:{colx + col_w + 38:.0f}px; top:{y:.0f}px">{X.rich(A.fmt(min(k * per, val), dec))}</div>')
     for k in range(n):
@@ -148,12 +150,22 @@ def drop_stack(X, cid, t, d, p):
         auto.append(a + (b - a) * (0.45 * x + 0.55 * (1 - (1 - x) ** 2)))
     lands = list(auto)
     if items:
-        cs = A.cues(X, p, items, t, d, start=0.15, end=0.78, gap=0.08)
-        for k in range(len(items)):
+        named = len(items)
+        share = 0.78 if named >= n else 0.15 + 0.63 * named / n
+        cs = A.cues(X, p, items, t, d, start=0.15, end=share, gap=0.08)
+        for k in range(named):
             lands[k] = cs[k]
-        for k in range(1, n):
-            if lands[k] < lands[k - 1] + 0.06:
-                lands[k] = lands[k - 1] + 0.06
+        rest = n - named
+        if rest > 0:
+            last_named = lands[named - 1]
+            stop = max(b, last_named + 0.06 * rest)
+            stop = max(last_named + 0.02 * rest, min(stop, t + d - 0.6))      # the full count stands for a moment
+            for j in range(rest):
+                lands[named + j] = last_named + (stop - last_named) * (j + 1) / rest
+        else:
+            for k in range(1, n):
+                if lands[k] < lands[k - 1] + 0.06:
+                    lands[k] = lands[k - 1] + 0.06
     data = []
     for k in range(n):
         y = floor - (k + 1) * slot + gap / 2
@@ -183,7 +195,7 @@ def drop_stack(X, cid, t, d, p):
             X.tw(f'tl.to("{s} .tk{k}", {{autoAlpha:0, duration:0.05}}, {lands[k + 1] - 0.02:.3f});')
     last = lands[-1]
     C = A.pal(X, p)
-    X.tw(f'tl.to("{s} .ds-cnt .f2-num", {{color:"{C['accent']}", duration:0.15}}, {last:.3f});')
+    X.tw(f'tl.to("{s} .ds-cnt .f2-num", {{color:"{C["accent"]}", duration:0.15}}, {last:.3f});')
     X.tw(f'tl.to("{s} .ds-ghost", {{opacity:0, duration:0.3}}, {last:.3f});')
     A.shake(X, f"{s} .f2-body", last + 0.02, amp=12, n=6)
     every = max(1, n // 10)
@@ -226,6 +238,8 @@ def pour_fill(X, cid, t, d, p):
         vt = G["y0"] + hh + 50
     xr = xl + vw
     vb = G["floor"] - 8
+    if not P:
+        vb = min(vb, G["y1"] + 24)                   # 16:9: the vessel stands above the subtitles, not behind them
     rad = 90.0 if P else 70.0
     pad = 34.0
     num_w = (vw - 80) if P else (G["x1"] - xr - 100)
@@ -233,6 +247,9 @@ def pour_fill(X, cid, t, d, p):
     npx, _ = A.fit_px(vs, num_w, 400, 230 if P else 260, 60, max_lines=1, lh=1.0)
     X.used_text.update("0123456789.,%" + vs)
     cap = str(p.get("caption") or "")
+    cap_h = 0
+    if cap:
+        cap_h = 72 if P else 56
     inner_path = (f"M {xl:.0f} {vt:.0f} L {xl:.0f} {vb - rad:.0f} Q {xl:.0f} {vb:.0f} {xl + rad:.0f} {vb:.0f} L {xr - rad:.0f} {vb:.0f} "
                   f"Q {xr:.0f} {vb:.0f} {xr:.0f} {vb - rad:.0f} L {xr:.0f} {vt:.0f} Z")
     outline = (f"M {xl - 26:.0f} {vt - 4:.0f} L {xl:.0f} {vt:.0f} L {xl:.0f} {vb - rad:.0f} Q {xl:.0f} {vb:.0f} {xl + rad:.0f} {vb:.0f} L {xr - rad:.0f} {vb:.0f} "
@@ -246,11 +263,19 @@ def pour_fill(X, cid, t, d, p):
         fill = "url(#PFG)"
     lvl_y = lambda v: vb - (vb - vt - pad) * min(v, 100.0) / 100.0
     ticks = ""
+    # 9:16: the number rides on the surface; when the level ends so high that it has no room above it, it goes under
+    y_end = lvl_y(val)
+    num_h = npx * 1.08 + 30 + cap_h
+    under = P and y_end - num_h < vt + 16
+    rest = y_end + 34 if under else min(y_end - num_h, G["y1"] - npx * 1.05 - cap_h)
+    wide = K.FT.width(vs) * npx * 1.04
     for q in (25, 50, 75, 100):
         y = lvl_y(q)
+        if P and rest - 24 < y < rest + npx * 1.05 + cap_h + 30 and (xl + xr) / 2 + wide / 2 > xr - 130:
+            continue                                         # the number stands on this tick's label
         ticks += f'<line x1="{xr - 40:.0f}" y1="{y:.0f}" x2="{xr - 6:.0f}" y2="{y:.0f}" stroke="var(--fg)" stroke-opacity=".5" stroke-width="4"/>'
         if (not P) or y < G["y1"] - 30:
-            ticks += f'<text x="{xr - 52:.0f}" y="{y + 9:.0f}" text-anchor="end" fill="var(--muted)" style="font:700 26px var(--f-mono, monospace)">{q}%</text>'
+            ticks += f'<text x="{xr - 52:.0f}" y="{y + 9:.0f}" text-anchor="end" fill="var(--muted)" style="font:700 {28 if P else 26}px var(--f-mono, monospace)">{q}%</text>'
     from_line = ""
     if frm > 0:
         yf = lvl_y(frm)
@@ -270,7 +295,7 @@ def pour_fill(X, cid, t, d, p):
     html = [f'<div class="f2-ground" style="top:{vb + 8:.0f}px; border-top-width:0; background:color-mix(in srgb, var(--fg) 7%, var(--bg))"></div>', svg, head,
             f'<div class="pf-num" style="left:{nx:.0f}px; width:{nw:.0f}px; top:0px"><span class="f2-num" style="font-size:{npx:.0f}px; color:var(--fg)"><b class="v" style="font-weight:inherit">{A.fmt(frm, dec)}</b>{X.rich(unit)}</span></div>']
     if cap:
-        cpx, cl = A.fit_px(cap, nw, 50, 34, 24, max_lines=1)
+        cpx, cl = A.fit_px(cap, nw, cap_h - 6, 46 if P else 36, 24, max_lines=1)
         html.append(f'<div class="pf-cap" style="left:{nx:.0f}px; width:{nw:.0f}px; top:0px; font-size:{cpx:.0f}px">{X.rich(cl[0])}</div>')
     _css(X)
     s, k_ = A.stage(X, cid, t, d, p, f'<div class="f2-body">{"".join(html)}</div>')
@@ -280,9 +305,9 @@ def pour_fill(X, cid, t, d, p):
     if t0 + dur > t + d - 1.0:
         dur = max(0.8, t + d - 1.0 - t0)
     sx = (xl + xr) / 2 - vw * 0.18
-    num_top_cap = (G["y1"] - npx * 1.05 - (56 if cap else 0)) if P else 1e9
+    num_top_cap = G["y1"] - npx * 1.05 - cap_h - (0 if P else 24)
     X.tw(f'(()=>{{const R=document.querySelector("{s}"); if(!R) return; const q=c=>R.querySelector(c); const liq=q(".pf-liq"), hi=q(".pf-hi"), st=q(".pf-str"), sl=q(".pf-sl"), sr=q(".pf-sr"), pool=q(".pf-pool"), num=q(".pf-num"), nn=q(".pf-num .v"), cap=q(".pf-cap");'
-         f'const xl={xl:.1f}, xr={xr:.1f}, vt={vt:.1f}, vb={vb:.1f}, pad={pad}, H={X.H}, top0=0, sx={sx:.1f}, P={1 if P else 0}, grains={1 if mat == "grains" else 0}, val={val}, frm={frm}, npx={npx:.1f}, ncap={num_top_cap:.1f};'
+         f'const xl={xl:.1f}, xr={xr:.1f}, vt={vt:.1f}, vb={vb:.1f}, pad={pad}, H={X.H}, top0=0, sx={sx:.1f}, P={1 if P else 0}, grains={1 if mat == "grains" else 0}, val={val}, frm={frm}, npx={npx:.1f}, ncap={num_top_cap:.1f}, under={1 if under else 0}, rest={rest:.1f}, yEnd={y_end:.1f}, yHit={vt + 16 + num_h:.1f};'
          f'const V={{lvl:{frm}, amp:0, ph:0, sw:0}};'
          f'const draw=()=>{{const lv=Math.min(V.lvl,100), y=vb-(vb-vt-pad)*lv/100, hw=(xr-xl)/2, cx=(xl+xr)/2; let d="M "+(xl-30)+" "+(vb+40); let h="";'
          f'for(let x=xl-30;x<=xr+30;x+=12){{const u=(x-cx)/hw; let yy;'
@@ -297,7 +322,8 @@ def pour_fill(X, cid, t, d, p):
          f'sr.setAttribute("d",ov>0?`M ${{xr+26}} ${{vt-6}} q 16 6 14 22 L ${{xr+12+w}} ${{vt+run}} L ${{xr+12-w*.3}} ${{vt+run}} L ${{xr-2}} ${{vt}} Z`:"");'
          f'pool.setAttribute("rx",(ov>0.45?(xr-xl)*(0.55+0.5*(ov-0.45)):0).toFixed(1)); pool.setAttribute("ry",(ov>0.45?16:0));'
          f'nn.textContent=V.lvl.toLocaleString("en-US",{{minimumFractionDigits:{dec},maximumFractionDigits:{dec}}});'
-         f'let ny; if(P){{ny=y-npx*1.08-30-(cap?56:0); if(ny<vt+16) ny=vt+16; if(ny>ncap) ny=ncap;}} else {{ny=Math.min(y-npx*0.55, vb-npx*1.1); if(ny<vt-40) ny=vt-40;}}'
+         f'let ny; if(P){{ny=y-npx*1.08-30-{cap_h}; if(ny<vt+16) ny=vt+16+(under?(rest-vt-16)*Math.max(0,Math.min(1,(yHit-y)/Math.max(1,yHit-yEnd))):0); if(ny>ncap) ny=ncap;}} else {{ny=Math.min(y-npx*0.55, vb-npx*1.1, ncap); if(ny<vt-40) ny=vt-40;}}'
+         f'if(P){{const sunk=ny+npx*0.5>y; num.classList.toggle("sunk",sunk); if(cap) cap.classList.toggle("sunk",ny+npx*1.3>y);}}'
          f'num.style.top=ny.toFixed(1)+"px"; if(cap) cap.style.top=(ny+npx*1.06).toFixed(1)+"px";}};'
          f'draw();'
          f'tl.fromTo(V,{{ph:0}},{{ph:{d:.2f},duration:{d:.2f},ease:"none",immediateRender:false,onUpdate:draw}},{t:.3f});'
@@ -308,7 +334,7 @@ def pour_fill(X, cid, t, d, p):
          f'tl.fromTo(V,{{amp:grains?60:16}},{{amp:grains?4:5,duration:{1.5 if mat == "liquid" else 0.7},ease:grains?"power3.out":"power1.out",immediateRender:false,onUpdate:draw}},{t0 + dur - 0.1:.3f});'
          f'}})();')
     C = A.pal(X, p)
-    X.tw(f'tl.fromTo("{s} .pf-num .f2-num", {{color:"{C['fg']}"}}, {{color:"{C['accent']}", duration:0.25, immediateRender:false}}, {t0 + dur:.3f});')
+    X.tw(f'tl.fromTo("{s} .pf-num .f2-num", {{color:"{C["fg"]}"}}, {{color:"{C["accent"]}", duration:0.25, immediateRender:false}}, {t0 + dur:.3f});')
     X.tw(f'tl.fromTo("{s} .pf-num", {{scale:1}}, {{keyframes:[{{scale:1.08, duration:0.12}}, {{scale:1, duration:0.35, ease:"back.out(3)"}}], immediateRender:false}}, {t0 + dur:.3f});')
     if cap:
         X.tw(f'tl.fromTo("{s} .pf-cap", {{opacity:0}}, {{opacity:1, duration:0.4, immediateRender:true}}, {t0 + dur * 0.5:.3f});')
@@ -374,7 +400,8 @@ def _topple_sim(n, h, w, ang0=0.0):
     while steps < 600:
         steps += 1
         for i in range(n):
-            if not on[i] or landed[i] and bounced[i] and abs(om[i]) < 1e-3:
+            at_rest = landed[i] and bounced[i] and abs(om[i]) < 1e-3 and th[i] >= 89.99
+            if not on[i] or at_rest:
                 hist[i].append(th[i])
                 continue
             a = G * (math.sin(rad(th[i])) + 0.12)
@@ -435,7 +462,7 @@ def topple(X, cid, t, d, p):
         hs = min((avail - wth) / n, room - 160)
     x_start = G["x0"] + (0 if P else max(0, (avail - (n * hs + wth)) / 2) + 60)
     row_end = x_start + n * hs + wth
-    pan_max = max(0.0, row_end - (X.W - 40))                  # 9:16: a row longer than the frame → the camera follows the chain
+    pan_max = max(0.0, row_end - (X.W - 100))                 # 9:16: a row longer than the frame → the camera follows the chain
     hl = p.get("hl")
     html = [head]
     mir = []
@@ -480,6 +507,7 @@ def topple(X, cid, t, d, p):
     X.tw(f'tl.fromTo("{s} .tp-ball", {{x:{-(x_start + 40):.0f}, rotation:-360}}, {{x:0, rotation:0, duration:0.55, ease:"power1.in", immediateRender:true}}, {push - 0.55:.3f});')
     X.tw(f'tl.to("{s} .tp-ball", {{x:-24, rotation:-40, duration:0.4, ease:"power2.out"}}, {push:.3f});')
     lands = []
+    pans = []
     for i in range(n):
         seq = hist[i]
         first = 0
@@ -511,16 +539,26 @@ def topple(X, cid, t, d, p):
         lands.append(land or (push + sim_len))
         if pan_max > 0:
             tgt = min(pan_max, max(0.0, x_start + i * hs + wth + hs - (X.W - 60)))
-            X.tw(f'tl.to("{s} .tp-pan", {{x:{-tgt:.0f}, duration:{max(0.25, lands[-1] - st + 0.15):.2f}, ease:"power1.inOut"}}, {st:.3f});')
+            if tgt > (pans[-1][1] if pans else 0.0) + 1:
+                pans.append((st, tgt, lands[-1]))
         X.tw(f'tl.fromTo("{s} .du{i}", {{opacity:0.8, y:0, scale:0.4}}, {{opacity:0, y:-46, scale:1.8, duration:0.5, ease:"power2.out", stagger:0.04, immediateRender:false}}, {lands[-1]:.3f});')
         X.sfx(lands[-1], "click", 0.5)
+    for k, (st, tgt, land) in enumerate(pans):                 # the camera goes along: one move ends where the next begins
+        if k + 1 < len(pans):
+            length = pans[k + 1][0] - st
+            ease = "none" if k else "power1.in"
+        else:
+            length = max(0.25, land - st + 0.15)
+            ease = "power1.out" if k else "power1.inOut"
+        X.tw(f'tl.to("{s} .tp-pan", {{x:{-tgt:.0f}, duration:{length:.3f}, ease:"{ease}"}}, {st:.3f});')
     last = max(lands)
     A.shake(X, f"{s} .f2-body", last, amp=10, n=5)
     if hd:
-        A.fall(X, f"{s} .tp-hd", last + 0.35, 900, squash=0.1)
-        X.tw(f'tl.set("{s} .tp-hd", {{opacity:0}}, {t:.3f}); tl.set("{s} .tp-hd", {{opacity:1}}, {last + 0.35 - A.fall_time(900):.3f});')
-        A.shake(X, f"{s} .f2-body", last + 0.37, amp=16, n=6, seed=1)
-        X.sfx(last + 0.35, "slam")
+        slam = max(last + 0.35, push + sim_len + 0.15)      # every slab lies flat before the headline comes down
+        A.fall(X, f"{s} .tp-hd", slam, 900, squash=0.1)
+        X.tw(f'tl.set("{s} .tp-hd", {{opacity:0}}, {t:.3f}); tl.set("{s} .tp-hd", {{opacity:1}}, {slam - A.fall_time(900):.3f});')
+        A.shake(X, f"{s} .f2-body", slam + 0.02, amp=16, n=6, seed=1)
+        X.sfx(slam, "slam")
     X.sfx(push, "tick")
 
 
@@ -597,14 +635,20 @@ def magnet_sort(X, cid, t, d, p):
             lpx, ll = A.fit_px(lab, G["w"], 70, 54, 34, max_lines=1)
             vstr = str(val)
             X.used_text.update(vstr + "0123456789.,%")
-            tpx, _ = A.fit_px(vstr, G["w"], 300, 260, 240, max_lines=1, lh=1.0)
-            html.append(f'<div class="ms-lab" style="left:{G["x0"]:.0f}px; width:{G["w"]:.0f}px; top:{y:.0f}px; font-size:{lpx:.0f}px; text-align:{align}">{K.hl_html(X, ll[0])}</div>')
-            html.append(f'<div class="ms-tal t{key}" style="left:{G["x0"]:.0f}px; width:{G["w"]:.0f}px; top:{y + lpx * 1.25:.0f}px; text-align:{align}"><span class="f2-num" style="font-size:{tpx:.0f}px; color:{mcol}">{"0" if _isnum(vstr) else X.rich(vstr)}</span></div>')
+            boxw = G["w"] if key == "a" else G["tx1"] - G["x0"]          # the lower number ends left of the platform's buttons
+            tpx, _ = A.fit_px(vstr, boxw * 0.96, 300, 260, 60, max_lines=1, lh=1.0)
+            html.append(f'<div class="ms-lab" style="left:{G["x0"]:.0f}px; width:{boxw:.0f}px; top:{y:.0f}px; font-size:{lpx:.0f}px; text-align:{align}">{K.hl_html(X, ll[0])}</div>')
+            html.append(f'<div class="ms-tal t{key}" style="left:{G["x0"]:.0f}px; width:{boxw:.0f}px; top:{y + lpx * 1.25:.0f}px; text-align:{align}"><span class="f2-num" style="font-size:{tpx:.0f}px; color:{mcol}">{"0" if _isnum(vstr) else X.rich(vstr)}</span></div>')
             y += lpx * 1.25 + tpx * 0.98 + 14
             mx = mxs[key]
             html.append(f'<div class="ms-mag m{key}" style="left:{mx:.0f}px; top:{mtop:.0f}px; width:{mw}px; height:{mh}px">{_magnet_svg(mw, mh, mcol)}</div>')
             html.append(f'<i class="ms-ring r{key}" style="left:{mx + mw / 2 - 180:.0f}px; top:{mtop - 60:.0f}px; width:360px; height:360px"></i>')
             tal.append((key, val, mx + mw / 2, mx))
+        # the piles grow up from the magnets: when a full pile would reach the numbers, the chips get smaller and the rows longer
+        most = max(na, nb)
+        while cs > 28 and math.ceil(most / prow) * (cs + gapc) > mtop - 14 - y - 12:
+            cs -= 2
+            prow = max(5, int((mw + gapc) // (cs + gapc)))
         scatter = (40, W - 40 - cs, G["y0"] + hh + 120, mtop - cs - 20)
     else:
         cs, gapc, prow = 50, 6, 5
@@ -652,7 +696,7 @@ def magnet_sort(X, cid, t, d, p):
                 tx = mxs["b"] - 10 - cs - r_ * (cs + gapc)
         chips.append([round(sx), round(sy), round(tx), round(tyy), pole, round(R.uniform(-40, 40))])
     for i, c in enumerate(chips):
-        html.append(f'<div class="ms-chip c{i}" style="width:{cs}px; height:{cs}px; font-size:{cs * 0.5:.0f}px">{X.rich(ca if c[4] == "a" else cb)}</div>')
+        html.append(f'<div class="ms-chip c{i}" data-safe="ignore" style="width:{cs}px; height:{cs}px; font-size:{cs * 0.5:.0f}px">{X.rich(ca if c[4] == "a" else cb)}</div>')
     _css(X)
     s, k_ = A.stage(X, cid, t, d, p, f'<div class="f2-body">{"".join(html)}</div>')
     A.head_in(X, s, t, k_)
@@ -680,11 +724,11 @@ def magnet_sort(X, cid, t, d, p):
     for i, c in enumerate(chips):
         data.append([c[0], c[1], c[2], c[3], 1 if c[4] == "a" else 0, c[5], round(starts[i], 3)])
     X.tw(f'(()=>{{const S="{s}", D={A.js(data)}; D.forEach((c,i)=>{{const e=S+" .c"+i;'
-         f'tl.set(e,{{x:c[0],y:c[1],rotation:c[5]}},{t:.3f});'
+         f'tl.set(e,{{x:c[0],y:c[1],rotation:c[5],scale:0}},{t:.3f});'
          f'tl.fromTo(e,{{scale:0}},{{scale:1,duration:.3,ease:"back.out(2)",immediateRender:false}},{t + 0.05:.3f}+(i%12)*.012);'
          f'tl.to(e,{{x:c[2],duration:.55,ease:"power2.in"}},c[6]);'
          f'tl.to(e,{{y:c[3],rotation:0,duration:.62,ease:"back.out(1.7)"}},c[6]);'
-         f'tl.to(e,{{backgroundColor:c[4]?"{C['accent']}":"{C['fg']}",color:c[4]?"{C['on']}":"{C['bg']}",duration:.12}},c[6]+.45);}});}})();')
+         f'tl.to(e,{{backgroundColor:c[4]?"{C["accent"]}":"{C["fg"]}",color:c[4]?"{C["on"]}":"{C["bg"]}",duration:.12}},c[6]+.45);}});}})();')
     for key, val, cx_, mx in tal:
         arr = sorted(starts[i] + 0.5 for i, c in enumerate(chips) if c[4] == key)
         if not arr:

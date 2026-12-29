@@ -80,7 +80,13 @@ def statement_table(X, cid, t, d, p):
     cw_ = min(bw, 118.0) if not X.portrait else bw
     note = p.get("hl_note", "")
     pad = 4.0
-    head_h = 9.0
+    side = []
+    if p.get("period"):
+        side.append(X.rich(p["period"]))
+    if p.get("unit"):
+        side.append("单位：" + X.rich(p["unit"]))
+    title = str(p.get("title") or "")
+    head_h = 9.0 if title or side else 0.0
     amt_em = max(U.em(U.fmt(v, dec, 1, True)) for v in allv) if allv else 3
     amt_em = max(amt_em, max([U.em(c) for c in cols] or [0]) * 0.75)
     yoy_em = max([U.em(str(it.get("yoy") or "")) for it in items] or [0]) if has_yoy else 0
@@ -97,7 +103,9 @@ def statement_table(X, cid, t, d, p):
     yoy_w = (yoy_em + 2.2) * size if has_yoy else 0
     xa = [inner_w - yoy_w - amt_w * (nv - k) for k in range(nv)]   # left edge of each amount column
     X.css("fx-dts", CSS)
-    h = [f'<div class="dts-hd" style="left:{pad:.2f}vmin; top:{pad:.2f}vmin"><b>{X.rich(p.get("title", "利润表（摘要）"))}</b><span>{X.rich(p.get("period", ""))}{(" · 单位：" + X.rich(p["unit"])) if p.get("unit") else ""}</span></div>']
+    h = []
+    if head_h:
+        h.append(f'<div class="dts-hd" style="left:{pad:.2f}vmin; top:{pad:.2f}vmin"><b>{X.rich(title)}</b><span>{" · ".join(side)}</span></div>')
     yh = pad + head_h
     for k, c in enumerate(cols):
         h.append(f'<div class="dts-ch" style="left:{pad + xa[k]:.2f}vmin; width:{amt_w - size * 0.6:.2f}vmin; top:{yh:.2f}vmin">{X.rich(c)}</div>')
@@ -143,7 +151,13 @@ def statement_table(X, cid, t, d, p):
     _clip(X, cid, t, d, inner, p)
     s = f"#{cid}"
     X.tw(f'tl.from("{s} .dts-card", {{rotationX:24, y:60, scale:0.94, opacity:0, duration:0.8, ease:"expo.out"}}, {t:.3f});')
-    X.tw(f'tl.from("{s} .dts-hd > *, {s} .dts-ch", {{y:14, opacity:0, duration:0.45, ease:"expo.out", stagger:0.06}}, {t + 0.25:.3f});')
+    first = []                                            # the head and the names of the columns, when there are any
+    if head_h:
+        first.append(f"{s} .dts-hd > *")
+    if any("dts-ch" in piece for piece in h):
+        first.append(f"{s} .dts-ch")
+    if first:
+        X.tw(f'tl.from("{", ".join(first)}", {{y:14, opacity:0, duration:0.45, ease:"expo.out", stagger:0.06}}, {t + 0.25:.3f});')
     X.tw(f'tl.from("{s} .dts-rule[data-r=\'h\']", {{scaleX:0, duration:0.5, ease:"expo.inOut"}}, {t + 0.35:.3f});')
     budget = max(0.9, min(d * 0.45, 2.6))
     stp = min(0.22, budget / n)

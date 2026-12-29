@@ -1,8 +1,8 @@
-# `review_card` · 
+# `review_card` · 测评打分卡 · Review Card
 
 <img src="../../assets/previews/fx/review_card.webp" width="480" alt="review_card 横屏"> <img src="../../assets/previews/fx/review_card_v.webp" width="160" alt="review_card 竖屏">
 
-**怎么动**：
+**怎么动**：产品名升起，总分滚动、星星填满，各项评分条依次伸长，优缺点逐条打勾出现，最后结论章重重盖在卡片上，画面一震。
 
 | 项 | 内容 |
 |---|---|

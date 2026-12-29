@@ -76,6 +76,21 @@ def _mark(kind, x, y, w, h, cls, key):
             f'pathLength="1" stroke-dasharray="1 1"/>')
 
 
+def _tag_rows(checks, px, room):
+    """the ✓ tags of a 9:16 page in rows no wider than `room` → ([(x offset, row)], rows)"""
+    spots = []
+    x = 0.0
+    row = 0
+    for text in checks:
+        wide = (FT.width(str(text)) + 2.1) * px
+        if x > 0 and x + wide > room:
+            x = 0.0
+            row += 1
+        spots.append((x, row))
+        x += wide + px * 0.3
+    return spots, row + 1
+
+
 def stamp_compare(X, cid, t, d, p):
     k = K.skin(X)
     e = K.ease(X)
@@ -99,6 +114,12 @@ def stamp_compare(X, cid, t, d, p):
     ar_a = sz_a[0] / sz_a[1]
     stacked = bool(after) and P and (ar_b > 1.15 or ar_a > 1.15)
     shots = []            # (x, y, w, h)
+    ck_px = 38 if not P else (54 if len(checks) <= 2 else 46)
+    tag_room = min(x1, 960) - x0
+    spots, tag_rows = _tag_rows(checks, ck_px, tag_room)
+    tags_h = 0.0
+    if checks and after and P:
+        tags_h = tag_rows * ck_px * 1.9 + 30
     if after and not stacked:
         gap = 150 if not P else 64
         cw = (aw - gap) / 2
@@ -111,13 +132,13 @@ def stamp_compare(X, cid, t, d, p):
         top = y0 + lab_h + (chh - hmax) / 2
         if P:
             # 9:16: shots + a row of tags under them, centred as one group
-            group = lab_h + hmax + (130 if checks else 0)
+            group = lab_h + hmax + (max(130, tags_h) if checks else 0)
             top = y0 + (ah - group) / 2 + lab_h
         shots[0] = (x0 + (cw - shots[0][0]) / 2, top, shots[0][0], shots[0][1])
         shots[1] = (x0 + cw + gap + (cw - shots[1][0]) / 2, top, shots[1][0], shots[1][1])
     elif after:
         gap = 110
-        chh = (ah - gap - 2 * lab_h) / 2
+        chh = (ah - gap - 2 * lab_h - tags_h) / 2
         cw = aw * 0.86
         ys = (y0 + lab_h, y0 + lab_h + chh + gap + lab_h)
         idx = 0
@@ -196,17 +217,12 @@ def stamp_compare(X, cid, t, d, p):
         grp.append(f'<div class="k-stamp sc-st" style="left:{sx:.0f}px; top:{sy:.0f}px; font-size:{spx}px; transform:rotate(-6deg)">{K.ICON_X}{X.rich(stamp)}</div>')
     inner.insert(0, f'<div class="sc-gb" style="position:absolute; inset:0; transform-origin:{bx + bw / 2:.0f}px {by + bh / 2:.0f}px">{"".join(grp)}</div>')
     # ✓ tags
-    ck_px = 38 if not P else 54
     ck_pos = []
     if checks:
         if after:
             ax, ay, aw2, ah2 = shots[1]
-            if stacked:
-                cx = ax + aw2 - 40
-                cy = ay + ah2 * 0.2
-            else:
-                cx = ax + aw2 * 0.55
-                cy = ay + ah2 * 0.52
+            cx = ax + aw2 * 0.55
+            cy = ay + ah2 * 0.52
         elif P:
             cx = x0 + 10
             cy = by + bh + 50
@@ -214,16 +230,20 @@ def stamp_compare(X, cid, t, d, p):
             cx = x0 + aw * 0.62
             cy = by + bh * 0.25
         step = ck_px * 1.9
-        row = bool(after) and P and not stacked
+        row = bool(after) and P                  # 9:16: rows of tags under the shots
         if row:
             ax, ay, aw2, ah2 = shots[1]
-            cx = shots[0][0]
-            cy = max(shots[0][1] + shots[0][3], ay + ah2) + 40
-        run_x = cx
+            cx = x0 if stacked else shots[0][0]
+            longest = 0.0
+            for i in range(len(checks)):
+                longest = max(longest, spots[i][0] + (FT.width(str(checks[i])) + 2.1) * ck_px)
+            if not stacked and ax + longest <= 960:
+                cx = ax                          # short enough to stand under the shot it speaks of
+            cy = (ay + ah2 if stacked else max(shots[0][1] + shots[0][3], ay + ah2)) + (30 if stacked else 40)
         for i in range(len(checks)):
             if row:
-                ck_pos.append((run_x, cy))
-                run_x += (FT.width(str(checks[i])) + 2.4) * ck_px
+                off, line_no = spots[i]
+                ck_pos.append((min(cx + off, 960 - (FT.width(str(checks[i])) + 2.1) * ck_px), cy + line_no * step))
             else:
                 ck_pos.append((cx + (i % 2) * 18, cy + i * step))
         for i in range(len(checks)):

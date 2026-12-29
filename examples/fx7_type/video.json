@@ -1,0 +1,111 @@
+{
+ "meta": {
+  "title": "八小时之外：七种字效",
+  "aspect": "16:9",
+  "style": "reel",
+  "silent": true,
+  "caption_len": 16,
+  "caption_mode": "reading",
+  "words": "assets/audio/words.json",
+  "duration": 44.0,
+  "channel": "示例频道",
+  "mascot_mode": "off"
+ },
+ "beats": [
+  {
+   "scene": "fx",
+   "fx": "text_ring_3d",
+   "t": 0,
+   "d": 6.5,
+   "text": "8小时工作|8小时休闲|8小时休息",
+   "hl": "8小时休息",
+   "label": "到1817年 · 罗伯特·欧文的口号",
+   "at": "@8小时休息",
+   "line": "到1817年，欧文已提出：8小时工作，8小时休闲，8小时休息。",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "path_text",
+   "t": 6.5,
+   "d": 6.5,
+   "text": "1994年平均每周44小时，1995年每周40小时。",
+   "hl": "40小时",
+   "path": "river",
+   "line": "1994年平均每周44小时，1995年每周40小时。",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "stretch_word",
+   "t": 13.0,
+   "d": 5.5,
+   "text": "双休日",
+   "glyph": "休",
+   "pre": "1995年5月1日起",
+   "sub": "国务院令第174号",
+   "line": "从此有了双休日，1995年5月1日起。",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "reading_block",
+   "t": 18.5,
+   "d": 8.0,
+   "title": "《劳动法》第三十六条",
+   "lines": [
+    "国家实行劳动者",
+    "每日工作时间",
+    "不超过8小时、",
+    "平均每周工作时间",
+    "不超过44小时",
+    "的工时制度。"
+   ],
+   "line": "国家实行劳动者每日工作时间不超过8小时、平均每周工作时间不超过44小时的工时制度。",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "cross_tape",
+   "t": 26.5,
+   "d": 6.0,
+   "tapes": [
+    {
+     "text": "每月不得超过36小时"
+    },
+    {
+     "text": "延长工作时间"
+    },
+    {
+     "text": "OVERTIME 劳动法第41条"
+    }
+   ],
+   "hl": "36小时",
+   "line": "注意：延长工作时间，每月不得超过36小时。",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "phrase_fill",
+   "t": 32.5,
+   "d": 6.0,
+   "shape": "house",
+   "text": "每周至少休息一日",
+   "hl": "休息一日",
+   "title": "《劳动法》第三十八条",
+   "at": "@休息一日",
+   "line": "法律写明：用人单位应当保证劳动者每周至少休息一日。",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "center_build",
+   "t": 38.5,
+   "d": 5.5,
+   "text": "法定休假日工作，不低于工资的300%。",
+   "hl": "300%",
+   "line": "法定休假日工作，不低于工资的300%。",
+   "anchor": false
+  }
+ ]
+}

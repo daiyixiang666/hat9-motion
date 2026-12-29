@@ -69,7 +69,7 @@ def notice_card(X, cid, t, d, p):
 .nt-sig b { font-weight:800; } .nt-sig span { color:#555; font-family:var(--f-mono, monospace); font-size:.85em; }
 .nt-wm { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) rotate(-24deg); font:900 72px var(--f-body); color:rgba(0,0,0,.06); letter-spacing:.3em; white-space:nowrap; pointer-events:none; }
 """)
-    _clip(X, cid, t, d, f'<div class="d2 nt">{sheet}</div>', p)
+    _clip(X, cid, t, d, f'<div class="d2-root nt">{sheet}</div>', p)
     S = f"#{cid}"
     X.tw(f'tl.from("{S} .nt-sh", {{y:90, opacity:0, duration:0.65, ease:"expo.out"}}, {t:.3f});')
     X.sfx(t, "paper")

@@ -1,8 +1,8 @@
-# `notify` · 手机通知界面 (#13, Envato Elements「Elements」热门第1)
+# `notify` · 手机通知 · Notifications
 
 <img src="../../assets/previews/fx/notify.webp" width="480" alt="notify 横屏"> <img src="../../assets/previews/fx/notify_v.webp" width="160" alt="notify 竖屏">
 
-**怎么动**：iOS-style banners drop in one after another and stack. items: 1–6 of "应用：消息" | [应用, 消息] | {app, text}; long messages wrap to two lines; the stack scales to fit.
+**怎么动**：iOS 样式的通知横幅一条接一条掉下来，叠在一起。`items` 给 1–6 条，写法可以是 `"应用：消息"`、`[应用, 消息]` 或 `{app, text}`；长消息折成两行；整叠会缩放到放得下。
 
 | 项 | 内容 |
 |---|---|

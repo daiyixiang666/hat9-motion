@@ -111,7 +111,7 @@ def halftone(X, cid, t, d, p):
 .ht-t1 { opacity:0; }
 .ht-ttl { color:#fbfaf6; text-shadow:0 2px 18px rgba(0,0,0,.55); }
 """)
-    _clip(X, cid, t, d, f'<div class="d2 ht">{frame}{kick}{head}</div>', p)
+    _clip(X, cid, t, d, f'<div class="d2-root ht">{frame}{kick}{head}</div>', p)
     S = f"#{cid}"
     X.tw(f'tl.from("{S} .ht-f", {{opacity:0, scale:0.97, duration:0.5, ease:"power3.out"}}, {t:.3f});')
     X.tw(f'tl.fromTo("{S} .ht-cam", {{scale:1.02}}, {{scale:1.1, duration:{d:.2f}, ease:"none"}}, {t:.3f});')

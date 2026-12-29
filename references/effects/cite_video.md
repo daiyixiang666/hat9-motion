@@ -1,8 +1,8 @@
-# `cite_video` · 
+# `cite_video` · 引用视频 · Embedded Clip
 
 <img src="../../assets/previews/fx/cite_video.webp" width="480" alt="cite_video 横屏"> <img src="../../assets/previews/fx/cite_video_v.webp" width="160" alt="cite_video 竖屏">
 
-**怎么动**：
+**怎么动**：引用的视频在播放器框里播放，进度条和时间码跟着走，画面上显示引语或说明，旁边栏列出来源、年份和授权信息。
 
 | 项 | 内容 |
 |---|---|

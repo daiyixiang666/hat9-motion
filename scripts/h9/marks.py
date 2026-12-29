@@ -6,6 +6,7 @@ beat["marks"] = [{"on": ".B", "verb": "circle", "at": "@海报", "label": "廉�
   label : optional note with a leader line, side: top|bottom|left|right
 SVG paths use pathLength=1 and stretch to the target, so no measuring is needed; a seeded wobble makes them hand-drawn.
 """
+import json
 import math
 
 CSS = """
@@ -49,10 +50,45 @@ def path(verb, rnd):
 CLS = {"circle": "mk-c", "underline": "mk-u", "box": "mk-b", "strike": "mk-s", "arrow": "mk-a"}
 
 
+VERBS = ["circle", "underline", "box", "strike", "arrow", "highlight", "indicate"]
+FORM = '"marks": [{"on": ".A", "verb": "circle", "at": "@杂志", "label": "光 · 留白"}]'
+
+
+def _shown(value):
+    """a value as it stands in video.json, cut to a readable length"""
+    text = json.dumps(value, ensure_ascii=False)
+    return text if len(text) <= 60 else text[:57] + "…"
+
+
+def check(beats):
+    """stop the build on a `marks` that cannot be drawn, with the beat number and the right form.
+    true / false is no mistake: an effect may use the field as a switch for marks of its own."""
+    bad = []
+    for i, b in enumerate(beats):
+        marks = b.get("marks")
+        if not marks or marks is True:
+            continue
+        where = f"第 {i + 1} 个 beat（{b.get('fx') or b.get('scene')}）的 marks"
+        if not isinstance(marks, list):
+            bad.append(f"{where} 要写成列表（方括号），现在是 {_shown(marks)}")
+            continue
+        for k, m in enumerate(marks):
+            name = f"{where} 第 {k + 1} 项"
+            if not isinstance(m, dict):
+                bad.append(f"{name} 要写成对象（花括号），现在是 {_shown(m)}")
+                continue
+            if not isinstance(m.get("on"), str) or not m["on"].strip():
+                bad.append(f'{name} 缺 "on"：画在哪个元素上（选择器，比如 ".A"、".ttl"、".val"）')
+            if m.get("verb", "circle") not in VERBS:
+                bad.append(f"{name} 的 verb 是 {_shown(m['verb'])}，只能是 " + " / ".join(VERBS))
+    if bad:
+        raise SystemExit("标注（marks）写错了：\n  " + "\n  ".join(bad) + "\n正确的写法：" + FORM)
+
+
 def build(X, cid, b):
     """returns hidden HTML for the marks (moved into their targets at load) and queues their tweens."""
-    marks = b.get("marks") or []
-    if not marks: return ""
+    marks = b.get("marks")
+    if not isinstance(marks, list): return ""
     X.css("marks", CSS)
     html, moves = [], []
     for k, m in enumerate(marks):

@@ -9,7 +9,7 @@ light-field instead), 1 clip (one long move) or many; clips and stills mixed, an
 ratios over a blurred fill); kicker / title from a word to a phrase (fitted); grade mono | warm | none.
 p: clips [path | {src, focus}] · kicker · title · source · beats | bpm · grade · letterbox (default true)
 """
-from h9.aefx import _clip
+from h9.aefx import _clip, leaves
 import importlib.util, pathlib, sys
 
 
@@ -48,8 +48,9 @@ def interlude(X, cid, t, d, p):
 .fx .p5in .tc {{ position:absolute; right:6%; top:calc({lb}% + 3.5%); z-index:4; font:600 1.9vmin var(--f-mono, monospace); color:#fff; opacity:.75; letter-spacing:.12em; white-space:nowrap; }}
 .fx .p5in .src {{ position:absolute; right:6%; bottom:calc({lb}% + 3.5%); z-index:4; font:500 1.6vmin var(--f-mono, monospace); color:#fff; opacity:.6; white-space:nowrap; }}
 .fx .p5in .fl2 {{ position:absolute; inset:0; background:#fff; opacity:0; z-index:5; }}
+.fx .p5in.plain .tag {{ color:var(--fg); text-shadow:none; }} .fx .p5in.plain .tc, .fx .p5in.plain .src {{ color:var(--fg); }}
 #root .p5gm {{ filter:grayscale(1) contrast(1.08); }} #root .p5gw {{ filter:sepia(.35) saturate(1.1) contrast(1.05); }}
-#root.v .fx .p5in .tag {{ left:7%; bottom:calc({lb}% + 22%); }} #root.v .fx .p5in .src {{ bottom:calc({lb}% + 18%); }}
+#root.v .fx .p5in .tag {{ left:7%; bottom:calc({lb}% + 26.2%); }} #root.v .fx .p5in .src {{ right:11.5%; bottom:calc({lb}% + 18%); font-size:2.2vmin; }}
 """)
     gcls = {"mono": "p5gm", "warm": "p5gw"}.get(grade, "")
     stills = P.media_windows(X, cid, t, d, clips, cuts, cls=f"p5sh {gcls}".strip()) if clips else '<div class="lf"></div>'
@@ -59,13 +60,13 @@ def interlude(X, cid, t, d, p):
                + '<i class="hr"></i>' + (f'<div class="tt" style="font-size:{ttl_s:.2f}vmin">{P.lines_html(X, ttl_l)}</div>' if ttl_l else "") + "</div>")
     lbars = '<i class="bar t"></i><i class="bar b"></i>' if p.get("letterbox", True) else ""
     src = f'<div class="src">{X.rich(p["source"])}</div>' if p.get("source") else ""
-    inner = f'<div class="p5in">{stills}{lbars}{tag}<div class="tc">00:00:00</div>{src}<i class="fl2"></i></div>'
+    inner = f'<div class="p5in{"" if clips else " plain"}">{stills}{lbars}{tag}<div class="tc">00:00:00</div>{src}<i class="fl2"></i></div>'
     has_video = any(FIT.is_video(c.get("src") if isinstance(c, dict) else c) for c in clips)
     _clip(X, cid, t, d, inner, p, transparent=has_video)
     s = f"#{cid}"
     if lbars:
         X.tw(f'tl.from("{s} .p5in .bar.t", {{yPercent:-100, duration:0.5, ease:"expo.out"}}, {t:.3f}); tl.from("{s} .p5in .bar.b", {{yPercent:100, duration:0.5, ease:"expo.out"}}, {t:.3f});')
-        if d > 1.6:
+        if d > 1.6 and leaves(X):
             X.tw(f'tl.to("{s} .p5in .bar.t", {{yPercent:-100, duration:0.4, ease:"power2.in"}}, {t + d - 0.4:.3f}); tl.to("{s} .p5in .bar.b", {{yPercent:100, duration:0.4, ease:"power2.in"}}, {t + d - 0.4:.3f});')
     if not clips:
         X.tw(f'tl.fromTo("{s} .p5in .lf", {{rotation:0, scale:1}}, {{rotation:{18 + 4 * d:.0f}, scale:1.2, duration:{d:.2f}, ease:"none"}}, {t:.3f});')
@@ -74,7 +75,7 @@ def interlude(X, cid, t, d, p):
         X.tw(f'tl.from("{s} .p5in .tag .k", {{opacity:0, x:-16, duration:0.45, ease:"expo.out"}}, {tin:.3f});')
         X.tw(f'tl.from("{s} .p5in .tag .hr", {{scaleX:0, duration:0.6, ease:"expo.inOut"}}, {tin + 0.1:.3f});')
         X.tw(f'tl.from("{s} .p5in .tag .tt .fl", {{yPercent:60, opacity:0, duration:0.6, ease:"expo.out", stagger:0.08}}, {tin + 0.2:.3f});')
-        if d > 2.4: X.tw(f'tl.to("{s} .p5in .tag", {{opacity:0, y:10, duration:0.4, ease:"power2.in"}}, {t + d - 0.75:.3f});')
+        if d > 2.4 and leaves(X): X.tw(f'tl.to("{s} .p5in .tag", {{opacity:0, y:10, duration:0.4, ease:"power2.in"}}, {t + d - 0.75:.3f});')
     fps = X.fps
     X.tw(f'(()=>{{const o={{v:0}}, el=document.querySelector("{s} .p5in .tc"); tl.to(o, {{v:{d:.3f}, duration:{d:.3f}, ease:"none", onUpdate:()=>{{const f=Math.floor(o.v*{fps}); const ss=Math.floor(f/{fps}), ff=f%{fps}; el.textContent="00:00:"+String(ss).padStart(2,"0")+":"+String(ff).padStart(2,"0");}}}}, {t:.3f});}})();')
     for c in cuts[1:]:

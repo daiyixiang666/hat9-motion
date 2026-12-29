@@ -6,7 +6,7 @@ kicker and sub settle, and the frame holds — creeping in — until the narrati
 Adapts: any length from 1 s to 8 s+ (flash count and the title moment scale with it); 0–N clips or stills of any
 aspect; title from a word to a phrase (fitted, ≤ 2 lines); kicker / sub optional.
 Narration: give the beat t = 0 and d = the lead, and start the voice after it. Until the pipeline has meta.lead
-(WP6), pad the voice file and shift words.json by the lead (examples/pacing/make_audio.py shows how).
+pad the voice file and shift words.json by the lead (examples/pacing/make_audio.py shows how).
 p: title · kicker · sub · clips [path | {src, focus}] · at (title moment: "@词" | seconds) | at_rel · grade mono | warm
 """
 from h9.aefx import _clip
@@ -27,7 +27,7 @@ F, P = _load("_fit"), _load("_pace")
 def cold_open(X, cid, t, d, p):
     from h9 import fit as FIT
     Wv, Hv = F.frame_vmin(X)
-    tt = P.at(X, p, "at", t, d, 0.6 if d >= 2 else 0.35)
+    tt = P.at(X, p, "at", t, d, 0.5 if d >= 2 else 0.35)
     clips = p.get("clips") or []
     # flashes: accelerating windows between ~12% and the title moment
     a0 = t + max(0.25, (tt - t) * 0.18)
@@ -36,7 +36,7 @@ def cold_open(X, cid, t, d, p):
     if n:
         span = tt - a0; weights = [1.0 / (1 + 0.35 * i) for i in range(n)]; sc = span / sum(weights)
         for w in weights: wins.append((P.snap(X, x), P.snap(X, x + w * sc * 0.82))); x += w * sc
-    ts, tl_ = F.fit(p.get("title", ""), Wv * (0.86 if X.portrait else 0.78), Hv * 0.32, 15 if X.portrait else 13, 4, 2)
+    ts, tl_ = F.fit(p.get("title", ""), Wv * (0.73 if X.portrait else 0.78), Hv * 0.32, 15 if X.portrait else 13, 4, 2)
     X.css("fx-p5co", """
 .fx .p5co { position:absolute; inset:0; background:#000; overflow:hidden; }
 .fx .p5co .pl { position:absolute; left:0; right:0; top:50%; height:.3vmin; margin-top:-.15vmin; background:#fff; box-shadow:0 0 3vmin 1vmin rgba(255,255,255,.6); transform-origin:50% 50%; }
@@ -66,7 +66,7 @@ def cold_open(X, cid, t, d, p):
             X.tw(f'tl.set("#{cid} .fr{i}", {{opacity:1}}, {a:.3f}); tl.fromTo("#{cid} .fr{i}", {{scale:1.15}}, {{scale:1.0, duration:{max(b - a, 0.1):.2f}, ease:"none", immediateRender:false}}, {a:.3f}); tl.set("#{cid} .fr{i}", {{opacity:0}}, {b:.3f});')
     title = P.lines_html(X, tl_)
     inner = (f'<div class="p5co"><i class="pl"></i><div class="st"></div>{"".join(frames)}<div class="tt">'
-             + (f'<div class="k">{X.rich(p["kicker"])}</div>' if p.get("kicker") else "") + f'<div class="h" style="font-size:{ts:.2f}vmin">{title}</div>'
+             + (f'<div class="k">{X.rich(p["kicker"])}</div>' if p.get("kicker") else "") + f'<div class="h" data-layout-allow-overflow style="font-size:{ts:.2f}vmin">{title}</div>'
              + (f'<div class="s">{X.rich(p["sub"])}</div>' if p.get("sub") else "") + '</div><i class="wash"></i><div class="gr"></div></div>')
     has_video = any(FIT.is_video(c.get("src") if isinstance(c, dict) else c) for c in clips)
     _clip(X, cid, t, d, inner, {k: v for k, v in p.items() if k != "theme"})     # footage flashes are timed root layers above this clip (z 4)

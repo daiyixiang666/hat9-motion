@@ -3,7 +3,7 @@
  "note": "fx4 flow：time_budget / run_clock / tilt_board — 最少参数、典型、极长文字、最多条目、读不出的时间、跨午夜、非数字值",
  "durations": [7],
  "beats": [
-  {"fx": "time_budget", "line": "最少参数。"},
+  {"fx": "time_budget", "total": "24 小时", "mine": "30 分钟", "line": "最少参数。"},
   {"fx": "time_budget", "total": "24 小时", "mine": "30 分钟", "units": 12, "count": "一天 5–10 期",
    "thumbs": ["assets/previews/reel_16x9.jpg", "assets/previews/flat_9x16.jpg", "assets/previews/minimal_16x9.jpg", "assets/previews/hud_16x9.jpg", "assets/previews/editorial_16x9.jpg", "assets/previews/studio_16x9.jpg"],
    "line": "一天 24 小时，我只花 30 分钟。"},

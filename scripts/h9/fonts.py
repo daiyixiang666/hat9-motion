@@ -1,22 +1,35 @@
 """Font roles -> @font-face. Fonts are looked up by file name in the search roots, then subset to the
 glyphs actually used (needs fontTools; without it the whole file is copied)."""
-import json, os, shutil
+import json, os, re, shutil
 from pathlib import Path
+from .system import PYTHON
 
 SKILL = Path(__file__).resolve().parents[2]
-REG = json.loads((SKILL / "assets" / "fonts.json").read_text())
+REG = json.loads((SKILL / "assets" / "fonts.json").read_text(encoding="utf-8-sig"))
+CORE = ("noto-sans-sc", "noto-serif-sc", "inter", "jetbrains-mono")      # body, numbers and the solid 3D letters need these
+CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "hat9-motion" / "fonts"      # filled by `hat9.py fonts --get`
 
 
 def roots():
     r = [SKILL / "assets" / "fonts"]
     r += [Path(p) for p in os.environ.get("H9_FONT_DIRS", "").split(os.pathsep) if p]
-    r += [*([Path(os.environ["H9_MEDIA"]) / "fonts"] if os.environ.get("H9_MEDIA") else []), Path.home() / "Library/Fonts", Path("/Library/Fonts"),
-          Path.home() / ".fonts", Path("/usr/share/fonts"), Path("C:/Windows/Fonts")]
+    r += [*([Path(os.environ["H9_MEDIA"]) / "fonts"] if os.environ.get("H9_MEDIA") else []), CACHE, Path.home() / "Library/Fonts", Path("/Library/Fonts"),
+          Path.home() / ".fonts", Path("/usr/share/fonts"), Path("C:/Windows/Fonts"),
+          Path.home() / "AppData/Local/Microsoft/Windows/Fonts"]
     return [p for p in r if p.exists()]
 
 
 LAST_MISS = ""      # file name of the last font find() could not locate (for readable errors downstream)
-HOW = "设置 H9_MEDIA=<素材库目录>（字体放在它的 fonts/ 下）或 H9_FONT_DIRS=<字体目录>，或把文件放进 assets/fonts/"
+OWN = "已经有这些文件：放进 assets/fonts/，或设置 H9_FONT_DIRS=<字体目录>"
+
+
+def how(fid):
+    """the one line that brings a registered font to this machine."""
+    meta = REG.get(fid) or {}
+    if "get" in meta:
+        size = meta["get"]["bytes"] / 1000000
+        return f"运行 {PYTHON} scripts/hat9.py fonts --get {fid} 自动下载（{size:.1f} MB，{meta['license']}，官方仓库）"
+    return f"从官网下载 {meta.get('url', '')}，文件名 {meta.get('file', '')}，放进 {CACHE}"
 
 
 def find(fname):
@@ -55,18 +68,99 @@ def missing(style):
 
 
 def warn_missing(style, label=""):
-    """print one clear warning per missing font (text falls back to a system face; 3D glyph styles cannot build)."""
+    """print one clear warning per missing font (the page then uses the next font of its role)."""
     miss = missing(style)
-    for fid, fname, url in miss:
-        print(f"  ! 字体 {fid}（{fname}）找不到{f'（风格 {label}）' if label else ''}：画面会退回系统字体。{HOW}" + (f"；下载：{url}" if url else ""))
+    for fid, fname, _url in miss:
+        print(f"  ! 字体 {fid}（{fname}）找不到{f'（风格 {label}）' if label else ''}：画面用别的字体代替。{how(fid)}")
     return miss
 
 
 def need(fname, what="3D 字形"):
     """a font file that must exist (glyph outlines are cut from it): its path, or a readable error."""
     p = find(fname) if fname else None
-    if not p: raise SystemExit(f"{what}需要字体文件 {fname or LAST_MISS or '?'}，本机找不到。{HOW}")
+    if not p:
+        name = fname or LAST_MISS or "?"
+        fid = next((k for k, m in REG.items() if m["file"] == name), "")
+        raise SystemExit(f"{what}需要字体文件 {name}，本机找不到。\n  {how(fid)}\n  {OWN}")
     return p
+
+
+_faces = {}
+
+
+def _face(fid, weight):
+    """(units per em, {character: glyph}, glyphs at this weight) of a registered font; None when it cannot be read here"""
+    key = (fid, weight)
+    if key not in _faces:
+        _faces[key] = None
+        path = find(REG[fid]["file"]) if fid in REG else None
+        try:
+            from fontTools.ttLib import TTFont
+            font = TTFont(path, lazy=True, fontNumber=0) if path else None
+        except Exception:  # noqa: BLE001  (no fontTools, or a file it cannot read: the caller estimates)
+            font = None
+        if font is not None:
+            place = {}
+            if "fvar" in font:
+                for axis in font["fvar"].axes:
+                    if axis.axisTag == "wght":
+                        place["wght"] = max(axis.minValue, min(axis.maxValue, weight))
+            _faces[key] = (font["head"].unitsPerEm, font.getBestCmap() or {}, font.getGlyphSet(location=place or None))
+    return _faces[key]
+
+
+def advance(role, text, weight=900):
+    """the real width of a Latin text in em, read from the fonts of a style's role (an id or a list of ids, the first one
+    that has the character), or None when that cannot be told: estimates are up to a quarter off for bold faces."""
+    total = 0.0
+    for ch in text:
+        width = None
+        for fid in role if isinstance(role, (list, tuple)) else [role]:
+            face = _face(fid, weight) if fid else None
+            if face and ord(ch) in face[1]:
+                width = face[2][face[1][ord(ch)]].width / face[0]
+                break
+        if width is None:
+            return None
+        total += width
+    return total
+
+
+def letters(fid):
+    """the font file the solid letters of a 3D style are cut from. A face that has to be fetched by hand from its own site
+    is replaced by Noto Sans SC (cut it at wght 900) until it is here, so that every style builds after `fonts --get`."""
+    path = find(REG[fid]["file"])
+    if path:
+        return path
+    if "get" in REG[fid]:
+        return need(REG[fid]["file"])                   # one command brings it: stop and say which
+    stand = need(REG["noto-sans-sc"]["file"])
+    print(f"  ! 三维字的字体 {fid} 本机没有，这次用思源黑体 Black 代替。想要原来的字形：{how(fid)}")
+    return stand
+
+
+def page_text(X):
+    """Every non-ASCII character that stands anywhere on the page: markup, timelines, scene scripts and video.json.
+
+    Effects write their own markup and may forget to register it in X.used_text. A character missing from the subset
+    falls back to a system font, and one word then shows two weights. So the page itself is the source of truth."""
+    parts = list(X.els) + list(X.tws)
+    for name in ("extra_head", "extra_body"):
+        parts.append(str(getattr(X, name, "") or ""))
+    for rule in X.css_parts.values():
+        parts.append(str(rule))
+    parts.append(json.dumps(X.v, ensure_ascii=False, default=str))
+    found = set()
+    for part in parts:
+        text = str(part)
+        for code in re.findall(r"\\u([0-9a-fA-F]{4})", text):      # characters escaped inside scripts
+            value = int(code, 16)
+            if value < 0xD800 or value > 0xDFFF:
+                found.add(chr(value))
+        for ch in set(text):
+            if ord(ch) > 126:
+                found.add(ch)
+    return found
 
 
 def build(X, text):
@@ -83,7 +177,10 @@ def build(X, text):
         ids = ids if isinstance(ids, list) else [ids]
         if extra and extra not in ids: ids = ids + [extra]
         stack = []
-        for fid in ids:
+        spare = [] if "noto-sans-sc" in ids else ["noto-sans-sc"]
+        for fid in ids + spare:
+            if fid in spare and stack:
+                continue                                # only a role without any of its own fonts takes the core face
             meta = REG.get(fid)
             if not meta: raise SystemExit(f"unknown font id {fid!r} (see assets/fonts.json)")
             fam = f"h9-{fid}"
@@ -91,7 +188,7 @@ def build(X, text):
                 src = find(meta["file"])
                 if not src:
                     if not meta.get("optional") or fid == extra:
-                        print(f"  ! font {fid} ({meta['file']}) not found — falls back to {meta.get('fallback', 'sans-serif')}. Get it: {meta.get('url', '')}")
+                        print(f"  ! 字体 {fid}（{meta['file']}）本机找不到，用别的字体代替。{how(fid)}")
                     done[fid] = None
                 else:
                     dst = out / f"{fid}.ttf"

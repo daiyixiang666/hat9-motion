@@ -8,6 +8,7 @@ For real episodes use your own recording + any aligner that writes the same word
 """
 import argparse, asyncio, json, subprocess
 from pathlib import Path
+import h9  # noqa: E402,F401  (UTF-8 on Windows too)
 
 
 async def synth(text, voice, rate, mp3):
@@ -32,7 +33,9 @@ def main():
     words = asyncio.run(synth(a.text, a.voice, a.rate, raw))
     subprocess.check_call(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-af", "loudnorm=I=-16:TP=-1.5:LRA=9", "-ar", "48000", str(out / "voice.mp3")])
     raw.unlink()
-    (out / "words.json").write_text(json.dumps(words, ensure_ascii=False))
+    from h9 import wordgap
+    words = wordgap.from_script(words, a.text)           # "Claude Code" keeps its space
+    (out / "words.json").write_text(json.dumps(words, ensure_ascii=False), encoding="utf-8")
     print(len(words), "words,", words[-1]["e"] if words else 0, "s ->", out)
 
 

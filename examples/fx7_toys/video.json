@@ -1,0 +1,30 @@
+{
+ "meta": {
+  "title": "这个仓库的几个数：七个物理玩具",
+  "aspect": "9:16",
+  "style": "press",
+  "silent": true,
+  "caption_len": 16,
+  "caption_mode": "reading",
+  "words": "assets/audio/words.json",
+  "duration": 43.5,
+  "channel": "示例频道",
+  "mascot_mode": "off"
+ },
+ "beats": [
+  {"scene": "fx", "fx": "vinyl_drop", "t": 0.0, "d": 6.0, "title": "音效全部代码合成", "value": 56, "unit": "个", "label": "assets/sfx 里的 wav 文件", "sub": "sfx.py", "at": "@56",
+   "line": "这个仓库里的音效，56个，全部是代码合成的。", "src": "ls assets/sfx/*.wav | wc -l → 56 · SKILL.md「音效用 scripts/sfx.py 合成的」", "anchor": false},
+  {"scene": "fx", "fx": "arc_collect", "t": 6.0, "d": 6.5, "title": "一版一版加上来", "label": "动效 + 转场", "start": 197, "items": [8, 30, 8],
+   "line": "动效一版一版加上来，从197个到243个。", "src": "CHANGELOG.md 0.20.0（+8 个效果，共 205）· 0.22.0（+30 个效果、+8 种转场）", "anchor": false},
+  {"scene": "fx", "fx": "badge_unlock", "t": 12.5, "d": 6.5, "title": "风格满 26 种", "value": 26, "unit": "种", "sub": "每种风格一条示例片", "icon": "star", "at": "@每种",
+   "line": "风格凑满了26种，每种都有一条示例片。", "src": "CHANGELOG.md 0.18.0「同步到 26 种风格」· 0.19.0「示例成片 26 条，每种风格一条」", "anchor": false},
+  {"scene": "fx", "fx": "pinball_path", "t": 19.0, "d": 6.5, "title": "一条片子这样出来", "nodes": ["文案", "video.json", "build.py", "渲染"], "result": {"value": "mp4", "label": "一条成片"},
+   "line": "一条片子这样出来：文案、分镜、构建、渲染。", "src": "SKILL.md「A. 整片」第 3–7 步 · AGENTS.md 第 3 条", "anchor": false},
+  {"scene": "fx", "fx": "sand_away", "t": 25.5, "d": 6.0, "title": "这一版去掉的", "text": "画面中间|那行重复字幕", "note": "只留按时间走的字幕",
+   "line": "画面中间那行重复字幕，这一版去掉了。", "src": "CHANGELOG.md 0.22.0「效果页不再在画面中间多画一行同样的字幕」", "anchor": false},
+  {"scene": "fx", "fx": "coin_spin_settle", "t": 31.5, "d": 6.0, "title": "许可证", "label": "早就定下来了", "face": "MIT", "face_sub": "License", "note": "谁都能用、能改", "at": "@谁都",
+   "line": "许可证早就定了，MIT，谁都能用。", "src": "LICENSE 第 1 行「MIT License」· SKILL.md license: MIT", "anchor": false},
+  {"scene": "fx", "fx": "confetti_fall", "t": 37.5, "d": 6.0, "title": "现在一共", "value": 243, "unit": "个", "label": "动效和转场 · 0.22.0", "goal": 243,
+   "line": "现在一共有243个动效和转场。", "src": "SKILL.md「243 个……AE 动效与转场」· CHANGELOG.md 0.22.0", "anchor": false}
+ ]
+}

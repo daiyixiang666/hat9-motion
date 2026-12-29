@@ -28,6 +28,9 @@ STYLE = {
         "cap-bg": "transparent", "cap-fg": "#161616", "cap-size": "38px", "cap-weight": "400", "cap-pad": "12px 44px 15px", "cap-radius": "0",
         "cap-shadow": "none", "cap-bottom": "40px", "cap-em": "#e23a2e", "punch-top": "71%", "punch-size": "70px", "punch-stroke": "0",
     },
+    # effect pages: where the film's timed subtitle pages sit (this style's FX_FRAME caption slot) and their colours there
+    "fx_cap": {"v": {"pos": "top:1326px; bottom:auto"},
+               "h": {"pos": "top:auto; bottom:62px"}},
     "fonts": {"display": "lxgw-marker", "body": "lxgw-marker", "hand": ["caveat", "lxgw-marker"], "num": ["permanent-marker", "lxgw-marker"],
               "latin": ["patrick-hand", "lxgw-marker"], "punch": "lxgw-marker", "cap": "lxgw-marker", "quiet": "lxgw-marker",
               "mono": ["patrick-hand", "lxgw-marker"], "quote": ["caveat", "lxgw-marker"]},
@@ -85,6 +88,37 @@ CSS = r"""
 .sk .tape { position:absolute; background:var(--tape); }
 #root.v .sk .hd { left:60px; right:60px; top:150px; }
 #root.v .sk .ft { left:60px; right:60px; bottom:auto; top:192px; font-size:28px; white-space:nowrap; line-height:1.3; }
+/* the host as a marker doodle */
+.st-sketch .mascot { filter:grayscale(1) contrast(7) brightness(1.3) drop-shadow(5px 0 0 #161616) drop-shadow(-5px 0 0 #161616) drop-shadow(0 5px 0 #161616) drop-shadow(0 -5px 0 #161616) drop-shadow(10px 12px 0 rgba(40,24,6,.3)); }
+"""
+
+# ---------------------------------------------------------------- effect cards (gallery effects drawn on the board)
+# four grounds, one per page theme: graph-paper notebook · chalkboard · pink sticky-note dot grid · yellow legal pad.
+# The extra keys (tex / tex-size / capbg / capfg / tape / on-tape) ride along as CSS variables on each effect clip and its frame.
+_GRID = "linear-gradient({a} 1.5px, transparent 1.5px), linear-gradient(90deg, {a} 1.5px, transparent 1.5px), linear-gradient({b} 1px, transparent 1px), linear-gradient(90deg, {b} 1px, transparent 1px)"
+STYLE["fx_themes"] = {
+    "paper": {"bg": KRAFT, "fg": "#161616", "muted": "#3e2c14", "accent": "#e23a2e", "card": "#fdfdf8", "card-fg": "#161616", "line": "rgba(22,22,22,.3)",
+              "tex": KRAFT_BG, "tex-size": KRAFT_SIZE, "capbg": "#efe6cf", "capfg": "#161616", "tape": "rgba(239,230,207,.9)", "on-tape": "#161616"},
+    "ink":   {"bg": "#24312c", "fg": "#f1eee4", "muted": "#a9b4ac", "accent": "#ffd84a", "card": "#2d3b35", "card-fg": "#f1eee4", "line": "rgba(241,238,228,.2)",
+              "tex": "radial-gradient(ellipse 40% 30% at 22% 30%, rgba(255,255,255,.07), transparent 70%), radial-gradient(ellipse 35% 28% at 78% 72%, rgba(255,255,255,.05), transparent 70%), "
+                     + _GRID.format(a="rgba(241,238,228,.09)", b="rgba(241,238,228,.045)"),
+              "tex-size": "100% 100%, 100% 100%, 200px 200px, 200px 200px, 40px 40px, 40px 40px", "capbg": "#ffd84a", "capfg": "#1f1f22", "tape": "#515b55", "on-tape": "#f1eee4"},
+    "red":   {"bg": "#ffd9d2", "fg": "#2a1714", "muted": "#7a4a43", "accent": "#c8261b", "card": "#fff6f3", "card-fg": "#2a1714", "line": "rgba(200,38,27,.25)",
+              "tex": "radial-gradient(circle, rgba(200,38,27,.28) 1.8px, transparent 2.4px)", "tex-size": "32px 32px",
+              "capbg": "#fff6f3", "capfg": "#2a1714", "tape": "rgba(255,255,255,.6)", "on-tape": "#2a1714"},
+    "lemon": {"bg": "#fff3b0", "fg": "#1f1f22", "muted": "#66592a", "accent": "#e2483b", "card": "#fffdf2", "card-fg": "#1f1f22", "line": "rgba(43,103,209,.25)",
+              "tex": "linear-gradient(90deg, transparent 26px, rgba(226,72,59,.45) 26px, rgba(226,72,59,.45) 28px, transparent 28px, transparent 34px, rgba(226,72,59,.45) 34px, rgba(226,72,59,.45) 36px, transparent 36px), "
+                     "linear-gradient(transparent 43px, rgba(43,103,209,.28) 43px, rgba(43,103,209,.28) 45px, transparent 45px)",
+              "tex-size": "100% 100%, 100% 45px", "capbg": "#a8dcff", "capfg": "#1f1f22", "tape": "rgba(214,206,186,.85)", "on-tape": "#1f1f22"},
+}
+for _k, _v in STYLE["fx_themes"]["paper"].items():          # an effect beat without a theme sits on the notebook
+    if _k in ("tex", "tex-size", "capbg", "capfg", "tape", "on-tape"): STYLE["tokens"].setdefault(_k, _v)
+
+_W1 = "10px 22px 9px 26px / 20px 9px 24px 11px"             # wobbly radii: boxes that were drawn, not set
+_W2 = "47% 53% 50% 46% / 53% 46% 54% 47%"
+_HATCH = "repeating-linear-gradient(-52deg, transparent 0 7px, rgba(255,255,255,.26) 7px 9px)"
+# the subtitle plate: in the style's own css, so a film made only of effect pages has it too
+CAP_CSS = r"""
 /* caption: a strip of cream masking tape with torn ends, black marker text, a slight tilt */
 .st-sketch .clip.cap .cp { font-family:var(--f-cap); font-size:38px; font-weight:400; color:#161616; line-height:1.25; text-shadow:none; border-radius:0;
   background:linear-gradient(90deg, rgba(255,255,255,.10), rgba(255,255,255,0) 30%, rgba(120,90,40,.06) 70%, rgba(255,255,255,.08)), rgba(239,230,207,.9);
@@ -94,36 +128,8 @@ CSS = r"""
 .st-sketch .clip.cap .cp .em .emt { color:#a51f17; }
 #root.v.st-sketch { --cap-bottom:424px; }
 #root.v.st-sketch .clip.cap { padding-left:90px; padding-right:90px; }
-/* the host as a marker doodle */
-.st-sketch .mascot { filter:grayscale(1) contrast(7) brightness(1.3) drop-shadow(5px 0 0 #161616) drop-shadow(-5px 0 0 #161616) drop-shadow(0 5px 0 #161616) drop-shadow(0 -5px 0 #161616) drop-shadow(10px 12px 0 rgba(40,24,6,.3)); }
 """
-
-# ---------------------------------------------------------------- effect cards (gallery effects drawn on the board)
-# four grounds, one per page theme: graph-paper notebook · chalkboard · pink sticky-note dot grid · yellow legal pad.
-# The extra keys (tex / tex-size / capbg / capfg / tape) ride along as CSS variables on each effect clip and its frame.
-_GRID = "linear-gradient({a} 1.5px, transparent 1.5px), linear-gradient(90deg, {a} 1.5px, transparent 1.5px), linear-gradient({b} 1px, transparent 1px), linear-gradient(90deg, {b} 1px, transparent 1px)"
-STYLE["fx_themes"] = {
-    "paper": {"bg": KRAFT, "fg": "#161616", "muted": "#3e2c14", "accent": "#e23a2e", "card": "#fdfdf8", "card-fg": "#161616", "line": "rgba(22,22,22,.3)",
-              "tex": KRAFT_BG, "tex-size": KRAFT_SIZE, "capbg": "#efe6cf", "capfg": "#161616", "tape": "rgba(239,230,207,.9)"},
-    "ink":   {"bg": "#24312c", "fg": "#f1eee4", "muted": "#a9b4ac", "accent": "#ffd84a", "card": "#2d3b35", "card-fg": "#f1eee4", "line": "rgba(241,238,228,.2)",
-              "tex": "radial-gradient(ellipse 40% 30% at 22% 30%, rgba(255,255,255,.07), transparent 70%), radial-gradient(ellipse 35% 28% at 78% 72%, rgba(255,255,255,.05), transparent 70%), "
-                     + _GRID.format(a="rgba(241,238,228,.09)", b="rgba(241,238,228,.045)"),
-              "tex-size": "100% 100%, 100% 100%, 200px 200px, 200px 200px, 40px 40px, 40px 40px", "capbg": "#ffd84a", "capfg": "#1f1f22", "tape": "rgba(241,238,228,.22)"},
-    "red":   {"bg": "#ffd9d2", "fg": "#2a1714", "muted": "#7a4a43", "accent": "#c8261b", "card": "#fff6f3", "card-fg": "#2a1714", "line": "rgba(200,38,27,.25)",
-              "tex": "radial-gradient(circle, rgba(200,38,27,.28) 1.8px, transparent 2.4px)", "tex-size": "32px 32px",
-              "capbg": "#fff6f3", "capfg": "#2a1714", "tape": "rgba(255,255,255,.6)"},
-    "lemon": {"bg": "#fff3b0", "fg": "#1f1f22", "muted": "#66592a", "accent": "#e2483b", "card": "#fffdf2", "card-fg": "#1f1f22", "line": "rgba(43,103,209,.25)",
-              "tex": "linear-gradient(90deg, transparent 26px, rgba(226,72,59,.45) 26px, rgba(226,72,59,.45) 28px, transparent 28px, transparent 34px, rgba(226,72,59,.45) 34px, rgba(226,72,59,.45) 36px, transparent 36px), "
-                     "linear-gradient(transparent 43px, rgba(43,103,209,.28) 43px, rgba(43,103,209,.28) 45px, transparent 45px)",
-              "tex-size": "100% 100%, 100% 45px", "capbg": "#a8dcff", "capfg": "#1f1f22", "tape": "rgba(214,206,186,.85)"},
-}
-for _k, _v in STYLE["fx_themes"]["paper"].items():          # an effect beat without a theme sits on the notebook
-    if _k in ("tex", "tex-size", "capbg", "capfg", "tape"): STYLE["tokens"].setdefault(_k, _v)
-
-_W1 = "10px 22px 9px 26px / 20px 9px 24px 11px"             # wobbly radii: boxes that were drawn, not set
-_W2 = "47% 53% 50% 46% / 53% 46% 54% 47%"
-_HATCH = "repeating-linear-gradient(-52deg, transparent 0 7px, rgba(255,255,255,.26) 7px 9px)"
-STYLE["css"] = r"""
+STYLE["css"] = CAP_CSS + r"""
 /* every effect sits on its theme's paper; marker faces stay single-weight (no faux bold) */
 #root .fx { background-image:var(--tex) !important; background-size:var(--tex-size) !important; background-position:0 0 !important; }
 #root .fx, #root .fx *, #root .ctx, #root .ctx * { font-synthesis:none; }
@@ -146,7 +152,9 @@ STYLE["css"] = r"""
 .ctx.skx .hd { position:absolute; left:96px; right:96px; top:30px; height:auto; border:0; display:flex; align-items:flex-end; justify-content:space-between; }
 .ctx.skx .hd .l { font-family:var(--f-display); font-size:32px; color:var(--fg); line-height:1.1; white-space:nowrap; }
 .ctx.skx .hd .l small { font-family:var(--f-quiet); font-size:28px; color:var(--muted); margin-left:14px; }
-.ctx.skx .hd .tag { font-family:var(--f-latin); font-size:28px; color:var(--fg); background:var(--tape); padding:2px 16px 4px; transform:rotate(2.5deg); }
+.ctx.skx.photo .hd .l, .ctx.skx.photo .hd .l small, .ctx.skx.photo .ft { color:#fbf7ea; text-shadow:0 1px 8px rgba(0,0,0,.65); }
+.ctx.skx.photo .hd .tag { color:#2a2622; background:#efe3bd; text-shadow:none; }
+.ctx.skx .hd .tag { font-family:var(--f-latin); font-size:28px; color:var(--on-tape); text-shadow:none; background:var(--tape); padding:2px 16px 4px; transform:rotate(2.5deg); }
 .ctx.skx svg.rule { position:absolute; left:0; top:0; overflow:visible; }
 .ctx.skx svg.rule path { fill:none; stroke-linecap:round; }
 .ctx.skx .cap { position:absolute; left:0; right:0; bottom:62px; text-align:center; }
@@ -178,7 +186,10 @@ def FX_FRAME(X, cid, t, d, p, parts):
     x0, x1 = (56, W - 56) if P else (96, W - 96)
     rd, _ = h.line(x0, ry, x1, ry, over=4)
     rid = f"{cid}rl"
-    rule = f'<svg class="rule" width="{W}" height="{X.H}"><path id="{rid}" d="{rd}" pathLength="1" stroke-dasharray="1 2" stroke-dashoffset="1.05" style="stroke:var(--fg);stroke-width:3px;opacity:.75"/></svg>'
+    line = "#fbf7ea" if parts["photo"] else "var(--fg)"
+    rule = f'<svg class="rule" width="{W}" height="{X.H}"><path id="{rid}" d="{rd}" pathLength="1" stroke-dasharray="1 2" stroke-dashoffset="1.05" style="stroke:{line};stroke-width:3px;opacity:.75"/></svg>'
+    if P and parts["own"]:      # the effect's headline starts right under the header: no line through its first strokes
+        rule = f'<svg class="rule" width="{W}" height="{X.H}"><path id="{rid}" d="{rd}" pathLength="1" stroke-dasharray="1 2" style="stroke:none"/></svg>'
     fid = f"{cid}rough"
     defs = (f'<svg width="0" height="0" style="position:absolute"><filter id="{fid}" x="-2%" y="-2%" width="104%" height="104%">'
             f'<feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="{sum(map(ord, cid)) % 97}"/>'
@@ -192,7 +203,9 @@ def FX_FRAME(X, cid, t, d, p, parts):
     ft = f'<div class="ft"><div>{parts["foot"]}</div><div>{parts["src"]}</div></div>'
     X.used_text.update(X.channel)
     host = " host" if p.get("host") else ""
-    X.clip(f"{cid}c", t, d, defs + tapes + rule + hd + cap + ft, "ctx skx" + host, 30, track=20, sty=parts["sty"])
+    shade = '<div class="scrim"></div>' if parts["photo"] else ""
+    over = " photo" if parts["photo"] else ""
+    X.clip(f"{cid}c", t, d, defs + shade + tapes + rule + hd + cap + ft, "ctx skx" + host + over, 30, track=20, sty=parts["sty"])
     X.tw(f'tl.fromTo("#{rid}", {{strokeDashoffset:1.05}}, {{strokeDashoffset:0, duration:0.5, ease:"power1.inOut"}}, {t + 0.05:.3f});')
     X.tw(f'tl.from("#{cid}c .hd .tag", {{scale:0.6, rotation:-8, opacity:0, duration:0.3, ease:"back.out(2)"}}, {t + 0.25:.3f});')
     X.tw(f'tl.from("#{cid}c .cs .hlb", {{scaleX:0, duration:0.3, ease:"power2.out"}}, {t + 0.08:.3f});')
@@ -476,7 +489,8 @@ class Board:
         X.used_text.update(txt)
         ign = ' data-safe="ignore"' if "big" in cls.split() else ""      # a hero number: its line box runs past its ink (the ink is checked on stills)
         self.html.append(f'<div id="{i}" class="t {cls}"{ign} style="left:{left:.0f}px; top:{y:.0f}px; font-size:{px:.0f}px; color:var(--{colour}); transform:rotate({rot:.2f}deg)">{X.rich(txt)}</div>')
-        emit = lambda t0, du: X.tw(f'tl.fromTo("#{i}", {{clipPath:"inset(-30% 100% -30% -4%)"}}, {{clipPath:"inset(-30% -4% -30% -4%)", duration:{du:.3f}, ease:"none"}}, {t0:.3f});')
+        out = max(4.0, 30 * px / max(width, 1))            # brush strokes run past the last letter's width: the window opens 0.3 em further
+        emit = lambda t0, du: X.tw(f'tl.fromTo("#{i}", {{clipPath:"inset(-30% 100% -30% -4%)"}}, {{clipPath:"inset(-30% -{out:.0f}% -30% -4%)", duration:{du:.3f}, ease:"none"}}, {t0:.3f});')
         gt, gb = vbox(txt, cls); gt, gb = y + gt * px, y + gb * px
         n = max(3, min(10, len(txt)))
         pts = [(left + width * k / n, gb - ((gb - gt) * 0.45 if k % 2 else 0)) for k in range(n + 1)]
@@ -533,9 +547,10 @@ class Board:
                 pen_ops.append((o["t"], o["dur"], o["pts"])); free = o["t"] + o["dur"]
         if pen_ops:
             x0, y0 = pen_ops[0][2][0]
-            X.tw(f'tl.set("#{pid}", {{x:{x0 + 260:.0f}, y:{y0 + 320:.0f}, opacity:0}}, {self.t:.3f});')
             ent = max(0.1, min(0.3, pen_ops[0][0] - self.t - 0.01))
-            X.tw(f'tl.to("#{pid}", {{x:{x0:.0f}, y:{y0:.0f}, opacity:1, duration:{ent:.3f}, ease:"power2.out"}}, {pen_ops[0][0] - ent - 0.005:.3f});')
+            comes = max(0, pen_ops[0][0] - ent - 0.005)          # it waits outside before that, also when it comes in with the cut
+            X.tw(f'tl.set("#{pid}", {{x:{x0 + 260:.0f}, y:{y0 + 320:.0f}, opacity:0}}, {max(0, min(self.t, comes - 0.002)):.3f});')
+            X.tw(f'tl.to("#{pid}", {{x:{x0:.0f}, y:{y0:.0f}, opacity:1, duration:{ent:.3f}, ease:"power2.out"}}, {comes:.3f});')
             last_end = pen_ops[0][0]
             for t0, dur, pts in pen_ops:
                 if t0 - last_end > 0.05:   # lift and travel to the next stroke
@@ -656,7 +671,7 @@ def page(X, b, inner):
     X.css("sketch", CSS)
     i, n = X.beat["i"], X.beat["n"]
     meta = X.v.get("meta", {})
-    sec = meta.get("section", "白板课"); src = b.get("src", meta.get("src", ""))
+    sec = meta.get("section", ""); src = b.get("src", meta.get("src", ""))
     X.used_text.update(sec + src + "" + X.channel + "0123456789/来源：")
     hd = f'<div class="hd" data-layout-allow-overlap><div class="l">{X.rich(X.channel)}<small>{X.rich(sec)}</small></div><div class="r">{i + 1}/{n}</div></div>'
     ft = f'<div class="ft" data-layout-allow-overlap>{"来源：" + X.rich(src) if src else ""}</div>'
@@ -951,7 +966,7 @@ def bar(b, X, t, d, cid):
     ticks under it; the share in white paint marker, pointed at the slice."""
     B = Board(X, cid, t, d); h = B.h; P = X.portrait; g = geo(X)
     tr = Trail(X, b, cid, t)
-    pct = max(2.0, min(60.0, float(b.get("pct", 10)))); title = b.get("head") or b.get("title", ""); bigs = str(b.get("big", f"{pct:g}%"))
+    pct = max(2.0, min(60.0, float(b["pct"]))); title = b.get("head") or b.get("title", ""); bigs = str(b.get("big", f"{pct:g}%"))
     labels = (list(b.get("labels") or []) + ["", ""])[:2]
     tp = T(X, b, "at_pct", t, t + 1.2)
     if P:
@@ -1062,7 +1077,7 @@ def ratio(b, X, t, d, cid):
     guide where the shorter one stops, the share in white paint marker. For "X is about 2/3 of Y"."""
     B = Board(X, cid, t, d); h = B.h; P = X.portrait; g = geo(X)
     tr = Trail(X, b, cid, t)
-    total, part = float(b.get("total", 100)), float(b.get("part", 50))
+    total, part = float(b["total"]), float(b["part"])
     tl_, pl_ = b.get("total_label", ""), b.get("part_label", "")
     frac = max(0.06, min(1.0, part / total))
     tpart, tfrac = T(X, b, "at_part", t, t + 1.0), T(X, b, "at_frac", t, t + 2.2)
@@ -1109,26 +1124,71 @@ def ratio(b, X, t, d, cid):
     shots(X, f"#{cid} .cam", t, d, [(t, 1.12, 0.3, 0.16), (fl["t"] - 0.3, 1.1, 0.4, 0.36), (ft_["op"]["t"] - 0.1, 1.08, 0.45, 0.6), (t + d - 0.9, 1.0, 0.5, 0.5)])
 
 
+def under_lines(new, px, x1, lines):
+    """9:16: how far below the tag's lower edge big() has to start the new price at this size, its right edge at x1, to stay
+    clear of that edge and of the lines written under the tag (measured from the edge). The price leans 5° up to the right,
+    so a line counts at its right end."""
+    left = x1 - text_em(new, "num") * px
+    ink = (vbox(new, "num")[0] - 0.12) * px              # from the start to the top of the figures (big() lifts them by 0.12)
+    slope = math.sin(math.radians(5))
+    y = max(40, 12 + (x1 - left) * slope - ink)
+    for ln in lines:
+        y = max(y, ln["base"] + 10)
+        end = min(ln["left"] + ln["w"], x1)
+        if end > left:                                   # the line reaches over the price
+            lean = ln["w"] * 0.02                        # the line itself may lean down a little
+            y = max(y, ln["base"] + px * 0.1, ln["base"] + lean + 12 + (end - left) * slope - ink)
+    return y
+
+
 def tag(b, X, t, d, cid):
     """a price tag tied to a doodled member card: the old price is scribbled out in red, the new one written big beside it."""
     B = Board(X, cid, t, d); h = B.h; P = X.portrait; g = geo(X)
     tr = Trail(X, b, cid, t)
-    old, new, date, sub = str(b.get("old", "")), str(b.get("new", "")), b.get("date", ""), b.get("sub", "")
+    old, new, date, sub = str(b.get("old", "")), str(b.get("new", "")), str(b.get("date") or ""), b.get("sub", "")
     to = T(X, b, "at_new", t, t + 1.6)
     if P:
         hl_ = head(B, b.get("head", ""), g["x0"], g["hy"], g["w"], 200, 150, 2, at=t + 0.1)
         top = (hl_[-1]["base"] + 70) if hl_ else g["m0"]
-        cx, cy, cw, ch = g["x0"] + 10, top, 620, 320          # 9:16: card + tag a little shorter so the new price clears the caption
-        tx_, ty_, tw_, th_ = g["x0"] + 300, top + 250, 640, 220
+        # the new price stands under everything written below the tag: planned on a spare board, measured from the tag's lower edge
+        right = g["x1"] - 10
+        em = max(0.5, text_em(new, "num"))
+        want = int(min(max(340, min(440, g["w"] * 0.62 / em)), (right - g["x0"]) / em))
+        small = min(want, 340, int(540 / em))                 # on a full page it may shrink, but stays at least 540 px wide
+        spare = Board(X, cid, t, d)
+        lines = spare.para(sub, g["x0"], 34, 40, g["w"] - 40, mn=34)
+        date_w = text_em(date, "hd1") * 64
+        beside = right - em * small - 20 - g["x0"]
+        long_date = date_w > beside * 1.15                    # it cannot stand beside the price: it gets a line of its own
+        if long_date:
+            date_px = fsz(date, g["w"] - 40, 64, 40)
+            date_y = (lines[-1]["base"] + 14) if lines else 34
+            lines.append(spare.text(date, g["x0"], date_y, date_px, cls="hd1"))
+        elif date:
+            want = max(small, min(want, int((right - 20 - g["x0"] - date_w) / em)))      # the price leaves the date its room
+        low, limit = 0, CAP_TOP_V
+        lack = top + 470 + under_lines(new, small, right, lines) + small * 0.96 - limit
+        if lack > 0:                                          # too much for the page
+            limit -= 28                                       # (where things have to move, the figures end above 1350)
+            lack += 28
+            if hl_:                                           # a smaller gap and a lower card make room
+                top -= min(lack, 20)
+                low = min(max(0, lack - 20), 80)
+            else:                                             # without a headline the whole drawing moves up
+                top -= min(240, top + 470 + under_lines(new, want, right, lines) + want * 0.96 - limit)
+        cx, cy, cw, ch = g["x0"] + 10, top, 620, 320 - low    # 9:16: card + tag a little shorter so the new price clears the caption
+        tx_, ty_, tw_, th_ = g["x0"] + 300, top + 250 - low, 640, 220
     else:
         hl_ = head(B, b.get("head", ""), g["x0"], g["hy"], g["w"] * 0.9, 160, 120, 1, at=t + 0.1)
         top = (hl_[-1]["base"] + 60) if hl_ else g["m0"]
         cx, cy, cw, ch = g["x0"], top, 620, 370
         tx_, ty_, tw_, th_ = g["x0"] + 700, top + 40, 560, 230
+        if text_em(new, "num") * 300 > g["x1"] - tx_ - tw_ - 60:      # a price of four signs or more: card and tag make room for it
+            cw, tx_, tw_ = 470, g["x0"] + 540, 500
     B.keep()
     B.doodle(card(h, cx, cy, cw, ch), speed=2.4)
     B.keep(False)
-    B.text(b.get("card_text", "MEMBER"), cx + cw * 0.32, cy + ch * 0.42, int(ch * 0.17), cls="lat")
+    B.text(b.get("card_text", ""), cx + cw * 0.32, cy + ch * 0.42, int(ch * 0.17), cls="lat")
     if P: da, pa = h.arrow(cx + cw * 0.12, cy + ch + 10, tx_ - 10, ty_ + th_ * 0.62, curve=0.35)
     else: da, pa = h.arrow(cx + cw + 16, cy + ch * 0.35, tx_ - 16, ty_ + th_ * 0.45, curve=0.3)
     B.mark(da, pa, "blue", 7)
@@ -1136,17 +1196,27 @@ def tag(b, X, t, d, cid):
     B.doodle(tagd(h, tx_, ty_, tw_, th_), speed=2.4)
     B.keep(False)
     B.fill(tx_ + th_ * 0.5, ty_ + 14, tw_ - th_ * 0.5 - 14, th_ - 28)
-    o = B.text(old, tx_ + th_ * 0.62, ty_ + th_ * 0.12, int(th_ * 0.62), cls="num")
+    o = B.text(old, tx_ + th_ * 0.62, ty_ + th_ * 0.12, int(th_ * 0.62), cls="num", max_w=tw_ - th_ * 0.62 - 24)
     dk, pk = h.strike(o["left"], o["left"] + o["w"], o["mid"], h=o["gh"] * 0.6); sk = B.mark(dk, pk, "red", 14, at=to - 0.55, dur=0.3)
     if P:
-        sl = B.para(sub, g["x0"], ty_ + th_ + 34, 40, g["w"] - 40, mn=34, colour="muted")
-        ny_ = (sl[-1]["base"] + 10) if sl else ty_ + th_ + 40
-        n = big(B, new, g["x1"] - 10, ny_, g["w"] * 0.62, 440, 340, anchor="end", rot=-5, dur=0.45)
-        if date:
-            dt = B.text(date, g["x0"], n["mid"] - 40, 64, cls="hd1", colour="blue-ink")
-            da2, pa2 = h.arrow(dt["left"] + dt["w"] + 14, dt["mid"], n["left"] - 10, n["mid"], curve=0.18); B.mark(da2, pa2, "blue", 7)
+        edge = ty_ + th_
+        B.para(sub, g["x0"], edge + 34, 40, g["w"] - 40, mn=34, colour="muted")
+        px = want                                             # the biggest size that ends above the caption
+        while px > 120 and edge + under_lines(new, px, right, lines) + px * 0.96 > limit:
+            px -= 1
+        n = big(B, new, right, edge + under_lines(new, px, right, lines), em * px, px, px, anchor="end", rot=-5, dur=0.45)
+        if long_date:
+            B.text(date, g["x0"], edge + date_y, date_px, cls="hd1", colour="blue-ink")
+        elif date:
+            date_px = fsz(date, n["left"] - 20 - g["x0"], 64, 40)
+            from_x, to_x = g["x0"] + text_em(date, "hd1") * date_px + 14, n["left"] - 10
+            arrow = to_x - from_x > 40                                  # a shorter one would only be a blot: the date takes its time
+            dur = min(1.0, max(0.25, len(date.replace(" ", "")) * 0.07))
+            dt = B.text(date, g["x0"], n["mid"] - date_px * 0.625, date_px, cls="hd1", colour="blue-ink", dur=dur if arrow else dur + 0.19)
+            da2, pa2 = h.arrow(from_x, dt["mid"], to_x, n["mid"], curve=0.18)
+            if arrow: B.mark(da2, pa2, "blue", 7)
     else:
-        n = big(B, new, tx_ + tw_ + 40, ty_ - 40, g["x1"] - tx_ - tw_ - 20, 380, 300, anchor="start", rot=-5, dur=0.45)
+        n = big(B, new, tx_ + tw_ + 40, ty_ - 40, g["x1"] - tx_ - tw_ - 60, 380, 90, anchor="start", rot=-5, dur=0.45)
         if date: B.text(date, tx_ + 40, ty_ + th_ + 30, 60, cls="hd1", colour="blue-ink")
         B.para(sub, g["x0"], cy + ch + 90, 40, g["w"] * 0.8, mn=32, colour="muted")
     tr.draw(B)
@@ -1160,7 +1230,7 @@ def dots(b, X, t, d, cid):
     the figure is written across the grid in white paint marker."""
     B = Board(X, cid, t, d); h = B.h; P = X.portrait; g = geo(X)
     tr = Trail(X, b, cid, t)
-    pct = max(0.0, min(100.0, float(b.get("pct", 50)))); n_on = int(round(pct))
+    pct = max(0.0, min(100.0, float(b["pct"]))); n_on = int(round(pct))
     bigs = str(b.get("big", f"{pct:g}%")); label = b.get("label", "")
     tp = T(X, b, "at_pct", t, t + 1.6)
     cols = 10
@@ -1301,7 +1371,7 @@ def thesis(b, X, t, d, cid):
     if P:
         top = yy["base"] + 90
         B.keep(); B.doodle(card(h, g["x0"] + 10, top, 600, min(360, g["m1"] - top)), speed=2.4); B.keep(False)
-        B.text(b.get("card_text", "MEMBER"), g["x0"] + 10 + 600 * 0.32, top + min(360, g["m1"] - top) * 0.42, 58, cls="lat")
+        B.text(b.get("card_text", ""), g["x0"] + 10 + 600 * 0.32, top + min(360, g["m1"] - top) * 0.42, 58, cls="lat")
     else:
         B.keep(); B.doodle(card(h, g["x0"] + g["w"] * 0.56, y3 - 20, 460, 280), speed=2.4); B.keep(False)
     tr.draw(B)

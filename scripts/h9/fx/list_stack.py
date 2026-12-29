@@ -87,7 +87,8 @@ def list_stack(X, cid, t, d, p):
                 f'<i class="ls-rule" style="left:{x:.0f}px; top:{ty + kf.n * kf.px * 1.12 + S.vm(X, 1.2):.0f}px; width:{min(w, S.vm(X, 22)):.0f}px"></i>')
     hi = f'<i class="ls-hi" style="width:{cw + S.vm(X, 2.4):.0f}px; height:{rh - gap + S.vm(X, 1.6):.0f}px"></i>'
     glide = not X.portrait and cols == 1 and n > 1       # 16:9: the visible rows stay centred while the list grows
-    _clip(X, cid, t, d, f'<div class="ls">{head}<div class="ls-rw" style="position:absolute; inset:0">{hi}{"".join(rows)}</div></div>', p)
+    ghost = S.ghost_count(X, n) if X.portrait else ""
+    _clip(X, cid, t, d, f'<div class="ls">{ghost}{head}<div class="ls-rw" style="position:absolute; inset:0">{hi}{"".join(rows)}</div></div>', p)
     s = f"#{cid} .ls"
     BG, FG, AC = S.col(X, p, "bg"), S.col(X, p, "fg"), S.col(X, p, "accent")
     item_texts = [a for a, _ in its]
@@ -103,6 +104,8 @@ def list_stack(X, cid, t, d, p):
         X.tw(f'tl.from("{s} .ls-h .sl", {{yPercent:110, opacity:0, duration:0.45, ease:"expo.out", stagger:0.06}}, {t + 0.02:.3f});')
         X.tw(f'tl.from("{s} .ls-rule", {{scaleX:0, duration:0.5, ease:"expo.out"}}, {T[0] - 0.2:.3f});')
         X.sfx(t + 0.02, "enter")
+    if ghost:
+        S.ghost_turn(X, s, T)
     if glide:
         X.tw(f'tl.set("{s} .ls-rw", {{y:{(n - 1) * rh / 2:.0f}}}, {t:.3f});')
         for k in range(1, n):

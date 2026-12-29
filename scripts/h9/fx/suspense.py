@@ -44,7 +44,7 @@ def suspense(X, cid, t, d, p):
     ss, sl = F.fit(p.get("sub", ""), Wv * 0.8, Hv * 0.12, 3.0, 2.0, 2) if p.get("sub") else (0, [])
     ch = rs * 1.25 * len(rl) + 6
     X.css("fx-p5su", """
-.fx .p5su { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4vmin; }
+.fx .p5su { position:absolute; inset:0; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4vmin; }
 .fx .p5su .vg { position:absolute; inset:0; background:radial-gradient(closest-side, transparent 55%, rgba(0,0,0,.55)); opacity:.4; pointer-events:none; }
 .fx .p5su .q { text-align:center; font-family:var(--f-display); font-weight:800; line-height:1.2; color:var(--fg); } .fx .p5su .q .fl { display:block; white-space:nowrap; }
 .fx .p5su .q .dots i { display:inline-block; }
@@ -59,6 +59,7 @@ def suspense(X, cid, t, d, p):
 .fx .p5su .ring { position:absolute; left:50%; top:50%; width:var(--rd); height:var(--rd); margin:calc(var(--rd) / -2) 0 0 calc(var(--rd) / -2); }
 .fx .p5su .ring circle { fill:none; stroke:var(--accent); stroke-width:1.1; stroke-dasharray:1.2 2.2; }
 .fx .p5su .cd { position:absolute; right:-9vmin; top:-4vmin; font:900 8vmin var(--f-num, var(--f-display)); color:var(--accent); }
+#root.v .fx .p5su .cd { left:0; right:0; top:calc(100% + 3vmin); text-align:center; font-size:11vmin; line-height:1; }
 .fx .p5su .sub { text-align:center; font-family:var(--f-body); font-weight:600; line-height:1.4; color:var(--muted); } .fx .p5su .sub .fl { display:block; white-space:nowrap; }
 .fx .p5su .flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
 """)
@@ -68,7 +69,13 @@ def suspense(X, cid, t, d, p):
     cdn = 3 if p.get("countdown") and build >= 3 else 0
     cd = "".join(f'<div class="cd" data-k="{k}" style="opacity:0">{k}</div>' for k in range(cdn, 0, -1))
     rd = max(ch, cw * 0.5) * 1.35
-    inner = (f'<div class="p5su"><div class="vg"></div>' + (f'<div class="q" style="font-size:{qs:.2f}vmin">{P.lines_html(X, ql)}</div>' if ql else "")
+    pad = ""
+    if X.portrait and sl:              # a page so tall that its last line would stand on the subtitle moves up
+        tall = (qs * 1.2 * len(ql) + 4 if ql else 0) + max(ch, rs * 1.05 * len(rl)) + 4 + ss * 1.4 * len(sl)
+        low = 960 + tall * 10.8 / 2
+        if low > 1325:
+            pad = f' style="padding-bottom:{2 * (low - 1290):.0f}px"'
+    inner = (f'<div class="p5su"{pad}><div class="vg"></div>' + (f'<div class="q" style="font-size:{qs:.2f}vmin">{P.lines_html(X, ql)}</div>' if ql else "")
              + f'<div class="slot" style="min-width:{min(cw, max(30, (F.em(rtxt) + 1) * rs)):.1f}vmin; min-height:{ch:.1f}vmin">{ans}'
              f'<svg class="ring" viewBox="0 0 100 100" style="--rd:{rd:.1f}vmin"><circle cx="50" cy="50" r="48"/></svg>'
              f'<div class="occ" style="--qs:{min(ch * 0.7, 18):.1f}vmin"><i class="h h1"></i><i class="h h2"></i><b class="qm">?</b></div>{cd}</div>'

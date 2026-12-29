@@ -1,0 +1,96 @@
+{
+ "meta": {
+  "title": "旅行者 1 号：六种环境背景",
+  "aspect": "16:9",
+  "style": "reel",
+  "silent": true,
+  "caption_len": 16,
+  "caption_mode": "reading",
+  "words": "assets/audio/words.json",
+  "duration": 39.0,
+  "channel": "示例频道",
+  "mascot_mode": "off"
+ },
+ "beats": [
+  {
+   "scene": "fx",
+   "fx": "orb_tunnel",
+   "t": 0,
+   "d": 6.5,
+   "title": "1977.09.05",
+   "text": "旅行者 1 号|出发",
+   "at": "@出发",
+   "line": "1977年9月5日，旅行者1号出发。",
+   "src": "Wikipedia: Voyager 1 · launched September 5, 1977",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "aurora_band",
+   "t": 6.5,
+   "d": 6.5,
+   "title": "它带着一张唱片",
+   "value": 55,
+   "unit": "种语言",
+   "label": "古代和现代语言的问候",
+   "at": "@55",
+   "line": "它带着一张唱片，录着55种语言的问候。",
+   "src": "Wikipedia: Voyager Golden Record · greetings in 55 languages",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "marble_flow",
+   "t": 13.0,
+   "d": 6.5,
+   "title": "镀金铜唱片上",
+   "value": 116,
+   "unit": "张图片",
+   "label": "其中 1 张用于校准",
+   "at": "@116",
+   "line": "镀金的铜唱片上，还刻着116张图片。",
+   "src": "Wikipedia: Voyager Golden Record · 116 images (one for calibration)",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "geo_drift",
+   "t": 19.5,
+   "d": 6.5,
+   "title": "它的电来自",
+   "value": 3,
+   "unit": "台核电池",
+   "label": "放射性同位素温差发电机 · 钚-238",
+   "at": "@核电池",
+   "line": "它的电，来自3台核电池。",
+   "src": "Wikipedia: Voyager 1 · three RTGs, plutonium-238",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "rising_dust",
+   "t": 26.0,
+   "d": 6.5,
+   "title": "60 亿公里外回望",
+   "text": "地球，|不到一个像素",
+   "label": "1990.02.14 · 约 0.12 个像素",
+   "at": "@地球",
+   "line": "1990年2月14日，从60亿公里外回望，地球不到一个像素。",
+   "src": "Wikipedia: Pale Blue Dot · 6 billion km, 0.12 pixel",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "constellation_form",
+   "t": 32.5,
+   "d": 6.5,
+   "title": "进入星际空间",
+   "value": "2012",
+   "label": "8 月 25 日 · 越过日球层顶",
+   "at": "@星际",
+   "line": "2012年8月25日，它越过日球层顶，进入星际空间。",
+   "src": "Wikipedia: Voyager 1 · entered interstellar space August 25, 2012",
+   "anchor": false
+  }
+ ]
+}

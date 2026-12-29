@@ -1,0 +1,160 @@
+{
+ "base": ".",
+ "note": "fx7 optical：reeded_glass / lenticular / wind_poster / silver_ribbon / moire_lens / photo_ripple — 最少参数、典型、极长文字、参数超界、只有图",
+ "beat": 6,
+ "beats": [
+  {
+   "fx": "reeded_glass",
+   "text": "真相",
+   "line": "最少参数：只有字。"
+  },
+  {
+   "fx": "reeded_glass",
+   "text": "真相一直在那儿",
+   "sub": "只是隔着一层玻璃",
+   "image": "assets/previews/editorial_16x9.jpg",
+   "hl": "真相",
+   "line": "典型：照片加标题。"
+  },
+  {
+   "fx": "reeded_glass",
+   "text": "一个非常非常长的标题用来测试三行之内放不放得下",
+   "image": "assets/previews/doc_9x16.jpg",
+   "strips": 40,
+   "offset": 0.3,
+   "window": 0.5,
+   "dir": "rl",
+   "line": "极长文字、参数超界（会被夹住）。"
+  },
+  {
+   "fx": "reeded_glass",
+   "image": "assets/previews/riso_16x9.jpg",
+   "power": 4,
+   "line": "只有图片，最强折射。"
+  },
+  {
+   "fx": "lenticular",
+   "a": "涨了",
+   "b": "跌了",
+   "line": "最少参数：两句话。"
+  },
+  {
+   "fx": "lenticular",
+   "a": {
+    "image": "assets/previews/editorial_16x9.jpg",
+    "text": "同一张图"
+   },
+   "b": {
+    "image": "assets/previews/doc_9x16.jpg",
+    "text": "换个角度",
+    "sub": "答案完全相反"
+   },
+   "back": true,
+   "line": "典型：两张图，回摆。"
+  },
+  {
+   "fx": "lenticular",
+   "a": {
+    "text": "一段非常长的第一面文字|测试换行",
+    "sub": "第一面的副标题也写得很长很长很长很长"
+   },
+   "b": "assets/previews/riso_16x9.jpg",
+   "strip": 24,
+   "dir": "bt",
+   "line": "长文字、粗条纹、反方向。"
+  },
+  {
+   "fx": "wind_poster",
+   "text": "风停了",
+   "line": "最少参数：只有字。"
+  },
+  {
+   "fx": "wind_poster",
+   "image": "assets/previews/editorial_16x9.jpg",
+   "text": "风口来的时候|整张版面都在动",
+   "sub": "风停了，留下来的才是你的",
+   "kicker": "2026 · 风口",
+   "line": "典型。"
+  },
+  {
+   "fx": "wind_poster",
+   "image": "assets/previews/doc_9x16.jpg",
+   "slices": 32,
+   "amp": 0.08,
+   "settle": 3,
+   "line": "只有图，最多切片、最大振幅、最长回稳。"
+  },
+  {
+   "fx": "silver_ribbon",
+   "text": "一个词",
+   "line": "最少参数。"
+  },
+  {
+   "fx": "silver_ribbon",
+   "text": "所有线索|最后都绕回|这一个词",
+   "hl": "这一个词",
+   "tone": "gold",
+   "line": "典型：金色。"
+  },
+  {
+   "fx": "silver_ribbon",
+   "text": "一段非常长的文字用来测试缎带会不会压到字上面",
+   "hl": "缎带",
+   "tone": "ink",
+   "line": "极长文字，墨色。"
+  },
+  {
+   "fx": "moire_lens",
+   "text": "规律",
+   "line": "最少参数。"
+  },
+  {
+   "fx": "moire_lens",
+   "text": "21.5",
+   "title": "放大一个地方，规律就出来了",
+   "label": "公斤月球样本",
+   "path": "arc",
+   "line": "典型。"
+  },
+  {
+   "fx": "moire_lens",
+   "text": "123456",
+   "title": "一个非常非常长的标题用来测试两行之内会不会放下",
+   "label": "一段很长的说明文字测试一行放不放得下会不会被缩小",
+   "pitch": 14,
+   "angle": 12,
+   "lens": 0.75,
+   "line": "最长的词、参数上限。"
+  },
+  {
+   "fx": "photo_ripple",
+   "image": "assets/previews/editorial_16x9.jpg",
+   "line": "最少参数：只有照片。"
+  },
+  {
+   "fx": "photo_ripple",
+   "image": "assets/previews/doc_9x16.jpg",
+   "value": "3",
+   "unit": "圈",
+   "label": "一个小决定|影响一圈一圈往外扩",
+   "x": 0.4,
+   "y": 0.25,
+   "subject": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "line": "典型。"
+  },
+  {
+   "fx": "photo_ripple",
+   "image": "assets/previews/riso_16x9.jpg",
+   "title": "一个非常长的标题测试两行之内放不放得下的情况",
+   "value": "1234567",
+   "unit": "元",
+   "label": "很长的说明文字写两行写两行写两行写两行写两行",
+   "rings": 4,
+   "strength": 0.08,
+   "line": "极端：长字、四圈、最强。"
+  }
+ ]
+}

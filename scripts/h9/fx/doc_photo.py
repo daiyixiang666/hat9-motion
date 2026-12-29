@@ -41,7 +41,7 @@ def _detect(img):
 def _flatten(X, src, corners, ratio):
     import cv2, numpy as np
     a = fit._abs(X, src)
-    img = cv2.imread(str(a))
+    img = cv2.imdecode(np.frombuffer(a.read_bytes(), np.uint8), cv2.IMREAD_COLOR)       # imread cannot open a Chinese file name on Windows
     if img is None: raise SystemExit(f"doc_photo: cannot read {a}")
     h, w = img.shape[:2]
     if corners: pts = _order([(x / 100 * w, y / 100 * h) for x, y in corners])
@@ -58,7 +58,7 @@ def _flatten(X, src, corners, ratio):
         g = cv2.GaussianBlur(flat, (0, 0), 41)
         norm = cv2.divide(flat, g, scale=235)
         norm = cv2.addWeighted(norm, 0.82, flat, 0.18, 8)
-        cv2.imwrite(str(f), norm, [cv2.IMWRITE_JPEG_QUALITY, 90])
+        f.write_bytes(cv2.imencode(".jpg", norm, [cv2.IMWRITE_JPEG_QUALITY, 90])[1].tobytes())
     return url, (w, h), [(x / w * 100, y / h * 100) for x, y in pts], OW / OH
 
 
@@ -117,7 +117,7 @@ def doc_photo(X, cid, t, d, p):
 .dp-cap { position:absolute; font-family:var(--f-body); font-weight:600; color:var(--muted); line-height:1.3; }
 .dp-tag { opacity:0; }
 """)
-    _clip(X, cid, t, d, f'<div class="d2 dp">{body}</div>', p)
+    _clip(X, cid, t, d, f'<div class="d2-root dp">{body}</div>', p)
     S = f"#{cid}"
     X.tw(f'tl.from("{S} .dp-ph", {{y:70, rotation:-4, opacity:0, duration:0.6, ease:"expo.out"}}, {t:.3f});')
     X.sfx(t, "paper")

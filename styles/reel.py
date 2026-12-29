@@ -20,6 +20,7 @@ plus rank (bars racing to true length) · split (one segmented bar breaking into
 Beat transitions: hard cut into even beats, a 5-frame whip (140 px slide + blur) into odd beats; the title ends on a
 4-frame orange flash wipe. Hold motion: the evidence zone pushes 1.00 → 1.03, the sweeps drift, the outline row scrolls.
 """
+import html
 import math
 import re
 
@@ -310,13 +311,14 @@ def page(X, b, cid, t, d, head="", ev="", over="", outline=None, media="", flash
     rise_in(X, f"{s} .rl-kick .kc", t + 0.06, 0.25)
     if src:
         wipe_in(X, f"{s} .rl-src", t + 0.5, 0.45)
-    # whip: odd beats slide in from the right (5 frames, blurred), the beat before an odd beat slides out left
-    if i % 2 == 1 and i > 0:
+    # whip: odd beats slide in from the right (5 frames, blurred), the beat before an odd beat slides out left.
+    # A transition a beat names takes the place of the whip and of the flash.
+    if i % 2 == 1 and i > 0 and X.beat["own_in"]:
         X.tw(f'tl.fromTo("{s} > .stage", {{x:140, filter:"blur(16px)"}}, {{x:0, filter:"blur(0px)", duration:{5 * F:.3f}, ease:"power3.out"}}, {t:.3f});')
         X.sfx(t, "transition")
-    if (i + 1) % 2 == 1 and i + 1 < n and not flash and _next_is_reel(X, i):
+    if (i + 1) % 2 == 1 and i + 1 < n and not flash and _next_is_reel(X, i) and X.beat["own_out"]:
         X.tw(f'tl.to("{s} > .stage", {{x:-140, filter:"blur(16px)", duration:{3 * F:.3f}, ease:"power3.in"}}, {t + d - 3 * F:.3f});')
-    if flash:     # 4-frame orange flash wipe across the frame at the end of the beat
+    if flash and X.beat["own_out"]:     # 4-frame orange flash wipe across the frame at the end of the beat
         X.tw(f'tl.fromTo("{s} .rl-flash", {{xPercent:-101, visibility:"visible"}}, {{xPercent:0, duration:{2 * F:.3f}, ease:"none"}}, {t + d - 4 * F:.3f});')
         X.tw(f'tl.to("{s} .rl-flash", {{xPercent:101, duration:{2 * F:.3f}, ease:"none"}}, {t + d - 2 * F:.3f});')
         X.sfx(t + d - 4 * F, "transition")
@@ -1072,34 +1074,82 @@ SCENES = {"title": title, "number": number, "compare": compare, "statement": sta
 
 
 # ---------------------------------------------------------------- shared effects in this style
+def _feather(x, top, bottom):
+    """a css mask that fades to nothing on all four sides: x px at the left and right edge, top / bottom px above and
+    below, along a soft S-curve (a straight ramp shows as a band where it starts and ends)."""
+    curve = ((0, 0), (.15, .03), (.3, .13), (.45, .33), (.6, .58), (.75, .81), (.88, .95), (1, 1))
+
+    def ramp(angle, near, far):
+        stops = []
+        for at, alpha in curve:
+            stops.append(f"rgba(0,0,0,{alpha}) {at * near:.0f}px")
+        for at, alpha in reversed(curve):
+            stops.append(f"rgba(0,0,0,{alpha}) calc(100% - {at * far:.0f}px)")
+        return f"linear-gradient({angle}, " + ", ".join(stops) + ")"
+
+    mask = ramp("90deg", x, x) + ", " + ramp("180deg", top, bottom)
+    return f"-webkit-mask-image:{mask}; -webkit-mask-composite:source-in; mask-image:{mask}; mask-composite:intersect;"
+
+
+def _halo(colour):
+    """a text shadow in the page colour, dense at the glyph edges: the words read on any picture that runs behind them."""
+    near = [f"0 0 3px {colour}"] * 4
+    mid = [f"0 0 9px color-mix(in srgb, {colour} 90%, transparent)"] * 3
+    wide = [f"0 0 20px color-mix(in srgb, {colour} 80%, transparent)"] * 2
+    return ", ".join(near + mid + wide)
+
+
+def _shade(sel, colour, alpha, x, top, bottom, inside=False):
+    """the soft shade behind one block of text: `sel`::before, larger than the text by the feather, zero at every edge.
+    inside: the block clips what sticks out (an ellipsis), so its own padding holds the feather."""
+    inset = "0" if inside else f"-{top}px -{x}px -{bottom}px"
+    return (f'{sel} {{ position:relative; }}\n{sel}::before {{ content:""; position:absolute; inset:{inset}; z-index:-1; pointer-events:none;'
+            f" background:{colour}; opacity:{alpha}; {_feather(x, top, bottom)} }}\n")
+
+
+SHADE = "var(--cap-shade, #121110)"       # the caption's ground: near-black, or an effect page's own colour (STYLE["fx_cap"])
+STYLE["tokens"]["cap-shadow"] = "0 2px 0 " + SHADE + ", " + _halo(SHADE)
+# an effect page can have a light theme: its subtitle takes the page's text colour on the page's own shade
+PAGE_CAP = "--cap-fg:{fg};--cap-em:{em};--cap-shade:{halo};--cap-shadow:" + _halo("{halo}")
+STYLE["fx_cap"] = {"v": {"color": PAGE_CAP}, "h": {"color": PAGE_CAP}}
 CAP_CSS = r"""
-/* subtitles (the shared caption pages): plain type, no plate */
+/* subtitles (the shared caption pages): plain type, no plate — a halo and a soft shade that fades out on all sides.
+   --cap-shade-a:0 switches the shade off (captions with a plate of their own) */
 .st-reel .clip.cap .cp { letter-spacing:.02em; line-height:1.3; }
-.st-reel .clip.cap::before { content:""; position:absolute; left:0; right:0; top:-150px; bottom:-12px; z-index:-1; pointer-events:none;
-  background:linear-gradient(180deg, rgba(18,17,16,0) 0%, rgba(18,17,16,.85) 62%, rgba(18,17,16,.85) 100%);
-  -webkit-mask-image:linear-gradient(90deg, transparent 12%, #000 29%, #000 71%, transparent 78%); mask-image:linear-gradient(90deg, transparent 12%, #000 29%, #000 71%, transparent 78%); }
-#root.v.st-reel .clip.cap::before { -webkit-mask-image:none; mask-image:none; }
 #root.v.st-reel { --cap-bottom:470px; }
 #root.h.st-reel { --cap-bottom:96px; }
-"""
+""" + _shade(".st-reel .clip.cap .cp", SHADE, "var(--cap-shade-a, .5)", 190, 84, 40) + _shade(".st-reel .clip.cap .cp2", SHADE, "var(--cap-shade-a, .5)", 150, 40, 40)
 FX_CSS = r"""
 .ctx.rlx .rk { position:absolute; display:flex; align-items:center; font-family:var(--f-mono); font-size:28px; letter-spacing:.08em; color:var(--fg); white-space:nowrap; height:42px; }
 .ctx.rlx .rk .sq { width:12px; height:12px; background:var(--accent); margin-right:16px; flex:none; }
 .ctx.rlx .rk .kc { position:static; margin-left:28px; color:var(--muted); }   /* inline: effects keep their own corner tags top-right */ .ctx.rlx .rk .kc b { color:var(--fg); font-weight:700; }
 .ctx.rlx .rk .kl { max-width:72%; overflow:hidden; text-overflow:ellipsis; }
-.ctx.rlx .cap > span { color:var(--fg); font-weight:700; padding:6px 12px 8px; border-radius:0; letter-spacing:.02em; text-shadow:0 2px 0 color-mix(in srgb, var(--bg) 70%, #000);
-  background:color-mix(in srgb, var(--bg) 86%, transparent); box-shadow:0 0 22px 16px color-mix(in srgb, var(--bg) 86%, transparent); }
-.ctx.rlx .cap .em .emt { background:none; color:var(--accent); padding:0; }
+.ctx.rlx .cap { isolation:isolate; }
+.ctx.rlx .cap > span { color:var(--fg); font-weight:700; padding:6px 12px 8px; border-radius:0; letter-spacing:.02em; background:none; text-shadow:%HALO%; }
+.ctx.rlx .cap .em .emt { background:none; color:var(--rl-em, var(--accent)); padding:0; }
 .ctx.rlx .rfade { position:absolute; left:0; right:0; }
 .ctx.rlx .ft { opacity:1; color:var(--muted); font-family:var(--f-body); font-size:22px; letter-spacing:.02em; }
 .ctx.rlx .rl-row { position:absolute; left:0; }
-.ctx.rlx.photo .rk { color:#fff; text-shadow:0 1px 8px rgba(0,0,0,.6); } .ctx.rlx.photo .rk .kc { color:rgba(255,255,255,.8); }
+.ctx.rlx.photo .rk { color:#fff; text-shadow:0 1px 8px rgba(0,0,0,.6); } .ctx.rlx.photo .rk .kc { color:rgba(255,255,255,.8); } .ctx.rlx.photo .rk .kc b { color:#fff; }
 .ctx.rlx.photo .cap > span { color:#fff; text-shadow:0 2px 0 #000, 0 0 16px rgba(0,0,0,.6); }
 .ctx.rlx.photo .ft { color:rgba(255,255,255,.85); }
 #root.v .ctx.rlx .cap { top:1340px; } #root.v .ctx.rlx .cap > span { font-size:44px; }
-#root.v .ctx.rlx .ft { top:1450px; line-height:1.25; }
+#root.v .ctx.rlx .ft { top:1462px; line-height:1.25; }
 #root.v .ctx.rlx .ft { text-shadow:0 0 4px var(--bg), 0 0 10px var(--bg), 0 0 16px var(--bg); }   /* stays readable where an effect's picture runs on under the caption band */   /* foot + source end by y 1510: inside the 1:1 / 4:5 windows (base y 170–1520) */
+#root.v .ctx.rlx .ft > div { max-width:calc(100% + 48px); padding:20px 24px; margin:-20px -24px; }   /* room for the halo inside the cell, which clips (ellipsis) */
+/* 9:16 page whose effect has its own title at the top (.kf): the channel row stands at the foot, over one row of foot + source */
+#root.v .ctx.rlx.kf .rk { width:auto !important; max-width:904px; padding-right:16px; height:34px; }
+#root.v .ctx.rlx.kf .rk .kl { padding:20px; margin:-20px; }   /* room for the halo: the label clips what does not fit */
+#root.v .ctx.rlx.kf .ft { top:1491px; flex-direction:row; justify-content:flex-start; gap:0; }
+#root.v .ctx.rlx.kf .ft > div { flex:0 0 auto; max-width:calc(100% + 16px); padding:20px 16px 22px; margin:-20px 0 -20px -16px; } #root.v .ctx.rlx.kf .ft > div:empty { display:none; }
+/* the effect's picture can run on behind both rows: same halo and soft shade as the caption, in the page colour */
+#root.v .ctx.rlx.kf:not(.photo) .rk, #root.v .ctx.rlx.kf:not(.photo) .ft > div { text-shadow:%HALO%; isolation:isolate; }
+#root.v .ctx.rlx.kf:not(.photo) .rk .kc, #root.v .ctx.rlx.kf:not(.photo) .ft { color:color-mix(in srgb, var(--fg) 72%, var(--rl-halo, var(--bg))); }
 """
+FX_CSS = FX_CSS.replace("%HALO%", _halo("var(--rl-halo, var(--bg))"))
+FX_CSS += _shade(".ctx.rlx .cap > span", "var(--rl-halo, var(--bg))", ".5", 190, 84, 40)
+FX_CSS += _shade("#root.v .ctx.rlx.kf:not(.photo) .ft > div", "var(--rl-halo, var(--bg))", ".45", 16, 20, 22, inside=True)
+FX_CSS += _shade("#root.v .ctx.rlx.kf:not(.photo) .rk", "var(--rl-halo, var(--bg))", ".45", 70, 24, 24).replace("{ position:relative; }", "{ position:absolute; }")
 STYLE["css"] = FX_CSS + CAP_CSS
 
 
@@ -1118,9 +1168,31 @@ def _floor_number(X, i):
     return f"{i + 1:02d}"
 
 
+def _small_width(text, px=22):
+    """width in px of a line of small print: the letters plus the .02em between them"""
+    text = html.unescape(re.sub(r"<[^>]+>", "", text))
+    return (fit.width(text) + 0.02 * len(text)) * px * 1.03
+
+
+def _small_print(foot, room, px=22):
+    """9:16: the footnote stands beside or above the source at the foot of the page. The source is always whole; the
+    footnote gets the room that is left (an … at its end), or nothing when only a word or two would fit."""
+    def wide(text):
+        return _small_width(text, px)
+
+    if foot and "<" not in foot and wide(foot) > room:
+        plain = html.unescape(foot)
+        while plain and wide(plain + "…") > room:
+            plain = plain[:-1]
+        plain = plain.rstrip(" ·　「（(,，")
+        foot = html.escape(plain) + "…" if fit.width(plain) >= 5 else ""
+    return foot
+
+
 def FX_FRAME(X, cid, t, d, p, parts):
-    """the page around a shared effect in reel: the kicker row (orange square + topic, beat counter), the caption as
-    plain type over a gradient to the page colour (the key word orange), the source / footnote row, and — on plain
+    """the page around a shared effect in reel: the kicker row (orange square + topic, beat counter; in 9:16 at the foot
+    when the effect has its own title at the top), the caption as
+    plain type over a soft shade in the page colour (the key word orange), the source / footnote row, and — on plain
     pages — the outline-numeral floor below the safe area."""
     on = _caps_on(X) and p.get("caption") is not False
     W, H, P = X.W, X.H, X.portrait
@@ -1128,6 +1200,9 @@ def FX_FRAME(X, cid, t, d, p, parts):
     topic = parts["topic"] or X.rich(X.channel)
     X.used_text.update(X.channel + "0123456789/")
     kx, ky, kw = (56, 220, 968) if P else (96, 40, 1728)
+    own_title = bool(P and p.get("title"))        # effects set their title from y 210 / 248 on, the row's own place, and
+    if own_title:                                 # above y 200 lie the platform's tabs: the row moves to the foot instead
+        kx, ky, kw = 56, 1458, 904
     kick = (f'<div class="rk" style="left:{kx}px;top:{ky}px;width:{kw}px"><i class="sq"></i><span class="kl">{topic}</span>'
             f'<span class="kc"><b>{i + 1:02d}</b>/{max(n, 1):02d}</span></div>')
     floor = ""
@@ -1139,15 +1214,23 @@ def FX_FRAME(X, cid, t, d, p, parts):
     fade = ""
     if not on:     # the film's own subtitle pages are off: the effect page carries its spoken line
         cap = f'<div class="cap"><span style="font-size:{parts["cap_px"]}px">{parts["cap"]}</span></div>'
+    foot = parts["foot"]
+    if P:
+        room = 868                              # 904 px less what the width estimate can be off
+        if own_title and parts["src"]:      # both stand on one row there
+            room = 868 - 24 - _small_width(parts["src"])
+        foot = _small_print(foot, room)
     src = f'<div>{parts["src"]}</div>' if parts["src"] else ""
     inner = (('<div class="scrim"></div>' if parts["photo"] else "") + kick + cap
-             + f'<div class="ft"><div>{parts["foot"]}</div>{src}</div>')
-    X.clip(f"{cid}c", t, d, inner, f"ctx rlx{' photo' if parts['photo'] else ''}", 30, track=20, sty=parts["sty"])
+             + f'<div class="ft"><div>{foot}</div>{src}</div>')
+    colours = parts["colours"]
+    sty = f'{parts["sty"]};--rl-halo:{colours["halo"]};--rl-em:{colours["em"]}'
+    X.clip(f"{cid}c", t, d, inner, f"ctx rlx{' kf' if own_title else ''}{' photo' if parts['photo'] else ''}", 30, track=20, sty=sty)
     s = f"#{cid}c"
     X.tw(f'tl.from("{s} .rk .sq", {{scale:0, duration:0.2, ease:"back.out(2.4)"}}, {t + 0.02:.3f});')
     wipe_in(X, f"{s} .rk .kl", t + 0.06, 0.3)
     if cap:
-        X.tw(f'tl.fromTo("{s} .cap > span", {{clipPath:"inset(100% 0% 0% 0%)", y:20}}, {{clipPath:"inset(0% 0% 0% 0%)", y:0, duration:0.3, ease:"power3.out"}}, {t + 0.05:.3f});')
+        X.tw(f'tl.fromTo("{s} .cap > span", {{clipPath:"inset(100% -120% 0% -120%)", y:20}}, {{clipPath:"inset(-130% -120% -80% -120%)", y:0, duration:0.3, ease:"power3.out"}}, {t + 0.05:.3f});')     # ends wide open: the halo and the shade reach past the text
     if floor:
         r0 = -((30 * t) % 900)
         X.tw(f'tl.fromTo("#{cid}f .rl-row", {{x:{r0:.1f}}}, {{x:{r0 - 30 * d:.1f}, duration:{d:.3f}, ease:"none"}}, {t:.3f});')

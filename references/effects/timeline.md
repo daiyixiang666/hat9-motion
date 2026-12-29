@@ -1,8 +1,8 @@
-# `timeline` · 
+# `timeline` · 时间轴 · Timeline
 
 <img src="../../assets/previews/fx/timeline.webp" width="480" alt="timeline 横屏"> <img src="../../assets/previews/fx/timeline_v.webp" width="160" alt="timeline 竖屏">
 
-**怎么动**：
+**怎么动**：镜头沿着伸出画外的时间轨道向前移动，节点依次亮出圆点、年份和说明（口播念到那一年或那句话时亮；没念到就平均分），走过的变暗，最后一个以强调色落定。
 
 | 项 | 内容 |
 |---|---|

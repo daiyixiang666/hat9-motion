@@ -1,8 +1,8 @@
-# `text_pages` · 
+# `text_pages` · 分屏读完 · Text Pages
 
 <img src="../../assets/previews/fx/text_pages.webp" width="480" alt="text_pages 横屏"> <img src="../../assets/previews/fx/text_pages_v.webp" width="160" alt="text_pages 竖屏">
 
-**怎么动**：
+**怎么动**：长段文字分成几页依次升起，正在讲的句子被荧光笔扫亮，没讲到的呈灰色，读过的保持深色，侧边阅读条和页码跟着前进。
 
 | 项 | 内容 |
 |---|---|

@@ -1,8 +1,8 @@
-# `profile_card` · 
+# `profile_card` · 人物名片 · Profile Card
 
 <img src="../../assets/previews/fx/profile_card.webp" width="480" alt="profile_card 横屏"> <img src="../../assets/previews/fx/profile_card_v.webp" width="160" alt="profile_card 竖屏">
 
-**怎么动**：
+**怎么动**：头像圆环先画出，头像弹入，姓名从遮罩里升起，身份和简介跟上，数据滚动增长，关注按钮可被按下；多人时并排，再单独打光。
 
 | 项 | 内容 |
 |---|---|

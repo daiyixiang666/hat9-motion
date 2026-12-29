@@ -7,7 +7,7 @@
   "caption_len": 16,
   "caption_mode": "reading",
   "words": "assets/audio/words.json",
-  "duration": 55.8,
+  "duration": 55.3,
   "section": "工作流程",
   "channel": "示例频道",
   "mascot_mode": "off",
@@ -408,7 +408,7 @@
    "scene": "fx",
    "fx": "bars",
    "t": 51.3,
-   "d": 4.5,
+   "d": 4.0,
    "topic": "新转场",
    "title": "转场写在哪几个文件",
    "items": [

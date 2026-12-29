@@ -1,8 +1,8 @@
-# `share_card` · 
+# `share_card` · 金句分享卡 · Share Card
 
 <img src="../../assets/previews/fx/share_card.webp" width="480" alt="share_card 横屏"> <img src="../../assets/previews/fx/share_card_v.webp" width="160" alt="share_card 竖屏">
 
-**怎么动**：
+**怎么动**：一张海报式卡片升起，引号落下，金句逐行浮现、关键词标亮，署名落定，最后快门一闪，卡片轻轻歪一下再摆正，示意可以保存。
 
 | 项 | 内容 |
 |---|---|

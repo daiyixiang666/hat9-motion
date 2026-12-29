@@ -1,8 +1,8 @@
-# `earth_zoom` · 
+# `earth_zoom` · 地球推近 · Earth Zoom
 
 <img src="../../assets/previews/fx/earth_zoom.webp" width="480" alt="earth_zoom 横屏"> <img src="../../assets/previews/fx/earth_zoom_v.webp" width="160" alt="earth_zoom 竖屏">
 
-**怎么动**：
+**怎么动**：地球先转到目标所在的一面，镜头再匀速一路俯冲，直到该区域占满画面，一枚图钉落在地点上并弹出名称。
 
 | 项 | 内容 |
 |---|---|

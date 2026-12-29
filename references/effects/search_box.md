@@ -1,8 +1,8 @@
-# `search_box` · 
+# `search_box` · 搜索框打字 · Search Typing
 
 <img src="../../assets/previews/fx/search_box.webp" width="480" alt="search_box 横屏"> <img src="../../assets/previews/fx/search_box_v.webp" width="160" alt="search_box 竖屏">
 
-**怎么动**：
+**怎么动**：居中的搜索框里逐字打出问题，下拉联想弹出，回车后搜索框上移，结果卡片依次落下、关键词高亮，指针可点开其中一条。结果下面接着几行灰色的示意条，一直到画面底边；只写 `query` 时，回车后整页都是这样的灰条，没有编出来的字。
 
 | 项 | 内容 |
 |---|---|

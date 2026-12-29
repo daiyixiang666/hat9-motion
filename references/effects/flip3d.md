@@ -1,8 +1,8 @@
-# `flip3d` · 逐字三维翻转 (3D Flip per character)
+# `flip3d` · 逐字三维翻转 · 3D Flip
 
 <img src="../../assets/previews/fx/flip3d.webp" width="480" alt="flip3d 横屏"> <img src="../../assets/previews/fx/flip3d_v.webp" width="160" alt="flip3d 竖屏">
 
-**怎么动**：rotateX from -100°, transform-origin bottom, perspective on the line.
+**怎么动**：字一个一个以自己的底边为轴，从躺平翻转着立起来，有真实的透视。
 
 | 项 | 内容 |
 |---|---|

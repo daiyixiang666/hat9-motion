@@ -17,9 +17,10 @@ shots 截图墙 · palette 命令面板判断句 · outro 应用图标落版。�
   每张 `{"src", "focus": [x%, y%], "fit": "cover|contain|auto"}`，auto 时比例差太多就整图放下 + 同图模糊垫底。
   0 张时：截图墙显示骨架卡片，其余场景用自带内容。
 """
-import math, struct
+import math, re, struct
 from pathlib import Path
-from h9 import captions
+from h9 import captions, core
+from h9 import fit as h9fit
 
 INK = "#1b1b1f"
 ACC = {"tomato": "#ff5a3c", "cobalt": "#2f5bff", "mint": "#19c39a", "sun": "#ffc21a"}
@@ -35,6 +36,9 @@ STYLE = {
         "cap-radius": "14px", "cap-shadow": "none", "cap-bottom": "150px", "cap-em": "#2f5bff",
         "punch-top": "70%", "punch-size": "68px",
     },
+    # effect pages: where the film's timed subtitle pages sit (this style's FX_FRAME caption slot) and their colours there
+    "fx_cap": {"v": {"pos": "top:auto; bottom:462px; text-align:right"},
+               "h": {"pos": "top:auto; bottom:110px; text-align:right"}},
     "fonts": {"display": ["inter", "noto-sans-sc"], "body": ["inter", "noto-sans-sc"], "mono": "jetbrains-mono", "num": "jetbrains-mono"},
     "motion": {"ease": "back.out(1.4)", "dur": 0.35, "stagger": 0.03, "cut": "hard", "transition": "flash", "em": "static", "camera": "none"},
     "layers": [("grain", {"opacity": 0.06})],
@@ -136,6 +140,7 @@ DOCK_ICONS = [   # (colour, glyph) — generic app icons: chart, terminal, price
     ("sun",    '<path d="M10 38 V26 M19 38 V18 M28 38 V22 M37 38 V10" stroke="#1b1b1f" stroke-width="5" stroke-linecap="round"/>'),
     ("cobalt", '<path d="M16 12 a5 5 0 1 0 0 10 h16 a5 5 0 1 0 -5 -5 v16 a5 5 0 1 0 5 -5 h-16 a5 5 0 1 0 5 5 v-16 a5 5 0 1 0 -5 5" fill="none" stroke="#1b1b1f" stroke-width="3.4"/>'),
 ]
+TOAST = ('x:420, opacity:0', 'x:0, opacity:1, duration:0.35, ease:"back.out(1.4)"')      # the subtitle slides in like a notification
 SCENE_ICON = {"dash": 0, "api": 1, "pricing": 2, "forecast": 3, "shots": 0, "palette": 4, "outro": 4}
 
 # ---------------------------------------------------------------- text fitting
@@ -161,11 +166,10 @@ def est_w(s):
 
 def _tokens(s):
     """unbreakable pieces: jieba words, Latin words, numerals + their unit, *emphasis* runs; punctuation sticks to the left."""
-    try:
-        import jieba  # noqa: F401
-        from h9 import core
+    from h9 import zhwords
+    if zhwords.cutter() is not None:
         raw = core.words(s)
-    except Exception:
+    else:
         raw = list(s)
     out = []
     for tk in raw:
@@ -254,7 +258,7 @@ def norm_images(X, imgs):
     out = []
     for it in imgs or []:
         d = {"src": it} if isinstance(it, str) else dict(it)
-        p = Path(d["src"]); p = p if p.is_absolute() else X.src / p
+        p = X.src / core.local_path(d["src"])
         w, h = _img_size(p)
         d["ar"] = w / max(h, 1); d["url"] = X.asset(d["src"])
         out.append(d)
@@ -323,16 +327,15 @@ def furn(X, b):
     t = X.beat["t"]
     meta = X.v.get("meta", {})
     src = b.get("src", meta.get("src", ""))
-    sec, case = meta.get("section", "AI 工具台"), meta.get("case", "")
+    sec, case = meta.get("section", ""), meta.get("case", "")
     X.used_text.update(sec + case + src + "0123456789/来源：")
     on = SCENE_ICON.get(b.get("scene", ""), 0)
     icons = "".join(f'<i class="ic{" on" if k == on else ""}" style="background:var(--{c})"><svg viewBox="0 0 46 46">{g}</svg></i>' for k, (c, g) in enumerate(DOCK_ICONS))
     top = i % 2 == 0
     if X.portrait:
-        captions.place(X, t, bottom=1920 - 200 - 82 if top else 424)     # both clear of the platform chrome (top 200 px / bottom 400 px)
+        captions.place(X, t, bottom=1920 - 200 - 82 if top else 424, enter=TOAST)     # both clear of the platform chrome (top 200 px / bottom 400 px)
     else:   # 16:9: always just above the dock, alternating right / left so it never sits on the same window twice
-        captions.place(X, t, bottom=132, align="right" if top else "left")
-    X.tw(f'tl.fromTo("#root .clip.cap .cp", {{x:420, opacity:0}}, {{x:0, opacity:1, duration:0.35, ease:"back.out(1.4)", immediateRender:false}}, {t + 0.02:.3f});')
+        captions.place(X, t, bottom=132, align="right" if top else "left", enter=TOAST)
     hd = (f'<div class="sc-hd" data-safe="ignore"><div class="l"><i></i><b>{X.rich(X.channel)}</b><span>{X.rich(sec)}</span></div>'
           f'<div class="r">{X.rich(case)}<em>{i + 1:02d}/{n:02d}</em></div></div>')
     if X.portrait:   # 9:16: the Dock is decoration in the platform's bottom bar; the source is a status line above the safe line
@@ -471,7 +474,7 @@ def dash(b, X, t, d, cid):
         M = (60, 100, 1120, 740); Pw = (1232, 100, 630, 360); C = (1232, 500, 630, 340)   # 2 columns, metric 58 % wide
         big_box, lab_y, chart = (1030, 160), 206, (44, 280, 1030, 380)
         dn = (40, 30, 270)
-    value = b.get("value", 800_000_000)
+    value = b["value"]
     vtxt = fmt_num(value, int(b.get("value_dec", 0)))
     npx = fit_px(vtxt, big_box[0], 150 if not P else 118, 40)
     lab, _, _ = fit(X, b.get("label", ""), big_box[0], 62 if not P else 80, 28 if not P else 34, 16 if not P else 26, 2, 1.2, "lbl")
@@ -480,7 +483,7 @@ def dash(b, X, t, d, cid):
         bnpx = fit_px(f"{float(big):g}" + "中" * len(bunit) * 1, big_box[0] * 0.9, 380, 120)
     # ---- chart: 2..12 points
     pts = b.get("series") or [["", value]]
-    unit = b.get("series_unit", "M")
+    unit = b.get("series_unit", "")
     cx, cy, cw, chh = chart
     n = len(pts); vmax = max(float(v) for _, v in pts) * 1.12 or 1
     xs = [40 + (k * (cw - 80) / (n - 1) if n > 1 else (cw - 80) / 2) for k in range(n)]
@@ -510,7 +513,7 @@ def dash(b, X, t, d, cid):
            f'<stop offset="1" stop-color="#2f5bff" stop-opacity="0"/></linearGradient></defs>{grid}<path class="ar" d="{area}" fill="url(#ar{cid})"/>'
            f'<path class="ln" d="{path}" pathLength="1" fill="none" stroke="#2f5bff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>{"".join(dots)}{ring}</svg>')
     # ---- share card
-    pv = float(b.get("paid", 5)); pvs = f"{pv:g}"
+    pv = float(b["paid"]); pvs = f"{pv:g}"
     dx, dy, dsz = dn
     pvx = dx + dsz + 30; pvw = Pw[2] - pvx - 24
     pnpx = fit_px(pvs + "%", pvw, 120 if not P else 104, 36)
@@ -522,7 +525,7 @@ def dash(b, X, t, d, cid):
     pvw = max(pvw, 200)
     donut = (f'<svg class="dn ab" viewBox="0 0 120 120" style="{box(dx, dy, dsz, dsz)}"><circle cx="60" cy="60" r="48" fill="none" stroke="#e6e2d8" stroke-width="16"/>'
              f'<circle class="arc" cx="60" cy="60" r="48" fill="none" stroke="#2f5bff" stroke-width="16" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 60 60)"/>'
-             f'<text x="60" y="56" text-anchor="middle" fill="#5b5b66" font-size="{10 if not P else 14}" font-family="JetBrains Mono, monospace">{X.rich(b.get("donut_tag", "PAID"))}</text>'
+             f'<text x="60" y="56" text-anchor="middle" fill="#5b5b66" font-size="{10 if not P else 14}" font-family="JetBrains Mono, monospace">{X.rich(b.get("donut_tag", ""))}</text>'
              f'<text x="60" y="74" text-anchor="middle" fill="#1b1b1f" font-size="{16 if not P else 20}" font-weight="700" font-family="Inter, sans-serif">≈{pvs}%</text></svg>')
     X.used_text.update(f"≈{pvs}%")
     pbody = (f'{donut}<div class="ab pv" style="left:{pvx}px; top:{(dy + 12) if not P else 40}px; width:{pvw}px"><div class="num" style="font-size:{pnpx}px; color:var(--lime)"><span class="n2">0</span>%</div>'
@@ -553,7 +556,7 @@ def dash(b, X, t, d, cid):
         mbody = (f'<div class="ab" style="left:44px; top:34px"><div class="num n" style="font-size:{npx}px">0</div></div>'
                  f'<div class="ab" style="left:44px; top:{lab_y}px; width:{big_box[0]}px">{lab}</div>{svg}')
     inner = (f'<div class="sc sc-dash"><div class="bgfx"></div><div class="cam">'
-             + win(X, "m", b.get("title", "weekly_active_users"), mbody, tag="" if P else "LIVE", sty=box(*M), bar="cobalt", tilt=-0.8 if P else 0)
+             + win(X, "m", b.get("title", "dashboard"), mbody, tag="" if P else "LIVE", sty=box(*M), bar="cobalt", tilt=-0.8 if P else 0)
              + (win(X, "chw", "growth.chart", svg, sty=box(*CH), bar="sun", tilt=1.4) if P else "")
              + win(X, "p drag", "paid_share", pbody, sty=box(*Pw), bar="mint", tilt=-1.6 if P else 0)
              + (win(X, "chat", ctitle, cbody, sty=box(*C), bar="tomato", tilt=0.9 if P else 0) if C else "")
@@ -625,7 +628,7 @@ def api(b, X, t, d, cid):
         lw, nw, BX = 1030, 1030, (40, 0, 1040, 230)
     kb = K[3] - 44
     lab, lpx, lnl = fit(X, b.get("label", ""), lw, 64 if not P else 90, 24 if not P else 36, 15 if not P else 26, 2, 1.25, "lbl")
-    big = float(b.get("big", 60)); bu = str(b.get("big_unit", ""))
+    big = float(b["big"]); bu = str(b.get("big_unit", ""))
     btxt = f"{big:g}"
     npx = fit_px(btxt + "".join("中" for _ in bu) * 1, nw, 260 if not P else 320, 48)
     ny = 36 + lnl * lpx * 1.25 + 14
@@ -643,13 +646,15 @@ def api(b, X, t, d, cid):
         note_y = kb - 40 - nnl * nh_px * 1.45
         bx, bw = BX[0], BX[2]; by = uy + upx + 30; bh = max(80, note_y - 24 - by)
     r = X.rand
-    eps = b.get("endpoints") or ["/v1/responses", "/v1/chat/completions", "/v1/embeddings", "/v1/responses", "/v1/realtime", "/v1/images", "/v1/responses"]
+    eps = b.get("endpoints") or ["/v1/run", "/v1/search", "/v1/list", "/v1/run", "/v1/upload", "/v1/sync", "/v1/run"]
     lh = 44 if P else 42; fs = 26 if P else 22
     rows = []
+    unit_log = b.get("log_unit", "")                       # what each request of the log counts: "tok" → 7,765 tok
     for k in range(60):
         tok = r.randint(180, 9000); ms = r.randint(90, 1800)
-        rows.append(f'<div>{(k * 7) % 60:02d}:{(k * 13) % 60:02d}.{r.randint(100, 999)}  <u>POST</u> {X.rich(eps[k % len(eps)])}  <b>200</b>  {tok:,} tok  {ms}ms</div>')
-    X.used_text.update("".join(eps) + "POST200tokms:.,")
+        size = f"{tok:,} {X.rich(unit_log)}  " if unit_log else ""
+        rows.append(f'<div>{(k * 7) % 60:02d}:{(k * 13) % 60:02d}.{r.randint(100, 999)}  <u>POST</u> {X.rich(eps[k % len(eps)])}  <b>200</b>  {size}{ms}ms</div>')
+    X.used_text.update("".join(eps) + unit_log + "POST200ms:.,")
     if imgs:
         right, nimg = gallery(X, imgs, bw, bh, 10, sty=f"left:{bx}px; top:{by:.0f}px")
     else:
@@ -663,7 +668,7 @@ def api(b, X, t, d, cid):
              f'{"" if P else right}<div class="ab note" style="left:40px; top:{note_y:.0f}px; width:{lw}px">{nh_html}</div>')
     inner = (f'<div class="sc sc-api"><div class="bgfx"></div><div class="cam">'
              + win(X, "k", "throughput", kbody, sty=box(*K), bar="cobalt", tilt=-0.7 if P else 0)
-             + (win(X, "gb drag", "tokens / min", right, sty=box(*GB), bar="sun", tilt=1.8) if P else "")
+             + (win(X, "gb drag", b.get("rate_title", "requests / min"), right, sty=box(*GB), bar="sun", tilt=1.8) if P else "")
              + win(X, "tm", b.get("log_title", "api.log — tail -f"), f'<div class="rows" style="font-size:{fs}px; line-height:{lh}px">{"".join(rows)}</div><div class="fade"></div>', tag="STREAMING", sty=box(*TM), bar="tomato", tilt=-1.1 if P else 0)
              + CURSOR + f'</div>{furn(X, b)}</div>')
     X.clip(cid, t, d, inner, "scene", 2)
@@ -698,7 +703,7 @@ def pricing(b, X, t, d, cid):
     """headline counter, 1–8 plan cards the cursor visits, and a 100-person grid with the paying share lit.
     params: value, unit, label, plans [[name, price, per, note]], focus [i, j], paid_cells (0–100), legend [[name, value, on|'']]."""
     P = X.portrait
-    plans = b.get("plans") or [["Free", "$0", "/ 月", ""]]
+    plans = b["plans"]
     N = len(plans)
     X.css("sc-pr", """
 .sc-pr .cd { position:absolute; border-radius:12px; background:#fbfaf6; border:1.5px solid #1b1b1f; overflow:hidden; }
@@ -725,7 +730,17 @@ def pricing(b, X, t, d, cid):
     head_v = float(b.get("value", 0)); htxt = fmt_num(head_v)
     hu = str(b.get("unit", ""))
     hpx = fit_px(htxt + hu, area[2] * 0.8, 104, 40) if not P else fit_px(htxt, area[2] * 0.74, 320, 120)
-    lab, _, _ = fit(X, b.get("label", ""), area[2], 50, 24 if not P else 34, 14 if not P else 26, 1, 1.2, "lbl")
+    upx = hpx * 0.38
+    if P:                          # figure and unit share one line: first the unit gets smaller, then the figure
+        upx, room = 52, area[2] - 16
+        if hu and est_w(htxt) * hpx + est_w(hu) * upx > room:
+            upx = max(32, min(52, (room - est_w(htxt) * hpx) / est_w(hu)))
+            hpx = max(64, min(hpx, int((room - est_w(hu) * upx) / max(est_w(htxt), 0.5))))
+    lab, lpx, lnl = fit(X, b.get("label", ""), area[2], 50, 24 if not P else 34, 14 if not P else 26, 1, 1.2, "lbl")
+    if P and est_w(b.get("label", "")) * lpx > area[2]:
+        lab, lpx, lnl = fit(X, b.get("label", ""), area[2], 80, 32, 24, 2, 1.2, "lbl")
+    if P and lab:                  # the label hangs 36 px under the figure and ends above the cards
+        hpx = min(hpx, int(area[1] - 14 - lnl * lpx * 1.2 - 36))
     cols = min(N, maxcols) if N <= maxcols else math.ceil(N / math.ceil(N / maxcols))
     rows = math.ceil(N / cols); gap = 22 if not P else 14
     cw = (area[2] - gap * (cols - 1)) / cols; chh = (area[3] - gap * (rows - 1)) / rows
@@ -751,7 +766,7 @@ def pricing(b, X, t, d, cid):
                      f'<p class="ab" style="left:{pad:.0f}px; right:{pad:.0f}px; top:{top_used:.0f}px">{nh}</p>'
                      + (f'<div class="bt" style="left:{pad:.0f}px; right:{pad:.0f}px; bottom:{pad:.0f}px; height:{bh:.0f}px; font-size:{max(13 if not P else 26, 22 * sc):.0f}px">{X.rich(btn)}</div>' if bh else "") + '</div>')
     X.used_text.update("当前方案升级")
-    paid = max(0, min(100, int(b.get("paid_cells", 5))))
+    paid = max(0, min(100, int(b["paid_cells"])))
     order = list(range(100)); X.rand.shuffle(order); lit = set(order[:paid])
     grid = "".join(f'<i class="{"on" if k in lit else ""}" style="width:{gcell}px; height:{gcell}px"></i>' for k in range(100))
     legs = b.get("legend") or []
@@ -763,7 +778,7 @@ def pricing(b, X, t, d, cid):
     gtitle = b.get("grid_title", "100 users")
     inner = (f'<div class="sc sc-pr"><div class="bgfx"></div><div class="cam">'
              + win(X, "pw", b.get("title", "pricing"), f'<div class="ab" style="left:40px; top:{12 if P else 34}px; white-space:nowrap"><span class="num n" style="font-size:{hpx}px; color:var(--lime)">0</span>'
-                   f'<span style="font-size:{(hpx * 0.38) if not P else 52:.0f}px; font-weight:800; color:var(--fg); margin-left:16px">{X.rich(hu)}</span></div>'
+                   f'<span style="font-size:{upx:.0f}px; font-weight:800; color:var(--fg); margin-left:16px">{X.rich(hu)}</span></div>'
                    f'<div class="ab" style="left:40px; top:{area[1] - 70 if not P else hpx + 36:.0f}px; width:{area[2]}px">{lab}</div>{"".join(cards)}', sty=box(*PW), bar="cobalt", tilt=-0.6 if P else 0)
              + win(X, "gw", gtitle, f'<div class="grid" style="left:{gpos[0]}px; top:{gpos[1]}px; grid-template-columns:repeat({gcols}, {gcell}px); gap:{ggap}px">{grid}</div>'
                    + ("" if P else f'<div class="leg ab" style="{box(*legbox)}">{leg}</div>'), sty=box(*GW), bar="mint", tilt=1.2 if P else 0)
@@ -813,6 +828,37 @@ def pricing(b, X, t, d, cid):
         shots(X, f"{s} .cam", t, d, [(t, 1.12, 0.25, 0.22), (t1 - 0.5, 1.05, 0.4, 0.55), (tf - 0.4, 1.1, 0.78, 0.5)])
 
 
+def touching(widths, spacing):
+    """do two neighbours in a row of centred labels come closer than 10 px? (width 0 = no label there)"""
+    for a, b in zip(widths, widths[1:]):
+        if a and b and (a + b) / 2 + 10 > spacing:
+            return True
+    return False
+
+
+def note_lines(text, w, px, most):
+    """a chart note at this size on at most `most` lines of w px, a bracket on a line of its own; None when it does not fit."""
+    if est_w(text) * px <= w and "|" not in text:
+        return [text]
+    text = re.sub(r"(?<=[^|])(?=[（(])", "|", text, count=1)
+    lines = h9fit.fit_text(text, w / 0.96, 1e6, px, px, max_lines=most).lines
+    shortened = "".join(lines).count("…") > text.count("…")
+    if shortened or len(lines) > most:
+        return None
+    return lines
+
+
+def wrap_notes(notes, w):
+    """(px, the lines of every note): the biggest size at which all notes fit their columns — on two lines at 22 px or more,
+    else on three."""
+    for most, least in ((2, 22), (3, 18)):
+        for px in range(28, least - 1, -1):
+            rows = [note_lines(note, w, px, most) for note in notes]
+            if None not in rows:
+                return px, rows
+    return 18, [h9fit.fit_text(note, w / 0.96, 1e6, 18, 18, max_lines=3).lines for note in notes]
+
+
 def forecast(b, X, t, d, cid):
     """1–6 bars (actual solid, projection dashed) with values, years and notes; an arrow + multiple between the first and
     last; a toast that says who made the projection. params: heading, heading_sub, value, unit, label, bars, notes, mult, toast."""
@@ -838,24 +884,57 @@ def forecast(b, X, t, d, cid):
         TW = (1232, 100, 630, 420)
         tbox = (10, 10, TW[2] - 20, TW[3] - 46 - 20)
     aw = cw - 88
-    hd, hpx, _ = fit(X, b.get("heading", ""), aw, 44 if not P else 56, 34 if not P else 46, 18, 1, 1.2, "hd2")
-    hs, spx, _ = fit(X, b.get("heading_sub", ""), aw, 34 if not P else 40, 26 if not P else 32, 14 if not P else 26, 1, 1.2, "lbl")
-    sub_inline = (not P) and hs and est_w(b.get("heading", "")) * hpx + 14 + est_w(b.get("heading_sub", "")) * spx <= aw
     tt = (toast + ["", "", ""])[:3]
-    t_title = fit(X, tt[0], tbox[2] - 110 if not P else tbox[2] - 90, 32 if not P else 80, 24 if not P else 34, 14 if not P else 28, 1 if not P else 2, 1.2)[0]
+    hd, hpx, hn = fit(X, b.get("heading", ""), aw, 44 if not P else 56, 34 if not P else 46, 18, 1, 1.2, "hd2")
+    hs, spx, sn = fit(X, b.get("heading_sub", ""), aw, 34 if not P else 40, 26 if not P else 32, 14 if not P else 26, 1, 1.2, "lbl")
+    tlab, lab_px, lab_n = fit(X, b.get("label", ""), (cw - 88) * 0.5, 34, 22, 13, 1) if not P else fit(X, b.get("label", ""), 900, 44, 32, 26, 1)
+    if P and any(tt):              # the notice stands in the headline window: a line that would run under it wraps beside it
+        beside = TW[0] - HW[0] - 44 - 26
+        if est_w(b.get("heading", "")) * hpx > beside:
+            hd, hpx, hn = fit(X, b.get("heading", ""), beside, 150, 46, 28, 3, 1.2, "hd2")
+        if est_w(b.get("heading_sub", "")) * spx > beside:
+            hs, spx, sn = fit(X, b.get("heading_sub", ""), beside, 80, 32, 24, 2, 1.2, "lbl")
+        if est_w(b.get("label", "")) * lab_px > beside:
+            tlab, lab_px, lab_n = fit(X, b.get("label", ""), beside, 84, 32, 24, 2)
+    sub_inline = (not P) and hs and est_w(b.get("heading", "")) * hpx + 14 + est_w(b.get("heading_sub", "")) * spx <= aw
+    t_title, tt_px, tt_n = fit(X, tt[0], tbox[2] - 110 if not P else tbox[2] - 90, 32 if not P else 80, 24 if not P else 34, 14 if not P else 28, 1 if not P else 2, 1.2)
     t_body = fit(X, tt[1], tbox[2] - 110 if not P else tbox[2] - 90, (tbox[3] - 36 - 32 - 40) if not P else 220, 28 if not P else 28, 22 if not P else 24, 4 if not P else 6, 1.35)[0]
-    num_y = 28 + hpx * 1.2 + 10 + (0 if (not hs or sub_inline) else spx * 1.2 + 4)
+    if P and fit(X, tt[1], tbox[2] - 90, 220, 28, 12, 6, 1.35)[1] < 24:      # a long notice: more lines, in the height that is left
+        room = tbox[3] - 36 - tt_n * tt_px * 1.2 - 6 - (44 if tt[2] else 0)
+        t_body = fit(X, tt[1], tbox[2] - 106, room, 26, 18, 10, 1.35)[0]
+    head_h = hpx * 1.2 * max(1, hn)
+    num_y = 28 + head_h + 10 + (0 if (not hs or sub_inline) else spx * 1.2 * sn + 4)
     v = float(b.get("value", 0)); vt = f"{v:g}"
     unit = str(b.get("unit", ""))
     npx = fit_px(vt + unit, (cw - 88) * 0.45, 96, 36) if not P else fit_px(vt + unit, 620, 290, 120)
-    tlab = fit(X, b.get("label", ""), (cw - 88) * 0.5, 34, 22, 13, 1)[0] if not P else fit(X, b.get("label", ""), 900, 44, 32, 26, 1)[0]
+    air = 0
+    if P and (hn > 1 or sn > 1 or lab_n > 1):                                # the figure keeps what the longer lines leave …
+        room = HW[3] - 46 - num_y - lab_n * lab_px * 1.2 - 24
+        npx = min(npx, max(110, int(room)))
+        air = max(0, min(14, (room - npx) / 3))                              # … and what is left over goes between them
+        num_y += air * (2 if hs else 1)
     base = ch - (130 if P else 110); top = (num_y + npx + 60) if not P else 90
     vmax = max([float(x[1]) for x in bars] + [1]) * 1.12
     lo, hi = (0.18, 0.82) if nb > 1 else (0.5, 0.5)
     xs = [cw * (lo + (hi - lo) * k / max(nb - 1, 1)) for k in range(nb)]
     spacing = (xs[1] - xs[0]) if nb > 1 else cw * 0.4
     bw = min(200, spacing * 0.5)
-    notes = b.get("notes") or []
+    notes = [str(x) if x else "" for x in b.get("notes") or []][:nb]
+    notes += [""] * (nb - len(notes))
+    years = [str(bar[0]) for bar in bars]
+    note_rows = None
+    if P and nb > 1:               # 9:16: do the lines under the columns touch each other, or leave the window?
+        note_ws = [est_w(x) * fit_px(x, spacing * 1.1, 28, 24) for x in notes]
+        year_ws = [est_w(x) * fit_px(x, spacing * 0.92, 30, 24) for x in years]
+        outside = xs[0] - note_ws[0] * 0.45 < 4 or xs[-1] + note_ws[-1] * 0.45 > cw - 4
+        if touching(note_ws, spacing) or touching(year_ws, spacing) or outside:
+            spacing = (cw - 40) / nb                      # every column gets an equal share of the window …
+            xs = [20 + spacing * (k + 0.5) for k in range(nb)]
+            bw = min(200, spacing * 0.5)
+            note_px, note_rows = wrap_notes(notes, spacing * 0.94)      # … and its note wraps inside it
+            year_px = min(fit_px(x, spacing * 0.92, 30, 24) for x in years)
+            most = max(len(rows) for rows in note_rows)
+            base -= int((most - 1) * note_px * 1.2)
     out = []
     for k, bar in enumerate(bars):
         yr, val = str(bar[0]), float(bar[1]); kind = bar[2] if len(bar) > 2 else "actual"; lab = str(bar[3]) if len(bar) > 3 else f"{val:g}"
@@ -866,11 +945,16 @@ def forecast(b, X, t, d, cid):
             out.append(f'<rect class="bb" data-k="{k}" x="{x:.0f}" y="{base - h:.0f}" width="{bw:.0f}" height="{h:.0f}" rx="12" fill="rgba(255,90,60,.14)" stroke="#ff5a3c" stroke-width="3" stroke-dasharray="12 9"/>')
         vfs = fit_px(lab, spacing * 0.92, 44 if not P else 56, 16)
         yfs = fit_px(yr, spacing * 0.92, 26 if not P else 30, 13 if not P else 24)
+        if note_rows: yfs = year_px
         out.append(f'<text class="bv" data-k="{k}" x="{xs[k]:.0f}" y="{base - h - 20:.0f}" text-anchor="middle" fill="#1b1b1f" font-size="{vfs}" font-weight="700" font-family="Inter, sans-serif">{X.rich(lab)}</text>')
         out.append(f'<text x="{xs[k]:.0f}" y="{base + 44:.0f}" text-anchor="middle" fill="#5b5b66" font-size="{yfs}" font-family="JetBrains Mono, monospace">{X.rich(yr)}</text>')
-        if k < len(notes) and notes[k]:
-            nfs = fit_px(str(notes[k]), spacing * 0.95 if not P else spacing * 1.1, 24 if not P else 28, 12 if not P else 24)
-            out.append(f'<text class="bn" data-k="{k}" x="{xs[k]:.0f}" y="{base + 84:.0f}" text-anchor="middle" fill="#1b1b1f" font-size="{nfs}" font-family="Inter, sans-serif">{X.rich(notes[k])}</text>')
+        if notes[k]:
+            nfs = fit_px(notes[k], spacing * 0.95 if not P else spacing * 1.1, 24 if not P else 28, 12 if not P else 24)
+            words = X.rich(notes[k])
+            if note_rows:
+                nfs = note_px
+                words = "".join(f'<tspan x="{xs[k]:.0f}" y="{base + 84 + j * nfs * 1.2:.0f}">{X.rich(line)}</tspan>' for j, line in enumerate(note_rows[k]))
+            out.append(f'<text class="bn" data-k="{k}" x="{xs[k]:.0f}" y="{base + 84:.0f}" text-anchor="middle" fill="#1b1b1f" font-size="{nfs}" font-family="Inter, sans-serif">{words}</text>')
         X.used_text.update(yr + lab)
     ax = f'<line x1="40" x2="{cw - 40}" y1="{base}" y2="{base}" stroke="rgba(27,27,31,.30)" stroke-width="2"/>'
     arw = mult = ""
@@ -880,11 +964,14 @@ def forecast(b, X, t, d, cid):
         arw = f'<path class="arw" d="M{x1:.0f},{base - h0 - 40:.0f} C{(x1 + x2) / 2:.0f},{base - h0 - 60:.0f} {(x1 + x2) / 2:.0f},{base - h1 + 20:.0f} {x2:.0f},{base - h1 + 40:.0f}" pathLength="1" fill="none" stroke="#ff5a3c" stroke-width="4" stroke-dasharray="1 1"/>'
         if b.get("mult"):
             mult = f'<text class="mx" x="{(x1 + x2) / 2:.0f}" y="{(base - h0 + base - h1) / 2 - 20:.0f}" text-anchor="middle" fill="#ff5a3c" font-size="{fit_px(str(b["mult"]), spacing * 0.6, 40, 16)}" font-weight="700" font-family="Inter, sans-serif">{X.rich(b["mult"])}</text>'
-    tst = (f'<div class="toast" style="{box(*tbox)}{"; --em-px:22px" if P else "; --em-px:22px"}"><i>i</i><div style="min-width:0">'
-           f'<b>{t_title}</b><span class="bd2">{t_body}</span>' + (f'<em>{X.rich(tt[2])}</em>' if tt[2] else "") + '</div></div>') if any(tt) else ""
+    em_room = tbox[2] - 44 - 60 - 24                               # the pill under the notice keeps inside its window
+    em_px = fit_px(tt[2], em_room / 1.12, 22, 20 if P else 15)      # on a phone never under 20 px: it wraps
+    em_wrap = ' style="white-space:normal; text-wrap:balance; border-radius:14px"' if est_w(tt[2]) * em_px * 1.12 > em_room else ""
+    tst = (f'<div class="toast" style="{box(*tbox)}; --em-px:{em_px}px"><i>i</i><div style="min-width:0">'
+           f'<b>{t_title}</b><span class="bd2">{t_body}</span>' + (f'<em{em_wrap}>{X.rich(tt[2])}</em>' if tt[2] else "") + '</div></div>') if any(tt) else ""
     X.used_text.update("i")
     heads = (f'<div class="ab" style="left:44px; top:28px; white-space:nowrap">{hd}' + (f'<span style="margin-left:14px">{hs}</span>' if sub_inline else "") + '</div>'
-             + (f'<div class="ab" style="left:44px; top:{28 + hpx * 1.2 + 4:.0f}px">{hs}</div>' if hs and not sub_inline else "")
+             + (f'<div class="ab" style="left:44px; top:{28 + head_h + 4 + air:.0f}px">{hs}</div>' if hs and not sub_inline else "")
              + f'<div class="ab ttl" style="left:40px; top:{num_y - (6 if P else 0):.0f}px"><div class="num" style="font-size:{npx}px; color:var(--lime)"><span class="n">0</span>'
              + (f'<small style="font-family:var(--f-display); font-size:.36em; font-weight:800; margin-left:12px; color:#1b1b1f">{X.rich(unit)}</small>' if P else X.rich(unit))
              + f'</div><div style="margin-top:{4 if P else 10}px">{tlab}</div></div>')
@@ -1102,6 +1189,7 @@ FX_CSS = r"""
    bar and a hard offset shadow; outside the window the wallpaper colour shows (a wide flat shadow paints it) */
 .st-screen .fx[style*="background:var(--bg)"]::before { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; background:
   radial-gradient(circle at 2px 2px, color-mix(in srgb, #1b1b1f 16%, transparent) 1.6px, transparent 2.2px) 0 0/32px 32px; }
+.sfw { --bg:__PAPER__; background:var(--bg); }        /* the window's ground: a theme or a mood brings its own --bg inline */
 .sf { pointer-events:none; font-family:var(--f-body); }
 .sf .sf-win { position:absolute; left:26px; right:34px; top:18px; bottom:26px; border-radius:14px;
   box-shadow:0 0 0 1.5px #1b1b1f, 9.5px 9.5px 0 0 #1b1b1f, 0 0 0 2400px #ece9ee; }
@@ -1119,8 +1207,9 @@ FX_CSS = r"""
   padding:0 24px; font:600 22px var(--f-mono); color:#1b1b1f; background:#ffffff; border-top:1.5px solid #1b1b1f; }
 .sf .sf-st > span { display:flex; align-items:center; gap:10px; white-space:nowrap; overflow:hidden; min-width:0; }
 .sf .sf-st > span:last-child { justify-content:flex-end; }
+.sf .sf-st > span:first-child { flex-shrink:99; }   /* too long for one line: the label gives way, the source stays whole */
 .sf .sf-ok { width:12px; height:12px; border-radius:50%; background:#19c39a; border:1.5px solid #1b1b1f; flex:none; }
-.sf .sf-cap { position:absolute; left:0; right:0; bottom:110px; display:flex; justify-content:flex-end; padding-right:90px; }
+.sf .sf-cap { position:absolute; left:0; right:0; bottom:78px; display:flex; justify-content:center; }   /* where the effects leave room for the spoken line: the middle, below y 900 */
 .sf .sf-box { position:relative; display:flex; align-items:center; gap:16px; max-width:calc(80% + 130px); padding:14px 20px 14px 16px; border-radius:14px;
   background:#ffffff; border:1.5px solid #1b1b1f; box-shadow:8px 8px 0 #1b1b1f; color:#1b1b1f; }
 .sf .sf-ai { flex:none; width:40px; height:40px; border-radius:10px; background:#ffc21a; border:1.5px solid #1b1b1f; display:grid; place-items:center; }
@@ -1131,17 +1220,20 @@ FX_CSS = r"""
 .sf .sf-caret { display:inline-block; width:4px; height:1.02em; margin-left:4px; vertical-align:-.14em; background:#2f5bff; border-radius:1px; }
 .sf .sf-key { flex:none; width:42px; height:36px; border-radius:8px; display:grid; place-items:center; border:1.5px solid #1b1b1f; box-shadow:0 3px 0 #1b1b1f; }
 .sf .sf-key svg { width:18px; height:18px; }
-#root.v .sf .sf-win { left:28px; right:36px; top:200px; bottom:400px; }   /* 9:16: under the platform's top tabs */
-#root.v .sf .sf-bar { left:28px; right:36px; top:200px; height:58px; padding:0 22px; }
-#root.v .sf .sf-crumb { top:12px; font-size:24px; }
-#root.v .sf .sf-st { left:28px; right:36px; bottom:400px; height:50px; padding:0 96px 0 30px; font-size:24px; }   /* the source ends clear of the right-hand buttons */
-#root.v .sf .sf-cap { bottom:470px; padding:0 124px 0 120px; }   /* 9:16: the prompt box floats in the window's empty lower band, above the status bar */
-#root.v .sf .sf-box { max-width:100%; padding:16px 24px; }
+#root.v .sf .sf-win { left:28px; right:36px; top:200px; bottom:-60px; }   /* 9:16: from under the platform's top tabs to past the bottom edge */
+#root.v .sf .sf-bar { left:28px; right:36px; top:200px; height:46px; padding:0 22px; }
+#root.v .sf .sf-crumb { top:6px; font-size:24px; }
+#root.v .sf .sf-st { left:28px; right:36px; bottom:406px; height:40px; padding:0 96px 0 30px; font-size:22px; background:none; border:0; }   /* the source ends clear of the right-hand buttons */
+#root.v .sf .sf-st > span { height:38px; padding:0 14px; border-radius:10px; background:#ffffff; border:1.5px solid #1b1b1f; }
+#root.v .sf .sf-st > .none { display:none; }
+#root.v .sf .sf-cap { bottom:454px; padding:0 124px 0 120px; }   /* 9:16: the prompt box floats over the window, above the small print */
+#root.v .sf .sf-box { max-width:100%; padding:10px 24px; }
+#root.v .sf .sf-tx { line-height:1.25; }
 #root.v .sf .sf-ai { position:absolute; left:-16px; top:-18px; width:40px; height:40px; border-radius:10px; }
 /* effect internals: notes, tags, highlights and code take the desktop UI language */
-.st-screen .fx .nt { background:#ffffff; color:#1b1b1f; border:1.5px solid #1b1b1f; border-radius:14px; box-shadow:8px 8px 0 #1b1b1f; }
-.st-screen .fx .nt .ic { background:#ffc21a; color:#1b1b1f; border:1.5px solid #1b1b1f; border-radius:10px; }
-.st-screen .fx .nt span { color:#3a3a44; } .st-screen .fx .nt em { color:#55555f; font-family:var(--f-mono); }
+.st-screen .fx .nst .nt { background:#ffffff; color:#1b1b1f; border:1.5px solid #1b1b1f; border-radius:14px; box-shadow:8px 8px 0 #1b1b1f; }
+.st-screen .fx .nst .nt .ic { background:#ffc21a; color:#1b1b1f; border:1.5px solid #1b1b1f; border-radius:10px; }
+.st-screen .fx .nst .nt span { color:#3a3a44; } .st-screen .fx .nst .nt em { color:#55555f; font-family:var(--f-mono); }
 .st-screen .fx .gh { color:transparent; -webkit-text-stroke:2px color-mix(in srgb, var(--accent) 45%, transparent); }
 .st-screen .fx .sc .g { color:#2f5bff; text-shadow:none; }
 .st-screen .scr-frame.browser, .st-screen .scr-frame.none { border-radius:14px; box-shadow:0 0 0 1.5px #1b1b1f, 8px 8px 0 #1b1b1f; }
@@ -1158,30 +1250,52 @@ SPARK = '<svg viewBox="0 0 24 24"><path d="M12 2.5c.7 4.7 2.6 7 7.2 8.1-4.6 1.1-
 RETURN = '<svg viewBox="0 0 24 24"><path d="M19 5v7a3 3 0 0 1-3 3H6m0 0 4-4m-4 4 4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
 
-# the effect's own area = the window interior between title bar and status bar: the effect page is scaled (uniformly,
-# about its centre) into it, so nothing it draws — toasts at the top included — ever sits under the bars
-FX_AREA = {False: (26, 18 + 52, 1920 - 34, 1080 - 26 - 40), True: (28, 200 + 58, 1080 - 36, 1920 - 400 - 50)}   # 9:16: the window ends at the platform's bottom bar
+# the effect's own area = the window interior between title bar and status bar. 16:9: the effect page is scaled (uniformly,
+# about its centre) into it, so nothing it draws — toasts at the top included — ever sits under the bars. 9:16: an effect
+# keeps its text in y 200–1350 (the platform's tabs and buttons cover the rest), so the page keeps its full size (scaling
+# all 1920 px in would take 96 px titles down to 60). The window runs on past the bottom edge like the pictures of the
+# effects do; a page that sets its own headline at y 200 moves down by FX_DROP, clear of the title bar.
+FX_AREA = {False: (26, 18 + 52, 1920 - 34, 1080 - 26 - 40), True: (28, 200 + 46, 1080 - 36, 1920 + 60)}
+
+
+FX_DROP = 40
+FX_WHOLE = {"talking_head", "speed_ramp", "mosaic_number", "cold_open", "dial"}      # 16:9: their ground runs to the window's edges
 
 
 def FX_FRAME(X, cid, t, d, p, k):
-    X.css("screen-fx", FX_CSS)
+    X.css("screen-fx", FX_CSS.replace("__PAPER__", STYLE["fx_themes"]["paper"]["bg"]))
     P = X.portrait
     x0, y0, x1, y1 = FX_AREA[bool(P)]
-    sc = min((x1 - x0) / X.W, (y1 - y0) / X.H)
-    dx, dy = (x0 + x1) / 2 - X.W / 2, (y0 + y1) / 2 - X.H / 2
-    X.css(f"fxfit-{cid}", f"#{cid} {{ scale:{sc:.4f}; translate:{dx:.1f}px {dy:.1f}px; transform-origin:50% 50%; }}")
-    th = STYLE["fx_themes"].get(p.get("theme") or "paper", STYLE["fx_themes"]["paper"])
-    X.clip(f"{cid}w", t, d, "", "sfw", 1, track=21, sty=f"background:{th['bg']}; left:{x0}px; top:{y0}px; width:{x1 - x0}px; height:{y1 - y0}px; right:auto; bottom:auto")
+    # every layer of the effect moves together: the clip, its overlay clips, its footage — but not this window (.ctx, .sfw),
+    # the host or another beat's scene
+    layers = f':is(#root, .pz-page, .t5-snap) > [id^="{cid}"]:not(.scene):not(.ctx):not(.sfw):not(.mascot):not(.cap)'
+    if cid[-1].isdigit():                            # "s1" must not take the layers of "s10", "s11" … along
+        for digit in range(10):
+            layers += f':not([id^="{cid}{digit}"])'
+    if P:
+        X.css(f"fxfit-{cid}", f"#{cid}, {layers} {{ translate:0 {FX_DROP if p.get('title') else 0}px; }}")
+    else:
+        # a page of cards stands whole in the window; a picture that fills the frame, or a page with a ground of its own, also
+        # fills the window. Grounds and pages that draw on a full stage of their own stay as they are: the window crops them.
+        most = max if k["photo"] or p.get("fx") in FX_WHOLE else min
+        sc = most((x1 - x0) / X.W, (y1 - y0) / X.H)
+        dx, dy = (x0 + x1) / 2 - X.W / 2, (y0 + y1) / 2 - X.H / 2
+        layers += ":is(.clip:not(.fx-stage-bg):not(.fx-ground), .fxo:has(> .fxv))"
+        X.css(f"fxfit-{cid}", f"#{cid}, {layers} {{ scale:{sc:.4f}; translate:{dx:.1f}px {dy:.1f}px; transform-origin:50% 50%; }}")
+    # the window's ground lies under everything of the effect, its footage included, and takes the page's colours (theme or mood)
+    X.clip(f"{cid}w", t, d, "", "sfw", 0, track=21, sty=f"{k['sty']}; left:{x0}px; top:{y0}px; width:{x1 - x0}px; height:{y1 - y0}px; right:auto; bottom:auto")
     key = "" if P else f'<b class="sf-key">{RETURN}</b>'
     right_pad = ' style="padding-right:380px"' if (p.get("host") and not P) else ""   # the presenter sits bottom-right in 16:9
+    no_foot = "" if k["foot"] else ' class="none"'
+    no_src = "" if k["src"] else ' class="none"'
     X.used_text.update("" + X.channel + "/")
+    name = f'<span class="sf-id"><i>fx</i>{k["fxid"]}</span>' if k["fxid"] else ""
     inner = (f'<div class="sf-win"></div>'
              f'<div class="sf-bar"><span class="sf-dots"><i></i><i></i><i></i></span>'
-             f'<span class="sf-crumb"><i class="sf-mark"></i><b>{X.rich(X.channel)}</b><em>/</em>{k["topic"]}</span>'
-             f'<span class="sf-id"><i>fx</i>{k["fxid"]}</span></div>'
-             f'<div class="sf-cap"><div class="sf-box"><i class="sf-ai">{SPARK}</i>'
+             f'<span class="sf-crumb"><i class="sf-mark"></i><b>{X.rich(X.channel)}</b><em>/</em>{k["topic"]}</span>{name}</div>'
+             f'<div class="sf-cap"{right_pad}><div class="sf-box"><i class="sf-ai">{SPARK}</i>'
              f'<span class="sf-tx" style="font-size:{k["cap_px"]}px">{k["cap"]}<i class="sf-caret"></i></span>{key}</div></div>'
-             f'<div class="sf-st"{right_pad}><span><i class="sf-ok"></i>{k["foot"]}</span><span>{k["src"]}</span></div>')
+             f'<div class="sf-st"{right_pad}><span{no_foot}><i class="sf-ok"></i>{k["foot"]}</span><span{no_src}>{k["src"]}</span></div>')
     X.used_text.update("fx")
     X.clip(f"{cid}c", t, d, inner, f"ctx sf{' photo' if k['photo'] else ''}", 30, track=20, sty=k["sty"])
     s = f"#{cid}c"
@@ -1193,3 +1307,13 @@ def FX_FRAME(X, cid, t, d, p, k):
     if blinks:
         X.tw(f'tl.to("{s} .sf-caret", {{opacity:0, duration:0.01, repeat:{blinks}, yoyo:true, repeatDelay:0.49, ease:"none"}}, {t + 0.2 + ty:.3f});')
     X.tw(f'tl.from("{s} .sf-ai", {{scale:0.4, rotation:-30, duration:0.45, ease:"back.out(2.2)"}}, {t + 0.08:.3f});')
+
+
+def FX_DONE(X, cid, n_els):
+    """16:9: the page is scaled into the window, and its footage with it. Every footage layer therefore stands in a box as
+    large as the frame, so that it shrinks towards the same point as the page."""
+    if X.portrait or f"fxfit-{cid}" not in X.css_parts:
+        return
+    for i in range(n_els, len(X.els)):
+        if re.match(r'<div id="[^"]+" class="fxv[ "]', X.els[i]):
+            h9fit.boxed(X, i)

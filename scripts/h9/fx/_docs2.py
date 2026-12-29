@@ -7,7 +7,7 @@ loop_mp4(): GIF → looping mp4 sized to the beat · paper(): the paper sheet CS
 """
 import hashlib, importlib.util, pathlib, re, subprocess, sys
 from h9 import fit
-from h9.aefx import THEMES, SAFE_R
+from h9.aefx import THEMES, SAFE_R, captioned
 
 
 def load(name):
@@ -21,9 +21,9 @@ def load(name):
 C = load("_cite")
 
 CSS = r"""
-.d2 { position:absolute; inset:0; }
-.d2 .em { white-space:nowrap; }
-.d2 .em .emb { left:-.06em; right:-.06em; top:.04em; bottom:-.02em; background:#f6ce3a; border-radius:.08em; }
+.d2-root { position:absolute; inset:0; }
+.d2-root .em { white-space:nowrap; }
+.d2-root .em .emb { left:-.06em; right:-.06em; top:.04em; bottom:-.02em; background:#f6ce3a; border-radius:.08em; }
 .d2-sheet { position:absolute; background:#fbfaf6; color:#1b1b1b; box-shadow:0 1px 0 rgba(0,0,0,.05), 0 16px 44px rgba(0,0,0,.26), 0 3px 10px rgba(0,0,0,.12); overflow:hidden; }
 .d2-sheet img { position:absolute; left:0; top:0; width:100%; height:100%; display:block; }
 .d2-tag { position:absolute; font-family:var(--f-mono, monospace); font-size:17px; letter-spacing:.04em; color:var(--fg); background:color-mix(in srgb, var(--bg) 82%, transparent);
@@ -39,7 +39,8 @@ def box(X, p, text=False):
     W, H = X.W, X.H
     if X.portrait:
         m = SAFE_R if text else 72
-        return m, 252, W - m, (1300 if p.get("line") else 1480)
+        top = 252 if p.get("title") else 284          # without a title of its own the page's topic row stands at y 220–262
+        return m, top, W - m, (1300 if captioned(X, p) else 1480)
     return C.area(X, p)
 
 

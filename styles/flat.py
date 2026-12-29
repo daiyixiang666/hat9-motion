@@ -59,6 +59,7 @@ CSS = r"""
 .fl .tag { position:absolute; font-family:var(--f-display); font-weight:900; white-space:nowrap; padding:10px 30px 12px 20px; clip-path:polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%); }
 #root.v .fl .hd { left:56px; top:150px; }
 #root.v .fl .ft { left:56px; right:120px; bottom:400px; top:auto; text-align:left; font-size:28px; }
+#root.v .fl .ft.plate { left:40px; right:auto; bottom:392px; padding:8px 30px 8px 16px; background:var(--cream); color:var(--navy); clip-path:polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%); }
 /* caption: a cream block with a 45° cut corner, navy text, bottom-left */
 #root.st-flat .clip.cap { left:96px !important; right:auto !important; text-align:left !important; }
 #root.st-flat .clip.cap .cp { font-family:var(--f-display); font-size:40px; font-weight:900; line-height:1.3; color:var(--navy); background:var(--cream);
@@ -272,16 +273,53 @@ def title(X, text, left, top, box_w, box_h, max_px, min_px=40, lines=3, cls="tx"
     return f'<div class="{cls}" style="left:{left:.0f}px; top:{top:.0f}px; font-size:{f.px}px; {c}{e}{sty}">{body}</div>', f.px, f.n * f.px * 1.18
 
 
-def frame(X, b, cid, world, ui="", night=False, dk=False):
-    """world = the illustration (inside the camera); ui = text that is fixed to the picture plane."""
+def source_line(X, src, room, px, lh, cls="ft"):
+    """9:16: the source line set to a width → (html, height). One row as long as 24 px will do; a longer text gets more rows,
+    broken where it reads well."""
+    text = "来源：" + src
+    if F.width(text) * 24 <= room:
+        rows = [text]
+    else:
+        rows = F.fit_text(text, room, 1000, px, 24, max_lines=3).lines
+    widest = 1
+    words = []
+    for row in rows:
+        widest = max(widest, F.width(row))
+        words.append(X.rich(row))
+    size = int(min(px, room / widest))
+    html = f'<div class="{cls}" style="font-size:{size}px; line-height:{lh}; white-space:nowrap">{"<br>".join(words)}</div>'
+    return html, len(rows) * size * lh
+
+
+def caption_place(X, zoom):
+    """The place a sign has to leave free, as (x, y, width, height) on a page the camera has grown by `zoom`: the subtitle at its
+    largest (two rows in 9:16, one in 16:9; see .cap in CSS) and what lies below it, the source line and the platform's buttons."""
+    x, y, w, h = (40, 1306, 920, 614) if X.portrait else (96, 934, 820, 146)
+    return x / zoom, y / zoom, w / zoom, h / zoom
+
+
+def meets_any(box, others, gap=0):
+    """does the box (x, y, width, height) meet one of the others, or come nearer to it than `gap`?"""
+    x, y, w, h = box
+    for other_x, other_y, other_w, other_h in others:
+        beside = x + w + gap <= other_x or other_x + other_w + gap <= x
+        over = y + h + gap <= other_y or other_y + other_h + gap <= y
+        if not beside and not over:
+            return True
+    return False
+
+
+def frame(X, b, cid, world, ui="", night=False, dk=False, foot=None):
+    """world = the illustration; ui = the words over it. One camera moves both, so a line never leaves the plate it is set on.
+    foot = the source line, when the scene has set it itself (source_line)."""
     X.css("flat", CSS)
     meta = X.v.get("meta", {})
     src = b.get("src", "")
     X.used_text.update("来源：" + src + X.channel + meta.get("section", ""))
-    hd = f'<div class="hd"><i></i><b>{X.rich(X.channel)}</b><span>{X.rich(meta.get("section", "生意图鉴"))}</span></div>'
-    ft = f'<div class="ft">{"来源：" + X.rich(src) if src else ""}</div>'
+    hd = f'<div class="hd"><i></i><b>{X.rich(X.channel)}</b><span>{X.rich(meta.get("section", ""))}</span></div>'
+    ft = foot or f'<div class="ft">{"来源：" + X.rich(src) if src else ""}</div>'
     cls = "fl" + (" night" if night else "") + (" dk" if dk else "")
-    return f'<div class="{cls}"><div class="cam">{world}</div><div class="ui">{ui}</div>{hd}{ft}</div>'
+    return f'<div class="{cls}"><div class="cam">{world}</div><div class="cam ui">{ui}</div>{hd}{ft}</div>'
 
 
 def T(X, b, k, t, dflt):
@@ -298,22 +336,20 @@ def counter(X, sel, t, a, b, dur=1.0, dec=0, ease="power3.out", sep=False):
 
 
 def cam(X, sel, t, d, keys):
-    """keys = [(time, scale, fx, fy)]: expo.inOut moves, a slow creep between, frame edges never show."""
-    W, H = X.W, X.H
-    def xy(sc, fx, fy):
-        return min(0, max(W - sc * W, W / 2 - sc * fx * W)), min(0, max(H - sc * H, H / 2 - sc * fy * H))
-    X.tw(f'tl.set("{sel}", {{transformOrigin:"0 0"}}, {t:.3f});')
+    """keys = [(time, scale)]: expo.inOut moves, a slow creep between. The picture grows from its top left corner, where the
+    headline stands, so no word is pushed out of the frame or into the header. The first framing holds from the film's start:
+    the bubble shows the page before its beat begins."""
+    X.tw(f'tl.set("{sel}", {{transformOrigin:"0 0"}}, 0);')
     keys = sorted(keys)
-    for k, (tk, sc, fx, fy) in enumerate(keys):
-        x, y = xy(sc, fx, fy); nxt = keys[k + 1][0] if k + 1 < len(keys) else t + d
+    for k, (tk, sc) in enumerate(keys):
+        nxt = keys[k + 1][0] if k + 1 < len(keys) else t + d
         if k == 0:
-            X.tw(f'tl.set("{sel}", {{scale:{sc}, x:{x:.1f}, y:{y:.1f}}}, {tk:.3f});'); h0 = tk
+            X.tw(f'tl.set("{sel}", {{scale:{sc}}}, 0);'); h0 = tk
         else:
             mv = min(0.9, max(0.3, nxt - tk - 0.05))
-            X.tw(f'tl.to("{sel}", {{scale:{sc}, x:{x:.1f}, y:{y:.1f}, duration:{mv:.2f}, ease:"expo.inOut"}}, {tk:.3f});'); h0 = tk + mv
+            X.tw(f'tl.to("{sel}", {{scale:{sc}, duration:{mv:.2f}, ease:"expo.inOut"}}, {tk:.3f});'); h0 = tk + mv
         if nxt - h0 > 0.25:
-            x2, y2 = xy(sc * 1.02, fx, fy)
-            X.tw(f'tl.to("{sel}", {{scale:{sc * 1.02:.4f}, x:{x2:.1f}, y:{y2:.1f}, duration:{nxt - h0:.2f}, ease:"none"}}, {h0:.3f});')
+            X.tw(f'tl.to("{sel}", {{scale:{sc * 1.02:.4f}, duration:{nxt - h0:.2f}, ease:"none"}}, {h0:.3f});')
 
 
 def spin(X, sel, t, d, rate=1.6):
@@ -342,7 +378,7 @@ def lines_in(X, sel, t, st=0.08):
 
 
 def slide(X, sel, t, dx=0, dy=0, rot=0, dur=0.6, ease="expo.out"):
-    X.tw(f'tl.from("{sel}", {{x:{dx}, y:{dy}, rotation:{rot}, duration:{dur:.2f}, ease:"{ease}"}}, {t:.3f});')
+    X.tw(f'tl.from("{sel}", {{x:{dx}, y:{dy}, rotation:{rot}, opacity:0, duration:{dur:.2f}, ease:"{ease}"}}, {t:.3f});')
 
 
 def swing(X, sel, t, origin="50% 0%"):
@@ -356,7 +392,7 @@ SEAM = 0.32
 def bubble(X, cid, t, fx=.5, fy=.5):
     """the style's seam: the new scene opens as a circle from its focal point over the old one, which keeps playing
     underneath (the scene clip starts SEAM s early, see put()); a palette ring rides the edge. No flat-colour frames."""
-    if X.beat.get("i", 0) == 0: return
+    if X.beat.get("i", 0) == 0 or not X.beat["own_in"]: return
     W, H = X.W, X.H
     col = PAL[X.beat["i"] % len(PAL)]
     t0 = t - SEAM
@@ -370,7 +406,8 @@ def put(X, cid, t, d, html):
     i = X.beat.get("i", 0)
     if i == 0 or t < SEAM + 0.05:
         X.clip(cid, t, d, html, "scene", 2); return
-    X.clip(cid, t - SEAM, d + SEAM, html, "scene", min(3 + i, 20), track=1 + i % 2)
+    early = SEAM if X.beat["own_in"] else 0          # a transition the beat names joins the two pages at the cut itself
+    X.clip(cid, t - early, d + early, html, "scene", min(3 + i, 20), track=1 + i % 2)
 
 
 def numdiv(X, cls, s, x, y, px, col, anchor="start", extra="", final=None):
@@ -409,18 +446,32 @@ def city(b, X, t, d, cid):
     world = ill(X, cid, sky + stars(W, H, r, 24, 0.3) + moon + f'<g class="far">{far}</g><g class="mid">{mid}{board}</g><g class="front">{front}</g>')
     th, px, hh = title(X, b.get("title", ""), bb[0] + 40, bb[1] + 34, bb[2] - 80, bb[3] - 60, 92 if P else 84, 40, 2, col=NAVY, cls="tx ttl")
     val = b.get("value", 0) or 0
+    dec = int(b.get("dec", 0))
     unit = b.get("unit", "")
+    whole = str(int(val))
     if P:
-        npx = numpx(str(int(val)), W - 2 * x0, 480, 300)
-        nd, nl, nw = numdiv(X, "n", "0", x0 - 6, 350, npx, MUSTARD, final=str(int(val)))
+        npx = numpx(whole, W - 2 * x0, 480, 300)
+        room = W - 2 * x0
+    else:
+        npx = numpx(whole, W * 0.44, 380, 280)
+        room = bb[0] - 80 - 24 - x0                  # up to the billboard, which drifts 80 px to the left (.mid below)
+    unit_x = x0 + numem(whole) * npx - 200
+    shown = f"{float(val):.{dec}f}" if dec else whole      # what the counter ends on
+    too_long = numem(shown) * npx > room + 4
+    if too_long:                                     # as big as its place allows; a whole number gets its thousands separators
+        if not dec:
+            shown = F.fmt_num(int(val), zh=False)
+        npx = int(room / numem(shown))
+        unit_x = x0 + numem(shown) * npx - F.width(unit) * 96 - 8
+    if P:
+        nd, nl, nw = numdiv(X, "n", "0", x0 - 6, 350, npx, MUSTARD, final=shown)
         ui = (f'<div class="tx kk" style="left:{x0}px; top:270px; font-size:44px; color:{CREAM}">{X.rich(b.get("kicker", ""))}</div>' + nd
               + f'<div class="tx un" style="right:{x0}px; top:{350 + npx * 0.86:.0f}px; font-size:104px; color:{CREAM}">{X.rich(unit)}</div>')
         tg = f'<div class="tag ping" style="right:{x0 + 20}px; top:{bb[1] + bb[3] + 30:.0f}px; font-size:34px; background:{TOMATO}; color:{CREAM}">{X.rich(b.get("ping", ""))}</div>'
     else:
-        npx = numpx(str(int(val)), W * 0.44, 380, 280)
-        nd, nl, nw = numdiv(X, "n", "0", x0 - 6, 230, npx, MUSTARD, final=str(int(val)))
+        nd, nl, nw = numdiv(X, "n", "0", x0 - 6, 230, npx, MUSTARD, final=shown)
         ui = (f'<div class="tx kk" style="left:{x0}px; top:150px; font-size:40px; color:{CREAM}">{X.rich(b.get("kicker", ""))}</div>' + nd
-              + f'<div class="tx un" style="left:{x0 + numem(str(int(val))) * npx - 200:.0f}px; top:{230 + npx * 0.9:.0f}px; font-size:96px; color:{CREAM}">{X.rich(unit)}</div>')
+              + f'<div class="tx un" style="left:{unit_x:.0f}px; top:{230 + npx * 0.9:.0f}px; font-size:96px; color:{CREAM}">{X.rich(unit)}</div>')
         tg = f'<div class="tag ping" style="left:{bx + bw - 260:.0f}px; top:{bb[1] + bb[3] + 30:.0f}px; font-size:30px; background:{TOMATO}; color:{CREAM}">{X.rich(b.get("ping", ""))}</div>'
     X.used_text.update("0123456789")
     put(X, cid, t, d, frame(X, b, cid, world, th + ui + tg, night=True))
@@ -436,12 +487,12 @@ def city(b, X, t, d, cid):
     spin(X, f"{s} .r1 .wh", t, d); bob(X, f"{s} .r1 .pp", t, d)
     road_go(X, s, t, d)
     X.tw(f'tl.from("{s} .n", {{yPercent:40, duration:0.4, ease:"expo.out"}}, {t + .02:.3f});')
-    counter(X, f"{s} .n", max(t + .2, tn - .4), 0, float(val), dur=1.2, dec=int(b.get("dec", 0)))
+    counter(X, f"{s} .n", max(t + .2, tn - .4), 0, float(val), dur=1.2, dec=dec, sep=too_long)
     X.sfx(max(t + .2, tn - .4), "count")
     slide(X, f"{s} .kk, {s} .un", t + .3, dx=-60, dur=0.5)
     X.tw(f'tl.from("{s} .ping", {{scale:0, rotation:-20, transformOrigin:"0% 100%", duration:0.45, ease:"back.out(2.2)"}}, {t + 1.3:.3f});')
     X.sfx(t + 1.3, "pop")
-    cam(X, f"{s} .cam", t, d, [(t, 1.06, .5, .7), (t + 1.2, 1.0, .5, .5)])
+    cam(X, f"{s} .cam", t, d, [(t, 1.04), (t + 1.2, 1.0)])
 
 
 def grow(b, X, t, d, cid):
@@ -502,7 +553,7 @@ def grow(b, X, t, d, cid):
     slide(X, f"{sel} .lg", t + .6, dx=-80, dur=.5)
     X.tw(f'tl.fromTo("{sel} .belt", {{x:0}}, {{x:-240, duration:{d:.2f}, ease:"none"}}, {t:.3f});')
     X.sfx(tb + .35, "boing"); X.sfx(t + .35, "pop"); X.sfx(max(t + .5, tb - .7) + .3, "pop")
-    cam(X, f"{sel} .cam", t, d, [(t, 1.06, .5, .7), (tb - .4, 1.0, .5, .5)])
+    cam(X, f"{sel} .cam", t, d, [(t, 1.04), (tb - .4, 1.0)])
 
 
 def hero(b, X, t, d, cid):
@@ -539,7 +590,7 @@ def hero(b, X, t, d, cid):
     X.tw(f'tl.from("{s} .kick", {{scale:0, rotation:-10, transformOrigin:"0% 100%", duration:0.45, ease:"back.out(2.2)"}}, {t + .3:.3f});')
     road_go(X, s, t, d)
     X.sfx(t + .05, "enter"); X.sfx(t + .55, "slam")
-    cam(X, f"{s} .cam", t, d, [(t, 1.06, .5, .8), (t + d * .4, 1.0, .5, .5)])
+    cam(X, f"{s} .cam", t, d, [(t, 1.04), (t + d * .4, 1.0)])
 
 
 def crowd(b, X, t, d, cid):
@@ -574,12 +625,18 @@ def crowd(b, X, t, d, cid):
     val = str(int(nv)) if float(nv).is_integer() else str(nv)
     if P:
         npx = numpx(val, W - 2 * x0 - 300, 480, 300)
+        room = W - 40 - F.width(unit) * 120 - 24 - x0      # the unit stands behind it
+    else:
+        npx = numpx(val, W * 0.3, 400, 300)
+        room = W - cols * cell - 40 - 24 - x0              # up to the crowd
+    if numem(val) * npx > room:
+        npx = int(room / numem(val))
+    if P:
         nd, nl, nw = numdiv(X, "n", "0", x0 - 8, 400, npx, TOMATO, final=val)
         ui = (f'<div class="tx kk" style="left:{x0}px; top:300px; font-size:46px; color:{NAVY}">{X.rich(b.get("kicker", ""))}</div>' + nd
               + f'<div class="tx un" style="left:{x0 + nw + 24:.0f}px; top:{400 + npx * .52:.0f}px; font-size:120px; color:{NAVY}">{X.rich(unit)}</div>'
               + f'<div class="tag sub" style="left:{x0}px; top:{400 + npx + 30:.0f}px; font-size:44px; background:{NAVY}; color:{CREAM}">{X.rich(b.get("sub", ""))}</div>')
     else:
-        npx = numpx(val, W * 0.3, 400, 300)
         nd, nl, nw = numdiv(X, "n", "0", x0 - 8, 260, npx, TOMATO, final=val)
         ui = (f'<div class="tx kk" style="left:{x0}px; top:170px; font-size:42px; color:{NAVY}">{X.rich(b.get("kicker", ""))}</div>' + nd
               + f'<div class="tx un" style="left:{x0}px; top:{260 + npx + 10:.0f}px; font-size:100px; color:{NAVY}">{X.rich(unit)}</div>'
@@ -599,7 +656,7 @@ def crowd(b, X, t, d, cid):
     X.sfx(t0, "count")
     slide(X, f"{s} .kk, {s} .un", t, dx=-60, dur=.5)
     X.tw(f'tl.from("{s} .sub, {s} .lg", {{scaleX:0, transformOrigin:"0% 50%", duration:0.45, ease:"expo.out", stagger:0.15}}, {t + .5:.3f});')
-    cam(X, f"{s} .cam", t, d, [(t, 1.06, .5, .8), (tn + .5, 1.0, .5, .5)])
+    cam(X, f"{s} .cam", t, d, [(t, 1.0), (tn + .5, 1.0)])      # the scale's tag stands at the right edge
 
 
 def month(b, X, t, d, cid):
@@ -626,8 +683,11 @@ def month(b, X, t, d, cid):
     front = R(0, base, W, H - base + 4, TEAL) + R(0, base, W, 16, CREAM) + f'<g class="ld ld0">{"".join(R(x, base + (H - base) * .45, 90, 12, CREAM) for x in range(-360, W + 360, 180))}</g>'
     lights = "".join(f'<g class="hl hl{i}">{C(0, 0, 18, MUSTARD)}{R(-90, -8, 70, 16, CREAM)}</g>' for i in range(5))
     world = ill(X, cid, R(0, 0, W, H, NAVY) + stars(W, H, r, 30, 0.5) + moon + f'<g class="side">{side}</g><g class="bld">{bld}{tiles}</g>' + front + lights)
-    val = str(int(float(b["n"])))
+    dec = int(b.get("dec", 0))
+    val = f"{float(b['n']):.{dec}f}" if dec else str(int(float(b["n"])))      # what the counter ends on
     npx = int(min(480, max(300, mr * 1.5 / max(numem(val), .5))))
+    if numem(val) * npx > mr * 1.95:                 # it would leave the moon: navy does not show on the night sky
+        npx = int(mr * 1.6 / numem(val))
     nd, nl, nw = numdiv(X, "n", "0", mx, my - npx * 0.52, npx, NAVY, anchor="middle", final=val)
     th, px, hh = title(X, b.get("title", ""), bx + 40, bt + 30, bw - 80, bh - gr * 64 - 90, 84 if P else 70, 40, 3, col=CREAM, emc=MUSTARD, cls="tx ttl")
     ui = (nd + f'<div class="tx un" style="left:{mx + mr * 0.55:.0f}px; top:{my + mr * 0.45:.0f}px; font-size:110px; color:{CREAM}">{X.rich(b.get("unit", ""))}</div>'
@@ -639,7 +699,7 @@ def month(b, X, t, d, cid):
     rise(X, f"{s} .side .bd", t + .1, .03); rise(X, f"{s} .bld", t + .2, dur=.6)
     X.tw(f'tl.to("{s} .dy", {{fill:"{MUSTARD}", duration:0.08, stagger:{max(.02, (d - 1.4) / days):.3f}}}, {t + .7:.3f});')
     lines_in(X, f"{s} .ttl", t + .5)
-    counter(X, f"{s} .n", max(t + .2, tn - .4), 0, float(b["n"]), dur=1.0, dec=int(b.get("dec", 0)))
+    counter(X, f"{s} .n", max(t + .2, tn - .4), 0, float(b["n"]), dur=1.0, dec=dec)
     X.sfx(max(t + .2, tn - .4), "count")
     X.tw(f'tl.from("{s} .un, {s} .kk", {{scale:0, transformOrigin:"0% 50%", duration:0.45, ease:"back.out(2)", stagger:.12}}, {t + .6:.3f});')
     for i in range(5):
@@ -647,7 +707,7 @@ def month(b, X, t, d, cid):
         X.tw(f'tl.fromTo("{s} .hl{i}", {{x:{-200 - i * 260}, y:{y:.0f}}}, {{x:{W + 300 - i * 120}, y:{y:.0f}, duration:{d:.2f}, ease:"none"}}, {t:.3f});')
     road_go(X, s, t, d)
     X.tw(f'tl.to("{s} .stz", {{x:-30, duration:{d:.2f}, ease:"none"}}, {t:.3f});')
-    cam(X, f"{s} .cam", t, d, [(t, 1.05, .5, .4), (t + d * .45, 1.0, .5, .5)])
+    cam(X, f"{s} .cam", t, d, [(t, 1.04), (t + d * .45, 1.0)])
 
 
 def wallet(b, X, t, d, cid):
@@ -663,6 +723,12 @@ def wallet(b, X, t, d, cid):
     else:
         wx, wy, ww, wh = W * 0.5, 470, 820, 380
         aw = (0, 120, W * 0.46, 280)
+    foot = None
+    src = b.get("src", "")
+    if P and F.width("来源：" + src) * 28 > W - 176:      # more than one row: the counter comes up until all rows stand below its red edge
+        foot, high = source_line(X, src, W - 176, 28, 1.3)
+        edge = (1520 - high - 6) / 1.04                 # the camera grows the page by up to 4 %
+        base = min(base, edge - 18)
     stripes = "".join(poly([(aw[0] + i * 120, aw[1] + aw[3] - 70), (aw[0] + i * 120 + 120, aw[1] + aw[3] - 70), (aw[0] + i * 120 + 60, aw[1] + aw[3])], TOMATO if i % 2 == 0 else CREAM) for i in range(int(aw[2] // 120) + 1))
     awning = f'<g class="aw">{R(aw[0], aw[1], aw[2], aw[3] - 70, NAVY)}{stripes}</g>'
     counter_ = R(0, base, W, H - base + 4, NAVY) + R(0, base, W, 18, TOMATO)
@@ -678,24 +744,34 @@ def wallet(b, X, t, d, cid):
     bar = (f'<g class="rg">{R(xl, bar_y, xh - xl, 26, TOMATO, cls="rb")}{C(xl, bar_y + 13, 30, CREAM, cls="rk")}{C(xh, bar_y + 13, 30, CREAM, cls="rk")}</g>')
     world = ill(X, cid, R(0, 0, W, H, CREAM) + awning + counter_ + coins + wal + bar)
     th, px, hh = title(X, b.get("title", ""), aw[0] + x0, aw[1] + 34, aw[2] - 2 * x0, aw[3] - 120, 84 if P else 72, 40, 2, col=CREAM, emc=MUSTARD, cls="tx ttl")
-    unit = b.get("unit", "元")
+    unit = b.get("unit", "")
     hs, ls_ = F.fmt_num(hi, zh=False), F.fmt_num(lo, zh=False)
     if P:
-        hpx = numpx(hs, W - 2 * x0 - 120, 400, 300)
         hpx = numpx(hs, W - 2 * x0 - 100, 400, 300)
+        mid = W / 2 - 40
+        tail = 12 + F.width(unit) * 80                  # the unit after the figure
+        if mid + numem(hs) * hpx / 2 + tail > W - 40:    # too long for the page: smaller, figure and unit in the middle
+            hpx = int((W - 120 - tail) / numem(hs))
+            mid = W / 2 - tail / 2 + 6
         ny0 = wy - hpx * 0.98
-        nd, _, hw = numdiv(X, "nh", hs, W / 2 - 40, ny0, hpx, TOMATO, anchor="middle")
+        nd, _, hw = numdiv(X, "nh", hs, mid, ny0, hpx, TOMATO, anchor="middle")
         lo_ = f'<div class="tag nl" style="left:{xl - 150:.0f}px; top:{wy + wh * 0.5:.0f}px; font-size:56px; background:{NAVY}; color:{CREAM}">{X.rich(ls_)} –</div>'
-        un = f'<div class="tx un" style="left:{W / 2 - 40 + hw / 2 + 12:.0f}px; top:{ny0 + hpx * .45:.0f}px; font-size:80px; color:{NAVY}">{X.rich(unit)}</div>'
+        un = f'<div class="tx un" style="left:{mid + hw / 2 + 12:.0f}px; top:{ny0 + hpx * .45:.0f}px; font-size:80px; color:{NAVY}">{X.rich(unit)}</div>'
         kick = f'<div class="tag kick" style="left:{x0}px; top:{aw[1] + aw[3] + 10:.0f}px; font-size:36px; background:{MUSTARD}; color:{NAVY}">{X.rich(b.get("kicker", ""))}</div>'
     else:
         hpx = numpx(hs, W * 0.38, 340, 280)
-        nd, _, hw = numdiv(X, "nh", hs, x0, 520, hpx, TOMATO)
+        ny0 = 520
+        unit_w = F.width(unit) * 72
+        end = x0 + numem(hs) * hpx
+        if end > wx - 24 or end + 20 + unit_w > xl - 142:      # it would run into the wallet, or its unit into the tag on it
+            hpx = int((wx - 24 - x0 - 20 - unit_w) / numem(hs))
+            ny0 = 520 + (280 - hpx) / 2                 # its middle stays at the usual height
+        nd, _, hw = numdiv(X, "nh", hs, x0, ny0, hpx, TOMATO)
         lo_ = f'<div class="tag nl" style="left:{xl - 130:.0f}px; top:{wy + wh * 0.5:.0f}px; font-size:48px; background:{NAVY}; color:{CREAM}">{X.rich(ls_)} –</div>'
-        un = f'<div class="tx un" style="left:{x0 + hw + 20:.0f}px; top:{520 + hpx * .45:.0f}px; font-size:72px; color:{NAVY}">{X.rich(unit)}</div>'
+        un = f'<div class="tx un" style="left:{x0 + hw + 20:.0f}px; top:{ny0 + hpx * .45:.0f}px; font-size:72px; color:{NAVY}">{X.rich(unit)}</div>'
         kick = f'<div class="tag kick" style="left:{x0}px; top:{aw[1] + aw[3] + 20:.0f}px; font-size:34px; background:{MUSTARD}; color:{NAVY}">{X.rich(b.get("kicker", ""))}</div>'
     X.used_text.update(hs + ls_ + " –")
-    put(X, cid, t, d, frame(X, b, cid, world, th + nd + lo_ + un + kick))
+    put(X, cid, t, d, frame(X, b, cid, world, th + nd + lo_ + un + kick, foot=foot))
     s = f"#{cid}"
     X.tw(f'tl.from("{s} .aw", {{yPercent:-100, duration:0.55, ease:"expo.out"}}, {t:.3f});')
     lines_in(X, f"{s} .ttl", t + .3)
@@ -708,10 +784,11 @@ def wallet(b, X, t, d, cid):
         X.tw(f'tl.fromTo("{s} .nh", {{y:{hpx * 0.9:.0f}, clipPath:"inset(-20% -5% 100% -5%)"}}, {{y:0, clipPath:"inset(-20% -5% -2% -5%)", duration:0.7, ease:"back.out(1.3)"}}, {t + 0.45:.3f});')
     else:
         X.tw(f'tl.from("{s} .nh", {{scale:.5, opacity:0, transformOrigin:"100% 100%", duration:0.5, ease:"back.out(1.6)"}}, {t + 1.1:.3f});')
-    slide(X, f"{s} .nl, {s} .un", t + .8, dx=-80, dur=.5)
+    slide(X, f"{s} .nl", t + .8, dx=-80, dur=.5)
+    slide(X, f"{s} .un", t + (.8 if P else 1.25), dx=-80, dur=.5)
     X.tw(f'tl.from("{s} .kick", {{scaleX:0, transformOrigin:"0% 50%", duration:0.4, ease:"expo.out"}}, {t + .5:.3f});')
     for k in range(4): X.sfx(t + .5 + k * .2, "click")
-    cam(X, f"{s} .cam", t, d, [(t, 1.06, .5, .65), (t + 1.3, 1.0, .5, .5)])
+    cam(X, f"{s} .cam", t, d, [(t, 1.02 if P else 1.04), (t + 1.3, 1.0)])
 
 
 def _spline(pts, n=14):
@@ -724,6 +801,121 @@ def _spline(pts, n=14):
             out.append(tuple(.5 * (2 * p1[q] + (-p0[q] + p2[q]) * u + (2 * p0[q] - 5 * p1[q] + 4 * p2[q] - p3[q]) * u * u + (-p0[q] + 3 * p1[q] - 3 * p2[q] + p3[q]) * u ** 3) for q in (0, 1)))
     out.append(pts[-1])
     return out
+
+
+# the year signs of climb: a plate on a pole, measured before the sign's scale
+SIGN_W, SIGN_H, SIGN_POLE = 220, 124, 126
+SIGN_GAP = 12                    # px of air between a plate and anything else
+CROWDED = 10000                  # what it costs when two plates meet: more than any move
+
+
+def sign_box(x, ground, lift, w, sc):
+    """the plate of a sign whose pole stands at (x, ground): (x, y, width, height). `lift` makes the pole longer."""
+    width = w * sc
+    height = SIGN_H * sc
+    top = ground - (SIGN_POLE + lift) * sc - height
+    return x - width / 2, top, width, height
+
+
+def sky_wall(sky, sc):
+    """a cream plate does not show on the cream sky, which ends at `sky`: the foot of every plate has to stand in the yellow"""
+    return 0, 0, 9999, sky + 20 - SIGN_H * sc - SIGN_GAP
+
+
+def sign_lifts(spots, walls, road, lifts, w, sc, may_stay):
+    """Other poles, so that no plate meets a wall or the road, nor (as far as there is room) the plate beside it → (cost, lifts) of
+    the set that moves the plates least, or None. A plate stands right under or over a wall or on a row above the subtitle
+    (walls[-1]); with `may_stay` it may also keep the height it has with `lifts`."""
+    height = SIGN_H * sc
+    step = height + SIGN_GAP
+    rows = []
+    for x, y, wall_w, wall_h in walls:
+        rows.append(y + wall_h + SIGN_GAP)
+        rows.append(y - SIGN_GAP - height)
+    for k in range(1, 24):
+        rows.append(walls[-1][1] - SIGN_GAP - height - k * step / 2)
+    ways = {}                                      # top edge of the last plate placed → (moved so far, lifts so far)
+    for i, (x, ground) in enumerate(spots):
+        left, usual, width, height = sign_box(x, ground, lifts[i], w, sc)
+        lowest = ground - 40 * sc - height         # a pole of 40 at least, and the plate clear of the road (60 px wide)
+        for road_x, road_y in road:
+            if left <= road_x <= left + width:
+                lowest = min(lowest, road_y - 44 - height)
+        tops = rows + [usual] if may_stay else rows
+        beside = i == 0 or x - spots[i - 1][0] >= width + SIGN_GAP - 1
+        now = {}
+        for top in tops:
+            if top < 0 or top > lowest:
+                continue
+            if meets_any((left, top, width, height), walls, SIGN_GAP - 1):
+                continue
+            moved = abs(top - usual)
+            lift = round((ground - top - height) / sc - SIGN_POLE)
+            if i == 0:
+                now[top] = (moved, [lift])
+            for before, (so_far, chosen) in ways.items():
+                apart = abs(top - before)
+                cost = so_far + moved
+                if not beside and apart < step - 1:
+                    cost += CROWDED
+                if 1 < apart < 30:                 # plates side by side stand level or clearly apart
+                    cost += 40
+                way = (cost, chosen + [lift])
+                if top not in now or way < now[top]:
+                    now[top] = way
+        ways = now
+    if not ways:
+        return None
+    return min(ways.values())
+
+
+def year_signs(spots, words, walls, road, sc, sky):
+    """The signs at `spots` = [(x, ground), …] → (plate width, scale, [lift, …]); `words` = the width of their longest text, `sky` =
+    where the cream sky ends. Usually short and long poles in turn. When a plate would meet a wall or another plate, the poles get
+    other lengths, the plates narrower (as far as their words allow) or the signs a little smaller: whatever changes the picture
+    least."""
+    count = len(spots)
+    full = max(SIGN_W, words + 16)
+    usual = []
+    plates = []
+    clear = True
+    for i, (x, ground) in enumerate(spots):
+        lift = 240 if i % 2 == 1 else 0
+        plate = sign_box(x, ground, lift, full, sc)
+        if meets_any(plate, [sky_wall(sky, sc)] + walls + plates):
+            clear = False
+        usual.append(lift)
+        plates.append(plate)
+    if clear:
+        return full, sc, usual
+    to_next, to_second = 9999, 9999                # the smallest way from a pole to the next one, and to the one after that
+    for i in range(1, count):
+        to_next = min(to_next, spots[i][0] - spots[i - 1][0])
+    for i in range(2, count):
+        to_second = min(to_second, spots[i][0] - spots[i - 2][0])
+    best = None
+    for smaller in (0, 0.05, 0.1, 0.15):
+        size = sc - smaller
+        if size < 0.74:                            # the year would be under 25 px
+            break
+        narrow = min(full, words + 24)
+        blocked = [sky_wall(sky, size)] + walls
+        for room in (to_second - 22, to_next - SIGN_GAP, narrow * size):      # a pole stands between a sign and the second next one
+            w = min(full, room / size)
+            if w < narrow:
+                continue
+            found = sign_lifts(spots, blocked, road, usual, w, size, smaller == 0)
+            if found is None:
+                continue
+            cost, lifts = found
+            cost += (full - w) * count * 0.5 + smaller * 2000
+            if w * size > to_second - 21:
+                cost += CROWDED * (w * size - to_second + 22)
+            if best is None or cost < best[0]:
+                best = (cost, w, size, lifts)
+    if best is None:
+        return full, sc, usual
+    return best[1:]
 
 
 def climb(b, X, t, d, cid):
@@ -749,16 +941,6 @@ def climb(b, X, t, d, cid):
     dfut = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in poly_[fi:])
     area = dpath + f" L{W + 80} {H + 10} L{poly_[0][0]:.0f} {H + 10} Z"
     sky = R(0, 0, W, H * .42, CREAM) + R(0, H * .42, W, H, MUSTARD)
-    signs = ""
-    for i, m in enumerate(marks[:-1]):
-        x, y = X_(ys[i]), Y_(vs[i])
-        sc = 0.9 if P else 0.8
-        lift = 240 if i % 2 == 1 else 0
-        signs += (f'<g transform="translate({x:.0f},{y - 30:.0f}) scale({sc})"><g class="sg sg{i}">{R(-6, -130 - lift, 12, 130 + lift, NAVY)}'
-                  f'{cutrect(-110, -250 - lift, 220, 124, CREAM, k=30, corner="tr")}'
-                  f'<text x="0" y="{-202 - lift}" text-anchor="middle" style="font-family:var(--f-num); font-size:34px" fill="{NAVY}">{m[0]}{" 预测" if i >= fut else ""}</text>'
-                  f'<text x="0" y="{-150 - lift}" text-anchor="middle" style="font-family:var(--f-display); font-weight:900; font-size:40px" fill="{TOMATO}">{m[2]}</text></g></g>')
-        X.used_text.update(f"{m[0]}{m[2]} 预测")
     last = marks[-1]
     lx, ly = X_(ys[-1]), Y_(vs[-1])
     bbw, bbh = (660, 380) if P else (440, 260)
@@ -766,22 +948,48 @@ def climb(b, X, t, d, cid):
     if not P: bbx = max(bbx, W * 0.6)
     bill = (f'<g class="bill">{R(bbx + 60, bby + bbh, 22, ly - bby - bbh, NAVY)}{R(bbx + bbw - 82, bby + bbh, 22, ly - bby - bbh, NAVY)}'
             f'{cutrect(bbx, bby, bbw, bbh, NAVY, k=60, corner="tr")}</g>')
+    x0 = L(X)
+    sb = (x0 - 10, 290, W - 2 * x0 + 20, 220) if P else (x0, 140, W * .5, 200)
+    spots, years, words = [], [], 0
+    for i, m in enumerate(marks[:-1]):
+        year = f"{m[0]} 预测" if i >= fut else str(m[0])
+        spots.append((X_(ys[i]), Y_(vs[i]) - 30))
+        years.append(year)
+        words = max(words, numem(year) * 34, F.width(str(m[2])) * 40)
+    band = (sb[0], 0, sb[2], sb[1] + sb[3])
+    walls = [band, (bbx, bby, bbw, bbh), caption_place(X, 1.02 if P else 1.12)]
+    sw, sc, lifts = year_signs(spots, words, walls, poly_, 0.9 if P else 0.8, H * .42)
+    drawn = []
+    for i, m in enumerate(marks[:-1]):
+        x, y = spots[i]
+        lift = lifts[i]
+        sign = (f'<g transform="translate({x:.0f},{y:.0f}) scale({sc:g})"><g class="sg sg{i}">{R(-6, -130 - lift, 12, 130 + lift, NAVY)}'
+                f'{cutrect(-sw / 2, -250 - lift, sw, SIGN_H, CREAM, k=30, corner="tr")}'
+                f'<text x="0" y="{-202 - lift}" text-anchor="middle" style="font-family:var(--f-num); font-size:34px" fill="{NAVY}">{years[i]}</text>'
+                f'<text x="0" y="{-150 - lift}" text-anchor="middle" style="font-family:var(--f-display); font-weight:900; font-size:40px" fill="{TOMATO}">{m[2]}</text></g></g>')
+        drawn.append((sign_box(x, y, lift, sw, sc)[1], i, sign))
+        X.used_text.update(f"{m[0]}{m[2]} 预测")
+    drawn.sort()                                   # the highest plate first: its pole passes behind the plates below it
+    signs = "".join(sign for top, i, sign in drawn)
     trees = "".join(tree(x, H * .97, 1.3, NAVY) for x in (W * .08, W * .2, W * .9))
     world = ill(X, cid, sky + C(W * (.8 if P else .9), H * (.3 if P else .25), 120, CREAM, cls="sun") + f'<path d="{area}" fill="{TEAL}"/>'
                 + f'<path class="rd" d="{dpath}" fill="none" stroke="{NAVY}" stroke-width="60" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="{Ltot:.0f} {Ltot + 10:.0f}" stroke-dashoffset="{Ltot:.0f}"/>'
                 f'<g class="rcg" opacity="0"><path d="{dpath}" fill="none" stroke="{CREAM}" stroke-width="7" stroke-dasharray="26 22"/>'
                 f'<path d="{dfut}" fill="none" stroke="{MUSTARD}" stroke-width="9" stroke-dasharray="26 22"/></g>'
-                + signs + bill + trees + f'<g class="rr"><g transform="scale({.55 if P else .45})">{rider(1)}</g></g>')
+                + bill + signs + trees + f'<g class="rr"><g transform="scale({.55 if P else .45})">{rider(1)}</g></g>')
     lab = str(last[2])
     lpx = int(min(400, max(120, (bbw - 60) / max(numem(lab), .5))))
+    if numem(lab) * lpx > bbw - 24:                # wider than the billboard
+        lpx = int((bbw - 40) / numem(lab))
     nd, _, _ = numdiv(X, "big", lab, bbx + bbw / 2, bby + bbh / 2 - lpx * 0.55, lpx, MUSTARD, anchor="middle")
     yr = f'<div class="tx yr" style="left:{bbx + 30:.0f}px; top:{bby + 20:.0f}px; font-size:40px; color:{CREAM}">{last[0]}{" 预测" if len(marks) - 1 >= fut else ""}</div>'
     X.used_text.update(f"{last[0]} 预测")
-    x0 = L(X)
-    sb = (x0 - 10, 290, W - 2 * x0 + 20, 220) if P else (x0, 140, W * .5, 200)
     signb = f'<div style="position:absolute; left:{sb[0]}px; top:{sb[1]}px; width:{sb[2]:.0f}px; height:{sb[3]}px; background:{NAVY}; clip-path:polygon(0 0, calc(100% - 50px) 0, 100% 50px, 100% 100%, 0 100%)" class="sb"></div>'
     th, px, hh = title(X, b.get("title", ""), sb[0] + 40, sb[1] + 36, sb[2] - 90, sb[3] - 70, 92 if P else 80, 40, 2, col=CREAM, emc=MUSTARD, cls="tx ttl")
-    put(X, cid, t, d, frame(X, b, cid, world, signb + th + nd + yr))
+    foot = None
+    if P and b.get("src"):                         # the sky, the road and the hill lie behind the source line: it gets a plate of its own
+        foot, _ = source_line(X, b["src"], W - 206, 26, 1.25, "ft plate")
+    put(X, cid, t, d, frame(X, b, cid, world, signb + th + nd + yr, foot=foot))
     s = f"#{cid}"
     ride_d = min(d - .5, float(b.get("ride", d * .8)))
     t0 = t + .15
@@ -817,7 +1025,7 @@ def climb(b, X, t, d, cid):
     X.sfx(tb, "hit")
     X.tw(f'tl.from("{s} .sb", {{xPercent:-110, duration:0.5, ease:"expo.out"}}, {t:.3f});')
     lines_in(X, f"{s} .ttl", t + .25)
-    cam(X, f"{s} .cam", t, d, [(t, 1.18, .2, .75), (t0 + ride_d * .45, 1.08, .5, .62), (t0 + ride_d * .85, 1.0, .5, .5)])
+    cam(X, f"{s} .cam", t, d, [(t, 1.0)] if P else [(t, 1.1), (t0 + ride_d * .45, 1.05), (t0 + ride_d * .85, 1.0)])      # 9:16: the lowest sign stands right above the subtitle
 
 
 def network(b, X, t, d, cid):
@@ -870,7 +1078,7 @@ def network(b, X, t, d, cid):
     X.tw(f'tl.from("{s} .qp", {{y:120, duration:0.45, ease:"back.out(1.5)", stagger:0.05}}, {t + .3:.3f});')
     X.sfx(t + .3, "enter")
     for k in range(0, nr, 3): X.sfx(t + .3 + k * span + .85, "pop")
-    cam(X, f"{s} .cam", t, d, [(t, 1.12, .5, .4), (t + d * .45, 1.0, .5, .5)])
+    cam(X, f"{s} .cam", t, d, [(t, 1.06), (t + d * .45, 1.0)])
 
 
 def outro(b, X, t, d, cid):
@@ -931,7 +1139,7 @@ SCENES = {
 #   paper = dusk city · ink = night city · lemon = sunny park · red = coral sunset
 STYLE["fx_themes"] = {
     "paper": {"bg": "#17203d", "fg": "#f6efe2", "muted": "#f6efe2", "accent": "#f0502f", "card": "#f6efe2", "card-fg": "#17203d", "line": "rgba(255,246,234,.22)"},
-    "ink":   {"bg": "#17203d", "fg": "#f6efe2", "muted": "#f6efe2", "accent": "#1f8a80", "card": "#1f8a80", "card-fg": "#f6efe2", "line": "rgba(255,246,234,.16)"},
+    "ink":   {"bg": "#17203d", "fg": "#f6efe2", "muted": "#f6efe2", "accent": "#f2b632", "card": "#1f8a80", "card-fg": "#f6efe2", "line": "rgba(255,246,234,.16)"},
     "lemon": {"bg": "#f6efe2", "fg": "#17203d", "muted": "#1f8a80", "accent": "#f0502f", "card": "#f6efe2", "card-fg": "#17203d", "line": "rgba(36,37,90,.18)"},
     "red":   {"bg": "#f0502f", "fg": "#17203d", "muted": "rgba(36,37,90,.72)", "accent": "#17203d", "card": "#f6efe2", "card-fg": "#17203d", "line": "rgba(36,37,90,.25)"},
 }
@@ -941,6 +1149,7 @@ STYLE["css"] = r"""
 /* ---- effects (aefx) in flat: grounds come from FX_FRAME; the effect's own page paint goes transparent over them */
 .st-flat .fx, .st-flat .ctx, .st-flat .flg { --f-mono: var(--f-num); }
 .st-flat .flg { overflow:hidden; background:linear-gradient(180deg, var(--bg) 0%, var(--bg) 30%, color-mix(in srgb, var(--bg) 62%, var(--g2)) 100%); }
+.st-flat .flg.own .fw-sun { display:none; }   /* the effect sets its headline where the sun stands */
 .st-flat .flg svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
 .st-flat .flg .s1 { fill:color-mix(in srgb, var(--fg) 6%, transparent); }
 .st-flat .flg .s2 { fill:color-mix(in srgb, var(--fg) 11%, transparent); }
@@ -968,7 +1177,7 @@ STYLE["css"] = r"""
 .st-flat .ctx .flf { position:absolute; left:80px; right:80px; bottom:22px; display:flex; justify-content:space-between; gap:32px; font:600 28px var(--f-body); color:var(--fg); opacity:.9; }
 .st-flat .ctx .flf > div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:60%; }
 .st-flat .ctx.photo .flh, .st-flat .ctx.photo .flf { color:#fff; text-shadow:0 1px 8px rgba(0,0,0,.6); opacity:1; }
-.st-flat .ctx.photo .scrim { position:absolute; inset:0; background:linear-gradient(180deg, rgba(20,20,60,.55), rgba(0,0,0,0) 18%, rgba(0,0,0,0) 72%, rgba(20,20,60,.6)); }
+.st-flat .ctx.photo .scrim { position:absolute; inset:0; background:linear-gradient(180deg, rgba(20,20,60,.55) 0%, rgba(20,20,60,.4) 13%, rgba(20,20,60,0) 25%, rgba(20,20,60,0) 62%, rgba(20,20,60,.4) 77%, rgba(20,20,60,.6) 100%); }
 #root.v.st-flat .ctx .flh { left:56px; right:56px; top:206px; } #root.v.st-flat .ctx .flf { left:56px; right:120px; bottom:auto; top:1478px; font-size:28px; }
 #root.v.st-flat .ctx .cap { bottom:auto; top:1330px; padding:0 120px; } #root.v.st-flat .ctx .cap > span { max-width:100%; }
 /* ---- effect internals, flat: rounder corners, flat offset shadows instead of blurred ones, palette blocks */
@@ -986,9 +1195,9 @@ STYLE["css"] = r"""
 .st-flat .fx .cw .ab .hlm::before { background:#f2b632; height:.5em; border-radius:.12em; }
 .st-flat .fx .wpi-bb { border-radius:2.2vmin !important; } .st-flat .fx .wpi-av { border-radius:50% !important; }
 .st-flat .fx .wpp-tg { border-radius:999px !important; padding-left:1.2vmin; padding-right:1.2vmin; }
-.st-flat .fx .l3 .bar { width:1.4vmin; border-radius:1vmin; background:#f2b632; }
-.st-flat .fx .l3 .nm span { text-shadow:0 .6vmin 0 rgba(20,20,60,.25); }
-.st-flat .fx .l3 .rl span { font-family:var(--f-body); font-weight:600; letter-spacing:.06em; }
+.st-flat .fx .l3-root .bar { width:1.4vmin; border-radius:1vmin; background:#f2b632; }
+.st-flat .fx .l3-root .nm span { text-shadow:0 .6vmin 0 rgba(20,20,60,.25); }
+.st-flat .fx .l3-root .rl span { font-family:var(--f-body); font-weight:600; letter-spacing:.06em; }
 .st-flat .fx .ti svg { fill:color-mix(in srgb, var(--fg) 14%, transparent); stroke-width:1.9; padding:1.4vmin; border-radius:50%; background:color-mix(in srgb, var(--fg) 9%, transparent); box-sizing:content-box; }
 .st-flat .fx .ti .rg { border-color:#f2b632; }
 .st-flat .fx .aq-kick, .st-flat .fx .ct-kick { border-radius:999px !important; }
@@ -1071,7 +1280,7 @@ def FX_FRAME(X, cid, t, d, p, parts):
     r = rnd(sum(map(ord, cid)) * 7 + X.beat.get("i", 0))
     if not parts["photo"]:
         X.css(f"flg-{cid}", f"#{cid} {{ background:transparent !important; }}")
-        X.clip(f"{cid}g", t, d, _fx_world(X, kind, r), "flg", 2, track=19, sty=parts["sty"] + f";--g2:{g2}")
+        X.clip(f"{cid}g", t, d, _fx_world(X, kind, r), "flg own" if parts["own"] and kind != "sunset" else "flg", 2, track=19, sty=parts["sty"] + f";--g2:{g2}")
         g = f"#{cid}g"
         X.tw(f'tl.from("{g} .fw-1, {g} .fw-2", {{y:90, duration:0.8, ease:"expo.out", stagger:0.08}}, {t:.3f});')
         X.tw(f'tl.fromTo("{g} .fw-1", {{x:0}}, {{x:-36, duration:{d:.2f}, ease:"none"}}, {t:.3f});')

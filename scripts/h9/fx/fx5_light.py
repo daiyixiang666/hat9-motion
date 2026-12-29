@@ -36,14 +36,14 @@ K = A.K
 from h9 import fit as FT
 
 CSS = r"""
-.l5 { position:absolute; inset:0; overflow:hidden; }
-.l5 .abs { position:absolute; left:0; top:0; }
-.l5 svg.l5-svg, .l5 canvas.l5-cv { position:absolute; left:0; top:0; overflow:visible; }
-.l5 .lbl { position:absolute; font-family:var(--f-body); font-weight:800; color:var(--fg); white-space:nowrap; line-height:1.25; }
-.l5 .ttl { position:absolute; font-family:var(--f-display); font-weight:900; color:var(--fg); line-height:1.18; }
-.l5 .ttl .sl, .l5 .lbl .sl { display:block; white-space:nowrap; }
-.l5 .num { font-family:var(--f-num, var(--f-display)); font-weight:900; font-variant-numeric:tabular-nums; line-height:1; white-space:nowrap; }
-.l5 .mono { font-family:var(--f-mono, var(--f-body)); font-variant-numeric:tabular-nums; }
+.l5-root { position:absolute; inset:0; overflow:hidden; }
+.l5-root .abs { position:absolute; left:0; top:0; }
+.l5-root svg.l5-svg, .l5-root canvas.l5-cv { position:absolute; left:0; top:0; overflow:visible; }
+.l5-root .lbl { position:absolute; font-family:var(--f-body); font-weight:800; color:var(--fg); white-space:nowrap; line-height:1.25; }
+.l5-root .ttl { position:absolute; font-family:var(--f-display); font-weight:900; color:var(--fg); line-height:1.18; }
+.l5-root .ttl .sl, .l5-root .lbl .sl { display:block; white-space:nowrap; }
+.l5-root .num { font-family:var(--f-num, var(--f-display)); font-weight:900; font-variant-numeric:tabular-nums; line-height:1; white-space:nowrap; }
+.l5-root .mono { font-family:var(--f-mono, var(--f-body)); font-variant-numeric:tabular-nums; }
 """
 
 FRAME = 1.0 / 30
@@ -209,10 +209,10 @@ def _img_size(X, url):
 
 # ================================================================================================ glass_number
 GLASS_CSS = r"""
-.l5 .gn-cap { position:absolute; font-family:var(--f-body); font-weight:800; color:var(--gn-ink); line-height:1.25; text-align:center; }
-.l5 .gn-cap .sl { display:block; white-space:nowrap; }
-.l5 .gn-cap .k { font-family:var(--f-mono, var(--f-body)); font-weight:700; letter-spacing:.14em; color:var(--gn-ink); opacity:.72; }
-.l5 svg.gn text { font-family:var(--f-num, var(--f-display)); font-weight:900; font-variant-numeric:tabular-nums; }
+.l5-root .gn-cap { position:absolute; font-family:var(--f-body); font-weight:800; color:var(--gn-ink); line-height:1.25; text-align:center; }
+.l5-root .gn-cap .sl { display:block; white-space:nowrap; }
+.l5-root .gn-cap .k { font-family:var(--f-mono, var(--f-body)); font-weight:700; letter-spacing:.14em; color:var(--gn-ink); opacity:.72; }
+.l5-root svg.gn text { font-family:var(--f-num, var(--f-display)); font-weight:900; font-variant-numeric:tabular-nums; }
 """
 
 
@@ -458,12 +458,13 @@ def glass_number(X, cid, t, d, p):
     glass = f'<g class="gn-gl"><text class="gn-t" {tx_attr} filter="url(#{fid})" fill="#fff">{num_t}</text></g>'
     refl = ""
     if P:
+        mirrored = num_t.replace("<tspan", '<tspan data-safe="ignore"')
         refl = (f'<g mask="url(#{rfid}m)" data-safe="ignore" aria-hidden="true"><g transform="translate(0 {2 * base_y + 8:.1f}) scale(1 -1)" opacity=".9" data-safe="ignore">'
-                f'<text {tx_attr} filter="url(#{fid})" fill="#fff" data-safe="ignore">{num_t.replace("<tspan", "<tspan data-safe=\"ignore\"")}</text></g></g>')
+                f'<text {tx_attr} filter="url(#{fid})" fill="#fff" data-safe="ignore">{mirrored}</text></g></g>')
     svg = (f'<svg class="l5-svg gn" width="{W}" height="{H}" viewBox="0 0 {W} {H}">{defs}<defs>{halo}</defs>'
            f'<g class="gn-fieldg">{field_el}</g>{dim}{halo_el}{floor}{shadow}{caus}{refl}{glass}</svg>')
     _css(X, "fx-l5-glass", GLASS_CSS)
-    body = f'<div class="f2-body l5 gnr" style="--gn-ink:{ink}; --gn-ink2:{ink2}">{svg}{cap_html}</div>'
+    body = f'<div class="f2-body l5-root gnr" style="--gn-ink:{ink}; --gn-ink2:{ink2}">{svg}{cap_html}</div>'
     s, _k = A.stage(X, cid, t, d, p, body)
     sv = f"{s} .gnr"
 
@@ -530,17 +531,17 @@ def _ticks(X, a, b, n=None):
 
 # ================================================================================================ emboss_foil
 EMB_CSS = r"""
-.l5 .ef-persp { position:absolute; inset:0; perspective:2200px; }
-.l5 .ef-plate { position:absolute; transform-style:preserve-3d; }
-.l5 .ef-plate svg { position:absolute; left:0; top:0; overflow:visible; }
-.l5 .ef-die { position:absolute; box-sizing:border-box; border-radius:10px;
+.l5-root .ef-persp { position:absolute; inset:0; perspective:2200px; }
+.l5-root .ef-plate { position:absolute; transform-style:preserve-3d; }
+.l5-root .ef-plate svg { position:absolute; left:0; top:0; overflow:visible; }
+.l5-root .ef-die { position:absolute; box-sizing:border-box; border-radius:10px;
   background:linear-gradient(160deg, #f3d692 0%, #c8a04e 34%, #8d6a26 62%, #d9b462 100%);
   box-shadow:inset 0 3px 0 rgba(255,250,225,.75), inset 0 -6px 0 rgba(70,45,10,.55), inset 0 0 0 2px rgba(60,40,8,.35); }
-.l5 .ef-die::before { content:""; position:absolute; inset:7%; border-radius:6px;
+.l5-root .ef-die::before { content:""; position:absolute; inset:7%; border-radius:6px;
   background:repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 2px, rgba(0,0,0,.05) 2px 5px); box-shadow:inset 0 2px 8px rgba(0,0,0,.35); }
-.l5 .ef-die::after { content:""; position:absolute; left:36%; right:36%; top:-46%; height:46%; border-radius:8px 8px 0 0;
+.l5-root .ef-die::after { content:""; position:absolute; left:36%; right:36%; top:-46%; height:46%; border-radius:8px 8px 0 0;
   background:linear-gradient(90deg, #6b5020, #e2c070 40%, #f6e2a6 50%, #b38a3a 70%, #5a4218); }
-.l5 .ef-dsh { position:absolute; border-radius:14px; background:#000; }
+.l5-root .ef-dsh { position:absolute; border-radius:14px; background:#000; }
 """
 
 FOILS = {
@@ -716,7 +717,7 @@ def emboss_foil(X, cid, t, d, p):
     die = (f'<div class="ef-dsh" style="left:{dx_:.0f}px; top:{dy_:.0f}px; width:{dw:.0f}px; height:{dh:.0f}px; opacity:0"></div>'
            f'<div class="ef-die" style="left:{dx_:.0f}px; top:{dy_:.0f}px; width:{dw:.0f}px; height:{dh:.0f}px; opacity:0"></div>')
     plate_sh = "0 40px 90px rgba(0,0,0,.35), 0 8px 18px rgba(0,0,0,.25)"
-    body = (f'<div class="f2-body l5 efr"><div class="ef-persp"><div class="ef-plate" style="left:{px0:.0f}px; top:{py0:.0f}px; width:{pw:.0f}px; height:{ph:.0f}px; '
+    body = (f'<div class="f2-body l5-root efr"><div class="ef-persp"><div class="ef-plate" style="left:{px0:.0f}px; top:{py0:.0f}px; width:{pw:.0f}px; height:{ph:.0f}px; '
             f'box-shadow:{plate_sh}; border-radius:6px">{svg}</div></div>{die}</div>')
     _css(X, "fx-l5-emboss", EMB_CSS)
     s, _k = A.stage(X, cid, t, d, p, body)
@@ -771,21 +772,21 @@ def emboss_foil(X, cid, t, d, p):
 
 # ================================================================================================ spotlight_stage
 SPOT_CSS = r"""
-.l5 .sp-cam { position:absolute; inset:0; }
-.l5 .sp-el { position:absolute; }
-.l5 .sp-hero { position:absolute; text-align:center; white-space:nowrap; color:var(--sp-face); }
-.l5 .sp-hero .num { display:inline-block; }
-.l5 .sp-hero .u { font-family:var(--f-display); font-weight:900; }
-.l5 .sp-card { position:absolute; box-sizing:border-box; background:var(--sp-card); color:var(--sp-cardfg); border-radius:min(var(--k-rs), 14px);
+.l5-root .sp-cam { position:absolute; inset:0; }
+.l5-root .sp-el { position:absolute; }
+.l5-root .sp-hero { position:absolute; text-align:center; white-space:nowrap; color:var(--sp-face); }
+.l5-root .sp-hero .num { display:inline-block; }
+.l5-root .sp-hero .u { font-family:var(--f-display); font-weight:900; }
+.l5-root .sp-card { position:absolute; box-sizing:border-box; background:var(--sp-card); color:var(--sp-cardfg); border-radius:min(var(--k-rs), 14px);
   font-family:var(--f-body); font-weight:800; line-height:1.22; text-align:center; overflow:hidden; display:flex; flex-direction:column; justify-content:center; }
-.l5 .sp-card img { display:block; width:100%; object-fit:cover; }
-.l5 .sp-card .tx { padding:0 .5em; }
-.l5 .sp-card .tx .sl { display:block; white-space:nowrap; }
-.l5 .sp-photo { position:absolute; box-sizing:border-box; background:#111; border:10px solid var(--sp-card); border-radius:4px; overflow:hidden; }
-.l5 .sp-photo img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-.l5 .sp-shadow { position:absolute; background:#000; filter:blur(10px); transform-origin:50% 100%; border-radius:40%; opacity:0; }
-.l5 .sp-title { position:absolute; font-family:var(--f-display); font-weight:900; color:var(--sp-face); line-height:1.2; text-align:center; }
-.l5 .sp-title .sl { display:block; white-space:nowrap; }
+.l5-root .sp-card img { display:block; width:100%; object-fit:cover; }
+.l5-root .sp-card .tx { padding:0 .5em; }
+.l5-root .sp-card .tx .sl { display:block; white-space:nowrap; }
+.l5-root .sp-photo { position:absolute; box-sizing:border-box; background:#111; border:10px solid var(--sp-card); border-radius:4px; overflow:hidden; }
+.l5-root .sp-photo img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.l5-root .sp-shadow { position:absolute; background:#000; filter:blur(10px); transform-origin:50% 100%; border-radius:40%; opacity:0; }
+.l5-root .sp-title { position:absolute; font-family:var(--f-display); font-weight:900; color:var(--sp-face); line-height:1.2; text-align:center; }
+.l5-root .sp-title .sl { display:block; white-space:nowrap; }
 """
 
 
@@ -950,10 +951,10 @@ def spotlight_stage(X, cid, t, d, p):
                  f'<g class="sp-pl"><rect x="{px0:.0f}" y="{ptop:.0f}" width="{px1 - px0:.0f}" height="{pbot - ptop:.0f}" fill="url(#spp{cid})"/>'
                  f'<ellipse cx="{(px0 + px1) / 2:.0f}" cy="{ptop:.0f}" rx="{(px1 - px0) / 2:.0f}" ry="{(px1 - px0) * 0.06:.0f}" fill="#77726a"/></g></svg>')
     cv = f'<canvas class="l5-cv sp-cv" width="{W}" height="{H}" style="width:{W}px; height:{H}px; mix-blend-mode:screen"></canvas>'
-    body = (f'<div class="f2-body l5 spr" style="--sp-face:{face}; --sp-card:{cardc}; --sp-cardfg:{cardfg}; background:{dark0}"><div class="sp-cam">{stage_svg}{sh_html}'
+    body = (f'<div class="f2-body l5-root spr" style="--sp-face:{face}; --sp-card:{cardc}; --sp-cardfg:{cardfg}; background:{dark0}"><div class="sp-cam">{stage_svg}{sh_html}'
             f'{hero_html}{item_html}{cv}</div>{title_html}</div>')
     _css(X, "fx-l5-spot", SPOT_CSS)
-    s, _k = A.stage(X, cid, t, d, p, body)
+    s, _k = A.stage(X, cid, t, d, {**p, "_under": dark0}, body)
 
     # ---- timing
     land = _cue(X, p, "at", t, t + min(1.6, d * 0.32))
@@ -1021,28 +1022,28 @@ def spotlight_stage(X, cid, t, d, p):
 
 # ================================================================================================ xray_scan
 XR_CSS = r"""
-.l5 .xr-obj { position:absolute; }
-.l5 .xr-surf { position:absolute; inset:0; overflow:hidden; }
-.l5 .xr-surf img { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; display:block; }
-.l5 .xr-card { position:absolute; inset:0; box-sizing:border-box; background:var(--card); color:var(--card-fg); border-radius:min(var(--k-r), 22px);
+.l5-root .xr-obj { position:absolute; }
+.l5-root .xr-surf { position:absolute; inset:0; overflow:hidden; }
+.l5-root .xr-surf img { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; display:block; }
+.l5-root .xr-card { position:absolute; inset:0; box-sizing:border-box; background:var(--card); color:var(--card-fg); border-radius:min(var(--k-r), 22px);
   box-shadow:var(--k-sh); border:var(--k-bw) solid color-mix(in srgb, var(--card-fg) 14%, transparent); overflow:hidden; }
-.l5 .xr-card .nm { position:absolute; left:0; right:0; text-align:center; font-family:var(--f-display); font-weight:900; line-height:1.15; }
-.l5 .xr-card .nm .sl { display:block; white-space:nowrap; }
-.l5 .xr-card .tot { position:absolute; left:0; right:0; text-align:center; font-family:var(--f-num, var(--f-display)); font-weight:900; color:var(--mark); line-height:1; white-space:nowrap; }
-.l5 .xr-card .rule { position:absolute; left:10%; right:10%; height:3px; background:color-mix(in srgb, var(--card-fg) 15%, transparent); }
-.l5 .xr-in { position:absolute; inset:0; overflow:hidden; border-radius:inherit; }
-.l5 .xr-in svg { position:absolute; left:0; top:0; }
-.l5 .xr-bar { position:absolute; left:-30px; right:-30px; height:0; }
-.l5 .xr-bar i { position:absolute; left:0; right:0; display:block; }
-.l5 .xr-bar .ln { top:-3px; height:6px; background:var(--xr-hot); box-shadow:0 0 18px 4px var(--xr-glow), 0 0 60px 10px var(--xr-glow); border-radius:3px; }
-.l5 .xr-bar .tr { bottom:0; height:140px; background:linear-gradient(to top, var(--xr-glow), transparent); opacity:.5; }
-.l5 .xr-lab { position:absolute; font-family:var(--f-body); font-weight:800; color:var(--fg); line-height:1.2; white-space:nowrap; }
-.l5 .xr-lab .v { font-family:var(--f-num, var(--f-display)); font-weight:900; color:var(--mark); }
-.l5 .xr-lab .pc { font-family:var(--f-mono, var(--f-body)); font-weight:700; color:var(--muted); }
-.l5 .xr-lab .sl { display:block; white-space:nowrap; }
-.l5 .xr-head { position:absolute; white-space:nowrap; line-height:1.05; color:var(--fg); font-family:var(--f-body); font-weight:800; }
-.l5 .xr-head b { font-family:var(--f-num, var(--f-display)); font-weight:900; color:var(--mark); }
-.l5 .xr-head .hn { color:var(--fg); }
+.l5-root .xr-card .nm { position:absolute; left:0; right:0; text-align:center; font-family:var(--f-display); font-weight:900; line-height:1.15; }
+.l5-root .xr-card .nm .sl { display:block; white-space:nowrap; }
+.l5-root .xr-card .tot { position:absolute; left:0; right:0; text-align:center; font-family:var(--f-num, var(--f-display)); font-weight:900; color:var(--mark); line-height:1; white-space:nowrap; }
+.l5-root .xr-card .rule { position:absolute; left:10%; right:10%; height:3px; background:color-mix(in srgb, var(--card-fg) 15%, transparent); }
+.l5-root .xr-in { position:absolute; inset:0; overflow:hidden; border-radius:inherit; }
+.l5-root .xr-in svg { position:absolute; left:0; top:0; }
+.l5-root .xr-bar { position:absolute; left:-30px; right:-30px; height:0; }
+.l5-root .xr-bar i { position:absolute; left:0; right:0; display:block; }
+.l5-root .xr-bar .ln { top:-3px; height:6px; background:var(--xr-hot); box-shadow:0 0 18px 4px var(--xr-glow), 0 0 60px 10px var(--xr-glow); border-radius:3px; }
+.l5-root .xr-bar .tr { bottom:0; height:140px; background:linear-gradient(to top, var(--xr-glow), transparent); opacity:.5; }
+.l5-root .xr-lab { position:absolute; font-family:var(--f-body); font-weight:800; color:var(--fg); line-height:1.2; white-space:nowrap; }
+.l5-root .xr-lab .v { font-family:var(--f-num, var(--f-display)); font-weight:900; color:var(--mark); }
+.l5-root .xr-lab .pc { font-family:var(--f-mono, var(--f-body)); font-weight:700; color:var(--muted); }
+.l5-root .xr-lab .sl { display:block; white-space:nowrap; }
+.l5-root .xr-head { position:absolute; white-space:nowrap; line-height:1.05; color:var(--fg); font-family:var(--f-body); font-weight:800; }
+.l5-root .xr-head b { font-family:var(--f-num, var(--f-display)); font-weight:900; color:var(--mark); }
+.l5-root .xr-head .hn { color:var(--fg); }
 """
 
 XR_PAT = ["diag", "dots", "cross", "hlines", "grid", "wave"]
@@ -1192,7 +1193,7 @@ def xray_scan(X, cid, t, d, p):
             ipx = min(52.0, bh * 0.42)
             nm_ = parts[i]["text"]
             ipx = min(ipx, (ow - 60) / max(1.0, FT.width(nm_)))
-            rects += (f'<text x="28" y="{by + bh / 2 + ipx * 0.36:.1f}" font-size="{ipx:.0f}" fill="{hot}" opacity=".85" '
+            rects += (f'<text data-safe="ignore" x="28" y="{by + bh / 2 + ipx * 0.36:.1f}" font-size="{ipx:.0f}" fill="{hot}" opacity=".85" '
                       f'style="font-family:var(--f-mono, var(--f-body)); font-weight:700; letter-spacing:.06em">{_esc(nm_)}</text>')
     ximg = ""
     if url:
@@ -1291,7 +1292,7 @@ def xray_scan(X, cid, t, d, p):
             nm_html = f'<span class="hn" style="font-size:44px">{X.rich(name)}&nbsp;&nbsp;</span>'
         head = (f'<div class="xr-head" style="left:{hx0:.0f}px; width:{hw0:.0f}px; top:{hy0:.0f}px; opacity:0">{nm_html}'
                 f'<b style="font-size:{hpx}px">{X.rich(hl[0])}</b></div>')
-    body = f'<div class="f2-body l5 xrr" style="--mark:{mark}; --xr-hot:{hot}; --xr-glow:{glow}">{obj}{lsvg}{labs}{head}</div>'
+    body = f'<div class="f2-body l5-root xrr" style="--mark:{mark}; --xr-hot:{hot}; --xr-glow:{glow}">{obj}{lsvg}{labs}{head}</div>'
     _css(X, "fx-l5-xray", XR_CSS)
     s, _k = A.stage(X, cid, t, d, p, body)
 
@@ -1336,14 +1337,14 @@ def xray_scan(X, cid, t, d, p):
 
 # ================================================================================================ blueprint_draw
 BP_CSS = r"""
-.l5 .bp-lab { position:absolute; font-family:var(--f-mono, var(--f-body)); font-weight:700; color:var(--bp-dim); white-space:nowrap; line-height:1.15; font-variant-numeric:tabular-nums; }
-.l5 .bp-lab .sl { display:block; white-space:nowrap; }
-.l5 .bp-lab.rot { transform-origin:50% 50%; }
-.l5 .bp-ttl { position:absolute; font-family:var(--f-display); font-weight:900; color:var(--bp-ink); line-height:1.18; }
-.l5 .bp-ttl .sl { display:block; white-space:nowrap; }
-.l5 .bp-spec { position:absolute; font-family:var(--f-body); font-weight:800; color:var(--bp-ink); white-space:nowrap; line-height:1.2; }
-.l5 .bp-spec b { font-family:var(--f-mono, var(--f-body)); color:var(--bp-dim); font-weight:700; }
-.l5 .bp-spec i { font-style:normal; display:inline-block; width:.9em; color:var(--bp-ink2); font-family:var(--f-mono, var(--f-body)); }
+.l5-root .bp-lab { position:absolute; font-family:var(--f-mono, var(--f-body)); font-weight:700; color:var(--bp-dim); white-space:nowrap; line-height:1.15; font-variant-numeric:tabular-nums; }
+.l5-root .bp-lab .sl { display:block; white-space:nowrap; }
+.l5-root .bp-lab.rot { transform-origin:50% 50%; }
+.l5-root .bp-ttl { position:absolute; font-family:var(--f-display); font-weight:900; color:var(--bp-ink); line-height:1.18; }
+.l5-root .bp-ttl .sl { display:block; white-space:nowrap; }
+.l5-root .bp-spec { position:absolute; font-family:var(--f-body); font-weight:800; color:var(--bp-ink); white-space:nowrap; line-height:1.2; }
+.l5-root .bp-spec b { font-family:var(--f-mono, var(--f-body)); color:var(--bp-dim); font-weight:700; }
+.l5-root .bp-spec i { font-style:normal; display:inline-block; width:.9em; color:var(--bp-ink2); font-family:var(--f-mono, var(--f-body)); }
 """
 
 
@@ -1652,7 +1653,7 @@ def blueprint_draw(X, cid, t, d, p):
             inner_s = (f'{X.rich(ln_[:cut])}&nbsp;&nbsp;<b>{X.rich(ln_[cut + 2:])}</b>' if cut >= 0 else f'<b>{X.rich(ln_)}</b>')
             side += (f'<div class="bp-spec bs{i}" style="left:{cx0:.0f}px; top:{y:.0f}px; font-size:{spx}px; opacity:.25"><i>{["①", "②", "③"][i]}</i>{inner_s}</div>')
             y += spx * 1.7
-    body = (f'<div class="f2-body l5 bpr" style="--bp-ink:{ink}; --bp-ink2:{ink2}; --bp-dim:{dimc}; --bp-pbg:{pbg}; background:{pbg}"><div class="bp-cam" style="position:absolute; inset:0">{svg}{labs}</div>{side}</div>')
+    body = (f'<div class="f2-body l5-root bpr" style="--bp-ink:{ink}; --bp-ink2:{ink2}; --bp-dim:{dimc}; --bp-pbg:{pbg}; background:{pbg}"><div class="bp-cam" style="position:absolute; inset:0">{svg}{labs}</div>{side}</div>')
     _css(X, "fx-l5-bp", BP_CSS)
     s, _k = A.stage(X, cid, t, d, p, body)
 
@@ -1712,19 +1713,19 @@ def blueprint_draw(X, cid, t, d, p):
 
 # ================================================================================================ heat_map
 HM_CSS = r"""
-.l5 .hm-t { position:absolute; font-family:var(--f-display); font-weight:900; color:var(--fg); line-height:1.18; }
-.l5 .hm-t .sl { display:block; white-space:nowrap; }
-.l5 .hm-ax { position:absolute; font-family:var(--f-mono, var(--f-body)); font-weight:700; color:var(--muted); white-space:nowrap; line-height:1; }
-.l5 .hm-lg { position:absolute; }
-.l5 .hm-lg .bar { position:absolute; left:0; height:18px; border-radius:9px; }
-.l5 .hm-lg .tk { position:absolute; font-family:var(--f-mono, var(--f-body)); font-weight:700; color:var(--fg); white-space:nowrap; }
-.l5 .hm-lg .nm { position:absolute; font-family:var(--f-body); font-weight:700; color:var(--muted); white-space:nowrap; }
-.l5 .hm-co { position:absolute; box-sizing:border-box; background:var(--card); color:var(--card-fg); border-radius:min(var(--k-rs), 14px); box-shadow:var(--k-sh);
+.l5-root .hm-t { position:absolute; font-family:var(--f-display); font-weight:900; color:var(--fg); line-height:1.18; }
+.l5-root .hm-t .sl { display:block; white-space:nowrap; }
+.l5-root .hm-ax { position:absolute; font-family:var(--f-mono, var(--f-body)); font-weight:700; color:var(--muted); white-space:nowrap; line-height:1; }
+.l5-root .hm-lg { position:absolute; }
+.l5-root .hm-lg .bar { position:absolute; left:0; height:18px; border-radius:9px; }
+.l5-root .hm-lg .tk { position:absolute; font-family:var(--f-mono, var(--f-body)); font-weight:700; color:var(--fg); white-space:nowrap; }
+.l5-root .hm-lg .nm { position:absolute; font-family:var(--f-body); font-weight:700; color:var(--muted); white-space:nowrap; }
+.l5-root .hm-co { position:absolute; box-sizing:border-box; background:var(--card); color:var(--card-fg); border-radius:min(var(--k-rs), 14px); box-shadow:var(--k-sh);
   border:var(--k-bw) solid color-mix(in srgb, var(--card-fg) 14%, transparent); padding:12px 22px; white-space:nowrap; font-family:var(--f-body); font-weight:800; line-height:1.15; }
-.l5 .hm-co b { font-family:var(--f-num, var(--f-display)); font-weight:900; color:var(--mark-card); }
-.l5 .hm-cv-t { position:absolute; text-align:center; font-family:var(--f-num, var(--f-display)); font-weight:900; white-space:nowrap; line-height:1.2; font-variant-numeric:tabular-nums; }
-.l5 .hm-co .sl { display:block; white-space:nowrap; }
-.l5 .hm-pl { position:absolute; font-family:var(--f-body); font-weight:800; color:var(--fg); white-space:nowrap; }
+.l5-root .hm-co b { font-family:var(--f-num, var(--f-display)); font-weight:900; color:var(--mark-card); }
+.l5-root .hm-cv-t { position:absolute; text-align:center; font-family:var(--f-num, var(--f-display)); font-weight:900; white-space:nowrap; line-height:1.2; font-variant-numeric:tabular-nums; }
+.l5-root .hm-co .sl { display:block; white-space:nowrap; }
+.l5-root .hm-pl { position:absolute; font-family:var(--f-body); font-weight:800; color:var(--fg); white-space:nowrap; }
 """
 
 RAMPS = {
@@ -2157,7 +2158,7 @@ def heat_map(X, cid, t, d, p):
         extra += f'<svg class="l5-svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}"><g stroke="var(--fg)" stroke-opacity=".08" stroke-width="1.5">{gl}</g></svg>'
     bgimg = f'<img src="{media_url}" alt="" style="position:absolute; left:{box[0]:.0f}px; top:{box[1]:.0f}px; width:{box[2]:.0f}px; height:{box[3]:.0f}px; object-fit:fill; filter:grayscale(.85) brightness(.7)">' if media_url else ""
     cv = f'<canvas class="l5-cv hm-cv" width="{W}" height="{H}" style="width:{W}px; height:{H}px"></canvas>'
-    body = (f'<div class="f2-body l5 hmr" style="--mark:{mark}; --mark-card:{mark_card}"><div class="hm-cam" style="position:absolute; inset:0">{bgimg}{extra}{cv}{vhtml}{axes}{lead}{plabs}{lg}{co}</div>{title_html}</div>')
+    body = (f'<div class="f2-body l5-root hmr" style="--mark:{mark}; --mark-card:{mark_card}"><div class="hm-cam" style="position:absolute; inset:0">{bgimg}{extra}{cv}{vhtml}{axes}{lead}{plabs}{lg}{co}</div>{title_html}</div>')
     _css(X, "fx-l5-hm", HM_CSS)
     s, _k = A.stage(X, cid, t, d, p, body)
 

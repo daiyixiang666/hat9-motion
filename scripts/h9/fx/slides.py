@@ -46,7 +46,10 @@ def slides(X, cid, t, d, p):
     thumbs = "".join(f'<div class="sl-t" data-k="{i}" style="left:{i * (tw + tgap):.1f}px; width:{tw:.1f}px; height:{tht:.1f}px"><img src="{u}" alt=""></div>' for i, (u, w, h) in enumerate(pages))
     strip = (f'<div class="sl-strip" style="left:{stx:.1f}px; top:{sty:.1f}px; width:{view_w:.1f}px; height:{tht:.1f}px">'
              f'<div class="sl-rail" style="width:{strip_w:.1f}px">{thumbs}<i class="sl-cur" style="width:{tw:.1f}px; height:{tht:.1f}px"></i></div></div>') if n > 1 else ""
-    cnt = f'<div class="d2-tag sl-cnt" style="right:{X.W - (sx + sw) + 14:.0f}px; top:{sy + 14:.0f}px"><span class="sl-nw">{"".join(f'<b class="sl-n" data-k="{i}">{i + 1}</b>' for i in range(n))}</span> / {n}</div>' if p.get("counter", True) and n > 1 else ""
+    cnt = ""
+    if p.get("counter", True) and n > 1:
+        numbers = "".join(f'<b class="sl-n" data-k="{i}">{i + 1}</b>' for i in range(n))
+        cnt = f'<div class="d2-tag sl-cnt" style="right:{X.W - (sx + sw) + 14:.0f}px; top:{sy + 14:.0f}px"><span class="sl-nw">{numbers}</span> / {n}</div>'
     head = f'<div class="d2-ttl sl-ttl" style="left:{x0}px; top:{y0}px; font-size:{tf.px}px">{D.C.lines(X, tf)}</div>' if tf else ""
     zb = p.get("zoom")
     X.used_text.update(title + "0123456789/ ")
@@ -63,7 +66,7 @@ def slides(X, cid, t, d, p):
 .sl-n { display:none; font-weight:700; } .sl-n[data-k="0"] { display:inline; }
 .sl-cur { position:absolute; left:0; top:0; border-radius:6px; box-shadow:0 0 0 3px var(--accent); pointer-events:none; }
 """)
-    _clip(X, cid, t, d, f'<div class="d2 sl">{head}<div class="sl-scr" style="left:{sx:.1f}px; top:{sy:.1f}px; width:{sw:.1f}px; height:{sh:.1f}px"><div class="sl-cam">{slides_html}</div></div>{strip}{cnt}</div>', p)
+    _clip(X, cid, t, d, f'<div class="d2-root sl">{head}<div class="sl-scr" style="left:{sx:.1f}px; top:{sy:.1f}px; width:{sw:.1f}px; height:{sh:.1f}px"><div class="sl-cam">{slides_html}</div></div>{strip}{cnt}</div>', p)
     S = f"#{cid}"
     X.tw(f'tl.from("{S} .sl-scr", {{y:40, opacity:0, scale:0.97, duration:0.55, ease:"expo.out"}}, {t:.3f});')
     if strip: X.tw(f'tl.from("{S} .sl-t", {{y:24, opacity:0, duration:0.4, ease:"power3.out", stagger:{min(0.04, 0.6 / n):.3f}}}, {t + 0.15:.3f});')

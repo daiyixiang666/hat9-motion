@@ -1,0 +1,186 @@
+{
+ "meta": {
+  "title": "把科学关系画对",
+  "aspect": "16:9",
+  "style": "press",
+  "silent": true,
+  "caption_len": 16,
+  "caption_mode": "reading",
+  "words": "assets/audio/words.json",
+  "duration": 41.5,
+  "channel": "示例频道",
+  "mascot_mode": "off"
+ },
+ "beats": [
+  {
+   "fx": "sequence_lanes",
+   "anchor": false,
+   "actors": [
+    "浏览器",
+    "DNS",
+    "服务器"
+   ],
+   "messages": [
+    {
+     "from": "浏览器",
+     "to": "DNS",
+     "label": "查域名"
+    },
+    {
+     "from": "DNS",
+     "to": "浏览器",
+     "label": "IP 地址",
+     "reply": true,
+     "at": 1.5
+    },
+    {
+     "from": "浏览器",
+     "to": "服务器",
+     "label": "SYN",
+     "at": 3.0
+    },
+    {
+     "from": "服务器",
+     "to": "浏览器",
+     "label": "SYN+ACK",
+     "reply": true,
+     "at": 3.6
+    },
+    {
+     "from": "浏览器",
+     "to": "服务器",
+     "label": "ACK + 请求",
+     "at": 4.2
+    },
+    {
+     "from": "服务器",
+     "to": "浏览器",
+     "label": "网页",
+     "reply": true
+    }
+   ],
+   "counter_label": "次往返才拿到网页",
+   "at": "@三趟",
+   "line": "打开网页前，浏览器先问DNS，再和服务器三次握手，来回三趟。",
+   "scene": "fx",
+   "t": 0.0,
+   "d": 6.5
+  },
+  {
+   "fx": "loop_flow",
+   "anchor": false,
+   "title": "辗转相除：48 和 18",
+   "nodes": [
+    {
+     "id": "in",
+     "label": "a = 48，b = 18"
+    },
+    {
+     "id": "mod",
+     "label": "r = a mod b"
+    },
+    {
+     "id": "q",
+     "label": "r = 0 ？"
+    },
+    {
+     "id": "out",
+     "label": "最大公约数 = b"
+    }
+   ],
+   "edges": [
+    {
+     "from": "q",
+     "to": "mod",
+     "label": "否，再除"
+    }
+   ],
+   "path": [
+    "in",
+    {
+     "to": "mod",
+     "note": "48 mod 18 = 12"
+    },
+    "q",
+    {
+     "to": "mod",
+     "note": "18 mod 12 = 6"
+    },
+    "q",
+    {
+     "to": "mod",
+     "note": "12 mod 6 = 0"
+    },
+    "q",
+    "out"
+   ],
+   "value": "6",
+   "at": "@6",
+   "line": "辗转相除：余数不为零就拿除数和余数再除，第三轮除尽，答案是6。",
+   "scene": "fx",
+   "t": 6.5,
+   "d": 7.5
+  },
+  {
+   "fx": "gravity_lens",
+   "anchor": false,
+   "mass": "太阳",
+   "value": "1.75″",
+   "value_label": "贴着太阳边缘的星光被弯折的角度",
+   "source": {
+    "label": "背后的星",
+    "offset": 0.1
+   },
+   "satellites": [
+    {
+     "label": "恒星 A 外移"
+    },
+    {
+     "label": "恒星 B 外移"
+    }
+   ],
+   "at": "@1.75",
+   "line": "贴着太阳边缘的星光会被弯折1.75角秒，1919年日全食第一次测到。",
+   "scene": "fx",
+   "t": 14.0,
+   "d": 6.5
+  },
+  {
+   "fx": "wave_interference",
+   "anchor": false,
+   "separation": 3.5,
+   "labels": {
+    "max": "路程差 = 整数个波长",
+    "min": "差半个波长：抵消"
+   },
+   "at": "@7",
+   "line": "两个波源相距3.5个波长，路程差是整数个波长处加强，共7条。",
+   "scene": "fx",
+   "t": 20.5,
+   "d": 7.0
+  },
+  {
+   "fx": "paper_puppet",
+   "anchor": false,
+   "act": "magnet",
+   "value": "×128",
+   "value_label": "距离减半，吸力变成",
+   "at": "@128",
+   "line": "回形针被磁化，吸力和距离的七次方成反比，距离减半吸力变128倍。",
+   "scene": "fx",
+   "t": 27.5,
+   "d": 7.0
+  },
+  {
+   "fx": "voxel_resolve",
+   "anchor": false,
+   "target": "sphere",
+   "value_label": "球占外接立方体的体积",
+   "at": "@52.4%",
+   "line": "格子越切越细，方块拼的球越来越接近π/6，约52.4%。",
+   "scene": "fx",
+   "t": 34.5,
+   "d": 7.0
+  }
+ ]
+}

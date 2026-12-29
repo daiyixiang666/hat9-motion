@@ -7,7 +7,8 @@ p: image | video (any aspect) · start (s into the clip) · frame ("none" | "bro
    · path: [{act: move|click|hover|drag|type, x, y (0–1 of the picture, or source px), to:[x,y] (drag end), label, text,
    at (cue or seconds into the beat)}] · zoom (1 = still camera; 1.3–2 = follow each point) · trail (true)
 Adapts: portrait or landscape pictures, stills or clips; 0–12 steps (0 = a slow drift with the pointer parked);
-labels of any length (one line, fitted); tags flip away from the picture's edges.
+labels of any length (one line, fitted); tags flip away from the picture's edges. The picture of a whole page shows one
+screen of it and scrolls to every step.
 """
 import importlib.util, pathlib, sys
 from h9 import fit as FT
@@ -34,16 +35,18 @@ def cursor(X, cid, t, d, p):
     is_vid = FT.is_video(src)
     sw, sh = FT.size(FT._abs(X, src)) or (1280, 800)
     ar = sw / sh
-    kind = p.get("frame") or ("phone" if ar < 0.8 else ("browser" if ar > 1.25 else "none"))
+    page = S.is_page(src, sw, sh)
+    kind = p.get("frame") or (S.page_kind(X, src, sw) if page else "phone" if ar < 0.8 else ("browser" if ar > 1.25 else "none"))
     x0, y0, x1, y1 = U.area(X, p)
     if P: y0 += 20
     aw, ah = x1 - x0, y1 - y0
-    g = S.frame_geom(kind, aw, ah, ar, P)
+    g = S.frame_geom(kind, aw, ah, S.window(kind, P) if page else ar, P)
     fx_, fy_ = x0 + (aw - g["w"]) / 2, y0 + (ah - g["h"]) / 2
     vw, vh = g["vw"], g["vh"]
     k = vw / sw
+    ph = sh * k if page else vh                      # the picture's height; `off` below = how far it has scrolled
     pic = (S.vtag(X, src, t, d, vw, vh, start=float(p.get("start", 0))) if is_vid
-           else f'<img src="{S.prep(X, src)[0]}" alt="" style="width:{vw:.0f}px; height:{vh:.0f}px; object-fit:cover">')
+           else f'<img src="{S.prep(X, src)[0]}" alt="" style="width:{vw:.0f}px; height:{ph:.0f}px; object-fit:cover">')
     steps = []
     raw = list(FT.as_list(p.get("path") or p.get("steps")))[:12]
     auto = U.spread(len(raw), t + min(1.0, d * 0.22), t + d - min(1.1, d * 0.24))
@@ -71,6 +74,11 @@ def cursor(X, cid, t, d, p):
     for i in range(1, len(steps)):                   # keep moves physically possible
         steps[i]["t"] = max(steps[i]["t"], steps[i - 1]["t"] + (1.25 if steps[i - 1]["act"] in ("drag", "type") else 0.6))
     steps = [q for q in steps if q["t"] < t + d - 0.35]
+    off = 0.0
+    for q in steps:
+        if page:
+            off = S.scrolled(off, min(q["y"], q.get("ty", q["y"])), max(q["y"], q.get("ty", q["y"])), vh, ph)
+        q["off"] = off
     tag_px = 26 if not P else 24
     over = []
     for i, q in enumerate(steps):
@@ -78,22 +86,25 @@ def cursor(X, cid, t, d, p):
         over.append(f'<i class="ui-rip" data-i="{i}" style="left:{ex:.0f}px; top:{ey:.0f}px"></i>')
         if q["act"] == "drag":
             mx, my = (q["x"] + q["tx"]) / 2, min(q["y"], q["ty"]) - abs(q["tx"] - q["x"]) * 0.18
-            over.append(f'<svg class="cu-trail" data-i="{i}" width="{vw:.0f}" height="{vh:.0f}" viewBox="0 0 {vw:.0f} {vh:.0f}" data-layout-allow-overflow>'
+            low = f' style="top:{q["off"]:.0f}px"' if q["off"] else ""
+            over.append(f'<svg class="cu-trail" data-i="{i}"{low} width="{vw:.0f}" height="{vh:.0f}" viewBox="0 {q["off"]:.0f} {vw:.0f} {vh:.0f}" data-layout-allow-overflow>'
                         f'<path d="M{q["x"]:.1f} {q["y"]:.1f} Q{mx:.1f} {my:.1f} {q["tx"]:.1f} {q["ty"]:.1f}" pathLength="1"/></svg>')
             over.append(f'<div class="cu-ghost" data-i="{i}">{X.rich(q["label"] or "拖动")}</div>')
         if q["act"] == "type":
             n = len(q["text"])
-            over.append(f'<div class="cu-field" data-i="{i}" style="left:{min(q["x"], vw - 360):.0f}px; top:{min(q["y"] + 28, vh - 70):.0f}px">'
+            over.append(f'<div class="cu-field" data-i="{i}" style="left:{min(q["x"], vw - 360):.0f}px; top:{min(q["y"] + 28, q["off"] + vh - 70):.0f}px">'
                         f'<span>{U.typed(X, q["text"])}</span><i class="ui-caret"></i></div>')
         if q["label"] and q["act"] != "drag":
             f = FT.fit_text(q["label"], vw * 0.46, tag_px * 1.4, tag_px, 14, max_lines=1)
             right = ex < vw * 0.58
-            below = ey < vh * 0.62
+            below = ey - q["off"] < vh * 0.62
             side = f"left:{ex + 30:.0f}px;" if right else f"right:{vw - ex + 30:.0f}px;"
-            vert = f"top:{ey + 22:.0f}px;" if below else f"bottom:{vh - ey + 22:.0f}px;"
+            vert = f"top:{ey + 22:.0f}px;" if below else f"bottom:{ph - ey + 22:.0f}px;"
             over.append(f'<div class="scr-tag cu-tag" data-i="{i}" style="{side} {vert} font-size:{f.px}px"><i>{i + 1:02d}</i>{X.rich(f.lines[0] if f.lines else q["label"])}</div>')
     X.used_text.update("0123456789拖动")
-    zoom = (f'<div class="scr-zoom cu-zoom" data-layout-allow-overflow style="width:{vw:.0f}px; height:{vh:.0f}px">{pic}{"".join(over)}'
+    sheet = pic + "".join(over)
+    if page: sheet = f'<div class="scr-page cu-page" style="width:{vw:.0f}px; height:{ph:.0f}px">{sheet}</div>'
+    zoom = (f'<div class="scr-zoom cu-zoom" data-layout-allow-overflow style="width:{vw:.0f}px; height:{vh:.0f}px">{sheet}'
             f'<div class="cu-ptr">{U.CURSOR}</div></div>')
     fr = S.frame(X, kind, g, fx_, fy_, zoom, url=p.get("url", ""), tab=p.get("tab", ""), cls="cu-fr")
     X.css("fx-cursor", """
@@ -116,7 +127,9 @@ def cursor(X, cid, t, d, p):
     px_, py_ = vw * 0.7, vh * 0.78
     X.tw(f'tl.set("{s} .cu-ptr", {{x:{px_:.0f}, y:{py_:.0f}}}, {t:.3f});')
     z = float(p.get("zoom", 1.0))
-    if not steps:
+    if not steps and page:
+        X.tw(f'tl.fromTo("{s} .cu-page", {{y:0}}, {{y:{-min(ph - vh, vh * 0.8):.0f}, duration:{d:.2f}, ease:"none"}}, {t:.3f});')
+    elif not steps:
         X.tw(f'tl.fromTo("{zs}", {{scale:1, x:0, y:0}}, {{scale:1.07, x:{-vw * 0.035:.0f}, y:{-vh * 0.035:.0f}, duration:{d:.2f}, ease:"none"}}, {t:.3f});')
     elif z <= 1.01:   # a still camera still breathes
         X.tw(f'tl.fromTo("{zs}", {{scale:1, x:0, y:0}}, {{scale:1.04, x:{-vw * 0.02:.0f}, y:{-vh * 0.02:.0f}, duration:{d:.2f}, ease:"none"}}, {t:.3f});')
@@ -125,9 +138,14 @@ def cursor(X, cid, t, d, p):
         ti, a = q["t"], q["act"]
         arrive = ti - (0.38 if a == "drag" else 0.05)
         mv = 0.55
-        X.tw(f'tl.to("{s} .cu-ptr", {{x:{q["x"]:.0f}, y:{q["y"]:.0f}, duration:{mv}, ease:"power2.inOut"}}, {arrive - mv:.3f});')
+        was = steps[i - 1] if i else {"off": 0.0, "t": t, "act": ""}
+        if q["off"] != was["off"]:                   # the page scrolls there once the step before is done
+            s0 = max(arrive - 1.0, was["t"] + (0.8 if was["act"] in ("drag", "type") else 0.25))
+            sd = max(0.3, min(0.9, arrive - 0.05 - s0))
+            X.tw(f'tl.to("{s} .cu-page", {{y:{-q["off"]:.0f}, duration:{sd:.2f}, ease:"power2.inOut"}}, {s0:.3f});')
+        X.tw(f'tl.to("{s} .cu-ptr", {{x:{q["x"]:.0f}, y:{q["y"] - q["off"]:.0f}, duration:{mv}, ease:"power2.inOut"}}, {arrive - mv:.3f});')
         if z > 1.01:
-            zx, zy = S.zoom_xy(vw, vh, z, q["x"], q["y"])
+            zx, zy = S.zoom_xy(vw, vh, z, q["x"], q["y"] - q["off"])
             z0 = max(arrive - 0.7, zend)
             zd = max(0.3, min(0.75, arrive + 0.05 - z0))
             X.tw(f'tl.to("{zs}", {{scale:{z:.3f}, x:{zx:.0f}, y:{zy:.0f}, duration:{zd:.2f}, ease:"power3.inOut"}}, {z0:.3f});')
@@ -143,7 +161,7 @@ def cursor(X, cid, t, d, p):
             X.tw(f'tl.to("{s} .cu-ptr .ui-cur", {{scale:0.84, duration:0.1}}, {t0:.3f});')
             X.tw(f'tl.set("{s} .cu-ghost[data-i=\'{i}\']", {{x:{q["x"] + 16:.0f}, y:{q["y"] + 18:.0f}}}, {t0:.3f});')
             X.tw(f'tl.to("{s} .cu-ghost[data-i=\'{i}\']", {{opacity:1, scale:1.04, duration:0.18}}, {t0:.3f});')
-            X.tw(f'tl.to("{s} .cu-ptr", {{x:{q["tx"]:.0f}, y:{q["ty"]:.0f}, duration:0.8, ease:"power2.inOut"}}, {t0 + 0.12:.3f});')
+            X.tw(f'tl.to("{s} .cu-ptr", {{x:{q["tx"]:.0f}, y:{q["ty"] - q["off"]:.0f}, duration:0.8, ease:"power2.inOut"}}, {t0 + 0.12:.3f});')
             X.tw(f'tl.to("{s} .cu-ghost[data-i=\'{i}\']", {{x:{q["tx"] + 16:.0f}, y:{q["ty"] + 18:.0f}, duration:0.8, ease:"power2.inOut"}}, {t0 + 0.12:.3f});')
             X.tw(f'tl.to("{s} .cu-trail[data-i=\'{i}\'] path", {{strokeDashoffset:0, duration:0.8, ease:"power2.inOut"}}, {t0 + 0.12:.3f});')
             X.tw(f'tl.to("{s} .cu-ptr .ui-cur", {{scale:1, duration:0.12}}, {t0 + 0.95:.3f});')

@@ -1,8 +1,8 @@
-# `cite_stack` · 
+# `cite_stack` · 多方信源 · Source Stack
 
 <img src="../../assets/previews/fx/cite_stack.webp" width="480" alt="cite_stack 横屏"> <img src="../../assets/previews/fx/cite_stack_v.webp" width="160" alt="cite_stack 竖屏">
 
-**怎么动**：
+**怎么动**：论点先出现在上方，多张信源卡片依次发到下面，逐张盖上一致、不符或存疑的章，连线向上接到论点，最后数出有几个来源一致。
 
 | 项 | 内容 |
 |---|---|

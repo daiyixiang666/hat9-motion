@@ -1,0 +1,386 @@
+{
+ "meta": {
+  "title": "太空竞赛：七种卡片编排",
+  "aspect": "16:9",
+  "style": "reel",
+  "silent": true,
+  "caption_len": 16,
+  "caption_mode": "reading",
+  "words": "assets/audio/words.json",
+  "duration": 48.0,
+  "channel": "示例频道",
+  "mascot_mode": "off"
+ },
+ "beats": [
+  {
+   "scene": "fx",
+   "fx": "fan_deal",
+   "d": 6.5,
+   "items": [
+    {
+     "title": "谢泼德",
+     "number": "1961",
+     "image": "$H9_MEDIA/demo/img/shepard_portrait.jpg",
+     "fy": 0.25
+    },
+    {
+     "title": "加加林",
+     "number": "1961",
+     "sub": "4 月 12 日 · 第一个进入太空",
+     "image": "$H9_MEDIA/demo/img/lss_gagarin.jpg",
+     "fy": 0.25
+    },
+    {
+     "title": "阿姆斯特朗",
+     "number": "1969",
+     "image": "$H9_MEDIA/demo/img/armstrong_portrait.jpg",
+     "fy": 0.25
+    },
+    {
+     "title": "奥尔德林",
+     "number": "1969",
+     "image": "$H9_MEDIA/demo/img/aldrin_portrait.jpg",
+     "fy": 0.25
+    },
+    {
+     "title": "柯林斯",
+     "number": "1969",
+     "image": "$H9_MEDIA/demo/img/collins_portrait.jpg",
+     "fy": 0.25
+    }
+   ],
+   "pick": "加加林",
+   "at": "@加加林",
+   "line": "太空竞赛这手牌里，最先打出去的是加加林。",
+   "src": "Wikipedia: Vostok 1 (1961-04-12) / Freedom 7 (1961-05-05) / Apollo 11 (1969)",
+   "anchor": false,
+   "t": 0,
+   "title": "太空竞赛的五张牌"
+  },
+  {
+   "scene": "fx",
+   "fx": "stack_cover",
+   "d": 7.5,
+   "items": [
+    {
+     "kicker": "第一颗人造卫星",
+     "number": "1957",
+     "title": "斯普特尼克 1 号",
+     "sub": "10 月 4 日 · 苏联",
+     "image": "$H9_MEDIA/demo/img/sputnik_replica.jpg",
+     "at": "@卫星"
+    },
+    {
+     "kicker": "第一次载人航天",
+     "number": "1961",
+     "title": "东方 1 号",
+     "sub": "4 月 12 日 · 加加林",
+     "image": "$H9_MEDIA/demo/img/lss_gagarin.jpg",
+     "fy": 0.2,
+     "at": "@太空"
+    },
+    {
+     "kicker": "第一次载人登月",
+     "number": "1969",
+     "title": "阿波罗 11 号",
+     "sub": "7 月 20 日 · 美国",
+     "image": "$H9_MEDIA/demo/img/aldrin_moon.jpg",
+     "fy": 0.3,
+     "at": "@月面"
+    }
+   ],
+   "line": "1957年第一颗卫星，1961年第一个人进入太空，1969年第一次登上月面。",
+   "src": "Wikipedia: Sputnik 1 / Vostok 1 / Apollo 11",
+   "anchor": false,
+   "t": 6.5
+  },
+  {
+   "scene": "fx",
+   "fx": "cover_flow",
+   "d": 7.5,
+   "items": [
+    {
+     "title": "阿姆斯特朗",
+     "number": "1930",
+     "sub": "指令长 · 8月5日生",
+     "image": "$H9_MEDIA/demo/img/armstrong_portrait.jpg",
+     "fy": 0.22
+    },
+    {
+     "title": "奥尔德林",
+     "number": "1930",
+     "sub": "登月舱驾驶员 · 1月20日生",
+     "image": "$H9_MEDIA/demo/img/aldrin_portrait.jpg",
+     "fy": 0.22
+    },
+    {
+     "title": "柯林斯",
+     "number": "1930",
+     "sub": "指令舱驾驶员 · 10月31日生",
+     "image": "$H9_MEDIA/demo/img/collins_portrait.jpg",
+     "fy": 0.22
+    }
+   ],
+   "line": "阿波罗11号的三个人：阿姆斯特朗、奥尔德林、柯林斯，都生于1930年。",
+   "src": "Wikipedia: Neil Armstrong / Buzz Aldrin / Michael Collins (all born 1930)",
+   "anchor": false,
+   "t": 14.0
+  },
+  {
+   "scene": "fx",
+   "fx": "shuffle_deck",
+   "d": 7.0,
+   "items": [
+    {
+     "kicker": "阿波罗",
+     "number": "7",
+     "title": "地球轨道",
+     "sub": "1968.10 · 首次载人"
+    },
+    {
+     "kicker": "阿波罗",
+     "number": "8",
+     "title": "首次绕月",
+     "sub": "1968.12",
+     "image": "$H9_MEDIA/demo/img/earthrise_1968.jpg",
+     "fy": 0.4
+    },
+    {
+     "kicker": "阿波罗",
+     "number": "9",
+     "title": "测试登月舱",
+     "sub": "1969.03 · 地球轨道"
+    },
+    {
+     "kicker": "阿波罗",
+     "number": "10",
+     "title": "月球轨道彩排",
+     "sub": "1969.05 · 没有着陆"
+    },
+    {
+     "kicker": "阿波罗",
+     "number": "11",
+     "title": "登上月面",
+     "sub": "1969.07.20",
+     "image": "$H9_MEDIA/demo/img/aldrin_moon.jpg",
+     "fy": 0.3,
+     "at": "@11号"
+    }
+   ],
+   "final": 4,
+   "line": "7号到10号都没登月，第一个登上月面的，是11号。",
+   "src": "Wikipedia: Apollo 7 / 8 / 9 / 10 / 11",
+   "anchor": false,
+   "t": 21.5
+  },
+  {
+   "scene": "fx",
+   "fx": "filter_collapse",
+   "d": 7.0,
+   "items": [
+    {
+     "label": "MR-3",
+     "fail": 0
+    },
+    {
+     "label": "MR-4",
+     "fail": 0
+    },
+    {
+     "label": "MA-6",
+     "fail": 0
+    },
+    {
+     "label": "MA-7",
+     "fail": 0
+    },
+    {
+     "label": "MA-8",
+     "fail": 0
+    },
+    {
+     "label": "MA-9",
+     "fail": 0
+    },
+    {
+     "label": "双子星 3",
+     "fail": 0
+    },
+    {
+     "label": "双子星 4",
+     "fail": 0
+    },
+    {
+     "label": "双子星 5",
+     "fail": 0
+    },
+    {
+     "label": "双子星 6",
+     "fail": 0
+    },
+    {
+     "label": "双子星 7",
+     "fail": 0
+    },
+    {
+     "label": "双子星 8",
+     "fail": 0
+    },
+    {
+     "label": "双子星 9",
+     "fail": 0
+    },
+    {
+     "label": "双子星 10",
+     "fail": 0
+    },
+    {
+     "label": "双子星 11",
+     "fail": 0
+    },
+    {
+     "label": "双子星 12",
+     "fail": 0
+    },
+    {
+     "label": "阿波罗 7",
+     "fail": 1
+    },
+    {
+     "label": "阿波罗 8",
+     "fail": 1
+    },
+    {
+     "label": "阿波罗 9",
+     "fail": 1
+    },
+    {
+     "label": "阿波罗 10",
+     "fail": 1
+    },
+    {
+     "label": "阿波罗 11",
+     "pass": true,
+     "sub": "1969.07"
+    },
+    {
+     "label": "阿波罗 12",
+     "pass": true,
+     "sub": "1969.11"
+    },
+    {
+     "label": "阿波罗 13",
+     "fail": 1
+    },
+    {
+     "label": "阿波罗 14",
+     "pass": true,
+     "sub": "1971.02"
+    },
+    {
+     "label": "阿波罗 15",
+     "pass": true,
+     "sub": "1971.07"
+    },
+    {
+     "label": "阿波罗 16",
+     "pass": true,
+     "sub": "1972.04"
+    },
+    {
+     "label": "阿波罗 17",
+     "pass": true,
+     "sub": "1972.12"
+    }
+   ],
+   "filter": [
+    "阿波罗计划",
+    "登上月面"
+   ],
+   "before": "次载人飞行",
+   "after": "次登上月面",
+   "at": "@登上月面",
+   "line": "27次载人飞行里，阿波罗占11次，登上月面的只有6次。",
+   "src": "Wikipedia: Project Mercury / Project Gemini / Apollo program",
+   "anchor": false,
+   "t": 28.5
+  },
+  {
+   "scene": "fx",
+   "fx": "pack_up",
+   "d": 6.5,
+   "items": [
+    {
+     "title": "宁静海",
+     "image": "$H9_MEDIA/demo/img/lss_apollo_firststep.jpg"
+    },
+    {
+     "title": "月岩",
+     "sub": "玄武岩、角砾岩"
+    },
+    {
+     "title": "月壤",
+     "sub": "表层细土"
+    },
+    {
+     "title": "岩芯",
+     "sub": "钻管取样"
+    }
+   ],
+   "container": "box",
+   "label": {
+    "title": "阿波罗 11 号",
+    "number": "21.5",
+    "unit": "kg",
+    "sub": "月球样本 · 1969"
+   },
+   "at": "@月岩",
+   "line": "从宁静海带回月岩、月壤和岩芯，一共21.5公斤。",
+   "src": "Wikipedia: Apollo 11 (21.5 kg lunar material)",
+   "anchor": false,
+   "t": 35.5
+  },
+  {
+   "scene": "fx",
+   "fx": "condense_card",
+   "d": 6.0,
+   "card": {
+    "logo": "APOLLO",
+    "title": "登上月球的人",
+    "number": "12",
+    "unit": "人",
+    "sub": "1969—1972 · 阿波罗计划",
+    "lines": [
+     "第一位：阿姆斯特朗 · 1969",
+     "最后离开：塞尔南 · 1972",
+     "6 次登月 × 每次 2 人"
+    ]
+   },
+   "colors": [
+    "#0b1640",
+    "#1f4fd1",
+    "#7fb4ff",
+    "#d9e6ff"
+   ],
+   "at": "@登上",
+   "line": "1969到1972年，登上月球的一共只有12个人。",
+   "src": "Wikipedia: List of people who have walked on the Moon (12)",
+   "anchor": false,
+   "t": 42.0,
+   "from": [
+    "阿姆斯特朗",
+    "奥尔德林",
+    "康拉德",
+    "比恩",
+    "谢泼德",
+    "米切尔",
+    "斯科特",
+    "欧文",
+    "约翰·杨",
+    "杜克",
+    "塞尔南",
+    "施密特"
+   ]
+  }
+ ]
+}

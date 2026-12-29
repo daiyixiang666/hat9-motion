@@ -10,6 +10,7 @@ meta.music_volume of ~0.2 sits the bed 12–14 dB under a −16 LUFS voice.
 """
 import argparse, wave
 import numpy as np
+import h9  # noqa: E402,F401  (UTF-8 on Windows too)
 
 SR = 44100
 MOODS = {   # chord roots (MIDI) + quality; one chord per bar

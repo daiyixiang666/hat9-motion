@@ -44,15 +44,18 @@ area (every fx except the ON_PERSON effects, which are designed to sit beside a 
 moved to card (9:16) / side (16:9) — or to the film's form place for bubble / split / pip — and one line is printed.
 "presenter_force": true keeps it full; the beat then gets a dark scrim on the footage and light text.
 
-How the graphics make room: while a beat is built, the build context's frame (X.W, X.H) is narrowed to the free
-region and everything the beat adds is wrapped in an untimed box at that region — effects lay out as usual, just in
-a smaller frame. "full" and "hidden" give the graphics the whole frame. The chapter device (device.py) adds the
+How the graphics make room: every beat is laid out on a whole page, 1920 × 1080 or 1080 × 1920, whichever suits the shape
+of the free region (page_of), and everything the beat adds is wrapped in an untimed box at that region that shows the
+page smaller. An effect looks as it does in a film without a presenter, and nothing of it is cut off. pane_fits.json
+(measured by panes.py) names the effects that also work on a narrower page, theirs takes the shape of the region, and
+those that need no more than the middle of the page when no other words stand on it: both come out larger. "full" and "hidden" give the graphics the whole frame. The chapter device (device.py) adds the
 chapter's colour world (CSS variables) to the same wrapper.
 
 Preview the forms on your own clip (one still per form on one board):
   python3 scripts/h9/presenter.py preview assets/talk.mp4 --focus 50,32 --out work/forms
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -61,9 +64,10 @@ from pathlib import Path
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from h9 import fit, device  # noqa: E402
+from h9 import apart, captions, fit, device  # noqa: E402
 
 Z_PRESENTER = 2
+Z_PAGE = 3             # the beats' pages; the ground under the whole film lies at 0 (device.py, paper())
 PLACES = ("full", "card", "side", "corner", "bubble", "split", "pip", "hidden")
 FORMS = {"full": "full", "bubble": "bubble", "split": "split", "pip": "pip", "cutout": "full"}
 FORM_NAMES = {"full": "全屏口播", "bubble": "圆形头像", "split": "上下分屏", "pip": "小窗", "cutout": "抠像站位"}
@@ -79,6 +83,15 @@ FRAMED = ("card", "side", "corner", "pip", "bubble")
 MOVE = 0.65            # seconds a move takes; it straddles the beat boundary
 LEAD = 0.3             # how long before the boundary the move starts
 GAP = 28               # px between the speaker and the graphics
+UPRIGHT = 1.2          # a region less than this much wider than high shows the 9:16 layout of an effect
+WORDS = (200, 1700)    # px of a 9:16 page's height that are shown there: words keep clear of the rest
+NARROWEST = 1340       # px: how narrow a 1080 px high page may get for the effects that follow their page's width
+BARE = (40, 930)       # px of a 1080 px high page that are shown when nothing but the graphic stands on it (its caption is the
+                       # film's own, under the region; without a "line" there is no header and no small print either)
+FITS = json.loads(Path(__file__).with_name("pane_fits.json").read_text(encoding="utf-8-sig"))
+FOLLOW = set(FITS["follow"])                    # effects that work on a page narrower than 16:9
+KEEPS_CLEAR = set(FITS["bare"])                 # effects that draw nothing outside BARE
+TEST_PAGE = os.environ.get("H9_PANE_PAGE")      # panes.py builds every effect on a "narrow" and on a "whole" page
 
 # per-style skin of the card: corner radius, border, shadow, and the small name tag
 SKIN_DEFAULT = {"radius": 28, "border": 0, "border_colour": "fg", "shadow": "0 28px 60px rgba(0,0,0,.32), 0 6px 16px rgba(0,0,0,.18)",
@@ -111,6 +124,27 @@ CSS = """
 .pz .pzt i { width:10px; height:10px; border-radius:50%; background:#ff453a; display:block; }
 """
 
+# A beat's page stands in its region (.pz-reg), the region on a sheet (.pz-hold) as large as the part of the frame that the
+# graphics own, and the sheet in a window (.pz-win). A transition moves, cuts and copies the sheets; the window keeps them off
+# the speaker. The page script (L.on, L.sheet in fx/fx5_transitions.py) knows these three names.
+CAPTIONS_V = 1400      # 9:16: where the styles' subtitles start
+CAPTIONS_H = 916       # 16:9: just under the graphics' box (device.content_box)
+CAPTIONS_ROOM = 76     # 9:16: a subtitle line between the graphics and the card under them, on top of GAP
+HEAD = 0.62            # the share of a speaker's rectangle, from its top, that the head may take
+
+WINDOW_CSS = ".pz-win { position:absolute; overflow:hidden; } .pz-hold { position:absolute; inset:0; }"
+
+# the transitions that show, move or cut the two pages themselves; all others are drawn over the whole frame
+WITH_PAGES = ("whip_carry", "shape_match", "anchor_match", "through_glyph", "chart_morph", "grid_flip", "object_wipe", "slice_shuffle",
+              "page_peel", "liquid_mask", "focus_pull", "field_cascade", "occluder_pass", "out_of_screen", "parade_push", "cube_turn",
+              "clock_wipe", "ring_portal")
+
+# A style may lay paper, foil or a grid on every effect page (".fx { background-image: … !important }"). Beside a speaker that
+# page is only a part of the frame, and its paper would show as a patch: the paper lies under the whole film instead.
+PAGE = re.compile(r'<\w+ id="[^"]+" class="clip ([^"]*)" data-start="([\d.]+)" data-duration="([\d.]+)"')
+PAPER = re.compile(r"\.fx(?::not\(\.fx-clear\))?\s*\{([^}]*)\}")
+PAPER_OFF = "#root#root#root .pz-page > .fx { background-image:none !important; }"
+
 # light text on a full-frame speaker when a graphic was forced over the footage
 LIGHT_VARS = "--fg:#ffffff; --muted:rgba(255,255,255,.84); text-shadow:0 2px 16px rgba(0,0,0,.55);"
 
@@ -124,6 +158,21 @@ def skin_for(style):
             s.update(SKIN[sid])
     s.update(style.get("presenter_skin") or {})
     return s
+
+
+def hold_id(i):
+    return f"pzh{i}"
+
+
+def paints_pages(X, style):
+    """True when the style lays a ground of its own on every effect page (its rules are all there once the beats are built)."""
+    rules = [str(style.get("css") or "")]
+    for part in X.css_parts.values():
+        rules.append(str(part))
+    for body in PAPER.findall("\n".join(rules)):
+        if "background" in body and "!important" in body:
+            return True
+    return False
 
 
 def spec_of(meta):
@@ -227,8 +276,9 @@ def effective_places(video, portrait=True):
 
 
 # ------------------------------------------------------------------ geometry
-def rects(X, place, box, opts, contain=False, kind="none"):
+def rects(X, place, box, opts, contain=False, kind="none", room=0):
     """(presenter rect, graphics region) for a place; rects are (x, y, w, h) in layout px, region None = whole frame.
+    room = px kept free between the graphics and a card under them (9:16), for the subtitles.
     kind = the chapter device: with device chrome (camera / browser / phone) the speaker stops above its bottom bar
     and stays inside the content width instead of running edge to edge."""
     W = X.W
@@ -275,7 +325,7 @@ def rects(X, place, box, opts, contain=False, kind="none"):
             split_y = round(H * 0.45)
             region = (L, T, cw, split_y - GAP - T)
             x = L
-            y = split_y
+            y = split_y + room
             w = cw
             h = bottom - y
         elif place == "side":
@@ -472,6 +522,54 @@ def centred_position(focus, src_ar, box_w, box_h):
     return (round(px, 1), round(py, 1)), (round(face_x, 1), round(face_y, 1))
 
 
+def page_words(beat):
+    """True when the page of this effect carries more than the effect: header and small print (they come with a "line"),
+    or the tag of a "label" the effect does not draw itself."""
+    from h9 import aefx
+    return bool(beat.get("line") or aefx._for_page(beat).get("label"))
+
+
+def page_of(w, h, least=1920, exact=False, bare=False):
+    """the page a graphic is laid out on when it gets a region of w × h, and how the page is shown there: (page width,
+    page height, scale, left, top). least: how narrow the 1080 px high page of this graphic may become to fit the region
+    better (exact: it is that narrow). Of an upright page the part WORDS is shown, of a bare one the part BARE."""
+    if w >= h * UPRIGHT:
+        page_h, first, last = 1080, 0, 1080
+        if bare:
+            first, last = BARE
+        page_w = least if exact else round(min(1920, max(w / h * (last - first), least)))
+    else:
+        page_w, page_h, first, last = 1080, 1920, WORDS[0], WORDS[1]
+    scale = min(w / page_w, h / (last - first))
+    left = (w - page_w * scale) / 2
+    top = (h - (last - first) * scale) / 2 - first * scale
+    return page_w, page_h, scale, left, top
+
+
+def pane_of(region, pres, edges, W, H):
+    """the part of the frame that belongs to a beat's graphics: their region, and from there out to the edges on every side
+    the speaker is not on. A transition between two beats plays in it. No region: the whole frame."""
+    if region is None:
+        return 0, 0, W, H
+    x, y, w, h = region
+    px, py, pw, ph = pres
+    left, top, right, bottom = edges
+    share = 1.0 if bleeds(pres, W, H) else 0.5          # up to a speaker who runs to the edges, half way to one in a frame
+    if px >= x + w:
+        right = min(right, x + w + (px - x - w) * share)
+    elif px + pw <= x:
+        left = max(left, x - (x - px - pw) * share)
+    elif py >= y + h:
+        bottom = min(bottom, y + h + (py - y - h) * share)
+    elif py + ph <= y:
+        top = max(top, y - (y - py - ph) * share)
+    else:
+        left, top, right, bottom = x, y, x + w, y + h   # they overlap: a page above a cut-out's head
+    left, top = round(min(left, x)), round(min(top, y))
+    right, bottom = round(max(right, x + w)), round(max(bottom, y + h))
+    return left, top, right - left, bottom - top
+
+
 def bleeds(rect, W, H):
     """True when the rect runs edge to edge across the frame (no border or rounded corners then)."""
     x, y, w, h = rect
@@ -491,6 +589,7 @@ class Layers:
         self.style = style
         self.times = times
         self.D = D
+        self.names = [b.get("fx") for b in beats]
         self.places = []
         self.opts = []
         self.pres = []
@@ -523,8 +622,17 @@ class Layers:
         if self.spec and self.spec.get("at"):
             current = self.spec["at"]
         start_place = current
-        has_captions = bool(X.chars) and style.get("captions") is not False
+        has_captions = captions.drawn(X)
+        room = 0
+        if has_captions:
+            room = CAPTIONS_ROOM
+            if meta.get("caption_tr"):
+                room += captions.LIFT + 20      # the translation is a second line
+        self.bare = []         # only the graphic stands on the beat's page
+        for b in beats:
+            self.bare.append(has_captions and b.get("scene") == "fx" and b.get("caption") is not False and not page_words(b))
         nav_film = bool(meta.get("nav"))
+        self.panes = []        # the part of the frame each beat's graphics own
         for i, b in enumerate(beats):
             if self.form:
                 place, opts = place_of(b, start_place)     # with a form, a beat without a value follows the form
@@ -566,17 +674,82 @@ class Layers:
                 region = None
                 place = "none"
             else:
-                pres, region = rects(X, place, box, opts, self.contain, beat_kind)
+                pres, region = rects(X, place, box, opts, self.contain, beat_kind, room)
             self.places.append(place)
             self.opts.append(opts)
             self.pres.append(pres)
             self.regions.append(region)
+            edges = (0, 0, X.W, X.H)
+            if beat_kind != "none":
+                edges = box                                # inside the chrome of the camera, the browser, the phone
+            self.panes.append(pane_of(region, pres, edges, X.W, X.H))
             self.overlay.append(overlay)
             self.light.append(light)
         self._saved = None
         self._n0 = 0
         self.frame_w = X.W
         self.frame_h = X.H
+        for i in range(1, len(beats)):
+            self.check_transition(i, beats[i])
+
+    # --- transitions
+    def check_transition(self, i, beat):
+        """a transition that shows both pages needs them in one place: else the beat gets a plain cut, and one line says why."""
+        name = beat.get("tr")
+        if not isinstance(name, str) or name not in WITH_PAGES:
+            return
+        why = ""
+        if self.crosses(i - 1) or self.crosses(i):
+            why = "图形直接叠在真人身上"
+        elif self.panes[i - 1] != self.panes[i]:
+            why = "真人在这里换了位置，前后两拍的图形不在同一块地方"
+        if not why:
+            return
+        beat["tr"] = None
+        print(f"beat {i}: 转场 {name} 没有画，改成普通的切：{why}。想用它，就让前后两拍的真人待在同一个位置；"
+              f"盖住整个画面的 blast_doors、ball_flood、paper_storm、silk_sweep、paint_wipe 在哪里都能用")
+
+    def crosses(self, i):
+        """True when beat i's graphics lie on the speaker: on one who fills the frame, or over the head of a tall cut-out."""
+        if not self.spec or self.places[i] == "hidden":
+            return False
+        if self.regions[i] is None:
+            return True
+        x, y, w, h = self.regions[i]
+        px, py, pw, ph = self.pres[i]
+        return px < x + w and x < px + pw and py < y + h and y < py + ph
+
+    def transition(self, X, i, t, name=None):
+        """the transition into beat i. One that shows or moves the two pages plays in the part of the frame they own, so the
+        speaker beside them goes on talking; one that only passes in front of them crosses the whole frame."""
+        from h9 import fx
+        if (name or X.M["transition"]) not in WITH_PAGES:
+            fx.transition(X, t, name)
+            return
+        x, y, w, h = self.panes[i]
+        saved = (X.W, X.H, X.portrait)
+        X.W, X.H, X.portrait = w, h, h > w
+        X.holds = {"out": hold_id(i - 1), "inn": hold_id(i), "paper": (x, y, saved[0], saved[1])}
+        n0 = len(X.els)
+        fx.transition(X, t, name)
+        X.holds = None
+        X.W, X.H, X.portrait = saved
+        if len(X.els) == n0:
+            return
+        z = Z_PAGE + 1
+        for el in X.els[n0:]:
+            m = re.search(r"z-index:\s*(\d+)", el[:el.find(">")])
+            if m:
+                z = max(z, int(m.group(1)))
+        X.els.insert(n0, f'<div class="pz-win" style="z-index:{z}; left:{x}px; top:{y}px; width:{w}px; height:{h}px; {self.world_css(i)}">')
+        X.els.append("</div>")
+
+    def world_css(self, i):
+        """the colour variables of beat i's chapter ("" in a film without chapters)"""
+        if not self.chs:
+            return ""
+        ch = self.chs["list"][self.chs["of_beat"][i]]
+        return device.world_vars(ch["world"]) + ";"
 
     def merged_opts(self, place, form_place, opts):
         """the form's pos / size / zoom (meta.presenter) for the form's own place, under the beat's own options."""
@@ -605,9 +778,17 @@ class Layers:
         self._saved = (X.W, X.H, X.portrait)
         self._n0 = len(X.els)
         region = self.regions[i]
+        self._page = None
         if region:
-            X.W = int(round(region[2]))
-            X.H = int(round(region[3]))
+            X.beside = self.world_at(i)
+            least = NARROWEST if self.names[i] in FOLLOW else 1920
+            bare = self.bare[i] and self.names[i] in KEEPS_CLEAR
+            if TEST_PAGE:
+                least = NARROWEST if TEST_PAGE == "narrow" else 1920
+                bare = False
+            self._page = page_of(region[2], region[3], least, exact=bool(TEST_PAGE), bare=bare)
+            X.W = self._page[0]
+            X.H = self._page[1]
             X.portrait = X.H > X.W
 
     def end(self, X, i):
@@ -615,18 +796,22 @@ class Layers:
         X.W = W
         X.H = H
         X.portrait = portrait
+        X.beside = None
         region = self.regions[i]
+        pane_x, pane_y, pane_w, pane_h = self.panes[i]
         if region:
             x, y, w, h = region
-            box = f"left:{x:.0f}px; top:{y:.0f}px; width:{w:.0f}px; height:{h:.0f}px; overflow:hidden;"
-            orient = "v" if h > w else "h"
+            box = f"left:{x - pane_x:.0f}px; top:{y - pane_y:.0f}px; width:{w:.0f}px; height:{h:.0f}px; overflow:hidden;"
+            page_w, page_h, scale, left, top = self._page
+            page = f"left:{left:.1f}px; top:{top:.1f}px; width:{page_w}px; height:{page_h}px; transform:scale({scale:.5f}); transform-origin:0 0;"
+            if not self.names[i]:
+                page += " overflow:hidden;"        # a style's own page is a picture with edges: nothing of it lies outside them
+            orient = "v" if page_h > page_w else "h"
         else:
             box = f"left:0; top:0; width:{W}px; height:{H}px;"
+            page = f"left:0; top:0; width:{W}px; height:{H}px;"
             orient = "v" if portrait else "h"
-        vars_css = ""
-        if self.chs:
-            ch = self.chs["list"][self.chs["of_beat"][i]]
-            vars_css = device.world_vars(ch["world"]) + ";"
+        vars_css = self.world_css(i)
         light_attr = ""
         if self.light[i]:
             vars_css = vars_css + " " + LIGHT_VARS
@@ -635,15 +820,45 @@ class Layers:
             X.css("pz-light", ".pz-reg[data-light] .fx, .pz-reg[data-light] .fx * { --fg:#ffffff !important; --muted:rgba(255,255,255,.86) !important; }"
                               " .pz-reg[data-light] .fx { text-shadow:0 2px 14px rgba(0,0,0,.6); }")
         place = self.places[i]
-        X.els.insert(self._n0, f'<div class="pz-reg pz-at-{place} {orient}" data-beat="{i}"{light_attr} style="position:absolute; z-index:3; container-type:size; {box} {vars_css}">')
-        X.els.append("</div>")
+        X.css("pz-win", WINDOW_CSS)
+        win = f"z-index:{Z_PAGE}; left:{pane_x}px; top:{pane_y}px; width:{pane_w}px; height:{pane_h}px;"
+        paper = self.paper(X, i)
+        sheet = [f'<div class="pz-win" style="{win}"><div class="pz-hold" id="{hold_id(i)}">', *paper,
+                 f'<div class="pz-reg pz-at-{place} {orient}" data-beat="{i}"{light_attr} style="position:absolute; {box} {vars_css}">'
+                 f'<div class="pz-page" style="position:absolute; container-type:size; {page}">']
+        X.els[self._n0:self._n0] = sheet
+        X.els.append("</div></div></div></div>")
+
+    def paper(self, X, i):
+        """the style's paper on the sheet of beat i, for the time of its page. It lies exactly where the paper of the whole
+        film lies (build()), so nobody sees it, until a transition moves the sheet: then the page moves with its paper."""
+        if self.chs or self.crosses(i) or not paints_pages(X, self.style):
+            return []
+        for el in X.els[self._n0:]:
+            m = PAGE.match(el)
+            if m and "scene" in m.group(1).split():
+                x, y = self.panes[i][0], self.panes[i][1]
+                place = f"left:{-x}px; top:{-y}px; right:auto; bottom:auto; width:{self.frame_w}px; height:{self.frame_h}px;"
+                # opaque, or the grain of the film would show through the grain of the sheet; the colour lies under the paper,
+                # not on it: a style may blend its paper with the colour of the element
+                grain = '<i class="fx pz-paper" style="position:absolute; inset:0; display:block;"></i>'
+                X.clip(f"pzp{i}", float(m.group(2)), float(m.group(3)), grain, "pz-sheet", 0, track=7 + i % 2, sty=place + " background-color:var(--bg);")
+                return [X.els.pop()]
+        return []
 
     def owns_transition(self, beat):
         return device.owns_transition(self.chs, beat)
 
     # --- the layers
     def build(self, X):
+        self.papered = False
+        if paints_pages(X, self.style):
+            X.css("pz-paper", PAPER_OFF)
+            if not self.chs:                               # a chapter brings its own ground (device.py)
+                X.clip("pzpaper", 0, self.D, "", "fx pz-paper", 0, track=36)
+                self.papered = True
         self.caption_plates(X)
+        self.caption_seats(X)
         if self.chs:
             device.build(X, self.chs, self.D, self.style)
         if self.spec:
@@ -657,8 +872,10 @@ class Layers:
             return
         if device.caption_mode(X) != "reading":
             return
-        if X.v.get("meta", {}).get("caption_style"):
+        meta = X.v.get("meta", {})
+        if meta.get("caption_style") or meta.get("caption_preset") in captions.PRESETS:
             return            # the film fixed its own subtitle look
+        X.caption_plated = True
         last = None
         for i in range(len(self.places)):
             w = self.world_at(i)
@@ -672,10 +889,37 @@ class Layers:
             props.append(f'"--cap-fg":"{w["fg"]}"')
             props.append(f'"--cap-bg":"{plate}"')
             props.append('"--cap-shadow":"none"')
+            props.append('"--cap-shade-a":0')              # the plate replaces a style's soft shade behind the words
             props.append('"--cap-pad":"6px 20px 9px"')
             props.append('"--cap-radius":"10px"')
+            props.append(f'"--cap-plate":"{plate}"')       # the strip of a style that sets its words straight on the page
+            props.append('"--cap-plate-pad":"2px 18px 4px"')
             props.append(f'"--cap-em":"{w["accent"]}"')
             X.tw(f'tl.set("#root", {{{", ".join(props)}}}, {t:.3f});')
+
+    def caption_seats(self, X):
+        """where the subtitles go beside the speaker, whatever place the style has for them on a page of its own.
+        16:9: under the graphics. 9:16: on their usual line, unless that crosses the face of a speaker in the lower half:
+        then right under the graphics, above the head."""
+        X.caption_seats = []
+        if not self.spec:
+            return
+        for i in range(len(self.places)):
+            if self.places[i] == "hidden":
+                continue
+            region = self.regions[i]
+            top = None
+            if not X.portrait:
+                top = CAPTIONS_H
+            elif region is not None:
+                x, y, w, h = region
+                px, py, pw, ph = self.pres[i]
+                under = y + h
+                if py >= under and py + ph * HEAD > CAPTIONS_V:
+                    top = round(under + 8)
+            if top is not None:
+                t, d = self.times[i]
+                X.caption_seats.append((t, t + d, top))
 
     def world_at(self, i):
         if not self.chs:
@@ -709,6 +953,8 @@ class Layers:
                 ground = w_["card"]
             else:
                 ground = device.mix(w_["bg"], "#000000", 1.0)        # the chapter ground itself, as hex (tweenable)
+                if self.papered:
+                    ground += "00"                                   # the style's paper lies under the whole film: it shows around a cut-out
         if place == "full" and w >= self.frame_w - 1:
             # a full-frame subject: no border inside the frame
             x = -bw
@@ -845,13 +1091,13 @@ class Layers:
 # ------------------------------------------------------------------ CSS inside regions
 PSEUDO_END = re.compile(r"(::?(?:before|after|placeholder|marker|selection|first-line|first-letter))$")
 RULE_HEAD = re.compile(r"([^{}]+)\{")
-VIEW_UNIT = re.compile(r"(?<=[\d.])(vmin|vmax|vw|vh)\b")
+VIEW_UNIT = re.compile(r"(?<=\d)(vmin|vmax|vw|vh)\b")          # after a figure: ".vw" is a class (vapor's windows)
 CQ = {"vmin": "cqmin", "vmax": "cqmax", "vw": "cqw", "vh": "cqh"}
 
 
 def scope_selector(sel):
     """'#root.v X' -> ':is(#root.v, .pz-reg.v) X:not(.pz-reg.h *)': a portrait rule follows the region's own shape."""
-    s = sel.strip()
+    s = sel.strip().replace("#root:not(.v)", "#root.h").replace("#root:not(.h)", "#root.v")
     if "#root.v" in s:
         mine = "v"
         other = "h"
@@ -872,11 +1118,10 @@ def scope_selector(sel):
 
 def scope_head(m):
     head = m.group(1)
-    if head.strip().startswith("@") or "#root." not in head:
+    if head.strip().startswith("@") or not re.search(r"#root(\.|:not\(\.[vh]\))", head):
         return m.group(0)
-    parts = head.split(",")
     out = []
-    for part in parts:
+    for part in apart.split_list(head):
         out.append(scope_selector(part))
     return ", ".join(out) + " {"
 
@@ -951,7 +1196,7 @@ def preview(src, out, aspect="9:16", style="press", focus=None, fit_mode=None):
     out_dir.mkdir(parents=True, exist_ok=True)
     video = preview_video(src, focus, fit_mode)
     vpath = out_dir / "video.json"
-    vpath.write_text(json.dumps(video, ensure_ascii=False, indent=1))
+    vpath.write_text(json.dumps(video, ensure_ascii=False, indent=1), encoding="utf-8")
     stills = Path(__file__).resolve().parents[1] / "stills.py"
     cmd = [sys.executable, str(stills), str(vpath), "--style", style, "--aspect", aspect, "--out", str(out_dir / "stills")]
     subprocess.run(cmd, check=True)

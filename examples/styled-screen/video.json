@@ -127,12 +127,12 @@
    "tab": "README",
    "stops": [
     {
-     "heading": "装上就有",
-     "label": "装上就有"
-    },
-    {
      "heading": "成片示例",
      "label": "成片示例"
+    },
+    {
+     "heading": "装上就有",
+     "label": "装上就有"
     },
     {
      "heading": "安装",
@@ -180,32 +180,32 @@
     {
      "box": [
       16,
-      236,
-      1016,
-      34
+      238,
+      240,
+      194
      ],
-     "label": "五条成片，一键切换"
+     "label": "讲数据"
     },
     {
      "box": [
-      954,
-      284,
-      310,
-      552
+      16,
+      652,
+      240,
+      194
      ],
-     "label": "同一条的竖屏版"
+     "label": "讲文化"
     },
     {
      "box": [
-      446,
-      430,
-      420,
-      160
+      520,
+      652,
+      240,
+      194
      ],
-     "label": "画面里的数据"
+     "label": "讲游戏"
     }
    ],
-   "line": "看这里：五条成片能切换，*横竖屏*各排一版。",
+   "line": "看这里：讲数据、讲文化、讲游戏，*各有各的画面*。",
    "label": "聚光灯 · Spotlight",
    "ref": "VideoHive Explainer Video Toolkit 4 2.5K",
    "t": 29.0,
@@ -217,8 +217,8 @@
    "d": 6.4,
    "theme": "paper",
    "topic": "怎么做的",
-   "file": "scripts/h9/fit.py#L153-L187",
-   "hl": "170-183",
+   "file": "scripts/h9/fit.py#fit_text",
+   "hl": "if px < min_px: .. wem = max(",
    "line": "放不下时先缩字号、再换行，*实在不行*才加省略号。",
    "label": "代码逐行打出 · Code",
    "ref": "Askiko Typewriter Text Effect 113.3 万播放",
@@ -301,21 +301,21 @@
    "path": [
     {
      "act": "hover",
-     "x": 113,
-     "y": 252,
-     "label": "5 条成片"
+     "x": 136,
+     "y": 305,
+     "label": "26 种风格"
     },
     {
      "act": "click",
-     "x": 569,
-     "y": 252,
+     "x": 388,
+     "y": 511,
      "label": "切到地图纪录"
     },
     {
      "act": "click",
-     "x": 40,
-     "y": 752,
-     "label": "播放"
+     "x": 272,
+     "y": 53,
+     "label": "从这里安装"
     }
    ],
    "d": 5.0,

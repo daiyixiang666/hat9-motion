@@ -21,6 +21,7 @@ Seams alternate: a 6-frame shutter of 12 slats, and the brackets contracting to 
 No host. The older scenes (title, compare, statement, number, quote, outro) are kept for existing films.
 """
 import math
+import random
 
 BG, GRIDC, LIFT = "#0a0b0d", "#14161a", "#15171c"
 PANEL, EDGE, HILITE = "#111317", "#2a2d33", "#3a3e46"
@@ -34,11 +35,13 @@ STYLE = {
         "bg": BG, "fg": FG, "muted": MUTED, "accent": BRASS, "accent2": LIVE, "alert": ALERT,
         "line": EDGE, "paper": BG, "ink": "#000", "card": PANEL, "card-fg": FG,
         "cream": LIVE, "brass-a": "#d8a94e", "brass-b": "#6a4f1c", "corner": "rgba(232,184,90,.6)", "glow": "rgba(232,184,90,.45)",
-        # subtitle: a panel plate with a 3 px brass bar on the left (x 100–960, y 1384–1460 in 9:16)
+        # subtitle: a panel plate with a 3 px brass bar on the left (x 100–960, y 1370–1446 in 9:16)
         "cap-bg": "rgba(17,19,23,.92)", "cap-fg": FG, "cap-size": "44px", "cap-weight": "700", "cap-pad": "10px 26px 12px 26px",
-        "cap-radius": "0", "cap-shadow": "none", "cap-em": LIVE, "cap-bottom": "460px",
+        "cap-radius": "0", "cap-shadow": "none", "cap-em": LIVE, "cap-bottom": "474px",
         "mascot-bg": PANEL,
     },
+    # effect pages: where the film's timed subtitle pages sit (this style's FX_FRAME caption slot) and their colours there
+    "fx_cap": {"h": {"pos": "top:auto; bottom:90px"}},
     "fonts": {"display": ["harmonyos-sans-black", "noto-sans-sc"], "body": "noto-sans-sc", "cap": "noto-sans-sc",
               "mono": ["jetbrains-mono", "noto-sans-sc"], "num": ["barlow-cond", "noto-sans-sc"], "latin": "archivo"},
     "motion": {"ease": "expo.out", "dur": 0.4, "stagger": 0.03, "text": "rise", "heading": "rise", "media": "fade",
@@ -102,6 +105,7 @@ CSS = r"""
 .micro { font-family:var(--f-latin); font-style:italic; font-weight:600; letter-spacing:.24em; color:rgba(246,231,176,.75); font-size:18px; text-transform:uppercase; }
 .title-zh { font-family:var(--f-display); font-weight:900; color:var(--fg); letter-spacing:.03em; line-height:1.04; }
 .foot { position:absolute; left:118px; bottom:150px; font-size:20px; color:var(--muted); }
+.pill:empty, .micro:empty, .foot:empty { display:none; }
 #root.v .hud-vf { inset:60px 40px; }
 """
 
@@ -164,18 +168,19 @@ def title(b, X, t, d, cid):
 .s-hudtitle .title-zh .em .emt { color:var(--cream); }
 .s-hudtitle .micro { font-size:24px; }
 """)
-    kick = f'<div class="pill">{X.rich(b.get("kicker_pill", "2026"))}</div>'
-    inner = (wall + img + '<div class="shade"></div>' + furniture(X, b.get("hud_l", X.channel), "GENERATED <b class=\"gc\">0</b>")
-             + f'<div class="box">{kick}<div class="title-zh">{X.rich(b["title"], split="chars")}</div><div class="micro">{X.rich(b.get("en", "everyone is using ai"))}</div></div>')
+    kick = f'<div class="pill">{X.rich(b.get("kicker_pill", ""))}</div>'
+    inner = (wall + img + '<div class="shade"></div>' + furniture(X, b.get("hud_l", X.channel), X.rich(b.get("hud_r", "")))
+             + f'<div class="box">{kick}<div class="title-zh">{X.rich(b["title"], split="chars")}</div><div class="micro">{X.rich(b.get("en", ""))}</div></div>')
     X.clip(cid, t, d, inner, "scene s-hudtitle", 2)
-    X.tw(f'tl.from("#{cid} .wall i", {{opacity:0, scale:0.4, duration:0.35, ease:"back.out(2)", stagger:{{each:0.004, from:"random"}}}}, {t:.3f});')
+    from h9 import fit
+    order = fit.seeded_order(cols * rows, random.Random(7))      # scattered, and the same on every load
+    X.tw(f'tl.from("#{cid} .wall i", {{opacity:0, scale:0.4, duration:0.35, ease:"back.out(2)", stagger:k => {order}[k] * 0.004}}, {t:.3f});')
     X.tw(f'tl.fromTo("#{cid} .wall", {{yPercent:0}}, {{yPercent:-6, duration:{d:.2f}, ease:"none"}}, {t:.3f});')
     X.tw(f'tl.to("#{cid} .wall", {{opacity:0.35, duration:0.5, ease:"power2.out"}}, {t + 0.35:.3f});')
     furn_in(X, cid, t)
     X.enter(f"#{cid} .pill", t + 0.05, "accent", verb="pop", dur=0.4)
     X.enter(f"#{cid} .title-zh .c", t + 0.1, "heading", verb="blurin", stagger=0.035, dur=0.35)
     X.enter(f"#{cid} .micro", t + 0.35, "text", verb="fade")
-    counter(X, f"#{cid} .gc", t, 1_200_000, 1_284_903_221, dur=max(1.0, d))
     X.sfx(t + 0.1, "title")
 
 
@@ -197,13 +202,14 @@ def compare(b, X, t, d, cid):
 .s-hudcmp .dim { position:absolute; inset:0; background:rgba(9,11,14,.7); opacity:0; }
 """)
     warns = "".join(f'<div class="warn" style="{p}">{X.rich(w)}</div>' for w, p in zip(R.get("stickers", []), ["right:22px;top:24px", "left:24px;bottom:30px", "right:30px;bottom:96px"]))
-    inner = (furniture(X, "SAME MODEL · SAME PROMPT", "A / B")
-             + f'<div class="spec"><span><b>MODEL</b>同一个模型</span><span><b>PROMPT</b>同样的提示词</span></div>'
+    specs = "".join(f'<span><b>{X.rich(k)}</b>{X.rich(v)}</span>' for k, v in b.get("spec", []))       # what the two have in common: [["名目", "内容"], …]
+    inner = (furniture(X, X.rich(b.get("hud_l", "")), "A / B")
+             + f'<div class="spec">{specs}</div>'
              + f'<div class="mf A"><img src="{X.asset(L["img"])}" alt=""><div class="tag">OUTPUT · A</div><div class="dim"></div></div>'
              + f'<div class="mf B"><img src="{X.asset(R["img"])}" alt=""><div class="tag">OUTPUT · B</div>{warns}<div class="dim"></div></div>'
              + '<div class="eq">=</div>'
-             + f'<div class="lab A"><div class="cps">{"<div class=ico>" + icon("eye") + "</div>"}<div class="tx"><div class="zh">{X.rich(L["label"])}</div><div class="en">EDITORIAL</div></div><i class="lit"></i></div></div>'
-             + f'<div class="lab B"><div class="cps">{"<div class=ico>" + icon("x") + "</div>"}<div class="tx"><div class="zh">{X.rich(R["label"])}</div><div class="en">CHEAP POSTER</div></div></div></div>')
+             + f'<div class="lab A"><div class="cps">{"<div class=ico>" + icon("eye") + "</div>"}<div class="tx"><div class="zh">{X.rich(L["label"])}</div><div class="en">{X.rich(L.get("en", ""))}</div></div><i class="lit"></i></div></div>'
+             + f'<div class="lab B"><div class="cps">{"<div class=ico>" + icon("x") + "</div>"}<div class="tx"><div class="zh">{X.rich(R["label"])}</div><div class="en">{X.rich(R.get("en", ""))}</div></div></div></div>')
     X.clip(cid, t, d, inner, "scene s-hudcmp", 2)
     furn_in(X, cid, t)
     X.tw(f'tl.from("#{cid} .spec span", {{y:-24, opacity:0, duration:0.4, ease:"expo.out", stagger:0.12}}, {t:.3f});')
@@ -230,7 +236,7 @@ def compare(b, X, t, d, cid):
 
 def statement(b, X, t, d, cid):
     """the numbered stack: wrong answer gets struck and dimmed, the right one lights up and grows."""
-    items = b.get("stack") or [{"zh": "工具", "en": "THE TOOL", "icon": "wrench", "off": True}, {"zh": "判断", "en": "YOUR JUDGMENT", "icon": "eye", "on": True}]
+    items = b["stack"]
     at = b.get("at") or []
     X.css("hud-stack", """
 .s-hudstack .stk { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:grid; grid-template-columns:110px 640px; row-gap:44px; column-gap:34px; align-items:center; }
@@ -238,9 +244,9 @@ def statement(b, X, t, d, cid):
 .s-hudstack .q { position:absolute; left:0; right:0; top:170px; text-align:center; }
 .s-hudstack .q .title-zh { font-size:54px; font-weight:700; color:var(--muted); }
 """)
-    rows = "".join(f'<div class="num" data-k="{i}">{i + 1}</div><div class="cps" data-k="{i}"><div class="ico">{icon(it.get("icon", "spark"))}</div><div class="tx"><div class="zh">{X.rich(it["zh"])}</div><div class="en">{X.rich(it["en"])}</div></div>{"<i class=strike></i>" if it.get("off") else ""}<i class="lit"></i></div>' for i, it in enumerate(items))
-    q = f'<div class="q"><div class="title-zh">{X.rich(b.get("q", "差别在哪？"))}</div></div>'
-    X.clip(cid, t, d, furniture(X, "WHAT MAKES THE DIFFERENCE", "RANK") + q + f'<div class="stk"><i class="rail"></i>{rows}</div>', "scene s-hudstack", 2)
+    rows = "".join(f'<div class="num" data-k="{i}">{i + 1}</div><div class="cps" data-k="{i}"><div class="ico">{icon(it.get("icon", "spark"))}</div><div class="tx"><div class="zh">{X.rich(it["zh"])}</div><div class="en">{X.rich(it.get("en", ""))}</div></div>{"<i class=strike></i>" if it.get("off") else ""}<i class="lit"></i></div>' for i, it in enumerate(items))
+    q = f'<div class="q"><div class="title-zh">{X.rich(b.get("q", ""))}</div></div>'
+    X.clip(cid, t, d, furniture(X, X.rich(b.get("hud_l", "")), X.rich(b.get("hud_r", ""))) + q + f'<div class="stk"><i class="rail"></i>{rows}</div>', "scene s-hudstack", 2)
     furn_in(X, cid, t)
     X.enter(f"#{cid} .q", t, "text", verb="fade", dur=0.4)
     X.tw(f'tl.from("#{cid} .rail", {{scaleY:0, duration:0.6, ease:"power2.inOut"}}, {t:.3f});')
@@ -277,11 +283,11 @@ def number(b, X, t, d, cid):
 """)
     cells = "".join(f'<i class="{"on" if i < v else ("hl" if i < v + hl else "")}"></i>' for i in range(100))
     la, lb = b.get("split_labels", ["", ""])
-    inner = (furniture(X, "SURVEY · 示意", "N = 100")
-             + f'<div class="ticket"><div class="pill">{X.rich(b.get("sub", "大多数人"))}</div><div class="big"><span class="n">0</span><small>{X.rich(b.get("unit", "%"))}</small></div>'
-             + f'<div class="sub">{X.rich(b["label"])}</div><div class="micro">{X.rich(b.get("en", "just generate more, then pick one"))}</div></div>'
-             + f'<div class="mx">{cells}</div><div class="mxl"><span>■ {X.rich(la)}</span><span><b>■ {X.rich(lb)}</b></span></div>'
-             + f'<div class="foot">{X.rich(b.get("foot", "注：示意数据，用来说明比例"))}</div>')
+    inner = (furniture(X, X.rich(b.get("hud_l", "")), X.rich(b.get("hud_r", "")))
+             + f'<div class="ticket"><div class="pill">{X.rich(b.get("sub", ""))}</div><div class="big"><span class="n">0</span><small>{X.rich(b.get("unit", "%"))}</small></div>'
+             + f'<div class="sub">{X.rich(b["label"])}</div><div class="micro">{X.rich(b.get("en", ""))}</div></div>'
+             + f'<div class="mx">{cells}</div><div class="mxl"><span>{"■ " + X.rich(la) if la else ""}</span><span><b>{"■ " + X.rich(lb) if lb else ""}</b></span></div>'
+             + f'<div class="foot">{X.rich(b.get("foot", ""))}</div>')
     X.used_text.update("0123456789%")
     X.clip(cid, t, d, inner, "scene s-hudnum", 2)
     furn_in(X, cid, t)
@@ -312,7 +318,7 @@ def quote(b, X, t, d, cid):
 .s-hudq .rule { width:120px; height:4px; background:linear-gradient(90deg, #f3d98b, transparent); transform-origin:0 50%; }
 """)
     img = f'<div class="mf"><img class="cam" src="{X.asset(b["image"])}" alt=""><div class="tag">SELECT · REJECT</div></div>' if b.get("image") else ""
-    inner = furniture(X, "THE JUDGMENT", "∎") + img + f'<div class="box"><div class="pill">{X.rich(b.get("kicker_pill", "结论"))}</div><div class="title-zh">{X.rich(b["text"], split="chars")}</div><i class="rule"></i><div class="micro">{X.rich(b.get("en", "knowing which one to throw away"))}</div></div>'
+    inner = furniture(X, X.rich(b.get("hud_l", "")), "∎") + img + f'<div class="box"><div class="pill">{X.rich(b.get("kicker_pill", ""))}</div><div class="title-zh">{X.rich(b["text"], split="chars")}</div><i class="rule"></i><div class="micro">{X.rich(b.get("en", ""))}</div></div>'
     X.clip(cid, t, d, inner, "scene s-hudq", 2)
     furn_in(X, cid, t)
     X.tw(f'tl.from("#{cid} .mf", {{x:-80, opacity:0, duration:0.6, ease:"expo.out"}}, {t:.3f});')
@@ -340,9 +346,9 @@ def outro(b, X, t, d, cid):
     ticks = "".join(f'<line class="tk" x1="{260 + 250 * math.cos(a):.1f}" y1="{260 + 250 * math.sin(a):.1f}" x2="{260 + (232 if k % 5 else 222) * math.cos(a):.1f}" y2="{260 + (232 if k % 5 else 222) * math.sin(a):.1f}"/>'
                     for k in range(60) for a in [2 * math.pi * k / 60])
     badge = f'<div class="badge"><svg viewBox="0 0 520 520"><circle class="rg" cx="260" cy="260" r="206"/><g class="tks">{ticks}</g></svg></div>'
-    inner = (furniture(X, "HOST · " + X.channel, "FOLLOW") + badge
+    inner = (furniture(X, X.channel, "FOLLOW") + badge
              + f'<div class="box"><div class="micro">ON AIR</div><div class="title-zh">{X.rich(b.get("title", X.channel), split="chars")}</div><div class="sub">{X.rich(b.get("sub", ""))}</div>'
-             + f'<div class="cps on"><div class="ico">{icon("hat")}</div><div class="tx"><div class="zh">{X.rich(b.get("cta", "关注"))}</div><div class="en">TRAIN YOUR JUDGMENT</div></div><i class="lit"></i></div></div>')
+             + f'<div class="cps on"><div class="ico">{icon("hat")}</div><div class="tx"><div class="zh">{X.rich(b.get("cta", "关注"))}</div><div class="en">{X.rich(b.get("cta_en", ""))}</div></div><i class="lit"></i></div></div>')
     X.clip(cid, t, d, inner, "scene s-hudout", 2)
     furn_in(X, cid, t)
     X.tw(f'tl.from("#{cid} .badge .tk", {{opacity:0, duration:0.02, stagger:0.008}}, {t:.3f});')
@@ -547,14 +553,14 @@ def num_w(s, px):
 
 def backdrop(X):
     """ground + brackets + scan line + ruler: one clip each for the whole film, so the panel never blinks at a cut."""
-    if getattr(X, "_hx_bg", False): return
-    X._hx_bg = True
+    run = X.lasting("hud")
+    if run is None: return
+    tag, start, D = run
     _css(X)
-    D = X.duration or 60
     W, H = X.W, X.H
     l = L(X)
     x0, y0, x1, y1 = l["br"]
-    X.clip("hxbg", 0, D, '<div class="hx-bg"></div>', "hxbgc", 1, track=5)
+    X.clip(f"hxbg{tag}", start, D, '<div class="hx-bg"></div>', "hxbgc", 1, track=5)
     brs = (f'<i class="br b0" style="left:{x0}px;top:{y0}px"></i><i class="br b1" style="left:{x1 - 48}px;top:{y0}px"></i>'
            f'<i class="br b2" style="left:{x0}px;top:{y1 - 48}px"></i><i class="br b3" style="left:{x1 - 48}px;top:{y1 - 48}px"></i>')
     sy0, sy1 = l["scan"]
@@ -569,14 +575,14 @@ def backdrop(X):
     dfill = dline + f" L{pts[-1][0]:.0f} {ch0} L0 {ch0} Z"
     ruler += (f'<svg class="hx-car" style="position:absolute;left:{cx0}px;top:{cy0}px;overflow:hidden" width="{cw0}" height="{ch0}" viewBox="0 0 {cw0} {ch0}">'
               f'<g class="cw"><path d="{dfill}" fill="rgba(232,184,90,.065)"/><path d="{dline}" fill="none" stroke="rgba(232,184,90,.22)" stroke-width="2"/></g></svg>')
-    X.clip("hxov", 0, D, f'<div class="hx-ov">{brs}<i class="scan" style="left:{x0 + 6}px;width:{x1 - x0 - 12}px;top:0"></i>{ruler}</div>', "hxovc", 40, track=6)
+    X.clip(f"hxov{tag}", start, D, f'<div class="hx-ov">{brs}<i class="scan" style="left:{x0 + 6}px;width:{x1 - x0 - 12}px;top:0"></i>{ruler}</div>', "hxovc", 40, track=6)
     n = max(1, int(math.ceil(D / 4.0)))
-    X.tw(f'tl.fromTo("#hxov .scan", {{y:{sy0}}}, {{y:{sy1}, duration:4, ease:"none", repeat:{n - 1}, immediateRender:true}}, 0);')
+    X.tw(f'tl.fromTo("#hxov{tag} .scan", {{y:{sy0}}}, {{y:{sy1}, duration:4, ease:"none", repeat:{n - 1}, immediateRender:true}}, {start});')
     m = max(1, int(math.ceil(D / 2.0)))
-    X.tw(f'tl.fromTo("#hxov .hx-ruler", {{x:0}}, {{x:-120, duration:2, ease:"none", repeat:{m - 1}, immediateRender:true}}, 0);')
-    X.tw(f'tl.from("#hxov .br", {{scale:1.6, opacity:0, duration:0.4, ease:"expo.out", stagger:0.04}}, 0.05);')
+    X.tw(f'tl.fromTo("#hxov{tag} .hx-ruler", {{x:0}}, {{x:-120, duration:2, ease:"none", repeat:{m - 1}, immediateRender:true}}, {start});')
+    X.tw(f'tl.from("#hxov{tag} .br", {{scale:1.6, opacity:0, duration:0.4, ease:"expo.out", stagger:0.04}}, {start + 0.05:g});')
     q = max(1, int(math.ceil(D / 3.0)))
-    X.tw(f'tl.fromTo("#hxov .hx-car .cw", {{x:0}}, {{x:-360, duration:3, ease:"none", repeat:{q - 1}, immediateRender:true}}, 0);')
+    X.tw(f'tl.fromTo("#hxov{tag} .hx-car .cw", {{x:0}}, {{x:-360, duration:3, ease:"none", repeat:{q - 1}, immediateRender:true}}, {start});')
 
 
 def _brackets_to(X, t, dur, inset, ease):
@@ -593,7 +599,7 @@ def _brackets_to(X, t, dur, inset, ease):
             dy = (cy - 70 - y0) if sy > 0 else -(y1 - (cy + 70))
         else:
             dx, dy = sx * inset, sy * inset
-        X.tw(f'tl.to("#hxov .b{k}", {{x:{dx:.0f}, y:{dy:.0f}, duration:{dur:.3f}, ease:"{ease}"}}, {t:.3f});')
+        X.tw(f'tl.to("#hxov{X.page_tag()} .b{k}", {{x:{dx:.0f}, y:{dy:.0f}, duration:{dur:.3f}, ease:"{ease}"}}, {t:.3f});')
 
 
 def seam(X, prev, cid, t, i):
@@ -607,7 +613,8 @@ def seam(X, prev, cid, t, i):
         X.tw(f'tl.to("#{sid} i", {{scaleY:0, transformOrigin:"50% 100%", duration:{3 * F:.3f}, ease:"power2.out", stagger:0.002}}, {t + F * 0.2:.3f});')
         X.sfx(t - 3 * F, "shutter")
     else:
-        _brackets_to(X, t - 4 * F, 4 * F, "centre", "power3.in")
+        if not X.speaker:             # each page has brackets of its own then: they open with it
+            _brackets_to(X, t - 4 * F, 4 * F, "centre", "power3.in")
         _brackets_to(X, t, 4 * F, 0, "power3.out")
         X.tw(f'tl.fromTo("#{prev} > .stage", {{clipPath:"inset(0% 0% 0% 0%)"}}, {{clipPath:"inset(46% 44% 46% 44%)", duration:{4 * F:.3f}, ease:"power3.in", immediateRender:false}}, {t - 4 * F:.3f});')
         X.tw(f'tl.fromTo("#{cid} > .stage", {{clipPath:"inset(46% 44% 46% 44%)"}}, {{clipPath:"inset(0% 0% 0% 0%)", duration:{4 * F:.3f}, ease:"power3.out", immediateRender:false}}, {t:.3f});')
@@ -728,7 +735,7 @@ def page(X, b, cid, t, d, inst):
     X.clip(cid, t, d, html, "scene", 10 + i, track=1 + i % 2)
     s = f"#{cid}"
     prev = getattr(X, "_hx_prev", None)
-    if i > 0 and prev:
+    if i > 0 and prev and X.beat["own_in"]:
         seam(X, prev, cid, t, i)
     X._hx_prev = cid
     # status row: index ticks over, the live readout types in
@@ -1018,7 +1025,7 @@ def stack(b, X, t, d, cid):
     vmax = max([float(it["value"]) for it in items] or [1])
     li = int(b.get("live_i", 0))
     X.used_text.update(str(b.get("unit", "")) + "单位·占比")
-    rows = f'<div class="hdr" style="left:{x0}px;top:6px">单位 · {X.rich(b.get("unit", ""))}</div>'
+    rows = f'<div class="hdr" style="left:{x0}px;top:6px">单位 · {X.rich(b["unit"])}</div>' if b.get("unit") else ""
     geo = []
     for k, it in enumerate(items):
         y = hh + k * rh + (rh - ch) / 2
@@ -1276,13 +1283,14 @@ def summary(b, X, t, d, cid):
 SCENES = {"title": title, "compare": compare, "statement": statement, "number": number, "quote": quote, "outro": outro,
           "ticket": ticket, "stack": stack, "gauge": gauge, "diff": diff, "scope": scope, "matrix": matrix, "summary": summary}
 STYLE["css"] = ("#root.v.st-hud .fx .rk .rk-v { margin-right:48px; }   /* 9:16: ranking values clear of the right-hand buttons */\n"
-                # the subtitle: a panel plate with a 3 px brass bar, left aligned (9:16 x 100–960, y 1384–1460)
+                # the subtitle: a panel plate with a 3 px brass bar, left aligned (9:16 x 100–960, y 1370–1446)
                 ".st-hud .clip.cap .cp { display:block; text-align:left; border-left:3px solid #e8b85a; line-height:54px; letter-spacing:.02em;"
                 " box-shadow:inset 0 1px 0 rgba(58,62,70,.9); }\n"
                 "#root.v.st-hud .clip.cap { padding-left:100px; padding-right:120px; z-index:50 !important; }\n"
                 "#root.h.st-hud { --cap-bottom:166px; }\n"
                 "#root.h.st-hud .clip.cap { padding-left:100px; padding-right:1120px; }\n"
-                "#root.h.st-hud .clip.cap .cp { font-size:40px; line-height:50px; }\n")
+                "#root.h.st-hud .clip.cap .cp { font-size:40px; line-height:50px; }\n"
+                ".st-hud .clip.cap .l2 { text-align:left; }\n")
 
 
 # ---------------------------------------------------------------- effect pages (aefx FX_FRAME)
@@ -1307,7 +1315,7 @@ HF_CSS = r"""
 .hf .hf-tx b { font-family:var(--f-body); font-weight:700; font-size:28px; line-height:1; color:var(--fg); letter-spacing:.04em; white-space:nowrap; }
 .hf .hf-tx em { font-family:var(--f-mono); font-style:normal; font-size:22px; letter-spacing:.18em; color:var(--muted); text-transform:uppercase; white-space:nowrap; }
 .hf .hf-rd { position:absolute; right:100px; top:56px; text-align:right; font-family:var(--f-mono); font-size:22px; line-height:1.4; letter-spacing:.14em; color:var(--muted); text-transform:uppercase; white-space:nowrap; }
-.hf .hf-rd b { color:#ffd98a; font-weight:500; } .hf .hf-rd .rec { display:inline-block; width:12px; height:12px; background:#ff5a4d; margin-right:10px; }
+.hf .hf-rd b { color:color-mix(in srgb, var(--accent) 72%, var(--fg)); font-weight:500; } .hf .hf-rd .rec { display:inline-block; width:12px; height:12px; background:#ff5a4d; margin-right:10px; }
 .hf .hf-scan { position:absolute; left:46px; right:46px; top:0; height:2px; background:color-mix(in srgb, var(--accent) 25%, transparent); }
 .hf .hf-cap { position:absolute; left:100px; right:100px; bottom:78px; display:flex; justify-content:flex-start; }
 .hf .hf-tkt { position:relative; max-width:860px; padding:10px 26px 12px; background:rgba(17,19,23,.92); border-left:3px solid #e8b85a; box-shadow:inset 0 1px 0 #3a3e46; text-align:left; }
@@ -1327,10 +1335,14 @@ HF_CSS = r"""
 #root.v .hf .hf-cps { left:100px; top:212px; }
 #root.v .hf .hf-rd { right:100px; top:210px; font-size:22px; }
 #root.v .hf .hf-scan { left:66px; right:66px; }
-#root.v .hf .hf-cap { left:100px; right:120px; bottom:460px; }
+#root.v .hf .hf-cap { left:100px; right:120px; bottom:474px; }
 #root.v .hf .hf-tkt { max-width:860px; } #root.v .hf .hf-line { white-space:normal; word-break:break-all; }
-#root.v .hf .hf-ft { left:100px; right:120px; bottom:auto; top:1466px; height:46px; }
-#root.v .hf .hf-ft .hf-fr { flex-direction:column; gap:0; bottom:10px; } #root.v .hf .hf-ft .hf-fr > span { line-height:1.4; }
+/* foot block y 1452–1518: under the caption plate (its lower edge is y 1446), foot line + source line, then the ruler */
+#root.v .hf .hf-ft { left:100px; right:120px; bottom:auto; top:1452px; height:66px; }
+#root.v .hf .hf-ft .hf-fr { flex-direction:column; justify-content:flex-end; gap:0; top:0; bottom:12px; } #root.v .hf .hf-ft .hf-fr > span { line-height:27px; flex:none; text-shadow:0 0 4px var(--bg), 0 0 8px var(--bg), 0 0 14px var(--bg); }
+.hf .hf-ft .hf-fr > span:empty { display:none; }
+.hf.photo .hf-tx b, .hf.photo .hf-tx em, .hf.photo .hf-rd, .hf.photo .hf-ft .hf-fr { color:#f1ede4; }
+.hf.photo .hf-cps, .hf.photo .hf-rd, .hf.photo .hf-ft .hf-fr > span { text-shadow:0 1px 8px rgba(0,0,0,.65); }
 /* effect internals */
 .st-hud .fx .rk .rk-in { background:#111317; box-shadow:inset 0 0 0 1px #2a2d33, inset 0 1px 0 #3a3e46; border-radius:999px; }
 .st-hud .fx .rk .rk-r.top .rk-in { background:#ffd98a; box-shadow:inset 0 0 0 1px #ffd98a; }
@@ -1352,10 +1364,16 @@ def FX_FRAME(X, cid, t, d, p, k):
     rd_pos = ' style="right:330px"' if (host and P) else ""                     # 9:16: the presenter sits top-right
     ft_pad = ' style="padding-right:330px"' if (host and not P) else ""         # 16:9: the presenter sits bottom-right
     X.used_text.update(f"{i:02d}{X.channel} · CH09RECT+0123456789.▸ ")
-    inner = ('<div class="hf-vf"><i></i><i></i><i></i><i></i></div><i class="hf-scan"></i>'
-             f'<div class="hf-cps"><span class="hf-no">{i:02d}</span><span class="hf-tx"><b>{k["topic"]}</b><em>{k["fxid"]}</em></span></div>'
+    cap, cpx = k["cap"], max(40, k["cap_px"])
+    if P:
+        from h9 import aefx
+        cap, cpx = aefx.cap_fit(X, p, 795, 44, 30, 3, ls=0.02)
+    name = f'<em>{k["fxid"]}</em>' if k["fxid"] else ""
+    inner = (('<div class="scrim"></div>' if k["photo"] else "")
+             + '<div class="hf-vf"><i></i><i></i><i></i><i></i></div><i class="hf-scan"></i>'
+             f'<div class="hf-cps"><span class="hf-no">{i:02d}</span><span class="hf-tx"><b>{k["topic"]}</b>{name}</span></div>'
              f'<div class="hf-rd"{rd_pos}><i class="rec"></i>REC <b class="hf-tc">T+00.0</b></div>'
-             f'<div class="hf-cap"><div class="hf-tkt"><div class="hf-line" style="font-size:{max(42 if P else 40, k["cap_px"])}px">{k["cap"]}</div></div></div>'
+             f'<div class="hf-cap"><div class="hf-tkt"><div class="hf-line" style="font-size:{cpx}px">{cap}</div></div></div>'
              f'<div class="hf-ft"><div class="hf-fr"{ft_pad}><span>{k["foot"]}</span><span>{k["src"]}</span></div>' + ('' if P else '<i class="hf-rule"></i>') + '</div>')
     X.clip(f"{cid}c", t, d, inner, f"ctx hf{' photo' if k['photo'] else ''}", 30, track=20, sty=k["sty"])
     s = f"#{cid}c"

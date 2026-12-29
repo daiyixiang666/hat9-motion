@@ -29,18 +29,36 @@ text), a plain heavy sans (PingFang SC / Noto Sans SC 700) and sit in the lower 
 meta.caption_style and meta.caption_preset always win. A style that designs its own subtitle over footage opts out
 of the plate with STYLE["caption_plate"] = False.
 
+Whose look: a style draws its captions its own way. meta.caption_preset is a whole look (type, colours, plate, place): nothing
+of the style's plate, frame or ornament stays on it. meta.caption_style changes only what it names. meta.captions false = no
+subtitles in this film. A style with "captions": False draws them itself: CAPTIONS(X) in its module, called from build().
+
 Position per beat: a beat's "caption_pos": {"bottom": px, "align": "left" | "center" | "right"} puts that beat's
 subtitle pages there (over any position the style pins); a style's scene moves the subtitle from a time on with
 captions.place(X, t, bottom=…, align=…).
 """
+import re
+
+from h9 import wordgap
+
 PUN = "，,。.!！?？、；;：:"
 SOFT = "，,、；;：:"          # 。！？ always end a page, even after a single glyph
 
 
 def _decimal(words, i):
-    """True when token i is the point in a number like 4.8 (a digit on both sides), not a full stop."""
-    if str(words[i]["w"]).strip() not in ".．" or i == 0 or i + 1 >= len(words): return False
-    return str(words[i - 1]["w"]).strip()[-1:].isdigit() and str(words[i + 1]["w"]).strip()[:1].isdigit()
+    """True when token i belongs to a number: the point in 4.8 or the comma in 46,479 (three digits after it), not a mark
+    that ends a phrase."""
+    mark = str(words[i]["w"]).strip()
+    if mark not in (".", "．", ",") or i == 0 or i + 1 >= len(words):
+        return False
+    if not str(words[i - 1]["w"]).strip()[-1:].isdigit():
+        return False
+    after = ""
+    for w in words[i + 1:i + 5]:
+        after += str(w["w"]).strip()
+    if mark == ",":
+        return re.match(r"\d{3}(?!\d)", after) is not None
+    return after[:1].isdigit()
 
 
 def _join_decimals(words):
@@ -59,9 +77,9 @@ def _join_decimals(words):
 def regroup(words):
     """per-character timestamps (common from aligners/TTS) -> word tokens via jieba, so lines never break mid-word."""
     if not words or max(len(str(w["w"]).strip()) for w in words) > 1: return words
-    try:
-        import jieba
-    except ImportError:
+    from h9 import zhwords
+    jieba = zhwords.cutter()
+    if jieba is None:
         return words
     out, run = [], []
     def flush():
@@ -71,11 +89,14 @@ def regroup(words):
             seg = run[i:i + len(tok)]; i += len(tok)
             w = {"w": tok, "s": seg[0]["s"], "e": seg[-1]["e"]}
             if seg[0].get("spk"): w["spk"] = seg[0]["spk"]
+            if seg[0].get("sp"): w["sp"] = True
             out.append(w)
         run.clear()
     for i, w in enumerate(words):
         if w["w"] in PUN and not _decimal(words, i): flush(); out.append(w)
-        else: run.append(w)
+        else:
+            if w.get("sp"): flush()               # a space: never one token across it
+            run.append(w)
     flush()
     return out
 
@@ -89,6 +110,8 @@ NOT_AFTER = {"了": "解", "的": "确"}          # 了解 / 的确 are words, n
 START_AT = "就也都还但而才又把被让和跟与或再很最更只"
 START_AT2 = ("所以", "因为", "如果", "可以", "但是", "而且", "然后", "其实", "就是", "还是", "不过")
 RANGE_LINK = "到至~～-和或第约近超"        # 3到4门 / 第3名: a number stays with what joins it
+LEAN = ("a", "an", "the", "of", "to", "in", "on", "at", "for", "and", "or", "but", "is", "are", "was", "not", "no", "my",
+        "your", "his", "her", "its", "our", "their", "with", "from", "by", "as", "i", "you", "we", "they", "he", "she", "it")
 
 
 def _ascii_word(c):
@@ -109,23 +132,50 @@ def glen(text):
     return n
 
 
+TERM = 18          # letters: a name of a few Latin words inside a Chinese sentence ("Claude Code") up to this long stays on one page
+
+
 def _merge_ascii(words):
     """glue neighbouring tokens that form one Latin / number run ("A" "-" "L" "e"... -> "A-Level"; "A" "P" -> "AP")
-    so a page can never break inside it."""
+    so a page can never break inside it. Words with a space between them stay apart, except for a short name inside a
+    Chinese sentence."""
     out = []
+    chinese = False
+    for w in words:
+        if wordgap.UNSPACED.search(str(w["w"])):
+            chinese = True
     for w in words:
         tok = str(w["w"]).strip()
         if out and tok:
             prev = str(out[-1]["w"]).strip()
             same_spk = out[-1].get("spk") == w.get("spk")
-            if prev and same_spk and _ascii_word(prev[-1]) and _ascii_word(tok[0]):
+            glue = _ascii_word(prev[-1:] or " ") and _ascii_word(tok[0])
+            space = ""
+            if w.get("sp"):
+                space = " "
+                glue = glue and chinese and len(prev) + len(tok) < TERM and w["s"] - out[-1]["e"] <= PAUSE
+            if prev and same_spk and glue:
                 merged = dict(out[-1])
-                merged["w"] = prev + tok
+                merged["w"] = prev + space + tok
                 merged["e"] = w["e"]
                 out[-1] = merged
                 continue
         out.append(w)
     return out
+
+
+def _put(text, tok):
+    """text with one more token behind it, a space between them where the token has one"""
+    if text and tok.get("sp"):
+        return text + " " + str(tok["w"]).strip()
+    return text + str(tok["w"]).strip()
+
+
+def _width(tok):
+    """caption length of a token with the space before it"""
+    if tok.get("sp"):
+        return glen(tok["w"]) + 0.55
+    return glen(tok["w"])
 
 
 CN_NUM = "零〇一二两三四五六七八九十百千万亿"
@@ -161,16 +211,12 @@ def _merge_keep(words, keep):
     token, so a page never breaks inside a fixed term or a highlighted word."""
     if not keep:
         return words
-    starts = []
     text = ""
-    for w in words:
-        starts.append(len(text))
-        text += str(w["w"]).strip()
-    # owner[i] = index of the token that holds character i
-    owner = []
+    owner = []                             # owner[i] = index of the token that holds character i
     for i in range(len(words)):
-        size = len(str(words[i]["w"]).strip())
-        for j in range(size):
+        size = len(text)
+        text = _put(text, words[i])
+        for j in range(len(text) - size):
             owner.append(i)
     group = list(range(len(words)))        # group[i] = first token of the run token i is glued into
     for key in keep:
@@ -194,11 +240,40 @@ def _merge_keep(words, keep):
         tok = str(words[i]["w"]).strip()
         if out and i > 0 and group[i] == group[i - 1]:
             merged = dict(out[-1])
-            merged["w"] = str(merged["w"]).strip() + tok
+            merged["w"] = _put(str(merged["w"]).strip(), words[i])
             merged["e"] = words[i]["e"]
             out[-1] = merged
         else:
             out.append(words[i])
+    return out
+
+
+def _titles(words, maxlen):
+    """the titles 《…》 that fit on one page: a page never breaks inside one, not even at its own colon (《黑神话：悟空》)"""
+    text = ""
+    for w in words:
+        text = _put(text, w)
+    out = []
+    for title in re.findall("《[^《》]+》", text):
+        if glen(title) <= maxlen:
+            out.append(title)
+    return out
+
+
+def _loose_marks(words):
+    """a punctuation mark written onto its word ("now.", "钱。", as speech recognition gives it) becomes an entry of its own"""
+    out = []
+    for w in words:
+        tok = str(w["w"]).strip()
+        end = len(tok)
+        while end > 0 and tok[end - 1] in PUN:
+            end -= 1
+        if 0 < end < len(tok):
+            out.append(dict(w, w=tok[:end]))
+            for mark in tok[end:]:
+                out.append({"w": mark, "s": w["e"], "e": w["e"], **({"spk": w["spk"]} if w.get("spk") is not None else {})})
+        else:
+            out.append(w)
     return out
 
 
@@ -208,7 +283,7 @@ def _clauses(words, minlen):
     out = []
     cur = []
     cur_spk = None
-    for w in words:
+    for w in _loose_marks(words):
         tok = str(w["w"]).strip()
         if not tok:
             continue
@@ -223,13 +298,15 @@ def _clauses(words, minlen):
         if is_pun:
             text = ""
             for t in cur:
-                text += str(t["w"]).strip()
+                text = _put(text, t)
             if cur and (tok not in SOFT or glen(text) >= minlen):
                 hard = False
                 for c in tok:
                     if c in HARD:
                         hard = True
                 _close(out, cur, cur_spk, hard)
+            elif cur:                             # one letter is no phrase: it goes on, and the mark stays ("A、B 两种")
+                cur[-1] = dict(cur[-1], w=cur[-1]["w"] + tok)
             continue
         if cur and w["s"] - cur[-1]["e"] > PAUSE:
             _close(out, cur, cur_spk, False)
@@ -268,8 +345,10 @@ def _boundary_score(toks, k):
         score += 1.0
     elif first in START_AT:
         score += 0.8
-    if last.isdigit():
+    if last.isdigit() and not toks[k].get("sp"):
         score -= 3.0                   # 3|门, 2025|年
+    if left.lower() in LEAN:
+        score -= 1.2                   # the | tool, not a page that ends on "the"
     if first.isdigit() and last in RANGE_LINK:
         score -= 3.0                   # 3到|4
     return score
@@ -282,7 +361,7 @@ def _best_cut(toks, n, maxlen, parts, floor):
     best = None
     acc = 0.0
     for k in range(1, len(toks)):
-        acc += glen(toks[k - 1]["w"])
+        acc += _width(toks[k - 1])
         left = acc
         right = n - acc
         if left > limit:
@@ -301,10 +380,9 @@ def _split_clause(toks, maxlen, minpart):
     """break one phrase longer than maxlen into the fewest balanced pages (one more when that avoids a bad cut),
     only between tokens, at the best boundary near each balanced cut (speech gap > word hints > middle), never
     leaving a part shorter than minpart."""
-    text = ""
+    n = 0.0
     for t in toks:
-        text += t["w"]
-    n = glen(text)
+        n += _width(t)
     if n <= maxlen + 0.5 or len(toks) < 2:
         return [toks]
     parts = int(n // maxlen)
@@ -330,7 +408,7 @@ def _split_clause(toks, maxlen, minpart):
         best_diff = None
         best_k = 1
         for k in range(1, len(toks)):
-            acc += glen(toks[k - 1]["w"])
+            acc += _width(toks[k - 1])
             diff = abs(acc - n / 2)
             if best_diff is None or diff < best_diff:
                 best_diff = diff
@@ -350,7 +428,7 @@ def pages(words, maxlen, minlen=1, spk_out=None, keep=None):
     words = _join_decimals(words)
     words = _merge_ascii(words)
     words = _merge_numbers(words)
-    words = _merge_keep(words, keep)
+    words = _merge_keep(words, list(keep or []) + _titles(words, maxlen))
     minpart = 3
     if maxlen < 9:
         minpart = 2
@@ -361,7 +439,7 @@ def pages(words, maxlen, minlen=1, spk_out=None, keep=None):
             part = parts[j]
             text = ""
             for t in part:
-                text += t["w"]
+                text = _put(text, t)
             hard = False
             if j == len(parts) - 1:
                 hard = cl["hard"]
@@ -410,24 +488,49 @@ def pages(words, maxlen, minlen=1, spk_out=None, keep=None):
 # meta.caption_preset: house caption looks per platform (applied on top of the style's caption tokens).
 # douyin / shipinhao: big punchy page above the bottom chrome; xiaohongshu: quieter, smaller, soft plate;
 # bilibili / youtube: classic outlined reading line at the bottom of 16:9.
+# Outlined words read on any ground; the reading version of a punch preset (16:9) keeps the outline.
 PRESETS = {
     "douyin":      {"mode": "punch",   "v": {"punch-top": "70%", "punch-size": "78px", "punch-stroke": "6px #000", "cap-bg": "none", "cap-fg": "#fff", "cap-em": "#ffd84a"}},
     "shipinhao":   {"mode": "punch",   "v": {"punch-top": "69%", "punch-size": "70px", "punch-stroke": "5px #000", "cap-bg": "none", "cap-fg": "#fff", "cap-em": "#ffd84a"}},
     "xiaohongshu": {"mode": "reading", "v": {"cap-size": "40px", "cap-bg": "rgba(255,255,255,.88)", "cap-fg": "#222", "cap-pad": "8px 18px 10px", "cap-radius": "10px",
-                                            "cap-shadow": "none", "cap-em": "#ff2442", "cap-bottom": "120px"}},
-    "bilibili":    {"mode": "reading", "v": {"cap-size": "44px", "cap-bg": "none", "cap-fg": "#fff", "cap-shadow": "0 0 3px #000, 0 0 3px #000, 0 2px 6px rgba(0,0,0,.8)",
+                                            "cap-shadow": "none", "cap-em": "#ff2442", "cap-bottom": "80px"}},
+    "bilibili":    {"mode": "reading", "v": {"cap-size": "44px", "cap-bg": "none", "cap-fg": "#fff", "cap-stroke": "5px #000", "cap-shadow": "0 2px 6px rgba(0,0,0,.6)",
                                             "cap-em": "#00a1d6", "cap-bottom": "48px"}},
     "youtube":     {"mode": "reading", "v": {"cap-size": "42px", "cap-bg": "rgba(8,8,8,.75)", "cap-fg": "#fff", "cap-pad": "4px 12px 6px", "cap-radius": "4px",
                                             "cap-shadow": "none", "cap-em": "#fff", "cap-bottom": "56px"}},
 }
 
 
+# a platform's look is the whole look: whatever plate, frame, tilt or ornament the style gives its own captions stays off it
+PRESET_LOOK = """#root#root#root .clip.cap { left:0 !important; right:0 !important; width:auto; height:auto; text-align:center !important; padding-top:0; padding-bottom:0; clip-path:none; }
+#root#root#root.v .clip.cap { padding-left:120px; padding-right:120px; } #root#root#root.h .clip.cap { padding-left:10%; padding-right:10%; }
+#root#root#root .clip.cap-reading { top:auto; bottom:var(--cap-bottom, 56px); }
+#root#root#root .clip.cap-karaoke { top:auto; bottom:var(--cap-bottom, 56px); } #root#root#root .clip.cap-punch, #root#root#root.v .clip.cap-karaoke { top:var(--punch-top, 71%); bottom:auto; }
+#root#root#root .clip.cap .cp { display:inline-block; box-sizing:border-box; position:static; width:auto; min-width:0; max-width:100%; height:auto; min-height:0; white-space:normal; text-align:center;
+  font-style:normal; letter-spacing:.02em; line-height:1.3; font-size:var(--cap-size, 46px); font-weight:var(--cap-weight, 700); color:var(--cap-fg, #fff); text-shadow:var(--cap-shadow, none);
+  -webkit-text-stroke:var(--cap-stroke, 0); paint-order:stroke fill; background:var(--cap-bg, none); padding:var(--cap-pad, 0); border:0; border-radius:var(--cap-radius, 0);
+  box-shadow:none; clip-path:none; -webkit-mask:none; mask:none; filter:none; -webkit-backdrop-filter:none; backdrop-filter:none; transform:none; rotate:none; }
+#root#root#root .clip.cap-punch .cp { font-size:var(--punch-size, 88px); font-weight:900; line-height:1.1; -webkit-text-stroke:var(--punch-stroke, 0); }
+#root#root#root .clip.cap .cp::before, #root#root#root .clip.cap .cp::after { content:none; }
+#root#root#root .clip.cap .em .emt { color:var(--cap-em, var(--accent)); background:none; padding:0; box-shadow:none; font-style:normal; text-decoration:none; }
+#root#root#root .clip.cap .em .emb { display:none; }
+#root#root#root.v .clip.cap-karaoke .cp { font-size:calc(var(--cap-size, 46px) * 1.3); line-height:1.25; }
+#root#root#root .clip.cap .l2 { text-align:inherit; padding:0; }
+#root#root#root .clip.cap .cp2 { font-size:calc(var(--cap-size, 46px) * .62); color:var(--cap-fg, #fff); background:var(--cap-bg, none); text-shadow:var(--cap-shadow, none);
+  -webkit-text-stroke:var(--cap-stroke, 0); paint-order:stroke fill; }
+#root#root#root.h .clip.cap.spk-left { text-align:left !important; padding-left:7%; } #root#root#root.h .clip.cap.spk-right { text-align:right !important; padding-right:7%; }
+#root#root#root .clip.cap.spk .cp { box-shadow:inset 0 -0.18em 0 var(--spk); }"""
+
+# meta.caption_style: the property each token stands for, for the styles that write it out in a rule of their own
+OWN_RULE = {"cap-fg": "color", "cap-bg": "background", "cap-size": "font-size", "cap-weight": "font-weight", "cap-pad": "padding", "cap-radius": "border-radius",
+            "cap-shadow": "text-shadow", "f-cap": "font-family"}
+
 VIDEO_EXT = (".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi")
 
 # 9:16 reading captions over real footage (a filmed presenter, B-roll): a dark see-through plate and a plain heavy
 # sans, in the lower band clear of the platform's bottom UI. White text on a light table / wall stays readable.
 FOOTAGE_PLATE = (
-    "#root#root.v { --cap-bg:rgba(0,0,0,.55); --cap-fg:#fff; --cap-em:#ffd84a; --cap-shadow:none;"
+    "#root#root.v { --cap-bg:rgba(0,0,0,.55); --cap-fg:#fff; --cap-em:#ffd84a; --cap-shadow:none; --cap-shade-a:0;"
     " --cap-pad:8px 22px 11px; --cap-radius:12px; --cap-size:50px; --cap-weight:700; --cap-bottom:516px;"
     " --f-cap:'PingFang SC', 'Noto Sans SC', 'Source Han Sans SC', 'Microsoft YaHei', 'h9-noto-sans-sc', sans-serif; }"
     " #root#root.v .clip.cap { top:auto !important; bottom:var(--cap-bottom) !important; left:0 !important;"
@@ -483,19 +586,35 @@ def has_footage(video):
     return _mentions_video(video.get("beats", []))
 
 
-def place(X, t, bottom=None, align=None):
+def place(X, t, bottom=None, align=None, enter=None):
     """move the subtitle from time t on: bottom = px from the frame's bottom edge, align = left / center / right.
-    For a style's scenes, e.g. a toast that alternates top / bottom per beat (a beat's own "caption_pos" is _beat_pos)."""
+    For a style's scenes, e.g. a toast that alternates top / bottom per beat (a beat's own "caption_pos" is _beat_pos).
+    enter = (from, to): how the first page of that beat comes in, two strings of GSAP properties.
+    Beside a speaker the subtitle has its own seat (presenter.py): bottom and align are for a page that fills the picture."""
+    if X.beside:
+        bottom = None
+        align = None
     reqs = getattr(X, "caption_places", None)
     if reqs is None:
         reqs = []
         X.caption_places = reqs
-    reqs.append((float(t), bottom, align))
+    reqs.append((float(t), bottom, align, enter))
 
 
-def _places(X):
-    """the tweens for every caption move asked for with place() (set on #root just before the beat starts)."""
-    for t, bottom, align in getattr(X, "caption_places", None) or []:
+def _places(X, pg=(), mode="reading"):
+    """the tweens for every caption move asked for with place(), set on #root just before the beat starts. The beat's first
+    page may come in up to LEAD earlier: then the move happens on that page's first frame, so it never shows at the old place."""
+    for t, bottom, align, enter in getattr(X, "caption_places", None) or []:
+        at = max(0, t - 0.02)
+        first = None
+        for i, p in enumerate(pg):
+            if t - LEAD - 0.05 <= p[0] <= t + 0.6:
+                first = i
+                break
+        if first is not None and pg[first][0] <= t + 0.05:
+            at = pg[first][0]
+        if enter and first is not None and mode != "punch":
+            X.tw(f'tl.fromTo("#cap{first} .cp", {{{enter[0]}}}, {{{enter[1]}}}, {pg[first][0]:.3f});')
         vals = {}
         if bottom is not None:
             vals["--cap-bottom"] = f"{float(bottom):.0f}px"
@@ -503,49 +622,101 @@ def _places(X):
             vals["--cap-align"] = align
         if vals:
             body = ", ".join(f'"{k}":"{v}"' for k, v in vals.items())
-            X.tw(f'tl.set("#root", {{{body}}}, {max(0, t - 0.02):.3f});')
+            X.tw(f'tl.set("#root", {{{body}}}, {at:.3f});')
 
 
-def _beat_pos(X, a):
-    """inline position for a page starting at a, from the beat's "caption_pos" (inline !important beats a style's pin)."""
-    for t0, t1, cp in getattr(X, "caption_pos", None) or []:
-        if t0 - 0.05 <= a < t1:
-            out = ""
-            if cp.get("bottom") is not None:
-                out += f"top:auto !important; bottom:{float(cp['bottom']):.0f}px !important;"
-            if cp.get("align"):
-                out += f"text-align:{cp['align']} !important;"
-            return out
+LIFT = 24       # 16:9: px a spoken line moves up when it has a translation under it
+LEAD = 0.1      # a page comes in 2 frames before its first word: judged a moment later, it belongs to the beat it is read in
+
+
+def _slot(X, a, place, colours):
+    """inline position (when `place`) and colours (when `colours`) for a page starting at a on an effect page of a
+    style with its own frame (aefx _timed_slot). Plain inline css: it wins over the style's rules, not over
+    meta.caption_style, a preset's colours or the beat's "caption_pos"."""
+    for t0, t1, pos, css in getattr(X, "caption_slots", None) or []:
+        if not t0 - 0.05 <= a + LEAD < t1:
+            continue
+        out = ""
+        if place and pos:
+            out = pos + ";"
+        # the presenter's plate comes with its own text colour; a style that lays its own strip under the words keeps both
+        plated = getattr(X, "caption_plated", False) and "--cap-fg" in css and "--cap-bg" not in css and "--cap-plate:" not in css
+        if colours and css and not plated:
+            out += css + ";"
+        return out
     return ""
 
 
+def _beat_pos(X, a, two=False):
+    """inline position for a page starting at a, from the beat's "caption_pos" (inline !important beats a style's pin);
+    without one, the seat beside a speaker (presenter.py). two = the page has a translation under the spoken line."""
+    for t0, t1, cp in getattr(X, "caption_pos", None) or []:
+        if t0 - 0.05 <= a + LEAD < t1:
+            out = ""
+            if cp.get("bottom") is not None:
+                out += f"top:auto !important; bottom:{float(cp['bottom']):.0f}px !important; margin-bottom:0 !important;"
+            if cp.get("align"):
+                out += f"text-align:{cp['align']} !important;"
+            return out
+    for t0, t1, top in getattr(X, "caption_seats", None) or []:
+        if t0 - 0.05 <= a + LEAD < t1:
+            if two and not X.portrait:
+                top -= LIFT                    # the pair moves up, off the page's foot row
+            return f"top:{top}px !important; bottom:auto !important; margin-top:0 !important; height:auto !important;"
+    return ""
+
+
+def drawn(X):
+    """True when the film shows its spoken words as subtitles: the pages below, or a style's own (CAPTIONS in its module)."""
+    if not X.chars or X.v.get("meta", {}).get("captions") is False:
+        return False
+    return X.S.get("captions") is not False or hasattr(X.S.get("_mod"), "CAPTIONS")
+
+
 def build(X, D, fix=None, maxlen=None):
-    _places(X)
-    if not X.chars or X.S.get("captions") is False: return
+    if not drawn(X) or X.S.get("captions") is False:
+        _places(X)
+        if drawn(X):
+            X.S["_mod"].CAPTIONS(X)
+        return
     meta = X.v.get("meta", {})
     pre = PRESETS.get(meta.get("caption_preset") or "")
+    pmode = None
+    if pre:
+        pmode = pre["mode"] if X.portrait or pre["mode"] != "punch" else "reading"      # punch pages are a 9:16 look; 16:9 reads
+    # reading (one whole phrase per page) is the default in both aspects; punch only when the film or a preset asks
+    mode = meta.get("caption_mode") or pmode or X.S.get("caption_mode") or "reading"
     if pre:
         v = dict(pre["v"])
-        pmode = pre["mode"] if X.portrait or pre["mode"] != "punch" else "reading"      # punch pages are a 9:16 look; 16:9 reads
-        if pmode == "reading" and X.portrait: v["cap-bottom"] = "516px"   # 9:16: the same band the punch pages use, above the chrome
-        if pmode == "reading" and pre["mode"] == "punch":                  # 16:9 version of a punch preset: outlined reading line
-            v.update({"cap-shadow": "0 0 4px #000, 0 0 4px #000, 0 3px 8px rgba(0,0,0,.8)", "cap-size": "46px"})
-        X.css("cap-preset", "#root { " + " ".join(f"--{k}:{val};" for k, val in v.items()) + " }")
-        pre = dict(pre, mode=pmode)
-    # reading (one whole phrase per page) is the default in both aspects; punch only when the film or a preset asks
-    mode = meta.get("caption_mode") or (pre or {}).get("mode") or X.S.get("caption_mode") or "reading"
+        if mode != "punch" and X.portrait: v["cap-bottom"] = "516px"       # 9:16: the same band the punch pages use, above the chrome
+        if mode != "punch" and pre["mode"] == "punch":                     # a punch preset's whole-line version (16:9, karaoke): outlined
+            v.update({"cap-stroke": "5px #000", "cap-shadow": "0 3px 8px rgba(0,0,0,.6)", "cap-size": "46px"})
+        if mode == "punch":
+            v.setdefault("cap-stroke", "4px #000")                         # the translation under the big words is outlined like them
+        if v.get("cap-bg", "none") != "none":
+            v["cap-shade-a"] = "0"           # a plate of its own: a style's soft shade behind the words stays off
+        X.css("cap-preset", "#root { " + " ".join(f"--{k}:{val};" for k, val in v.items()) + " }\n" + PRESET_LOOK)
     # meta.caption_style: caption tokens that win over the style and the preset — one subtitle look across a
     # mixed-style film, e.g. {"cap-bottom": "300px", "cap-size": "50px", "f-cap": "'PingFang SC', sans-serif"}
-    user = meta.get("caption_style") or {}
+    user = dict(meta.get("caption_style") or {})
     if user:
+        if user.get("cap-bg", "none") != "none":
+            user.setdefault("cap-shade-a", "0")
         css = "#root#root { " + " ".join(f"--{k}:{val};" for k, val in user.items()) + " }"
         if "cap-bottom" in user:
             # some styles pin the subtitle box themselves (poster: left-aligned, 540 px up); the film's choice wins
             css += (" #root#root .clip.cap { top:auto !important; bottom:var(--cap-bottom) !important; left:0 !important;"
                     " right:0 !important; text-align:center !important; }"
                     " #root#root.v .clip.cap { padding-left:120px; padding-right:120px; }")
+        for key, value in user.items():
+            if key in OWN_RULE:
+                css += f" #root#root#root .clip.cap .cp {{ {OWN_RULE[key]}:{value}; }}"
+        if "cap-em" in user:
+            css += f" #root#root#root .clip.cap .em .emt {{ color:{user['cap-em']}; }}"
         X.css("cap-user", css)
-    if not user and not pre and mode == "reading" and X.portrait and has_footage(X.v) and X.S.get("caption_plate", True) is not False:
+    plate = not user and not pre and mode == "reading" and X.portrait and has_footage(X.v) and X.S.get("caption_plate", True) is not False
+    page_colours = not (user or pre or plate)     # may an effect page's own colours reach the subtitle (_slot)?
+    if plate:
         X.css("cap-auto", FOOTAGE_PLATE)
     elif not user and not pre and X.portrait and not places_v_caption(X.S):
         # a style whose 9:16 caption rule comes with its own scenes (press): a film of shared effects only would
@@ -588,9 +759,10 @@ def build(X, D, fix=None, maxlen=None):
             p[1] = nxt if nxt - p[1] < 0.3 else min(p[1], nxt)
         p[1] = max(p[1], p[0] + 0.8)
         if i + 1 < len(pg): p[1] = min(p[1], pg[i + 1][0] - 2 * f)
+    _places(X, pg, mode)
     speakers = meta.get("speakers") or {}
     tr = meta.get("caption_tr") or []
-    has2 = " has2" if tr else ""
+    said = sentences(X._words) if tr else []
     used = 0
     for i, (a, b, txt) in enumerate(pg):
         X.used_text.update(txt)
@@ -608,18 +780,31 @@ def build(X, D, fix=None, maxlen=None):
             body, times = _karaoke(X, raw[i], txt)
         else:
             body = X.rich(txt)
-        sty += _beat_pos(X, a)
-        X.clip(f"cap{i}", a, min(b, D) - a, f'<span class="cp">{tag}{body}</span>', f"cap cap-{mode}{cls}{has2}", 50, track=12, sty=sty)
+        second = _translation(said, tr, raw[i][0])
+        two = ""
+        if second:
+            two = f'<span class="l2"><span class="cp2">{X.rich(second)}</span></span>'
+            cls += " has2"
+        sty += _slot(X, a, mode != "punch", page_colours)
+        sty += _beat_pos(X, a, bool(second))
+        X.clip(f"cap{i}", a, min(b, D) - a, f'<span class="cp">{tag}{body}</span>{two}', f"cap cap-{mode}{cls}", 50, track=12, sty=sty)
         if mode == "punch":
             X.tw(f'tl.from("#cap{i} .cp", {{scale:0.85, opacity:0, duration:0.18, ease:"back.out(1.7)"}}, {a:.3f});')
         if mode == "karaoke" and times:
             t0 = times[0]
             arr = ",".join(f"{max(0.0, x - t0):.3f}" for x in times)
             X.tw(f'tl.to("#cap{i} .k", {{opacity:1, duration:0.12, ease:"power1.out", stagger:(k)=>[{arr}][k]}}, {t0:.3f});')
-    if tr: _bilingual(X, D, tr, mode)
+    if tr:
+        # one block with the spoken line, whatever place the style has for it. 16:9: the spoken line moves up a little, the
+        # translation down to the edge; 9:16: the spoken line keeps its place, the translation goes below it
+        X.css("cap-tr", f"""#root.h .cap.has2 {{ margin-top:-{LIFT}px; margin-bottom:-28px; }} #root.v .cap.has2 {{ margin-bottom:-52px; }}
+.cap .l2 {{ display:block; margin-top:8px; line-height:1.3; }}
+.cap .cp2 {{ display:inline-block; font-family:var(--f-latin, var(--f-body)); font-size:calc(var(--cap-size, 46px) * .62); font-weight:600; max-width:86%;
+  color:var(--cap-fg, #fff); opacity:.88; text-shadow:var(--cap-shadow, 0 2px 0 rgba(0,0,0,.8), 0 0 14px rgba(0,0,0,.6)); background:var(--cap-bg, none);
+  padding:var(--cap-pad, 0); border-radius:var(--cap-radius, 0); }}""")
     if speakers:
         X.css("cap-spk", """.cap.spk .cp { box-shadow:inset 0 -0.18em 0 var(--spk); }
-.cap .spkn { display:inline-block; font-size:.62em; font-weight:900; color:var(--cap-bg-fg, #111); background:var(--spk); padding:.05em .45em; margin-right:.5em; border-radius:.2em; vertical-align:.15em; }
+.cap .spkn { display:inline-block; font-size:.62em; font-weight:900; -webkit-text-stroke:0; text-shadow:none; color:var(--cap-bg-fg, #111); background:var(--spk); padding:.05em .45em; margin-right:.5em; border-radius:.2em; vertical-align:.15em; }
 #root.h .cap.spk-left { text-align:left; padding-left:7%; } #root.h .cap.spk-right { text-align:right; padding-right:7%; }""")
     if mode == "karaoke":
         X.css("cap-karaoke", """.cap-karaoke .k { font-style:normal; opacity:.38; } .cap-karaoke .k.p { opacity:1; }
@@ -661,21 +846,13 @@ def sentences(words):
     return out
 
 
-def _bilingual(X, D, tr, mode):
-    f = 1 / X.fps
-    sp = sentences(X._words)
-    speakers = X.v.get("meta", {}).get("speakers") or {}
-    for i, (a, b) in enumerate(sp[:len(tr)]):
-        if not tr[i]: continue
-        who = next((w.get("spk") for w in X._words if w["s"] >= a - 1e-3 and w.get("spk") is not None), None)
-        side = f" spk spk-{speakers[who].get('side', 'center')}" if who in speakers else ""
-        nxt = sp[i + 1][0] - 2 * f if i + 1 < len(sp) else min(D, b + 1.0)
-        a0 = max(0, a - 2 * f); b0 = max(a0 + 0.8, min(nxt, b + 0.6) if nxt > b else b + 0.3)
-        X.clip(f"cap2_{i}", a0, min(b0, D) - a0, f'<span class="cp2">{X.rich(tr[i])}</span>', f"cap cap2{' under-punch' if mode in ('punch', 'karaoke') and X.portrait else ''}{side}", 49, track=11)
-    X.css("cap-tr", """.cap.has2 { bottom:calc(var(--cap-bottom, 56px) + var(--cap-size, 46px) * .62 * 1.3 + 14px); }
-.cap2 { bottom:var(--cap-bottom, 56px); } .cap2 .cp2 { display:inline-block; font-family:var(--f-latin, var(--f-body)); font-size:calc(var(--cap-size, 46px) * .62); font-weight:600;
-  color:var(--cap-fg, #fff); opacity:.88; text-shadow:var(--cap-shadow, 0 2px 0 rgba(0,0,0,.8), 0 0 14px rgba(0,0,0,.6)); background:var(--cap-bg, none); padding:var(--cap-pad, 0); border-radius:var(--cap-radius, 0); max-width:86%; }
-.cap2.under-punch { bottom:auto; top:calc(var(--punch-top, 71%) + var(--punch-size, 88px) * 1.3); }""")
+def _translation(said, tr, t):
+    """the second-language line of the sentence that is being spoken at t: said = sentences(), tr = one line per sentence"""
+    line = ""
+    for i in range(min(len(said), len(tr))):
+        if said[i][0] <= t + 0.05:
+            line = tr[i]
+    return line or ""
 
 
 def srt(X, D, path, fix=None):

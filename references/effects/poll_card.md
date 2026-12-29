@@ -1,8 +1,8 @@
-# `poll_card` · 
+# `poll_card` · 评论投票 · Poll Card
 
 <img src="../../assets/previews/fx/poll_card.webp" width="480" alt="poll_card 横屏"> <img src="../../assets/previews/fx/poll_card_v.webp" width="160" alt="poll_card 竖屏">
 
-**怎么动**：
+**怎么动**：问题逐字打出，带字母的选项滑入。征集时高亮在选项间游走、评论提示跳动；公布时比例条填满、数字滚动，最高项打勾，其余变暗。
 
 | 项 | 内容 |
 |---|---|

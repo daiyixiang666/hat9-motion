@@ -5,7 +5,7 @@
   python3 scripts/cover.py examples/mixue --at 9 --title "一杯 4 块钱的柠檬水|一年净赚 44 亿" --kicker "商业拆解"
 
 Reads <example>/video.json (meta.title / meta.section, meta.style) and <example>/renders/<style>_16x9.mp4 (and _9x16
-for the 3:4 cover when it exists, so the tall cover is cut from the tall film). The title is fitted to its box with
+for the 3:4 cover, so the tall cover is cut from the tall film); with only one of the two, all covers are cut from it. The title is fitted to its box with
 scripts/h9/fit.py (shrink → balanced wrap by words), so it never overflows; `hyperframes check` verifies each cover.
 Writes <example>/covers/cover_16x9.jpg, cover_4x3.jpg, cover_3x4.jpg.
 """
@@ -14,10 +14,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from h9 import core, fit, fonts  # noqa: E402
+from h9 import core, fit, fonts, net  # noqa: E402
 import build as B                 # noqa: E402
 
-HF = ["npx", "--yes", "hyperframes@0.8.191"]
+from h9.system import hf  # noqa: E402
 SIZES = {"16:9": (1920, 1080), "4:3": (1440, 1080), "3:4": (1080, 1440)}
 
 
@@ -37,6 +37,7 @@ def page(X, style, img, title, kicker, focus):
     X.used_text.update(title + kicker)
     lines = "<br>".join(X.rich(l) for l in f.lines)
     css_tok = ":root { " + " ".join(f"--{k}:{v};" for k, v in tok.items()) + " }"
+    X.used_text.update(fonts.page_text(X))               # whatever stands on the page is in the font subset
     font_css = fonts.build(X, "".join(X.used_text))
     pad = round(m * 0.07)
     return f"""<!doctype html>
@@ -74,7 +75,7 @@ def main():
     ap.add_argument("--out", help="folder for the covers (default <example>/covers)")
     a = ap.parse_args()
     ex = Path(a.example).resolve()
-    video = json.loads((ex / "video.json").read_text())
+    video = json.loads((ex / "video.json").read_text(encoding="utf-8-sig"))
     meta = video.get("meta", {})
     sid = a.style or meta.get("style", "press")
     style = B.load_style(sid)
@@ -85,23 +86,26 @@ def main():
         dflt = ser["name"] + (f" · 第 {ser['ep']} 期" if ser.get("ep") is not None else "")
     kicker = a.kicker if a.kicker is not None else dflt
     r16, r9 = ex / "renders" / f"{sid}_16x9.mp4", ex / "renders" / f"{sid}_9x16.mp4"
-    if not r16.exists(): raise SystemExit(f"render first: {r16}")
+    films = [f for f in (r16, r9) if f.exists()]
+    if not films: raise SystemExit(f"还没有成片，先渲染一遍再做封面：{r16.parent} 里没有 {sid}_16x9.mp4，也没有 {sid}_9x16.mp4")
     outd = Path(a.out).resolve() if a.out else ex / "covers"; outd.mkdir(parents=True, exist_ok=True)
     for asp, (W, H) in SIZES.items():
         with tempfile.TemporaryDirectory() as td:
             td = Path(td)
             X = core.Ctx({**video, "meta": {**meta, "canvas": False}}, style, td, ex, asp)    # covers lay out at their real size
             (td / "assets").mkdir(exist_ok=True)
-            frame(r9 if asp == "3:4" and r9.exists() else r16, a.at, td / "assets" / "frame.jpg")
-            (td / "index.html").write_text(page(X, style, "assets/frame.jpg", title, kicker, a.focus))
-            (td / "hyperframes.json").write_text(json.dumps({"paths": {"assets": "assets"}}))
+            film = r9 if asp == "3:4" else r16
+            if not film.exists(): film = films[0]
+            frame(film, a.at, td / "assets" / "frame.jpg")
+            (td / "index.html").write_text(net.page(page(X, style, "assets/frame.jpg", title, kicker, a.focus)), encoding="utf-8")
+            (td / "hyperframes.json").write_text(json.dumps({"paths": {"assets": "assets"}}), encoding="utf-8")
             if a.check:
-                c = subprocess.run(HF + ["check", "--json"], cwd=td, capture_output=True, text=True).stdout
+                c = subprocess.run(hf(["check", "--json"]), cwd=td, capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
                 j = json.loads(c[c.find("{"):])
                 bad = [f for v in j.values() if isinstance(v, dict) for f in v.get("findings", [])
                        if f["code"] in ("text_box_overflow", "canvas_overflow") or f["severity"] == "error"]
                 for f in bad: print(f"  ! {asp} {f['code']} {f.get('selector', '')} {f['message'][:90]}")
-            subprocess.run(HF + ["snapshot", "-o", str(td / "snap"), "--at", "0.5", "--no-end"], cwd=td, capture_output=True, text=True)
+            subprocess.run(hf(["snapshot", "-o", str(td / "snap"), "--at", "0.5", "--no-end"]), cwd=td, capture_output=True, text=True, encoding="utf-8", errors="replace")
             png = sorted((td / "snap").glob("frame-*.png"))
             if not png: raise SystemExit(f"snapshot failed for {asp}")
             from PIL import Image

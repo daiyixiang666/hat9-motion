@@ -88,6 +88,12 @@ def interview(X, cid, t, d, p):
         else:
             inner = U.avatar(X, hp.get("name", "主持"), style=f"width:100%; height:100%; font-size:{hs * 0.4:.0f}px")
         tag = f'<em>{X.rich(hp.get("name", ""))}</em>' if hp.get("name") else ""
+        if hp.get("video") and tag:
+            # the host's video plays in a layer above this page: the name needs one above the video
+            spot = f"left:{hx:.0f}px; top:{hy:.0f}px; width:{hs:.0f}px; height:{hs:.0f}px"
+            X.clip(f"{cid}n", t, d, f'<div class="iv-host iv-name" style="{spot}">{tag}</div>', "iv-over", 5, track=24)
+            X.tw(f'tl.from("#{cid}n .iv-name", {{opacity:0, y:-8, duration:0.3, ease:"expo.out"}}, {t + 0.95:.3f});')
+            tag = ""
         host = f'<div class="iv-host" style="left:{hx:.0f}px; top:{hy:.0f}px; width:{hs:.0f}px; height:{hs:.0f}px">{inner}{tag}</div>'
     frame = (f'<div class="iv-f{" vid" if vsel else ""}" style="left:{fx_:.0f}px; top:{fy_:.0f}px; width:{fw:.0f}px; height:{fh:.0f}px; border-radius:{rad}px">{pic}<i class="iv-grad"></i></div>'
              f'<div class="iv-top" style="left:{fx_ + 22:.0f}px; top:{fy_ + 22:.0f}px"><i class="iv-dot"></i><span>{X.rich(topic)}</span><b class="iv-tc">{tc0 // 60:02d}:{tc0 % 60:02d}</b></div>'
@@ -119,8 +125,9 @@ def interview(X, cid, t, d, p):
 .iv-nb b { font-family:var(--f-display, var(--f-body)); font-weight:900; white-space:nowrap; }
 .iv-nb em { font-style:normal; font-family:var(--f-body); font-weight:600; color:color-mix(in srgb, var(--card-fg) 60%, transparent); white-space:nowrap; }
 .iv-host { position:absolute; z-index:6; border-radius:50%; overflow:visible; box-shadow:0 0 0 5px var(--card), 0 12px 28px rgba(0,0,0,.35); }
+.iv-name { box-shadow:none; }
 .iv-host img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
-.iv-host em { position:absolute; left:50%; bottom:-14px; transform:translateX(-50%); font:800 18px var(--f-body); font-style:normal; color:var(--bg); background:var(--fg); padding:2px 10px; border-radius:999px; white-space:nowrap; }
+.iv-host em { position:absolute; z-index:3; left:50%; bottom:-14px; transform:translateX(-50%); font:800 18px var(--f-body); font-style:normal; color:var(--bg); background:var(--fg); padding:2px 10px; border-radius:999px; white-space:nowrap; }
 .iv-q { position:absolute; display:flex; align-items:flex-start; gap:18px; padding:20px 24px; border-radius:18px; background:var(--card); color:var(--card-fg); box-sizing:border-box;
   box-shadow:0 0 0 2px color-mix(in srgb, var(--card-fg) 10%, transparent); }
 .iv-q b { flex:none; font:900 30px var(--f-mono, monospace); color:var(--card); background:var(--accent); width:46px; height:46px; display:grid; place-items:center; border-radius:10px; }

@@ -1,0 +1,33 @@
+{
+ "base": ".",
+ "note": "fx8 sim：silk_unveil / ball_pour / domino_run / slab_shatter / ferrofluid / jelly_drop — 最少参数、典型、最长文字、一个字、最多条目、极端参数、图片",
+ "beat": 7,
+ "beats": [
+  {"fx": "silk_unveil", "text": "243", "line": "最少参数。"},
+  {"fx": "silk_unveil", "text": "新品发布", "label": "这是一个非常非常长的说明文字，用来测试会不会缩小换行而不是溢出画面", "side": "left", "material": "chrome", "color": "#2b4a8c", "line": "四个汉字，极长说明。"},
+  {"fx": "silk_unveil", "text": "九", "material": "marble", "cue": 2.0, "line": "一个字。"},
+  {"fx": "silk_unveil", "image": "assets/previews/reel_16x9.jpg", "label": "图片放在板子上", "line": "图片。"},
+
+  {"fx": "ball_pour", "text": "88", "line": "最少参数。"},
+  {"fx": "ball_pour", "text": "99.9%", "fill": 1, "label": "这是一个非常非常长的说明文字，用来测试会不会缩小换行而不是溢出画面", "colors": ["#e4572e", "#f3a712", "#a8c686", "#669bbc", "#29335c"], "line": "五个字符，五种颜色。"},
+  {"fx": "ball_pour", "text": "7%", "fill": "7%", "label": "很低的水位", "line": "只装一点点。"},
+  {"fx": "ball_pour", "text": "满", "colors": ["#c9252d"], "line": "一个汉字，一种颜色。"},
+
+  {"fx": "domino_run", "chain": ["断更一周"], "result": "从零开始", "line": "一个原因，最少参数。"},
+  {"fx": "domino_run", "chain": ["标题平淡没人看", "没人点开", "数据更差", "系统不推"], "result": "一个月都没有任何播放量", "label": "这是一个很长的说明文字，用来测试会不会缩小", "line": "四个原因，长文字。"},
+  {"fx": "domino_run", "chain": ["1", "2", "3"], "result": "4", "line": "单个数字。"},
+
+  {"fx": "slab_shatter", "wrong": "必须露脸", "right": "不用露脸", "line": "最少参数。"},
+  {"fx": "slab_shatter", "wrong": "做视频一定要每天更新三条才会火", "right": "一周一条好的就够了", "note": "这是一句特别长的备注，用来测试它会不会自动换行并且始终留在安全区里面", "material": "chrome", "line": "最长文字。"},
+  {"fx": "slab_shatter", "wrong": "99%", "right": "1%", "line": "只有数字。"},
+
+  {"fx": "ferrofluid", "text": "1963", "line": "最少参数。"},
+  {"fx": "ferrofluid", "text": "99.9%", "level": [0, 1, 0, 1, 0.2, 0.9, 0], "label": "这是一个非常非常长的说明文字，用来测试会不会缩小换行而不是溢出画面", "material": "chrome", "line": "剧烈起伏的音量，五个字符。"},
+  {"fx": "ferrofluid", "text": "磁", "level": 0, "line": "一个字，没有声音。"},
+
+  {"fx": "jelly_drop", "text": "果冻", "line": "最少参数。"},
+  {"fx": "jelly_drop", "text": "一起晃晃", "label": "这是一个非常非常长的说明文字，用来测试会不会缩小换行而不是溢出画面", "colors": ["#e4572e", "#f3a712", "#a8c686", "#669bbc"], "sugar": "all", "line": "四个汉字，全部裹糖。"},
+  {"fx": "jelly_drop", "text": "1:0.5%", "sugar": "none", "line": "六个字符，很小的标点。"},
+  {"fx": "jelly_drop", "text": "8", "line": "一个数字。"}
+ ]
+}

@@ -1,8 +1,8 @@
-# `slides` · 
+# `slides` · 幻灯片翻页 · Slide Deck
 
 <img src="../../assets/previews/fx/slides.webp" width="480" alt="slides 横屏"> <img src="../../assets/previews/fx/slides_v.webp" width="160" alt="slides 竖屏">
 
-**怎么动**：
+**怎么动**：当前幻灯片占满屏幕，下方缩略图条标出位置；页数少时一页页推过，页数多时快速翻动再慢下来停在重点页，并向局部推近。
 
 | 项 | 内容 |
 |---|---|

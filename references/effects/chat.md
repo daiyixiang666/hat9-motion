@@ -1,8 +1,8 @@
-# `chat` · 
+# `chat` · AI 对话框 · AI Chat
 
 <img src="../../assets/previews/fx/chat.webp" width="480" alt="chat 横屏"> <img src="../../assets/previews/fx/chat_v.webp" width="160" alt="chat 竖屏">
 
-**怎么动**：
+**怎么动**：问题在输入框里打出，发送后变成气泡上移，三个圆点跳动思考，回答逐词出现，最后一处重点被荧光笔扫过；对话变长时旧消息向上滚走。
 
 | 项 | 内容 |
 |---|---|

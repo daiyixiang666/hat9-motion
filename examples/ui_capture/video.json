@@ -10,13 +10,8 @@
    "scene": "fx",
    "fx": "ui_lift",
    "image": "assets/gallery/gallery-page.jpg",
-   "box": [
-    32,
-    630,
-    716,
-    522
-   ],
-   "piece": "assets/gallery/gallery-02-card.png",
+   "box": [32, 1726, 716, 522],
+   "piece": "assets/gallery/gallery-01-pick.png",
    "url": "daiyixiang666.github.io/hat9-motion/gallery",
    "tab": "九帽动效画廊",
    "frame": "browser",
@@ -25,7 +20,7 @@
      "act": "hover",
      "x": 0.5,
      "y": 0.5,
-     "label": "财经刊press"
+     "label": "瑞士海报poster"
     }
    ],
    "line": "画廊里每张风格卡，都是*真实页面*上截下来的。",

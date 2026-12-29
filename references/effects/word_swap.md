@@ -1,8 +1,8 @@
-# `word_swap` · 
+# `word_swap` · 句中换词 · Word Slot
 
 <img src="../../assets/previews/fx/word_swap.webp" width="480" alt="word_swap 横屏"> <img src="../../assets/previews/fx/word_swap_v.webp" width="160" alt="word_swap 竖屏">
 
-**怎么动**：
+**怎么动**：句子里的一个位置像转轮一样滚动换词，每次略微冲过再回稳，下划线宽度跟着变，最后一个词定住变色；也可先划掉错词再转出答案。
 
 | 项 | 内容 |
 |---|---|

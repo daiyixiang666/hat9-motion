@@ -35,66 +35,66 @@ from h9 import fit as FT
 FPS = 60.0
 
 CSS = r"""
-.f5 { position:absolute; inset:0; }
-.f5 .abs { position:absolute; left:0; top:0; }
-.f5 .lbl { position:absolute; font-family:var(--f-body); font-weight:800; color:var(--fg); white-space:nowrap; line-height:1.2; }
-.f5 .mut { color:var(--muted); }
-.f5 .num { font-family:var(--f-num, var(--f-display)); font-weight:900; font-variant-numeric:tabular-nums; letter-spacing:-.02em; line-height:1; white-space:nowrap; }
-.f5 .dsp { font-family:var(--f-display); font-weight:900; line-height:1.12; }
-.f5 .sl { display:block; white-space:nowrap; }
-.f5 svg.f5-svg { position:absolute; left:0; top:0; overflow:visible; }
+.f5-root { position:absolute; inset:0; }
+.f5-root .abs { position:absolute; left:0; top:0; }
+.f5-root .lbl { position:absolute; font-family:var(--f-body); font-weight:800; color:var(--fg); white-space:nowrap; line-height:1.2; }
+.f5-root .mut { color:var(--muted); }
+.f5-root .num { font-family:var(--f-num, var(--f-display)); font-weight:900; font-variant-numeric:tabular-nums; letter-spacing:-.02em; line-height:1; white-space:nowrap; }
+.f5-root .dsp { font-family:var(--f-display); font-weight:900; line-height:1.12; }
+.f5-root .sl { display:block; white-space:nowrap; }
+.f5-root svg.f5-svg { position:absolute; left:0; top:0; overflow:visible; }
 
 /* shatter_swap */
-.f5 .ss-cam { position:absolute; inset:0; perspective:1900px; }
-.f5 .ss-slab, .f5 .ss-new, .f5 .ss-sh { position:absolute; }
-.f5 .ss-face { position:absolute; inset:0; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; overflow:hidden;
+.f5-root .ss-cam { position:absolute; inset:0; perspective:1900px; }
+.f5-root .ss-slab, .f5-root .ss-new, .f5-root .ss-sh { position:absolute; }
+.f5-root .ss-face { position:absolute; inset:0; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; overflow:hidden;
   border-radius:min(var(--k-rs), 14px); }
-.f5 .ss-old .ss-face { background:var(--card); color:var(--card-fg);
+.f5-root .ss-old .ss-face { background:var(--card); color:var(--card-fg);
   background-image:linear-gradient(160deg, color-mix(in srgb, #fff 16%, transparent), transparent 45%, color-mix(in srgb, #000 10%, transparent)); }
-.f5 .ss-edge { position:absolute; inset:0; border-radius:min(var(--k-rs), 14px); background:color-mix(in srgb, var(--card) 55%, #000); }
-.f5 .ss-new .ss-face { background:var(--mark); color:var(--on-mark);
+.f5-root .ss-edge { position:absolute; inset:0; border-radius:min(var(--k-rs), 14px); background:color-mix(in srgb, var(--card) 55%, #000); }
+.f5-root .ss-new .ss-face { background:var(--mark); color:var(--on-mark);
   background-image:linear-gradient(160deg, color-mix(in srgb, #fff 18%, transparent), transparent 50%, color-mix(in srgb, #000 14%, transparent)); }
-.f5 .ss-new .ss-edge { background:color-mix(in srgb, var(--mark) 55%, #000); }
-.f5 .ss-tag { position:absolute; left:28px; top:22px; font-family:var(--f-body); font-weight:800; white-space:nowrap; opacity:.72; }
-.f5 .ss-dim { position:absolute; inset:0; background:#000; border-radius:min(var(--k-rs), 14px); }
-.f5 .ss-sweep { position:absolute; top:-10%; height:120%; width:28%; background:linear-gradient(90deg, transparent, color-mix(in srgb, #fff 34%, transparent), transparent);
+.f5-root .ss-new .ss-edge { background:color-mix(in srgb, var(--mark) 55%, #000); }
+.f5-root .ss-tag { position:absolute; left:28px; top:22px; font-family:var(--f-body); font-weight:800; white-space:nowrap; opacity:.72; }
+.f5-root .ss-dim { position:absolute; inset:0; background:#000; border-radius:min(var(--k-rs), 14px); }
+.f5-root .ss-sweep { position:absolute; top:-10%; height:120%; width:28%; background:linear-gradient(90deg, transparent, color-mix(in srgb, #fff 34%, transparent), transparent);
   transform:skewX(-18deg); }
-.f5 .ss-sh { transform-style:preserve-3d; opacity:0; }
-.f5 .ss-sh > .ss-edge { transform:translateZ(-16px); }
-.f5 .ss-sh .ss-shade { position:absolute; inset:0; background:#000; opacity:0; }
-.f5 .ss-crack line { stroke:color-mix(in srgb, var(--card-fg) 78%, transparent); stroke-linecap:round; }
-.f5 .ss-flash { position:absolute; border-radius:50%; background:radial-gradient(circle, color-mix(in srgb, #fff 90%, transparent), transparent 65%); opacity:0; }
-.f5 .ss-ring { position:absolute; border-radius:50%; border:5px solid var(--mark); opacity:0; }
-.f5 .ss-floor { position:absolute; left:0; right:0; bottom:0; background:linear-gradient(180deg, color-mix(in srgb, var(--fg) 10%, var(--bg)), color-mix(in srgb, var(--fg) 4%, var(--bg))); border-top:3px solid color-mix(in srgb, var(--fg) 30%, transparent); }
-.f5 .ss-note, .f5 .ss-lab { z-index:3; }
-.f5 .ss-mote { position:absolute; width:8px; height:8px; border-radius:50%; background:color-mix(in srgb, var(--fg) 45%, transparent); opacity:0; }
-.f5 .ss-shadow { position:absolute; border-radius:50%; background:radial-gradient(closest-side, rgba(0,0,0,.34), transparent); }
+.f5-root .ss-sh { transform-style:preserve-3d; opacity:0; }
+.f5-root .ss-sh > .ss-edge { transform:translateZ(-16px); }
+.f5-root .ss-sh .ss-shade { position:absolute; inset:0; background:#000; opacity:0; }
+.f5-root .ss-crack line { stroke:color-mix(in srgb, var(--card-fg) 78%, transparent); stroke-linecap:round; }
+.f5-root .ss-flash { position:absolute; border-radius:50%; background:radial-gradient(circle, color-mix(in srgb, #fff 90%, transparent), transparent 65%); opacity:0; }
+.f5-root .ss-ring { position:absolute; border-radius:50%; border:5px solid var(--mark); opacity:0; }
+.f5-root .ss-floor { position:absolute; left:0; right:0; bottom:0; background:linear-gradient(180deg, color-mix(in srgb, var(--fg) 10%, var(--bg)), color-mix(in srgb, var(--fg) 4%, var(--bg))); border-top:3px solid color-mix(in srgb, var(--fg) 30%, transparent); }
+.f5-root .ss-note, .f5-root .ss-lab { z-index:3; }
+.f5-root .ss-mote { position:absolute; width:8px; height:8px; border-radius:50%; background:color-mix(in srgb, var(--fg) 45%, transparent); opacity:0; }
+.f5-root .ss-shadow { position:absolute; border-radius:50%; background:radial-gradient(closest-side, rgba(0,0,0,.34), transparent); }
 
 /* paper_fold */
-.f5 .pf-cam { position:absolute; inset:0; perspective:2300px; }
-.f5 .pf-move { position:absolute; left:0; top:0; transform-style:preserve-3d; }
-.f5 .pf-p { position:absolute; transform-style:preserve-3d; }
-.f5 .pf-f { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; overflow:hidden; box-sizing:border-box; }
-.f5 .pf-f.fr { background:var(--card); color:var(--card-fg); }
-.f5 .pf-f.bk { transform:rotateX(180deg); background:color-mix(in srgb, var(--card) 84%, #8a6a3a);
+.f5-root .pf-cam { position:absolute; inset:0; perspective:2300px; }
+.f5-root .pf-move { position:absolute; left:0; top:0; transform-style:preserve-3d; }
+.f5-root .pf-p { position:absolute; transform-style:preserve-3d; }
+.f5-root .pf-f { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; overflow:hidden; box-sizing:border-box; }
+.f5-root .pf-f.fr { background:var(--card); color:var(--card-fg); }
+.f5-root .pf-f.bk { transform:rotateX(180deg); background:color-mix(in srgb, var(--card) 84%, #8a6a3a);
   background-image:repeating-linear-gradient(45deg, transparent 0 22px, color-mix(in srgb, var(--card-fg) 7%, transparent) 22px 24px); }
-.f5 .pf-f.fr { box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--card-fg) 10%, transparent); }
-.f5 .pf-h .pf-f.bk { transform:rotateY(180deg); }
-.f5 .pf-sh { position:absolute; inset:0; background:#000; opacity:0; pointer-events:none; }
-.f5 .pf-crease { position:absolute; background:linear-gradient(var(--pf-cd), color-mix(in srgb, #000 16%, transparent), transparent); pointer-events:none; }
-.f5 .pf-ttl { position:absolute; font-family:var(--f-display); font-weight:900; color:var(--card-fg); line-height:1.18; }
-.f5 .pf-ln { position:absolute; font-family:var(--f-body); font-weight:700; color:var(--card-fg); line-height:1.32; }
-.f5 .pf-row { position:absolute; display:flex; align-items:baseline; font-family:var(--f-body); font-weight:800; color:var(--card-fg); white-space:nowrap; }
-.f5 .pf-row .dots { flex:1; border-bottom:3px dotted color-mix(in srgb, var(--card-fg) 40%, transparent); margin:0 .35em; transform:translateY(-.25em); }
-.f5 .pf-row .v { font-family:var(--f-num, var(--f-display)); font-weight:900; color:var(--mark-card); }
-.f5 .pf-idx { position:absolute; font-family:var(--f-mono, var(--f-body)); font-weight:800; color:var(--mark-card); letter-spacing:.08em; white-space:nowrap; }
-.f5 .pf-img { position:absolute; object-fit:cover; border-radius:min(var(--k-rs), 10px); }
-.f5 .pf-seal { position:absolute; border-radius:50%; border:6px solid var(--mark-card); color:var(--mark-card); display:flex; align-items:center; justify-content:center;
+.f5-root .pf-f.fr { box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--card-fg) 10%, transparent); }
+.f5-root .pf-h .pf-f.bk { transform:rotateY(180deg); }
+.f5-root .pf-sh { position:absolute; inset:0; background:#000; opacity:0; pointer-events:none; }
+.f5-root .pf-crease { position:absolute; background:linear-gradient(var(--pf-cd), color-mix(in srgb, #000 16%, transparent), transparent); pointer-events:none; }
+.f5-root .pf-ttl { position:absolute; font-family:var(--f-display); font-weight:900; color:var(--card-fg); line-height:1.18; }
+.f5-root .pf-ln { position:absolute; font-family:var(--f-body); font-weight:700; color:var(--card-fg); line-height:1.32; }
+.f5-root .pf-row { position:absolute; display:flex; align-items:baseline; font-family:var(--f-body); font-weight:800; color:var(--card-fg); white-space:nowrap; }
+.f5-root .pf-row .dots { flex:1; border-bottom:3px dotted color-mix(in srgb, var(--card-fg) 40%, transparent); margin:0 .35em; transform:translateY(-.25em); }
+.f5-root .pf-row .v { font-family:var(--f-num, var(--f-display)); font-weight:900; color:var(--mark-card); }
+.f5-root .pf-idx { position:absolute; font-family:var(--f-mono, var(--f-body)); font-weight:800; color:var(--mark-card); letter-spacing:.08em; white-space:nowrap; }
+.f5-root .pf-img { position:absolute; object-fit:cover; border-radius:min(var(--k-rs), 10px); }
+.f5-root .pf-seal { position:absolute; border-radius:50%; border:6px solid var(--mark-card); color:var(--mark-card); display:flex; align-items:center; justify-content:center;
   font-family:var(--f-display); font-weight:900; text-align:center; line-height:1.1; transform:rotate(-14deg); opacity:.85; }
-.f5 .pf-sign { position:absolute; height:3px; background:color-mix(in srgb, var(--card-fg) 50%, transparent); }
-.f5 .pf-desk { position:absolute; left:0; right:0; bottom:0; }
-.f5 .pf-cast { position:absolute; left:0; top:0; background:rgba(0,0,0,.42); filter:blur(18px); border-radius:14px; transform-origin:0 0; }
-.f5 .pf-pool { position:absolute; border-radius:50%; background:radial-gradient(closest-side, color-mix(in srgb, var(--bg) 78%, var(--fg)), transparent); }
+.f5-root .pf-sign { position:absolute; height:3px; background:color-mix(in srgb, var(--card-fg) 50%, transparent); }
+.f5-root .pf-desk { position:absolute; left:0; right:0; bottom:0; }
+.f5-root .pf-cast { position:absolute; left:0; top:0; background:rgba(0,0,0,.42); filter:blur(18px); border-radius:14px; transform-origin:0 0; }
+.f5-root .pf-pool { position:absolute; border-radius:50%; background:radial-gradient(closest-side, color-mix(in srgb, var(--bg) 78%, var(--fg)), transparent); }
 """
 
 
@@ -121,7 +121,7 @@ def _warn(msg):
 
 
 def _str(v):
-    if v is None:
+    if v is None or v is False:
         return ""
     return str(v).strip()
 
@@ -502,7 +502,7 @@ def shatter_swap(X, cid, t, d, p):
         html.append(f'<div class="lbl mut ss-note" style="left:{note_x:.0f}px; top:{note_top:.0f}px; width:{note_w:.0f}px; text-align:center; font-size:{npx:.0f}px; line-height:1.3">{_lines_html(X, nl)}</div>')
     _css(X)
     sv = f"--mark:{mark}; --on-mark:{on_mark}; --mark-card:{mark_card}"
-    s, k_ = A.stage(X, cid, t, d, p, f'<div class="f2-body f5" style="{sv}">{"".join(html)}</div>')
+    s, k_ = A.stage(X, cid, t, d, p, f'<div class="f2-body f5-root" style="{sv}">{"".join(html)}</div>')
     if head:
         A.head_in(X, s, t, k_)
     X.used_text.update(old + new + from_label + to_label)
@@ -755,7 +755,7 @@ def paper_fold(X, cid, t, d, p):
     if _contrast(mark_paper, paper) < 3.0:
         mark_paper = "#b0301c"
     sv = f"--mark:{mark}; --on-mark:{on_mark}; --card:{paper}; --card-fg:{paper_ink}; --mark-card:{mark_paper}"
-    s, k_ = A.stage(X, cid, t, d, p, f'<div class="f2-body f5" style="{sv}">{"".join(html)}</div>')
+    s, k_ = A.stage(X, cid, t, d, p, f'<div class="f2-body f5-root" style="{sv}">{"".join(html)}</div>')
     if head:
         A.head_in(X, s, t, k_)
     # ---- timing: arrive + flip (0.7 s), drop into the zig-zag (0.6 s), then one fold per cue
@@ -814,76 +814,76 @@ def paper_fold(X, cid, t, d, p):
 
 CSS2 = r"""
 /* coin_pile */
-.f5 .cp-cam { position:absolute; inset:0; perspective:1700px; }
-.f5 .cp-tilt { position:absolute; inset:0; transform-origin:50% 100%; }
-.f5 .cp-u { position:absolute; left:0; top:0; will-change:transform; }
-.f5 .cp-u .side { position:absolute; left:0; right:0; bottom:0; }
-.f5 .cp-u .top { position:absolute; left:0; right:0; top:0; }
-.f5 .cp-coin .side { border-radius:50% / var(--ry); background:var(--c-dk);
+.f5-root .cp-cam { position:absolute; inset:0; perspective:1700px; }
+.f5-root .cp-tilt { position:absolute; inset:0; transform-origin:50% 100%; }
+.f5-root .cp-u { position:absolute; left:0; top:0; will-change:transform; }
+.f5-root .cp-u .side { position:absolute; left:0; right:0; bottom:0; }
+.f5-root .cp-u .top { position:absolute; left:0; right:0; top:0; }
+.f5-root .cp-coin .side { border-radius:50% / var(--ry); background:var(--c-dk);
   background-image:repeating-linear-gradient(90deg, transparent 0 7px, color-mix(in srgb, #000 16%, transparent) 7px 9px); }
-.f5 .cp-coin .top { border-radius:50%; background:var(--c-lt); box-shadow:inset 0 0 0 calc(var(--ry) * .16) color-mix(in srgb, var(--c-dk) 70%, transparent); }
-.f5 .cp-box .side { background:var(--c-dk); border-radius:4px; }
-.f5 .cp-box .top { background:var(--c-lt); border-radius:4px 4px 0 0; box-shadow:inset 0 -3px 0 color-mix(in srgb, #000 18%, transparent); }
-.f5 .cp-box .side::after { content:""; position:absolute; left:46%; width:8%; top:0; bottom:0; background:color-mix(in srgb, var(--c-lt) 60%, transparent); }
-.f5 .cp-per svg { position:absolute; inset:0; overflow:visible; }
-.f5 .cp-lab { position:absolute; text-align:center; }
-.f5 .cp-lab .nm { display:block; font-family:var(--f-body); font-weight:800; color:var(--fg); white-space:nowrap; line-height:1.2; }
-.f5 .cp-lab .num { display:block; color:var(--fg); }
-.f5 .cp-lab.hl .num { color:var(--mark); }
-.f5 .cp-lead { position:absolute; width:0; border-left:3px dashed color-mix(in srgb, var(--fg) 40%, transparent); }
-.f5 .cp-leg { position:absolute; font-family:var(--f-body); font-weight:800; white-space:nowrap; color:var(--fg); padding:.25em .7em; border-radius:min(var(--k-rs), 14px);
+.f5-root .cp-coin .top { border-radius:50%; background:var(--c-lt); box-shadow:inset 0 0 0 calc(var(--ry) * .16) color-mix(in srgb, var(--c-dk) 70%, transparent); }
+.f5-root .cp-box .side { background:var(--c-dk); border-radius:4px; }
+.f5-root .cp-box .top { background:var(--c-lt); border-radius:4px 4px 0 0; box-shadow:inset 0 -3px 0 color-mix(in srgb, #000 18%, transparent); }
+.f5-root .cp-box .side::after { content:""; position:absolute; left:46%; width:8%; top:0; bottom:0; background:color-mix(in srgb, var(--c-lt) 60%, transparent); }
+.f5-root .cp-per svg { position:absolute; inset:0; overflow:visible; }
+.f5-root .cp-lab { position:absolute; text-align:center; }
+.f5-root .cp-lab .nm { display:block; font-family:var(--f-body); font-weight:800; color:var(--fg); white-space:nowrap; line-height:1.2; }
+.f5-root .cp-lab .num { display:block; color:var(--fg); }
+.f5-root .cp-lab.hl .num { color:var(--mark); }
+.f5-root .cp-lead { position:absolute; width:0; border-left:3px dashed color-mix(in srgb, var(--fg) 40%, transparent); }
+.f5-root .cp-leg { position:absolute; font-family:var(--f-body); font-weight:800; white-space:nowrap; color:var(--fg); padding:.25em .7em; border-radius:min(var(--k-rs), 14px);
   border:3px solid color-mix(in srgb, var(--fg) 30%, transparent); background:color-mix(in srgb, var(--bg) 85%, var(--fg)); }
-.f5 .cp-ground { position:absolute; left:-10%; right:-10%; bottom:-200px; background:color-mix(in srgb, var(--fg) 9%, var(--bg)); border-top:4px solid color-mix(in srgb, var(--fg) 35%, transparent); }
+.f5-root .cp-ground { position:absolute; left:-10%; right:-10%; bottom:-200px; background:color-mix(in srgb, var(--fg) 9%, var(--bg)); border-top:4px solid color-mix(in srgb, var(--fg) 35%, transparent); }
 
 /* balance_scale */
-.f5 .bs-beam { position:absolute; border-radius:12px; background:var(--fg); }
-.f5 .bs-post { position:absolute; background:color-mix(in srgb, var(--fg) 80%, var(--bg)); border-radius:10px 10px 0 0; }
-.f5 .bs-base { position:absolute; background:color-mix(in srgb, var(--fg) 72%, var(--bg)); clip-path:polygon(18% 0, 82% 0, 100% 100%, 0 100%); }
-.f5 .bs-hub { position:absolute; border-radius:50%; background:var(--mark); border:8px solid var(--fg); box-sizing:border-box; }
-.f5 .bs-needle { position:absolute; background:var(--mark); border-radius:4px; transform-origin:50% 100%; }
-.f5 .bs-dial { position:absolute; overflow:visible; }
-.f5 .bs-pan { position:absolute; height:26px; border-radius:0 0 50% 50% / 0 0 100% 100%; background:color-mix(in srgb, var(--fg) 85%, var(--bg)); }
-.f5 .bs-it { position:absolute; box-sizing:border-box; border-radius:min(var(--k-rs), 10px); display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden;
+.f5-root .bs-beam { position:absolute; border-radius:12px; background:var(--fg); }
+.f5-root .bs-post { position:absolute; background:color-mix(in srgb, var(--fg) 80%, var(--bg)); border-radius:10px 10px 0 0; }
+.f5-root .bs-base { position:absolute; background:color-mix(in srgb, var(--fg) 72%, var(--bg)); clip-path:polygon(18% 0, 82% 0, 100% 100%, 0 100%); }
+.f5-root .bs-hub { position:absolute; border-radius:50%; background:var(--mark); border:8px solid var(--fg); box-sizing:border-box; }
+.f5-root .bs-needle { position:absolute; background:var(--mark); border-radius:4px; transform-origin:50% 100%; }
+.f5-root .bs-dial { position:absolute; overflow:visible; }
+.f5-root .bs-pan { position:absolute; height:26px; border-radius:0 0 50% 50% / 0 0 100% 100%; background:color-mix(in srgb, var(--fg) 85%, var(--bg)); }
+.f5-root .bs-it { position:absolute; box-sizing:border-box; border-radius:min(var(--k-rs), 10px); display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden;
   background:var(--card); color:var(--card-fg); border:var(--k-bw) solid color-mix(in srgb, var(--card-fg) 18%, transparent); box-shadow:inset 0 -10px 0 color-mix(in srgb, #000 12%, transparent); }
-.f5 .bs-it.b { background:color-mix(in srgb, var(--mark) 88%, var(--card)); color:var(--on-mark); }
-.f5 .bs-it .il { font-family:var(--f-body); font-weight:800; white-space:nowrap; line-height:1.15; }
-.f5 .bs-it .iv { font-family:var(--f-num, var(--f-display)); font-weight:900; white-space:nowrap; line-height:1.05; opacity:.85; }
-.f5 .bs-rd { position:absolute; }
-.f5 .bs-rd .nm { display:block; font-family:var(--f-body); font-weight:800; color:var(--fg); white-space:nowrap; line-height:1.2; }
-.f5 .bs-rd .num { display:block; color:var(--fg); }
-.f5 .bs-rd.b .num { color:var(--mark); }
-.f5 .bs-res { position:absolute; text-align:center; font-family:var(--f-display); font-weight:900; color:var(--on-mark); background:var(--mark); border-radius:min(var(--k-rs), 16px);
+.f5-root .bs-it.b { background:color-mix(in srgb, var(--mark) 88%, var(--card)); color:var(--on-mark); }
+.f5-root .bs-it .il { font-family:var(--f-body); font-weight:800; white-space:nowrap; line-height:1.15; }
+.f5-root .bs-it .iv { font-family:var(--f-num, var(--f-display)); font-weight:900; white-space:nowrap; line-height:1.05; opacity:.85; }
+.f5-root .bs-rd { position:absolute; }
+.f5-root .bs-rd .nm { display:block; font-family:var(--f-body); font-weight:800; color:var(--fg); white-space:nowrap; line-height:1.2; }
+.f5-root .bs-rd .num { display:block; color:var(--fg); }
+.f5-root .bs-rd.b .num { color:var(--mark); }
+.f5-root .bs-res { position:absolute; text-align:center; font-family:var(--f-display); font-weight:900; color:var(--on-mark); background:var(--mark); border-radius:min(var(--k-rs), 16px);
   padding:.18em .55em; white-space:nowrap; line-height:1.2; box-sizing:border-box; }
-.f5 .bs-floor { position:absolute; left:0; right:0; bottom:0; background:color-mix(in srgb, var(--fg) 8%, var(--bg)); border-top:4px solid color-mix(in srgb, var(--fg) 30%, transparent); }
+.f5-root .bs-floor { position:absolute; left:0; right:0; bottom:0; background:color-mix(in srgb, var(--fg) 8%, var(--bg)); border-top:4px solid color-mix(in srgb, var(--fg) 30%, transparent); }
 
 /* rope_pull */
-.f5 .rp-rd { position:absolute; }
-.f5 .rp-rd .nm { display:block; font-family:var(--f-body); font-weight:800; color:var(--fg); white-space:nowrap; line-height:1.2; }
-.f5 .rp-rd .num { display:block; }
-.f5 .rp-step { position:absolute; text-align:center; font-family:var(--f-num, var(--f-display)); font-weight:900; color:var(--fg); white-space:nowrap; line-height:1; }
-.f5 .rp-ground { position:absolute; left:0; right:0; bottom:0; background:linear-gradient(180deg, color-mix(in srgb, var(--fg) 12%, var(--bg)), color-mix(in srgb, var(--fg) 5%, var(--bg)));
+.f5-root .rp-rd { position:absolute; }
+.f5-root .rp-rd .nm { display:block; font-family:var(--f-body); font-weight:800; color:var(--fg); white-space:nowrap; line-height:1.2; }
+.f5-root .rp-rd .num { display:block; }
+.f5-root .rp-step { position:absolute; text-align:center; font-family:var(--f-num, var(--f-display)); font-weight:900; color:var(--fg); white-space:nowrap; line-height:1; }
+.f5-root .rp-ground { position:absolute; left:0; right:0; bottom:0; background:linear-gradient(180deg, color-mix(in srgb, var(--fg) 12%, var(--bg)), color-mix(in srgb, var(--fg) 5%, var(--bg)));
   border-top:4px solid color-mix(in srgb, var(--fg) 40%, transparent); overflow:hidden; }
-.f5 .rp-tl { position:absolute; font-family:var(--f-mono, var(--f-body)); font-weight:800; color:var(--muted); white-space:nowrap; text-align:center; transform:translateX(-50%); }
-.f5 .rp-side { position:absolute; font-family:var(--f-body); font-weight:800; white-space:nowrap; }
-.f5 .rp-dust { position:absolute; width:46px; height:46px; margin:-23px 0 0 -23px; border-radius:50%; background:color-mix(in srgb, var(--fg) 30%, transparent); opacity:0; }
+.f5-root .rp-tl { position:absolute; font-family:var(--f-mono, var(--f-body)); font-weight:800; color:var(--muted); white-space:nowrap; text-align:center; transform:translateX(-50%); }
+.f5-root .rp-side { position:absolute; font-family:var(--f-body); font-weight:800; white-space:nowrap; }
+.f5-root .rp-dust { position:absolute; width:46px; height:46px; margin:-23px 0 0 -23px; border-radius:50%; background:color-mix(in srgb, var(--fg) 30%, transparent); opacity:0; }
 
 /* domino_cost */
-.f5 .dm-view { position:absolute; left:0; top:0; width:100%; overflow:hidden; }
-.f5 .dmw { position:absolute; left:0; top:0; transform-origin:0 0; }
-.f5 .dm { position:absolute; transform-origin:100% 100%; box-sizing:border-box; border-radius:calc(var(--k-rs) * .6); display:flex; align-items:center; justify-content:center;
+.f5-root .dm-view { position:absolute; left:0; top:0; width:100%; overflow:hidden; }
+.f5-root .dmw { position:absolute; left:0; top:0; transform-origin:0 0; }
+.f5-root .dm { position:absolute; transform-origin:100% 100%; box-sizing:border-box; border-radius:calc(var(--k-rs) * .6); display:flex; align-items:center; justify-content:center;
   background:var(--card); color:var(--card-fg); border:var(--k-bw) solid color-mix(in srgb, var(--card-fg) 20%, transparent);
   background-image:linear-gradient(90deg, color-mix(in srgb, #fff 12%, transparent), transparent 40%, color-mix(in srgb, #000 16%, transparent)); }
-.f5 .dm.last { background-color:var(--mark); color:var(--on-mark); }
-.f5 .dm span { display:block; white-space:nowrap; transform:rotate(-90deg); font-family:var(--f-num, var(--f-display)); font-weight:900; line-height:1; }
-.f5 .dm-ball { position:absolute; border-radius:50%; background:var(--mark); box-shadow:inset -8px -10px 0 color-mix(in srgb, #000 24%, transparent); }
-.f5 .dm-floor { position:absolute; left:0; right:0; bottom:0; overflow:hidden; background:color-mix(in srgb, var(--fg) 9%, var(--bg)); border-top:5px solid var(--fg); }
-.f5 .dm-mir { position:absolute; left:0; width:100%; opacity:.22; }
-.f5 .dm-tk { position:absolute; }
-.f5 .dm-big { position:absolute; color:var(--mark); }
-.f5 .dm-tot { position:absolute; font-family:var(--f-display); font-weight:900; color:var(--fg); line-height:1.2; }
-.f5 .dm-tk .pv { display:block; font-family:var(--f-body); font-weight:700; color:var(--muted); white-space:nowrap; line-height:1.25; }
-.f5 .dm-tk .cu { display:block; font-family:var(--f-display); font-weight:900; color:var(--fg); white-space:nowrap; line-height:1.18; }
-.f5 .dm-tk .cu b { color:var(--mark); font-family:var(--f-num, var(--f-display)); }
+.f5-root .dm.last { background-color:var(--mark); color:var(--on-mark); }
+.f5-root .dm span { display:block; white-space:nowrap; transform:rotate(-90deg); font-family:var(--f-num, var(--f-display)); font-weight:900; line-height:1; }
+.f5-root .dm-ball { position:absolute; border-radius:50%; background:var(--mark); box-shadow:inset -8px -10px 0 color-mix(in srgb, #000 24%, transparent); }
+.f5-root .dm-floor { position:absolute; left:0; right:0; bottom:0; overflow:hidden; background:color-mix(in srgb, var(--fg) 9%, var(--bg)); border-top:5px solid var(--fg); }
+.f5-root .dm-mir { position:absolute; left:0; width:100%; opacity:.22; }
+.f5-root .dm-tk { position:absolute; }
+.f5-root .dm-big { position:absolute; color:var(--mark); }
+.f5-root .dm-tot { position:absolute; font-family:var(--f-display); font-weight:900; color:var(--fg); line-height:1.2; }
+.f5-root .dm-tk .pv { display:block; font-family:var(--f-body); font-weight:700; color:var(--muted); white-space:nowrap; line-height:1.25; }
+.f5-root .dm-tk .cu { display:block; font-family:var(--f-display); font-weight:900; color:var(--fg); white-space:nowrap; line-height:1.18; }
+.f5-root .dm-tk .cu b { color:var(--mark); font-family:var(--f-num, var(--f-display)); }
 """
 
 
@@ -1105,7 +1105,7 @@ def coin_pile(X, cid, t, d, p):
         html.append(f'<div class="cp-leg" style="right:{W - G["x1"]:.0f}px; top:{leg_y:.0f}px; font-size:{lpx:.0f}px">{X.rich(ll[0])}</div>')
     _css2(X)
     sv = f"--mark:{mark}; --on-mark:{on_mark}; --mark-card:{mark_card}"
-    s, k_ = A.stage(X, cid, t, d, p, f'<div class="f2-body f5" style="{sv}">{"".join(html)}</div>')
+    s, k_ = A.stage(X, cid, t, d, p, f'<div class="f2-body f5-root" style="{sv}">{"".join(html)}</div>')
     if head:
         A.head_in(X, s, t, k_)
     X.tw(f'tl.fromTo("{s} .cp-leg", {{opacity:0, y:-12}}, {{opacity:1, y:0, duration:0.4, immediateRender:true}}, {t + 0.15:.3f});')
@@ -1218,6 +1218,20 @@ def balance_scale(X, cid, t, d, p):
         base_top = 1000.0
         rd_boxes = [(G["x0"], cx - 370 - G["x0"], "left"), (cx + 370, G["x1"] - cx - 370, "right")]
         rw_max = 860.0
+    # ---- the stated result; a tall one lifts the whole balance (then shortens its strings), so its words end above the subtitle
+    rpx, rl = _fit(res, rw_max - 50, res_px, 72, 2, 1.2)
+    if any(x.endswith("…") for x in rl) and " · " in res:      # keep 72 px: break the stated result at its " · "
+        head_, _, tail_ = res.partition(" · ")
+        rl = [head_, "· " + tail_]
+        rpx = res_px
+    if len(rl) > 1:
+        over = res_top + rpx * (0.18 + 1.2 * len(rl) + 0.15) - (1275.0 if P else 910.0)
+        if over > 0:
+            up = min(over, max(0.0, py - (top0 + 10 + dr)))
+            py -= up
+            Ls -= min(over - up, 60.0)
+            rd_top -= over
+            res_top -= over
     # ---- blocks: area ∝ value, laid in rows on the pan
     vmax_it = max(it["value"] for it in ia + ib)
 
@@ -1325,11 +1339,6 @@ def balance_scale(X, cid, t, d, p):
         X.used_text.update("0123456789.,-" + fin)
         html.append(f'<div class="bs-rd {side} rd{side}" style="left:{bx:.0f}px; top:{rd_top:.0f}px; width:{bw:.0f}px; text-align:{al}"><span class="nm" style="font-size:{npx:.0f}px">{K.hl_html(X, nl[0])}</span>'
                     f'<span class="num" style="font-size:{vpx:.0f}px">0</span></div>')
-    rpx, rl = _fit(res, rw_max - 50, res_px, 72, 2, 1.2)
-    if any(x.endswith("…") for x in rl) and " · " in res:      # keep 72 px: break the stated result at its " · "
-        head_, _, tail_ = res.partition(" · ")
-        rl = [head_, "· " + tail_]
-        rpx = res_px
     rw = min(rw_max, max(FT.width(A.strip(x)) for x in rl) * rpx + 60)
     rx = cx - rw / 2
     if P:
@@ -1337,7 +1346,7 @@ def balance_scale(X, cid, t, d, p):
     html.append(f'<div class="bs-res" style="left:{rx:.0f}px; top:{res_top:.0f}px; width:{rw:.0f}px; font-size:{rpx:.0f}px">{_lines_html(X, rl)}</div>')
     _css2(X)
     sv = f"--mark:{mark}; --on-mark:{on_mark}; --mark-card:{mark_card}"
-    s, k_ = A.stage(X, cid, t, d, p, f'<div class="f2-body f5" style="{sv}">{"".join(html)}</div>')
+    s, k_ = A.stage(X, cid, t, d, p, f'<div class="f2-body f5-root" style="{sv}">{"".join(html)}</div>')
     if head:
         A.head_in(X, s, t, k_)
     land = {}
@@ -1421,10 +1430,10 @@ def rope_pull(X, cid, t, d, p):
         step_px = 64
         step_top = rd_top + nm_px * 1.25 + 40
         rd_b_top = rd_top + nm_px * 1.25 + num_px + 12
-        gy = max(1100.0, rd_b_top + nm_px * 1.25 + num_px + 360)
-        tick_y = gy + 40
-        lab_y = tick_y + 30
-        side_y = lab_y + 50
+        gy = max(1100.0, rd_b_top + nm_px * 1.25 + num_px + 318)      # the heads come up to just under the second figure
+        tick_y = gy + 36
+        lab_y = tick_y + 26
+        side_y = lab_y + 42                                          # ends above the caption (y 1330)
         rd_w = G["w"]
     else:
         cx, half = 960.0, 470.0
@@ -1474,7 +1483,22 @@ def rope_pull(X, cid, t, d, p):
     for k3 in range(1, 7):
         yy = (H - gy) * (k3 / 6.0) ** 1.7
         lanes += f'<line x1="0" y1="{yy:.0f}" x2="{W}" y2="{yy:.0f}" stroke="var(--fg)" stroke-width="2" opacity=".08"/>'
-    html = [head, f'<div class="rp-ground" style="top:{gy:.0f}px"><svg class="f5-svg" width="{W}" height="{H}">{lanes}</svg></div>']
+    terr = ""
+    ground_safe = ""
+    if P:
+        ground_safe = ' data-safe="ignore"'        # a floor without text: transitions must not take it for the main shape
+        # 9:16: the ground itself is the share, all the way down to the bottom edge — a's colour left of the flag, b's
+        # right of it, split along the lane the flag stands on; it moves with the rope. Pale round the ruler, full below.
+        stops = ""
+        for off, op_ in ((0, 0.06), (16, 0.14), (30, 0.55), (52, 0.92), (100, 1)):
+            stops += f'<stop offset="{off}%" stop-color="#fff" stop-opacity="{op_}"/>'
+        terr = (f'<defs><linearGradient id="{cid}rpg" x1="0" y1="0" x2="0" y2="1">{stops}</linearGradient>'
+                f'<mask id="{cid}rpm" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H - gy:.0f}"><rect width="{W}" height="{H - gy:.0f}" fill="url(#{cid}rpg)"/></mask></defs>'
+                f'<g mask="url(#{cid}rpm)"><path class="rp-ta" d="" fill="var(--mark)"/><path class="rp-tb" d="" fill="color-mix(in srgb, var(--fg) 82%, var(--bg))"/></g>'
+                f'<path class="rp-tl0" d="M {cx} {side_y + 60 - gy:.0f} L {cx} {H - gy:.0f}" stroke="var(--bg)" stroke-width="7" stroke-dasharray="34 26" opacity=".55" fill="none"/>'
+                f'<path class="rp-tm" d="" stroke="var(--bg)" stroke-width="12" fill="none"/>')
+        lanes = lanes.replace('stroke="var(--fg)"', 'stroke="var(--bg)"').replace('opacity=".1"', 'opacity=".5"').replace('opacity=".08"', 'opacity=".4"')
+    html = [head, f'<div class="rp-ground"{ground_safe} style="top:{gy:.0f}px"><svg class="f5-svg" width="{W}" height="{H}">{terr}{lanes}</svg></div>']
     for j, (nm, ky) in enumerate(((la, "a"), (lb, "b"))):
         al = "left" if j == 0 else "right"
         bx = G["x0"] if j == 0 else G["x1"] - rd_w
@@ -1503,7 +1527,8 @@ def rope_pull(X, cid, t, d, p):
         lab = sv_ if sv_ >= 50 else 100 - sv_
         if sv_ % 20 == 10 and sv_ != 50:
             continue
-        html.append(f'<div class="rp-tl" style="left:{xx:.1f}px; top:{lab_y:.0f}px; font-size:32px">{lab}{"%" if big else ""}</div>')
+        tcol = "; color:var(--fg)" if P else ""
+        html.append(f'<div class="rp-tl" style="left:{xx:.1f}px; top:{lab_y:.0f}px; font-size:32px{tcol}">{lab}{"%" if big else ""}</div>')
     side_px = 34 if P else 32
     for j, nm in enumerate((la, lb)):
         txt = f"← {nm} 的份额" if j == 0 else f"{nm} 的份额 →"
@@ -1517,6 +1542,8 @@ def rope_pull(X, cid, t, d, p):
         fpx, fl_ = _fit(txt, bw, side_px, 24, 1)
         al = ("left" if j == 0 else "right") if P else ("right" if j == 0 else "left")
         colr = "color:var(--mark)" if j == 0 else "color:var(--muted)"
+        if P:                              # 9:16: printed on the coloured ground, where only the text colour reads on both halves
+            colr = "color:var(--fg)"
         html.append(f'<div class="rp-side" style="left:{bx:.0f}px; width:{bw:.0f}px; text-align:{al}; top:{side_y:.0f}px; font-size:{fpx:.0f}px; {colr}">{X.rich(fl_[0])}</div>')
     figs = ""
     for side in ("a", "b"):
@@ -1535,15 +1562,15 @@ def rope_pull(X, cid, t, d, p):
         html.append(f'<i class="rp-dust du{i}"></i>')
     _css2(X)
     sv = f"--mark:{mark}; --on-mark:{on_mark}; --mark-card:{mark_card}"
-    s, k_ = A.stage(X, cid, t, d, p, f'<div class="f2-body f5" style="{sv}">{"".join(html)}</div>')
+    s, k_ = A.stage(X, cid, t, d, p, f'<div class="f2-body f5-root" style="{sv}">{"".join(html)}</div>')
     if head:
         A.head_in(X, s, t, k_)
     ST = [[round(sw_, 3), _fmt(st["share"], _dec(st["raw"])) + "%", _fmt(100 - st["share"], _dec(st["raw"])) + "%", st["text"]] for sw_, st in zip(switch, steps)]
     gap0 = g0
-    pre = (f'const XS={A.js(xs)}, ST={A.js(ST)}, cx={cx}, ry={ry:.1f}, gy={gy:.1f}, Lg={Lg:.1f}, Lt={Lt:.1f}, Rh={Rh:.1f}, g0={gap0:.1f}, sp={118 * sc:.1f}, tk={tick_y:.1f}, W={W}, sc={sc}, NF={nf}, TS={0.45 if P else 1.0};'
+    pre = (f'const XS={A.js(xs)}, ST={A.js(ST)}, cx={cx}, ry={ry:.1f}, gy={gy:.1f}, Lg={Lg:.1f}, Lt={Lt:.1f}, Rh={Rh:.1f}, g0={gap0:.1f}, sp={118 * sc:.1f}, tk={tick_y:.1f}, W={W}, sc={sc}, NF={nf}, TS={0.45 if P else 1.0}, VY={vy:.1f}, FH={H - gy:.1f};'
            'const at=T=>{const f=T*60, i=Math.floor(f), u=f-i; const a=XS[Math.min(XS.length-1,Math.max(0,i))], b=XS[Math.min(XS.length-1,Math.max(0,i+1))]; return a+(b-a)*u;};'
            'const NA=q(".rda .num"), NB=q(".rdb .num"), SL=q(".rp-step"), r0=q(".rp-rope0"), r1=q(".rp-rope1"), fl=q(".rp-flag"), kn=q(".rp-knot"), pt=q(".rp-ptr"), dr=q(".rp-drop");'
-           'const IX=[...Array(NF).keys()]; const FG={a:IX.map(i=>q(".fga"+i)), b:IX.map(i=>q(".fgb"+i))}, DU=qa(".rp-dust");')
+           'const IX=[...Array(NF).keys()]; const FG={a:IX.map(i=>q(".fga"+i)), b:IX.map(i=>q(".fgb"+i))}, DU=qa(".rp-dust"), TA=q(".rp-ta"), TB=q(".rp-tb"), TM=q(".rp-tm");')
     body = (
         'const x=at(T), vel=(at(T+1/60)-at(T-1/60))*30; const mx=cx+x, tx=cx+x*TS;'
         'let si=-1; for(let i=0;i<ST.length;i++){if(T>=ST[i][0]) si=i;}'
@@ -1555,6 +1582,9 @@ def rope_pull(X, cid, t, d, p):
         'fl.setAttribute("d","M "+(mx-4)+" "+ry+" L "+(mx+4)+" "+ry+" L "+(mx+fw+2).toFixed(1)+" "+(ry+70*sc).toFixed(1)+" L "+(mx+fw-26*sc).toFixed(1)+" "+(ry+46*sc).toFixed(1)+" Z");'
         'dr.setAttribute("x1",mx.toFixed(1)); dr.setAttribute("x2",mx.toFixed(1)); dr.setAttribute("y1",(ry+74*sc).toFixed(1)); dr.setAttribute("y2",(tk-26).toFixed(1));'
         'pt.setAttribute("d","M "+mx.toFixed(1)+" "+(tk-4)+" l -16 -26 l 32 0 Z");'
+        'if(TA){const bx=(cx+x*(gy+FH-VY)/(gy-VY)).toFixed(1), m=mx.toFixed(1), h=FH.toFixed(1);'
+        'TA.setAttribute("d","M 0 0 L "+m+" 0 L "+bx+" "+h+" L 0 "+h+" Z"); TB.setAttribute("d","M "+m+" 0 L "+W+" 0 L "+W+" "+h+" L "+bx+" "+h+" Z");'
+        'TM.setAttribute("d","M "+m+" 0 L "+bx+" "+h);}'
         'let dj=0; for(const side of ["a","b"]){const dir=side==="a"?1:-1; const gain=cl(-dir*vel/260,-1,1);'
         'for(let i=0;i<NF;i++){const g=FG[side][i]; const hx=tx-dir*(g0+i*sp); const lean=.42+.2*gain+.05*Math.sin(T*13+i*1.7+(side==="a"?0:2));'
         'const fx=hx-dir*(Lt*Math.sin(lean)*.55+Lg*Math.sin(lean*.8)), fy=gy;'
@@ -1824,7 +1854,7 @@ def domino_cost(X, cid, t, d, p):
         html.append(f'<div class="dm-tot" style="left:{bx_:.0f}px; top:{big_top + bpx * 1.02 + 16:.0f}px; width:{bw_:.0f}px; text-align:{bal}; font-size:{tpx:.0f}px; opacity:0">{_lines_html(X, tl2)}</div>')
     _css2(X)
     sv = f"--mark:{mark}; --on-mark:{on_mark}; --mark-card:{mark_card}"
-    s, k_ = A.stage(X, cid, t, d, p, f'<div class="f2-body f5" style="{sv}">{"".join(html)}</div>')
+    s, k_ = A.stage(X, cid, t, d, p, f'<div class="f2-body f5-root" style="{sv}">{"".join(html)}</div>')
     if head:
         A.head_in(X, s, t, k_)
     HI = []

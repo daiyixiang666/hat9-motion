@@ -1,8 +1,8 @@
-# `statement_table` · 
+# `statement_table` · 财报表 · Statement
 
 <img src="../../assets/previews/fx/statement_table.webp" width="480" alt="statement_table 横屏"> <img src="../../assets/previews/fx/statement_table_v.webp" width="160" alt="statement_table 竖屏">
 
-**怎么动**：
+**怎么动**：一张报表卡片翘起进入画面，科目从上往下逐行打出、金额滚动，关键行被荧光笔扫过、数字变色，旁注沿引线滑入。
 
 | 项 | 内容 |
 |---|---|

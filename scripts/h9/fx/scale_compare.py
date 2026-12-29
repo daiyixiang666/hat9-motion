@@ -43,7 +43,7 @@ CSS = """
 .fx .dtc .dtc-tx { position:absolute; }
 .fx .dtc .dtc-h { font:900 4.6vmin/1.2 var(--f-display); color:var(--fg); }
 .fx .dtc .dtc-h .fl { display:block; }
-.fx .dtc .dtc-eq { display:flex; align-items:baseline; gap:1.2vmin; margin-top:2.4vmin; white-space:nowrap; }
+.fx .dtc .dtc-eq { display:flex; align-self:flex-start; width:max-content; align-items:baseline; gap:1.2vmin; margin-top:2.4vmin; white-space:nowrap; }
 .fx .dtc .dtc-eq .ap { font:700 4vmin var(--f-display); color:var(--muted); }
 .fx .dtc .dtc-eq b { font-family:var(--f-num, var(--f-display)); font-weight:900; line-height:.9; color:var(--accent); font-variant-numeric:tabular-nums; }
 .fx .dtc .dtc-eq em { font:900 4.6vmin var(--f-display); font-style:normal; color:var(--fg); }
@@ -82,12 +82,13 @@ def scale_compare(X, cid, t, d, p):
     P = X.portrait
     # text block and picture boxes
     if P:
-        vz = (6.0, 0.0, bw - 12.0, bh * 0.52); tx = (0.0, bh * 0.56, bw, bh * 0.44)
+        vz = (6.0, 0.0, bw - 12.0, bh * 0.52); tx = (0.0, bh * 0.56, 88.4 - bx, bh * 0.44)
     else:
         tx = (0.0, 0.0, bw * 0.42, bh); vz = (bw * 0.47, 2.0, bw * 0.53, bh - 4.0)
     hs, hl = U.fit(p.get("head", ""), tx[2], tx[3] * 0.38, 4.8 if not P else 5.2, 2.6, 3)
     num = U.fmt(ratio, dec)
-    ns = min(16.0 if not P else 14.0, (tx[2] - U.em(rl) * 4.6 - U.em("≈") * 4) / max(U.em(num), 1))
+    # the whole line, its two gaps included, stays inside the column even while it is punched to 110 %
+    ns = min(16.0 if not P else 14.0, (tx[2] / 1.1 - U.em(rl) * 4.6 - U.em("≈") * 4 - 2.4) / max(U.em(num), 1))
     X.css("fx-dtc", CSS)
     text = (f'<div class="dtc-tx" style="left:{tx[0]:.2f}vmin; top:{tx[1]:.2f}vmin; width:{tx[2]:.2f}vmin; height:{tx[3]:.2f}vmin; display:flex; flex-direction:column; justify-content:center">'
             f'<div class="dtc-h" style="font-size:{hs:.2f}vmin">{U.lines_html(X, hl)}</div>'
@@ -189,7 +190,7 @@ def scale_compare(X, cid, t, d, p):
         U.count(X, f"{s} .dtc-eq .n", t0 + 0.2, 1, ratio, run, dec, ease="expo.inOut")
         X.sfx(t0 + 0.2, "whoosh_soft")
         tl_end = t0 + 0.2 + run
-    X.tw(f'tl.fromTo("{s} .dtc-eq b", {{scale:1}}, {{keyframes:[{{scale:1.14, duration:0.14}}, {{scale:1, duration:0.4, ease:"back.out(3)"}}], transformOrigin:"0% 80%", immediateRender:false}}, {tl_end:.3f});')
+    X.tw(f'tl.fromTo("{s} .dtc-eq", {{scale:1}}, {{keyframes:[{{scale:1.1, duration:0.14}}, {{scale:1, duration:0.4, ease:"back.out(3)"}}], transformOrigin:"0% 80%", immediateRender:false}}, {tl_end:.3f});')
     X.sfx(tl_end, "hit")
     X.tw(f'tl.fromTo("{s} .dtc-cam", {{scale:0.98}}, {{scale:1.03, transformOrigin:"{"70% 50%" if not P else "50% 30%"}", duration:{d:.2f}, ease:"sine.inOut"}}, {t:.3f});')
 

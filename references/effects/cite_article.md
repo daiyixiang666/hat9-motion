@@ -1,8 +1,8 @@
-# `cite_article` · 
+# `cite_article` · 引用新闻 · Article Card
 
 <img src="../../assets/previews/fx/cite_article.webp" width="480" alt="cite_article 横屏"> <img src="../../assets/previews/fx/cite_article_v.webp" width="160" alt="cite_article 竖屏">
 
-**怎么动**：
+**怎么动**：一页报道或网页截图呈现出来，截图会滚到引用段落并框住，正文重点句被荧光笔扫过，旁边的要点逐条打勾出现。横屏要点在右，竖屏在下。
 
 | 项 | 内容 |
 |---|---|

@@ -56,6 +56,7 @@ python3 scripts/hat9.py render 你的/video.json --style my_ink
 
 - 字体只能用 `assets/fonts.json` 里登记的，样张见 `references/fonts.md`。
 - 字幕和主持人：`STYLE["caption_plate"] = False` 关掉真人画面上默认的深色字幕底板（自己设计字幕时用）；场景里 `captions.place(X, t, bottom=…, align=…)` 从某一刻起换字幕位置；`"mascot": {"mode": "none"}` 整片不出主持人。
+- 画面里有真人时（`meta.presenter`），每一拍的页面缩小后放在人旁边，字幕在页面外面。场景里要改字幕颜色时先看 `X.beside`：有值就说明字幕底下是人旁边的底色，用里面的 `fg` `accent` `bg`；整片一直在的背景、边框、滚动条用 `X.lasting("名字")` 取得编号、开始和时长，有真人时它会给每一拍各来一份，参考 `styles/hud.py` 的 `backdrop()`。
 - 先排 2–3 张静帧，和你想要的参考并排对比，过关再做动画。**只换底色不算新风格。**
 - 从零写一个风格：数据 / 商业类参考 `styles/press.py`（自写场景 + `shots()` 镜头调度）；整片一体的布景（三维、书页）写 `WORLD()`，参考 `styles/studio.py`。
 
@@ -70,8 +71,8 @@ python3 scripts/catalog.py                      # 画廊的风格墙会多出这
 
 ### 让动效跟着风格换皮
 
-`scenes/fx` 的动效在逐句出场的风格里都能用（`atlas` `iso3d` `chrome3d` `studio` 是整片一个布景，不接动效；`clay` 也是整片一个布景，写 `"fx"` 的段落由效果页盖在布景上）。换风格时：
+`scenes/fx` 的动效在每种风格里都能用（`atlas` `iso3d` `chrome3d` `studio` `clay` `thread` 是整片一个布景，写了 `"fx"` 的段落由效果页盖在布景上）。换风格时：
 
 - 动效页面的四种底色（`"theme": "paper" | "ink" | "red" | "lemon"`）自动从风格的 `tokens` 推出来；想自己定，在 `STYLE["fx_themes"]` 里写四组颜色（`bg fg muted accent card card-fg line`）。
-- 动效周围的页面（页眉、口播字幕、脚注）默认是通用版式。风格可以写 `FX_FRAME(X, cid, t, d, p, parts)` 画自己的版本（`parts` 来自 `aefx.ctx_parts`：已经排好的字幕、话题、效果 id、脚注、来源），也可以只在风格 css 里改 `.ctx .hd` / `.ctx .cap > span` / `.ctx .ft`。
+- 动效周围的页面（页眉、口播字幕、脚注）默认是通用版式。风格可以写 `FX_FRAME(X, cid, t, d, p, parts)` 画自己的版本（`parts` 来自 `aefx.ctx_parts`：已经排好的字幕、话题、效果 id、脚注、来源），也可以只在风格 css 里改 `.ctx .hd` / `.ctx .cap > span` / `.ctx .ft`。没写 `line` 的段落不画这一层；风格有东西会压在这种页面上（比如电影黑边）时，写 `FX_BARE(X, cid, t, d, p)` 让它让开。
 - 画廊里每个动效用哪个风格演示，写在 `scripts/style_reels.py` 的 `STYLE_OF`；改完跑它生成 `examples/styled-<风格>/`，再渲染、跑 `scripts/catalog.py`。

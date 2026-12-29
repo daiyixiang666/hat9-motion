@@ -1,8 +1,8 @@
-# `scribble` · 
+# `scribble` · 潦草涂鸦标注 · Scribble
 
 <img src="../../assets/previews/fx/scribble.webp" width="480" alt="scribble 横屏"> <img src="../../assets/previews/fx/scribble_v.webp" width="160" alt="scribble 竖屏">
 
-**怎么动**：
+**怎么动**：红色马克笔快速在文字或图片上涂画：圈出、划掉、打叉、画波浪线，再从手写批注甩出箭头，笔迹略带抖动，像手画的一样。
 
 | 项 | 内容 |
 |---|---|

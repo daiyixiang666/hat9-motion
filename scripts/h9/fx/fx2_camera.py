@@ -15,33 +15,33 @@ A = sys.modules["h9fx__fx2"]
 K = A.K
 
 CSS = r"""
-.f2 .dl-view { position:absolute; inset:0; perspective:900px; overflow:hidden; }
-.f2 .dl-world { position:absolute; inset:0; transform-style:preserve-3d; }
-.f2 .dl-p { position:absolute; left:0; top:0; transform-style:flat; will-change:transform, filter, opacity; }
-.f2 .dl-fr { position:absolute; border:3px solid color-mix(in srgb, var(--fg) 26%, transparent); border-radius:var(--k-r); }
-.f2 .dl-tx { position:absolute; font-family:var(--f-display); font-weight:900; line-height:1.12; color:var(--fg); }
-.f2 .dl-tx .sl { display:block; white-space:nowrap; }
-.f2 .dl-ix { position:absolute; font:800 40px var(--f-mono, monospace); color:var(--accent); letter-spacing:.08em; }
-.f2 .dl-floor { position:absolute; transform-origin:50% 0; transform:rotateX(-90deg);
+.f2-root .dl-view { position:absolute; inset:0; perspective:900px; overflow:hidden; }
+.f2-root .dl-world { position:absolute; inset:0; transform-style:preserve-3d; }
+.f2-root .dl-p { position:absolute; left:0; top:0; transform-style:flat; will-change:transform, filter, opacity; }
+.f2-root .dl-fr { position:absolute; border:3px solid color-mix(in srgb, var(--fg) 26%, transparent); border-radius:var(--k-r); }
+.f2-root .dl-tx { position:absolute; font-family:var(--f-display); font-weight:900; line-height:1.12; color:var(--fg); }
+.f2-root .dl-tx .sl { display:block; white-space:nowrap; }
+.f2-root .dl-ix { position:absolute; font:800 40px var(--f-mono, monospace); color:var(--accent); letter-spacing:.08em; }
+.f2-root .dl-floor { position:absolute; transform-origin:50% 0; transform:rotateX(-90deg);
   background-image:repeating-linear-gradient(90deg, color-mix(in srgb, var(--fg) 26%, transparent) 0 3px, transparent 3px 180px),
                    repeating-linear-gradient(0deg, color-mix(in srgb, var(--fg) 20%, transparent) 0 3px, transparent 3px 240px); }
-.f2 .dl-fade { position:absolute; left:0; right:0; pointer-events:none; }
-.f2 .rf-b, .f2 .rf-a { position:absolute; will-change:transform, filter; }
-.f2 .rf-tx { font-family:var(--f-display); font-weight:900; line-height:1.14; }
-.f2 .rf-tx .sl { display:block; white-space:nowrap; }
-.f2 .rf-lab { display:inline-block; font:800 34px var(--f-body); letter-spacing:.12em; padding:6px 16px; border-radius:var(--k-rs); margin-bottom:22px; }
-.f2 .rf-card { position:absolute; background:var(--card); color:var(--card-fg); border-radius:var(--k-r) var(--k-r) 0 0; box-shadow:var(--k-sh); }
-.f2 .rf-bk { position:absolute; border-radius:50%; background:color-mix(in srgb, var(--accent) 34%, transparent); filter:blur(14px); }
-.f2 .on-view { position:absolute; inset:0; perspective:1400px; overflow:hidden; }
-.f2 .on-sc { position:absolute; left:0; top:0; width:0; height:0; transform-style:preserve-3d; }
-.f2 .on-l { position:absolute; left:0; top:0; white-space:nowrap; font-family:var(--f-num, var(--f-display)); font-weight:900; letter-spacing:-.03em; line-height:1;
+.f2-root .dl-fade { position:absolute; left:0; right:0; pointer-events:none; }
+.f2-root .rf-b, .f2-root .rf-a { position:absolute; will-change:transform, filter; }
+.f2-root .rf-tx { font-family:var(--f-display); font-weight:900; line-height:1.14; }
+.f2-root .rf-tx .sl { display:block; white-space:nowrap; }
+.f2-root .rf-lab { display:inline-block; font:800 34px var(--f-body); letter-spacing:.12em; padding:6px 16px; border-radius:var(--k-rs); margin-bottom:22px; }
+.f2-root .rf-card { position:absolute; background:var(--card); color:var(--card-fg); border-radius:var(--k-r) var(--k-r) 0 0; box-shadow:var(--k-sh); }
+.f2-root .rf-bk { position:absolute; border-radius:50%; background:color-mix(in srgb, var(--accent) 34%, transparent); filter:blur(14px); }
+.f2-root .on-view { position:absolute; inset:0; perspective:1400px; overflow:hidden; }
+.f2-root .on-sc { position:absolute; left:0; top:0; width:0; height:0; transform-style:preserve-3d; }
+.f2-root .on-l { position:absolute; left:0; top:0; white-space:nowrap; font-family:var(--f-num, var(--f-display)); font-weight:900; letter-spacing:-.03em; line-height:1;
   transform-style:preserve-3d; }
-.f2 .on-unit { position:absolute; left:0; top:0; white-space:nowrap; font-family:var(--f-display); font-weight:900; color:var(--fg); }
-.f2 .on-lab { position:absolute; left:0; top:0; white-space:nowrap; font:800 40px var(--f-body); background:color-mix(in srgb, var(--bg) 80%, transparent); padding:6px 14px; border-radius:var(--k-rs); color:var(--fg); display:flex; align-items:center; gap:14px; }
-.f2 .on-lab i { width:18px; height:18px; border-radius:50%; background:var(--accent); flex:none; box-shadow:0 0 0 6px color-mix(in srgb, var(--accent) 25%, transparent); }
-.f2 .on-disc { position:absolute; border-radius:50%; transform-origin:50% 50%;
+.f2-root .on-unit { position:absolute; left:0; top:0; white-space:nowrap; font-family:var(--f-display); font-weight:900; color:var(--fg); }
+.f2-root .on-lab { position:absolute; left:0; top:0; white-space:nowrap; font:800 40px var(--f-body); background:color-mix(in srgb, var(--bg) 80%, transparent); padding:6px 14px; border-radius:var(--k-rs); color:var(--fg); display:flex; align-items:center; gap:14px; }
+.f2-root .on-lab i { width:18px; height:18px; border-radius:50%; background:var(--accent); flex:none; box-shadow:0 0 0 6px color-mix(in srgb, var(--accent) 25%, transparent); }
+.f2-root .on-disc { position:absolute; border-radius:50%; transform-origin:50% 50%;
   background:repeating-radial-gradient(circle, color-mix(in srgb, var(--fg) 22%, transparent) 0 3px, transparent 3px 60px); }
-.f2 .on-floor { position:absolute; left:0; right:0; bottom:0;
+.f2-root .on-floor { position:absolute; left:0; right:0; bottom:0;
   background:repeating-linear-gradient(0deg, transparent 0 58px, color-mix(in srgb, var(--fg) 13%, transparent) 58px 61px), linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 18%, var(--bg)) 70%); }
 """
 
@@ -125,7 +125,7 @@ def dolly_layers(X, cid, t, d, p):
          f'const V={{z:{-0.55 * D:.0f}, dr:0}};'
          f'const draw=()=>{{const cz=V.z+V.dr; w.style.transform="translateZ("+cz.toFixed(1)+"px)";'
          f'ps.forEach((e,k)=>{{const rel=cz-k*D; e.style.transform="translateZ("+(-k*D)+"px)"; let b, o;'
-         f'const dz=Math.max(0,Math.abs(rel)-0.12*D); if(rel<0){{b=Math.min(16,dz/D*12); o=rel<-2.6*D?0:Math.min(1,(2.6*D+rel)/(0.6*D));}} else {{b=Math.min(22,dz/30); o=Math.max(0,1-rel/620);}}'
+         f'const dz=Math.max(0,Math.abs(rel)-0.12*D); if(rel<0){{b=Math.min(16,dz/D*12); o=rel<-2.6*D?0:Math.min(1,(2.6*D+rel)/(0.6*D))*(1-0.78*Math.min(1,dz/(0.6*D)));}} else {{b=Math.min(22,dz/30); o=Math.max(0,1-rel/620);}}'
          f'e.style.filter=b>0.15?"blur("+b.toFixed(2)+"px)":"none"; e.style.opacity=o.toFixed(3); e.style.visibility=o<0.01?"hidden":"";}});}};'
          f'draw();'
          f'tl.fromTo(V,{{dr:0}},{{dr:{0.08 * D:.0f},duration:{d:.2f},ease:"none",immediateRender:false,onUpdate:draw}},{t:.3f});'
@@ -157,7 +157,8 @@ def rack_focus(X, cid, t, d, p):
         bpx, bl = A.fit_px(b, bw_, 470, 140, 44, max_lines=3, lh=1.14)
         ax, aw = G["x0"] - 10, G["w"] + 20
         ay = max(by + (bpx * 1.14 * len(bl)) + (70 if lb else 10) + 60, G["y1"] - 520)
-        apx, al = A.fit_px(a, aw - 100, G["y1"] - ay - 110 - (60 if la else 0), 130, 40, max_lines=3, lh=1.14)
+        near_w = min(aw - 100, G["tx1"] - 18 - (ax + 50))
+        apx, al = A.fit_px(a, near_w, G["y1"] - ay - 110 - (60 if la else 0), 130, 40, max_lines=3, lh=1.14)
         card = (ax, ay, aw, H - ay + 60)
     else:
         bw_ = G["w"] * 0.56
@@ -243,7 +244,10 @@ def orbit_number(X, cid, t, d, p):
         lpx, ll = A.fit_px(A.strip(it["text"]), G["w"] * 0.5, 60, 40 if P else 36, 34, max_lines=1)
         x = fx_ * G["w"]
         ring = 1 if abs(fy_) == 1 else 2
-        y = (1 if fy_ > 0 else -1) * (vpx * 0.5 + (40 if fy_ < 0 else 70 + (230 if unit else 0)) + (ring - 1) * 66)
+        low = 70
+        if unit:
+            low = 300 if P else 60
+        y = (1 if fy_ > 0 else -1) * (vpx * 0.5 + (40 if fy_ < 0 else low) + (ring - 1) * 66)
         pos.append([round(x), round(y), z])
         lab_html += f'<div class="on-lab b{i}" style="font-size:{lpx:.0f}px"><i></i>{K.hl_html(X, ll[0])}</div>'
     inner = (head + f'<div class="on-floor" style="top:{cy + vpx * 0.4:.0f}px"></div>'

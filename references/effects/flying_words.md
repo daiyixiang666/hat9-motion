@@ -1,8 +1,8 @@
-# `flying_words` · 
+# `flying_words` · 关键词飞过镜头 · Flying Words
 
 <img src="../../assets/previews/fx/flying_words.webp" width="480" alt="flying_words 横屏"> <img src="../../assets/previews/fx/flying_words_v.webp" width="160" alt="flying_words 竖屏">
 
-**怎么动**：
+**怎么动**：镜头在一片词语中向前穿行，关键词从深处由小变大扑面而来、从旁边掠过，最后一个词减速停在中央变清晰，下面划出强调线。
 
 | 项 | 内容 |
 |---|---|

@@ -1,8 +1,8 @@
-# `apple_blur` · 苹果式逐字模糊渐显 (#9, 206.8万 2025)
+# `apple_blur` · 逐字模糊渐显 · Blur Fade
 
 <img src="../../assets/previews/fx/apple_blur.webp" width="480" alt="apple_blur 横屏"> <img src="../../assets/previews/fx/apple_blur_v.webp" width="160" alt="apple_blur 竖屏">
 
-**怎么动**：each glyph fades up out of a soft blur and a small rise, grey→white.
+**怎么动**：字一个一个从柔和的模糊里淡入，同时微微上升，颜色由灰变白。
 
 | 项 | 内容 |
 |---|---|

@@ -1,8 +1,8 @@
-# `scroll_shot` · 
+# `scroll_shot` · 长截图滚动 · Website Scroll
 
 <img src="../../assets/previews/fx/scroll_shot.webp" width="480" alt="scroll_shot 横屏"> <img src="../../assets/previews/fx/scroll_shot_v.webp" width="160" alt="scroll_shot 竖屏">
 
-**怎么动**：
+**怎么动**：长截图装在浏览器或手机框里向下滚动，每到一站停住，框出目标、加上标签、其余变暗，旁边的站点目录同步前进。
 
 | 项 | 内容 |
 |---|---|
@@ -24,12 +24,12 @@
  "tab": "README",
  "stops": [
   {
-   "heading": "装上就有",
-   "label": "装上就有"
-  },
-  {
    "heading": "成片示例",
    "label": "成片示例"
+  },
+  {
+   "heading": "装上就有",
+   "label": "装上就有"
   },
   {
    "heading": "安装",

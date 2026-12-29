@@ -33,27 +33,27 @@ K = A.K
 from h9 import fit as FT
 
 CSS = r"""
-.f5 { position:absolute; inset:0; }
-.f5 .c5-view { position:absolute; left:0; top:0; overflow:hidden; }
-.f5 .c5-world { position:absolute; width:0; height:0; transform-style:preserve-3d; }
-.f5 .c5-n { position:absolute; left:0; top:0; transform-style:flat; }
-.f5 .c5-g { position:absolute; left:0; top:0; transform-style:preserve-3d; }
-.f5 .num { font-family:var(--f-num, var(--f-display)); font-weight:900; font-variant-numeric:tabular-nums; line-height:1; white-space:nowrap; letter-spacing:-.02em; }
-.f5 .lbl { font-family:var(--f-body); font-weight:800; line-height:1.25; }
-.f5 .dsp { font-family:var(--f-display); font-weight:900; line-height:1.15; }
-.f5 .sl { display:block; white-space:nowrap; }
-.f5 .hud { position:absolute; }
-.f5 .card5 { position:absolute; box-sizing:border-box; background:var(--card); color:var(--card-fg); border-radius:min(var(--k-r), 22px); overflow:hidden;
+.f5-root { position:absolute; inset:0; }
+.f5-root .c5-view { position:absolute; left:0; top:0; overflow:hidden; }
+.f5-root .c5-world { position:absolute; width:0; height:0; transform-style:preserve-3d; }
+.f5-root .c5-n { position:absolute; left:0; top:0; transform-style:flat; }
+.f5-root .c5-g { position:absolute; left:0; top:0; transform-style:preserve-3d; }
+.f5-root .num { font-family:var(--f-num, var(--f-display)); font-weight:900; font-variant-numeric:tabular-nums; line-height:1; white-space:nowrap; letter-spacing:-.02em; }
+.f5-root .lbl { font-family:var(--f-body); font-weight:800; line-height:1.25; }
+.f5-root .dsp { font-family:var(--f-display); font-weight:900; line-height:1.15; }
+.f5-root .sl { display:block; white-space:nowrap; }
+.f5-root .hud { position:absolute; }
+.f5-root .card5 { position:absolute; box-sizing:border-box; background:var(--card); color:var(--card-fg); border-radius:min(var(--k-r), 22px); overflow:hidden;
   box-shadow:0 30px 80px rgba(0,0,0,.35); border:var(--k-bw) solid color-mix(in srgb, var(--card-fg) 14%, transparent); }
-.f5 .card5 img { position:absolute; left:0; top:0; width:100%; object-fit:cover; display:block; }
-.f5 .card5 .cap { position:absolute; left:0; right:0; bottom:0; box-sizing:border-box; padding:0 26px; display:flex; flex-direction:column; justify-content:center; }
-.f5 .card5 .ix { font-family:var(--f-mono, var(--f-body)); font-weight:800; color:var(--mark-card); letter-spacing:.08em; }
-.f5 .c5-floor { position:absolute; left:0; top:0; transform-origin:0 0;
+.f5-root .card5 img { position:absolute; left:0; top:0; width:100%; object-fit:cover; display:block; }
+.f5-root .card5 .cap { position:absolute; left:0; right:0; bottom:0; box-sizing:border-box; padding:0 26px; display:flex; flex-direction:column; justify-content:center; }
+.f5-root .card5 .ix { font-family:var(--f-mono, var(--f-body)); font-weight:800; color:var(--mark-card); letter-spacing:.08em; }
+.f5-root .c5-floor { position:absolute; left:0; top:0; transform-origin:0 0;
   background-image:repeating-linear-gradient(90deg, color-mix(in srgb, var(--fg) 22%, transparent) 0 3px, transparent 3px 240px),
                    repeating-linear-gradient(0deg, color-mix(in srgb, var(--fg) 16%, transparent) 0 3px, transparent 3px 300px); }
-.f5 .c5-veil { position:absolute; left:0; right:0; pointer-events:none; }
-.f5 svg.c5-svg { position:absolute; left:0; top:0; overflow:visible; }
-.f5 canvas.c5-cv { position:absolute; left:0; top:0; }
+.f5-root .c5-veil { position:absolute; left:0; right:0; pointer-events:none; }
+.f5-root svg.c5-svg { position:absolute; left:0; top:0; overflow:visible; }
+.f5-root canvas.c5-cv { position:absolute; left:0; top:0; }
 """
 
 FRAME = 1.0 / 30
@@ -91,7 +91,7 @@ def _colors(X, p):
 
 def _body(X, p, inner, cls):
     pal, mark, on, mark_card = _colors(X, p)
-    return f'<div class="f2-body f5 {cls}" style="--mark:{mark}; --on-mark:{on}; --mark-card:{mark_card}">{inner}</div>', pal
+    return f'<div class="f2-body f5-root {cls}" style="--mark:{mark}; --on-mark:{on}; --mark-card:{mark_card}">{inner}</div>', pal
 
 
 def _fit(text, w, max_px, min_px, lines=1, lh=1.2):
@@ -715,7 +715,26 @@ def device_spin(X, cid, t, d, p):
     sw, sh = bw - 2 * ins, bh - 2 * ins
     if dev == "laptop":
         sh = bh - ins - 40                          # a deeper chin under the screen
-    scx, scy = bw / 2, ins + sh / 2
+    # the picture on the screen: normally the whole screen. In 9:16 a phone's screen is taller than the frame, so a
+    # vertical poster that covers the screen loses its left and right text; there the picture keeps its own shape
+    # (or 9:16 when it is wider) and the bare strips hold the status bar and the home bar, as when a phone plays a video.
+    mw, mh = float(sw), float(sh)
+    if P_ and dev != "laptop":
+        ar_m = FT.aspect(X, src)
+        ar_f = W / H
+        if dev == "phone":
+            ar_box = max(min(ar_m, ar_f), sw / sh)
+        elif ar_m <= ar_f * 1.02:
+            ar_box = ar_m
+        else:
+            ar_box = sw / sh
+        if ar_box >= sw / sh:
+            mh = sw / ar_box
+        else:
+            mw = sh * ar_box
+    mx_ = (sw - mw) / 2
+    my_ = (sh - mh) * 0.56                          # the strip above (notch) a little taller than the one below
+    scx, scy = ins + mx_ + mw / 2, ins + my_ + mh / 2
     G = A.frame(X, p)
     head = ""
     hh = 0
@@ -739,7 +758,7 @@ def device_spin(X, cid, t, d, p):
         else:
             rx_, ry_ = 0.0, 1010 - H / 2 + hh * 0.3
     PP = 1500.0 if not P_ else 1700.0
-    cover = max(W / sw, H / sh) * 1.02
+    cover = max(W / mw, H / mh) * (1.004 if P_ and dev != "laptop" else 1.02)
     z_end = PP * (1 - 1 / cover)
     M = A.load("_media")
     if is_vid:
@@ -750,6 +769,11 @@ def device_spin(X, cid, t, d, p):
         pos = FT.focus_css(focus)
         scr_media = f'<img src="{url}" alt="" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:{pos}">'
         flat_media = f'<img class="dv-fi" src="{url}" alt="" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:{pos}">'
+    if mw < sw - 0.5 or mh < sh - 0.5:
+        bar_w = sw * 0.34
+        home = (f'<i style="position:absolute; left:{(sw - bar_w) / 2:.0f}px; bottom:{max(8.0, (sh - mh - my_) / 2 - 3):.0f}px; width:{bar_w:.0f}px; height:6px; '
+                f'border-radius:3px; background:rgba(255,255,255,.55)"></i>') if mh < sh - 40 else ""
+        scr_media = f'<div class="dv-box" style="position:absolute; left:{mx_:.1f}px; top:{my_:.1f}px; width:{mw:.1f}px; height:{mh:.1f}px; overflow:hidden">{scr_media}</div>{home}'
     rim = "color-mix(in srgb, var(--card-fg) 30%, #0d0e10)"
     side = "color-mix(in srgb, var(--card-fg) 18%, #050506)"
     slices = ""
@@ -791,7 +815,7 @@ def device_spin(X, cid, t, d, p):
     floor = ('<div class="dv-floor" style="position:absolute; left:0; right:0; bottom:0; height:46%; '
              'background:radial-gradient(60% 70% at 50% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%), linear-gradient(180deg, transparent, color-mix(in srgb, var(--fg) 7%, var(--bg)))"></div>')
     view = f'<div class="c5-view" style="width:{W}px; height:{H}px; perspective:{PP:.0f}px; perspective-origin:{W / 2:.0f}px {H / 2:.0f}px">{grp}</div>'
-    fw_, fh_ = sw * cover, sh * cover
+    fw_, fh_ = mw * cover, mh * cover
     flat = (f'<div class="dv-flat" style="position:absolute; left:0; top:0; width:{W}px; height:{H}px; overflow:hidden; opacity:0">'
             f'<div style="position:absolute; left:{(W - fw_) / 2:.1f}px; top:{(H - fh_) / 2:.1f}px; width:{fw_:.1f}px; height:{fh_:.1f}px">{flat_media}</div></div>')
     _css(X)
@@ -823,7 +847,8 @@ def device_spin(X, cid, t, d, p):
     X.tw(f'tl.fromTo("{sv} .dv-flat", {{opacity:0}}, {{opacity:1, duration:0.1, ease:"none", immediateRender:false}}, {key - 0.1:.3f});')
     X.tw(f'tl.set("{sv} .c5-view", {{visibility:"hidden"}}, {key + 0.02:.3f});')
     if t + d - key > 0.4:
-        X.tw(f'tl.fromTo("{sv} .dv-flat", {{scale:1}}, {{scale:1.06, transformOrigin:"50% 50%", duration:{t + d - key:.3f}, ease:"sine.out", immediateRender:false}}, {key:.3f});')
+        push = 1.03 if P_ and dev != "laptop" else 1.06                 # 9:16: text on the poster's margin stays inside the frame
+        X.tw(f'tl.fromTo("{sv} .dv-flat", {{scale:1}}, {{scale:{push}, transformOrigin:"50% 50%", duration:{t + d - key:.3f}, ease:"sine.out", immediateRender:false}}, {key:.3f});')
     X.sfx(t + 0.05, "whoosh_soft", 0.4)
     X.sfx(push0 + (key - push0) * 0.5, "whoosh_soft", 0.45, at="hit")
     X.sfx(key, "hit", 0.3, at="hit")

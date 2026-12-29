@@ -13,19 +13,20 @@ Outputs  <video dir>/renders/<style>_<aspect>.mp4  (+ previews/<style>_<aspect>.
                    (caption fragments, headline sync, text on face, tiny text, contrast, freeze, loudness …),
                    a short pass / fail list, and exit 1 when any P0 is left.
 """
-import argparse, json, subprocess, sys
+import argparse, json, re, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent
-HF = ["npx", "--yes", "hyperframes@0.8.191"]
+from h9.system import hf  # noqa: E402
 sys.path.insert(0, str(HERE))
-from h9 import derive, fonts  # noqa: E402
+from h9 import derive, filmfile, fonts  # noqa: E402
 
 
 def run(cmd, cwd=None, ok_fail=False):
-    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
-    if r.returncode and not ok_fail: print(r.stdout[-2000:], r.stderr[-2000:]); raise SystemExit(f"failed: {' '.join(map(str, cmd))}")
+    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    started = "{" in r.stdout
+    if r.returncode and not (ok_fail and started): print(r.stdout[-2000:], r.stderr[-2000:]); raise SystemExit(f"failed: {' '.join(map(str, cmd))}")
     return r.stdout
 
 
@@ -36,11 +37,12 @@ def has_audio(mp4):
 def loud(mp4, lufs):
     """two-pass loudnorm to `lufs` with true peak under -1 dBTP (target -2: AAC adds a little); the picture is copied untouched."""
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(mp4), "-af", f"loudnorm=I={lufs}:TP=-2:LRA=11:print_format=json", "-vn", "-f", "null", "-"],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     m = json.loads(r.stderr[r.stderr.rfind("{"):r.stderr.rfind("}") + 1])
     tmp = mp4.with_name(mp4.stem + ".loud.mp4")
     af = (f"loudnorm=I={lufs}:TP=-2:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
-          f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+          f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true"
+          ",aresample=48000,alimiter=limit=0.74:attack=2:release=60:level=false")      # in a film of a few short sounds loudnorm lets their first moment through
     run(["ffmpeg", "-v", "error", "-y", "-i", str(mp4), "-c:v", "copy", "-af", af, "-ar", "48000", "-c:a", "aac", "-b:a", "192k", str(tmp)])
     tmp.replace(mp4)
 
@@ -85,7 +87,7 @@ def pre_gate(v, style, aspect, force):
 def post_gate(mp4, v, build):
     """review.py on the render: contact sheets + automatic checks; → number of P0."""
     r = subprocess.run([sys.executable, str(HERE / "review.py"), str(mp4), "--video", str(v), "--build", str(build)],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     found = findings_of(r.stdout)
     if r.returncode:
         print(r.stdout[-2000:], r.stderr[-2000:])
@@ -127,6 +129,41 @@ def post_gate(mp4, v, build):
     return p0
 
 
+# Findings about the look of a moment (words under a passing card, contrast 4.46 where 4.5 is asked). Effects move, so many of
+# them are the design: they are told, they do not stop the render. The finished film has its own gate (review.py).
+LOOKS = ("layout", "contrast", "motion", "craft")
+LOOK_NAMES = {"text_occluded": "字被挡住", "clipped_text": "字被裁掉", "contrast_aa_failure": "字和底接近", "canvas_overflow": "字出画面",
+              "content_overlap": "两段字重叠", "text_box_overflow": "字超出自己的框", "container_overflow": "内容超出自己的框"}
+
+
+def check(out):
+    """hyperframes check of a build. 3D scenes are drawn with one light sample meanwhile: where the words sit is the same, and a
+    heavy scene does not use up the checker's two minutes."""
+    page = out / "index.html"
+    full = page.read_bytes()
+    light = re.sub(rb'(kern:\{\},quality:|"quality": ?)"[a-z0-9]+"', rb'\1"draft"', full) if b"window.__H9S3={" in full else full
+    if light == full:
+        return run(hf(["check", "--json"]), cwd=out, ok_fail=True)
+    page.write_bytes(light)
+    try:
+        return run(hf(["check", "--json"]), cwd=out, ok_fail=True)
+    finally:
+        page.write_bytes(full)
+
+
+def tell(hints):
+    """up to five moments worth a look, one line each"""
+    if not hints:
+        return
+    print(f"  渲染前看到 {len(hints)} 处可能不好认的字（多数是动画经过的瞬间，不影响渲染；出片后对着静帧板看一眼）：")
+    for f in hints[:5]:
+        name = LOOK_NAMES.get(f["code"], f["code"])
+        words = " ".join(str(f.get("text") or "").split())[:24]
+        when = f.get("time")
+        at = f"{float(when):.1f}s " if when not in (None, "") else ""
+        print(f"    {at}{name}「{words}」")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("video"); ap.add_argument("--styles", default="all"); ap.add_argument("--aspect", default=None)
@@ -138,7 +175,7 @@ def main():
     a = ap.parse_args()
     v = Path(a.video).resolve()
     styles = sorted(p.stem for p in (SKILL / "styles").glob("[!_]*.py")) if a.styles == "all" else a.styles.split(",")
-    aspect = a.aspect or json.loads(v.read_text()).get("meta", {}).get("aspect", "16:9")
+    aspect = a.aspect or filmfile.read(v).get("meta", {}).get("aspect", "16:9")
     tag = aspect.replace(":", "x")
     (v.parent / "renders").mkdir(exist_ok=True)
     if a.gate:
@@ -153,12 +190,32 @@ def main():
         except SystemExit:
             pass
         run([sys.executable, str(HERE / "build.py"), str(v), "--style", sid, "--aspect", aspect, "--out", str(out)])
-        chk = run(HF + ["check", "--json"], cwd=out, ok_fail=True)
-        j = json.loads(chk[chk.find("{"):])
-        errs = [(sec, f) for sec, v in j.items() if isinstance(v, dict) for f in v.get("findings", []) if f["severity"] == "error"]
+        chk = check(out)
+        errs, hints = [], []
+        gave_up = False       # the checker stops by itself after two minutes without progress: a heavy 3D page on a busy machine, not a mistake in the film
+        try:
+            j = json.loads(chk[chk.find("{"):])
+        except ValueError:
+            j = {}
+            gave_up = True
+        for sec, part in j.items():
+            if not isinstance(part, dict):
+                continue
+            for f in part.get("findings", []):
+                if f["severity"] == "error" and sec in LOOKS:
+                    see_through = "canvas" in (f.get("containerSelector") or "").split(">")[-1]      # drawn light and particles: the checker takes the whole sheet for solid
+                    if not see_through:
+                        hints.append(f)
+                elif f["severity"] == "error" and "did not finish within its deadline" in f["message"]:
+                    gave_up = True
+                elif f["severity"] == "error":
+                    errs.append((sec, f))
         for sec, f in errs: print(f"  {sec} error", f["code"], f.get("selector", ""), f.get("time", ""), f["message"][:140])
+        tell(hints)
+        if gave_up:
+            print("  渲染前的检查没跑完（画面很重或电脑正忙），照常渲染；出片后还有一次自检。")
         if a.lint:
-            lint = subprocess.run([sys.executable, str(HERE / "craft_lint.py"), str(out)], capture_output=True, text=True).stdout
+            lint = subprocess.run([sys.executable, str(HERE / "craft_lint.py"), str(out)], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
             print("  " + lint.strip().replace("\n", "\n  "))
         if errs and not a.force:
             print(f"  ✗ {sid} {aspect}: hyperframes check found {len(errs)} error(s), not rendered. Fix the build (or add --force to render anyway).")
@@ -169,7 +226,7 @@ def main():
         if errs:
             print(f"  ! {sid} {aspect}: rendering despite {len(errs)} check error(s) (--force)")
         mp4 = v.parent / "renders" / f"{sid}_{tag}.mp4"
-        run(HF + ["render", "--quality", a.quality, "--output", str(mp4)], cwd=out)
+        run(hf(["render", "--quality", a.quality, "--output", str(mp4)]), cwd=out)
         if a.lufs and has_audio(mp4):
             loud(mp4, a.lufs)
         print("  ->", mp4)

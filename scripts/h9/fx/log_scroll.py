@@ -61,7 +61,7 @@ def _rows(X, p):
     if not raw and p.get("file"):
         path = M.W3.resolve(X, p["file"])
         raw = []
-        for ln in path.read_text().splitlines():
+        for ln in path.read_text(encoding="utf-8").splitlines():
             if ln.strip():
                 raw.append(ln.rstrip())
     rows = []

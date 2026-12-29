@@ -15,13 +15,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import brief, review  # noqa: E402
+from h9 import autoplan  # noqa: E402
 
-HF = ["npx", "--yes", "hyperframes@0.8.191"]
+from h9.system import hf  # noqa: E402
 
 
 def snapshot(build_dir, times, out):
     at = ",".join(f"{t:.2f}" for t in times)
-    r = subprocess.run(HF + ["snapshot", "--at", at, "--no-end", "-o", str(out), "--json"], cwd=build_dir, capture_output=True, text=True)
+    r = subprocess.run(hf(["snapshot", "--at", at, "--no-end", "-o", str(out), "--json"]), cwd=build_dir, capture_output=True, text=True, encoding="utf-8", errors="replace")
     text = r.stdout
     start = text.find("{")
     if r.returncode or start < 0:
@@ -81,7 +82,7 @@ def main():
     build_dir, tl = brief.build(vpath, a.style, a.aspect)
     out = Path(a.out).resolve() if a.out else vpath.parent / "stills"
     out.mkdir(parents=True, exist_ok=True)
-    video = json.loads(vpath.read_text())
+    video = autoplan.as_built(json.loads(vpath.read_text(encoding="utf-8-sig")), tl)
     words = review.load_words(vpath)
     lead = tl.get("lead") or 0
     times = []

@@ -1,8 +1,8 @@
-# `vertical_title` · 
+# `vertical_title` · 竖排古文 · Vertical Classical
 
 <img src="../../assets/previews/fx/vertical_title.webp" width="480" alt="vertical_title 横屏"> <img src="../../assets/previews/fx/vertical_title_v.webp" width="160" alt="vertical_title 竖屏">
 
-**怎么动**：
+**怎么动**：汉字从上到下、从右到左竖排出现：标题模式大字逐个从墨晕里落下，旁边盖红印；古文模式一列列像毛笔写出，末尾题出处、盖章。
 
 | 项 | 内容 |
 |---|---|

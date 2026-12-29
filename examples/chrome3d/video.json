@@ -31,6 +31,7 @@
   {"scene": "moat", "t": "@但它", "chip": "GPU", "word": "CUDA", "at_moat": "@护城河", "at_chip": "@不是芯片", "at_word": "@是CUDA",
    "k": "THE MOAT", "kz": "护城河 · 不是芯片"},
   {"scene": "swarm", "t": "@大约", "value": "600万", "count": 6000000, "at": "@六百万", "at_code": "@写代码", "label": "CUDA DEVELOPERS",
+   "code": [["c", "// kernel.cu"], ["k", "__global__ void scale(float *x, float a, int n) {"], ["", "  int i = blockIdx.x * blockDim.x + threadIdx.x;"], ["", "  if (i < n) x[i] *= a;"], ["", "}"], ["k", "scale<<<blocks, 256>>>(d_x, 2.0f, n);"], ["", "cudaDeviceSynchronize();"]],
    "k": "CUDA DEVELOPERS", "kz": "约 600 万开发者",
    "src": "NVIDIA GTC 2025 主题演讲：CUDA 开发者约 600 万"},
   {"scene": "shovel", "t": "@淘金热", "lines": ["卖铲子的人", "先发财"], "at_rain": "@淘金热", "at_title": "@卖铲子", "at_line2": "@先发财",

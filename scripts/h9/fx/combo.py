@@ -22,7 +22,7 @@ CSS = """
 .fx .cb .cb-tag { position:absolute; font-family:var(--f-mono, monospace); font-weight:800; letter-spacing:.3em; color:var(--bg); background:var(--fg); white-space:nowrap; }
 .fx .cb .cb-n { position:absolute; font-family:var(--f-num, var(--f-display)); font-weight:900; line-height:.85; white-space:nowrap; font-variant-numeric:tabular-nums; opacity:0; transform-origin:0% 80%; }
 .fx .cb .cb-n small { font-family:var(--f-display); font-size:.42em; margin-right:.06em; vertical-align:.5em; }
-.fx .cb .cb-u { position:absolute; font-family:var(--f-display); font-weight:900; color:var(--fg); white-space:nowrap; }
+.fx .cb .cb-n .cb-u { font-family:var(--f-display); font-style:normal; font-size:.24em; color:var(--fg); margin-left:.3em; }
 .fx .cb .cb-ring { position:absolute; border-radius:50%; border:.7vmin solid var(--accent); opacity:0; }
 .fx .cb .cb-chips { position:absolute; overflow:hidden; }
 .fx .cb .cb-chip { position:absolute; left:0; font-family:var(--f-body); font-weight:800; color:var(--fg); white-space:nowrap; opacity:0; }
@@ -62,7 +62,8 @@ def combo(X, cid, t, d, p):
     # layout: counter on the right (16:9) / centre (9:16); chips on the left / below
     npx = min(S.vm(X, 30 if P else 34), h * (0.36 if P else 0.6))
     digits = len(str(N)) + 1
-    npx = min(npx, (w * (0.9 if P else 0.55)) / (digits * 0.62))
+    unit_w = 0.1 + fit.width(unit) * 0.24 if unit else 0        # in em of the count
+    npx = min(npx, (w * (0.9 if P else 0.55)) / (digits * 0.62 + unit_w))
     ncx = x + (w * 0.08 if P else w * 0.42)
     ncy = y + (h * 0.12 if P else (h - npx) / 2 - S.vm(X, 3))
     cpx = S.vm(X, 3.4 if P else 3.0)
@@ -74,11 +75,10 @@ def combo(X, cid, t, d, p):
     rs = npx * 1.6
     for q in range(4):     # rings take turns so fast hits never fight over one element
         html.append(f'<i class="cb-ring" data-q="{q}" style="left:{ncx + npx * 0.6 - rs / 2:.0f}px; top:{ncy + npx * 0.45 - rs / 2:.0f}px; width:{rs:.0f}px; height:{rs:.0f}px"></i>')
+    behind = f'<em class="cb-u">{X.rich(unit)}</em>' if unit else ""
     for k, v in enumerate(vals):
         col = tiers[min(2, int(3 * k / max(steps, 1)))]
-        html.append(f'<div class="cb-n" data-k="{k}" style="left:{ncx:.0f}px; top:{ncy:.0f}px; font-size:{npx:.0f}px; color:{col}"><small>×</small>{v}</div>')
-    if unit:
-        html.append(f'<div class="cb-u" style="opacity:0; left:{ncx + npx * (0.62 * (len(str(N)) + 0.6)):.0f}px; top:{ncy + npx * 0.52:.0f}px; font-size:{npx * 0.24:.0f}px">{X.rich(unit)}</div>')
+        html.append(f'<div class="cb-n" data-k="{k}" style="left:{ncx:.0f}px; top:{ncy:.0f}px; font-size:{npx:.0f}px; color:{col}"><small>×</small>{v}{behind}</div>')
     html.append(f'<div class="cb-meter" style="left:{ncx:.0f}px; top:{ncy + npx * 0.98:.0f}px; width:{min(w * 0.5, npx * 0.62 * digits):.0f}px"><i></i></div>')
     chip_rows = int(chips_h / (cpx * 1.6))
     chips = []
@@ -94,7 +94,6 @@ def combo(X, cid, t, d, p):
     s = f"#{cid} .cb"
     X.tw(f'tl.from("{s} .cb-tag", {{x:-30, opacity:0, duration:0.4, ease:"expo.out"}}, {t + 0.05:.3f});')
     X.tw(f'tl.from("{s} .cb-meter", {{opacity:0, duration:0.3}}, {t + 0.1:.3f});')
-    if unit: X.tw(f'tl.to("{s} .cb-u", {{opacity:1, duration:0.2}}, {times[0]:.3f});')
     for k, tk in enumerate(times):
         gap = (times[k + 1] - tk) if k + 1 < steps else 0.4
         g = min(0.2, gap * 0.85)

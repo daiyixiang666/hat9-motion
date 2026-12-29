@@ -60,6 +60,8 @@ def stacked_bars(X, cid, t, d, p):
     hl = p.get("hl")
     hi_ = max(1.0 if pct else max(totals) or 1, 1e-9)
     bx, by, bw, bh = U.box(X)
+    if X.portrait:
+        bw = min(bw, 88.4 - bx)                 # the last bar's number stays clear of the platform's buttons
     title, note = p.get("title", ""), p.get("note", "")
     head_h = (9.5 if note else 7.0) if title else 0
     lg_h = 4.0
@@ -70,7 +72,15 @@ def stacked_bars(X, cid, t, d, p):
     if title: html.append(f'<div class="dtk-tt">{X.rich(title)}{"<small>" + X.rich(note) + "</small>" if note else ""}</div>')
     html.append(f'<div class="dtk-lg" style="left:0; right:0; top:{head_h:.2f}vmin">' + "".join(
         f'<span data-s="{j}"><i style="background:{SHADE[j]}"></i>{X.rich(nm)}</span>' for j, (nm, _) in enumerate(ser)) + "</div>")
-    py = head_h + lg_h + 4.5
+    row = 0.0                                    # many series, long names: the legend takes a second line
+    for nm, _ in ser:
+        wide = 2.9 + U.em(nm) * 2.6
+        if row and row + 2.6 + wide > bw:
+            lg_h += 4.1
+            row = wide
+        else:
+            row += wide + (2.6 if row else 0)
+    py = head_h + lg_h + (4.5 if pct or horiz else 6.6)      # a total stands on the tallest column: room for it under the legend
     ph = bh - py
     segs = []
     tstr = max((U.fmt(x, dec, div) for x in totals), key=U.em) + unit

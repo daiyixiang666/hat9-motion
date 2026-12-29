@@ -13,7 +13,12 @@
    "通用"
   ],
   "script": "sc",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf",
+   "bytes": 17772300,
+   "git": "fb0637bafbcd804fe32152370a1225990745b4bc"
+  }
  },
  "noto-serif-sc": {
   "file": "NotoSerifSC-VF.ttf",
@@ -30,7 +35,12 @@
    "财经"
   ],
   "script": "sc",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notoserifsc/NotoSerifSC%5Bwght%5D.ttf",
+   "bytes": 25125512,
+   "git": "eab063faf229160a52d3760f5555150e4eb9e5bf"
+  }
  },
  "lxgw-wenkai": {
   "file": "LXGWWenKai-Medium.ttf",
@@ -46,7 +56,12 @@
    "笔记"
   ],
   "script": "sc",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://github.com/lxgw/LxgwWenKai/releases/download/v1.522/LXGWWenKai-Medium.ttf",
+   "bytes": 25379848,
+   "sha256": "d4bdeb38a39151d74d084cba5090f8cb7d20bf83eedb78c35939ae70b9f4e3f6"
+  }
  },
  "smiley-sans": {
   "file": "SmileySans-Oblique.ttf",
@@ -78,7 +93,12 @@
    "轻松"
   ],
   "script": "sc",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/zcoolkuaile/ZCOOLKuaiLe-Regular.ttf",
+   "bytes": 1514968,
+   "git": "3cf6cd927ee910d46875de173efdaac4330e84ac"
+  }
  },
  "zcool-xiaowei": {
   "file": "ZCOOLXiaoWei-Regular.ttf",
@@ -94,7 +114,12 @@
    "复古"
   ],
   "script": "sc",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/zcoolxiaowei/ZCOOLXiaoWei-Regular.ttf",
+   "bytes": 6313808,
+   "git": "2d8731a231f2e6625b32d96b87f84852e24f9d82"
+  }
  },
  "zcool-qingke": {
   "file": "ZCOOLQingKeHuangYou-Regular.ttf",
@@ -110,7 +135,12 @@
    "游戏"
   ],
   "script": "sc",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/zcoolqingkehuangyou/ZCOOLQingKeHuangYou-Regular.ttf",
+   "bytes": 8328684,
+   "git": "982a3b80143268592f573feb196791fbc2330e17"
+  }
  },
  "ma-shan-zheng": {
   "file": "MaShanZheng-Regular.ttf",
@@ -125,7 +155,12 @@
    "书法"
   ],
   "script": "sc",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/mashanzheng/MaShanZheng-Regular.ttf",
+   "bytes": 5857936,
+   "git": "11bbfb9867d70612158229d037e7a5f622bd0e38"
+  }
  },
  "long-cang": {
   "file": "LongCang-Regular.ttf",
@@ -141,7 +176,12 @@
    "温暖"
   ],
   "script": "sc",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/longcang/LongCang-Regular.ttf",
+   "bytes": 5162508,
+   "git": "363bb08696fe4d3827bd36d3d2fbc028d1205161"
+  }
  },
  "inter": {
   "file": "Inter[opsz,wght].ttf",
@@ -157,7 +197,12 @@
    "财经"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf",
+   "bytes": 876576,
+   "git": "047c92f6e2212473dc436020afed689527076d44"
+  }
  },
  "space-grotesk": {
   "file": "SpaceGrotesk[wght].ttf",
@@ -172,7 +217,12 @@
    "潮流"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf",
+   "bytes": 136676,
+   "git": "a1b2e6c26093066510a31147e7aec9abdc8d6c5e"
+  }
  },
  "archivo": {
   "file": "Archivo[wdth,wght].ttf",
@@ -188,7 +238,12 @@
    "数据"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/archivo/Archivo%5Bwdth%2Cwght%5D.ttf",
+   "bytes": 658596,
+   "git": "cc64253d36665a5ca0d6719cdf1e32b3de453b51"
+  }
  },
  "barlow-cond": {
   "file": "BarlowCondensed-Bold.ttf",
@@ -204,7 +259,12 @@
    "科技"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/barlowcondensed/BarlowCondensed-Bold.ttf",
+   "bytes": 109912,
+   "git": "9e480f467d703009e3abfce290b2ec2b7d24e188"
+  }
  },
  "barlow-cond-black": {
   "file": "BarlowCondensed-Black.ttf",
@@ -219,7 +279,12 @@
    "冲击"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/barlowcondensed/BarlowCondensed-Black.ttf",
+   "bytes": 110828,
+   "git": "9afd142246dc003dd340653580df49a454aeb172"
+  }
  },
  "oswald": {
   "file": "Oswald[wght].ttf",
@@ -234,7 +299,12 @@
    "冲击"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/oswald/Oswald%5Bwght%5D.ttf",
+   "bytes": 172088,
+   "git": "d1a3b9cb1325bf20b3a06ef9849d21c411212a3b"
+  }
  },
  "anton": {
   "file": "Anton-Regular.ttf",
@@ -250,7 +320,12 @@
    "运动"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/anton/Anton-Regular.ttf",
+   "bytes": 170812,
+   "git": "4d65707db9d8663ccfa99cd28cd3a4e0025be178"
+  }
  },
  "bebas": {
   "file": "BebasNeue-Regular.ttf",
@@ -265,7 +340,12 @@
    "海报"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/bebasneue/BebasNeue-Regular.ttf",
+   "bytes": 61400,
+   "git": "c328c6e08b20a20a1de47d823e007ee73812a438"
+  }
  },
  "playfair": {
   "file": "PlayfairDisplay[wght].ttf",
@@ -281,7 +361,12 @@
    "电影"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf",
+   "bytes": 300724,
+   "git": "7a09eb71f10622fd083134ac9ed46f59b21bee18"
+  }
  },
  "playfair-italic": {
   "file": "PlayfairDisplay-Italic[wght].ttf",
@@ -297,7 +382,12 @@
    "奢华"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/playfairdisplay/PlayfairDisplay-Italic%5Bwght%5D.ttf",
+   "bytes": 278688,
+   "git": "94fae1f2853dd325b1a3602370780d154ffc8c89"
+  }
  },
  "fraunces": {
   "file": "Fraunces[SOFT,WONK,opsz,wght].ttf",
@@ -313,7 +403,12 @@
    "杂志"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/fraunces/Fraunces%5BSOFT%2CWONK%2Copsz%2Cwght%5D.ttf",
+   "bytes": 360440,
+   "git": "8210f9488d3c732359a9292dd09aca3f2bae830e"
+  }
  },
  "eb-garamond": {
   "file": "EBGaramond[wght].ttf",
@@ -329,7 +424,12 @@
    "国风"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ebgaramond/EBGaramond%5Bwght%5D.ttf",
+   "bytes": 851176,
+   "git": "52d34b86ec20977f222ce37e8158e6b3002c0a31"
+  }
  },
  "eb-garamond-italic": {
   "file": "EBGaramond-Italic[wght].ttf",
@@ -345,7 +445,12 @@
    "复古"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ebgaramond/EBGaramond-Italic%5Bwght%5D.ttf",
+   "bytes": 754468,
+   "git": "f9ad996001c8ee72fd43b4b8e67c8924b7f615b1"
+  }
  },
  "dm-serif": {
   "file": "DMSerifDisplay-Regular.ttf",
@@ -360,7 +465,12 @@
    "电影"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/dmserifdisplay/DMSerifDisplay-Regular.ttf",
+   "bytes": 76580,
+   "git": "bc5ed0cea657f264ea9c2a11a54da62ed619c5da"
+  }
  },
  "jetbrains-mono": {
   "file": "JetBrainsMono[wght].ttf",
@@ -376,7 +486,12 @@
    "数据"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf",
+   "bytes": 187208,
+   "git": "aa310be8b717fe3774f9444dd89d5f4101cc6d10"
+  }
  },
  "ibm-plex-mono": {
   "file": "IBMPlexMono-Medium.ttf",
@@ -391,7 +506,12 @@
    "报告"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ibmplexmono/IBMPlexMono-Medium.ttf",
+   "bytes": 136704,
+   "git": "33c546f68b6007a45a3f10e845523abb2db25399"
+  }
  },
  "space-mono": {
   "file": "SpaceMono-Regular.ttf",
@@ -406,7 +526,12 @@
    "科技"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/spacemono/SpaceMono-Regular.ttf",
+   "bytes": 99356,
+   "git": "1cfa3653dc8ddb7aa9f4ef1c9c581e9516137e6e"
+  }
  },
  "special-elite": {
   "file": "SpecialElite-Regular.ttf",
@@ -422,7 +547,12 @@
    "调查"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/apache/specialelite/SpecialElite-Regular.ttf",
+   "bytes": 166180,
+   "git": "6654876f95f11cb2b55c7c4254727ef68dbea74c"
+  }
  },
  "courier-prime": {
   "file": "CourierPrime-Regular.ttf",
@@ -437,7 +567,12 @@
    "剧本"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/courierprime/CourierPrime-Regular.ttf",
+   "bytes": 71188,
+   "git": "2a0f8bde9778bb8c7b3a0ca5d4b4fb041737ef1a"
+  }
  },
  "vt323": {
   "file": "VT323-Regular.ttf",
@@ -453,7 +588,12 @@
    "终端"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/vt323/VT323-Regular.ttf",
+   "bytes": 153116,
+   "git": "afa69098f15bf64849d397f133d9467486904053"
+  }
  },
  "permanent-marker": {
   "file": "PermanentMarker-Regular.ttf",
@@ -469,7 +609,12 @@
    "拼贴"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/apache/permanentmarker/PermanentMarker-Regular.ttf",
+   "bytes": 74632,
+   "git": "3218fc5b3d395c3a3fc207fdf17a27bb32af3242"
+  }
  },
  "caveat": {
   "file": "Caveat[wght].ttf",
@@ -484,7 +629,12 @@
    "笔记"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/caveat/Caveat%5Bwght%5D.ttf",
+   "bytes": 403648,
+   "git": "f84acf2ce2d1b3329b194749530dbaec047e6df6"
+  }
  },
  "kalam": {
   "file": "Kalam-Bold.ttf",
@@ -499,7 +649,12 @@
    "笔记"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/kalam/Kalam-Bold.ttf",
+   "bytes": 460896,
+   "git": "321272d977887fefb4911789a2691d3131d1bcf0"
+  }
  },
  "noto-sans-jp": {
   "file": "NotoSansJP[wght].ttf",
@@ -515,7 +670,12 @@
    "通用"
   ],
   "script": "jp",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansjp/NotoSansJP%5Bwght%5D.ttf",
+   "bytes": 9589900,
+   "git": "cdd8f083c1f5928ff3361f8cda4d3fc9462cbe89"
+  }
  },
  "noto-sans-kr": {
   "file": "NotoSansKR[wght].ttf",
@@ -531,7 +691,12 @@
    "通用"
   ],
   "script": "kr",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf",
+   "bytes": 10414588,
+   "git": "b386890ba945e1f39448a6b59f20c5d194f58808"
+  }
  },
  "noto-sans-tc": {
   "file": "NotoSansTC[wght].ttf",
@@ -547,7 +712,12 @@
    "通用"
   ],
   "script": "tc",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanstc/NotoSansTC%5Bwght%5D.ttf",
+   "bytes": 11941968,
+   "git": "82943579ad39c281212df8f14ac999824694a6ab"
+  }
  },
  "noto-serif-jp": {
   "file": "NotoSerifJP[wght].ttf",
@@ -564,7 +734,12 @@
    "电影"
   ],
   "script": "jp",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notoserifjp/NotoSerifJP%5Bwght%5D.ttf",
+   "bytes": 13574352,
+   "git": "bd98d809e02880e32f20f1f2a91ef97854f52f57"
+  }
  },
  "noto-serif-kr": {
   "file": "NotoSerifKR[wght].ttf",
@@ -581,7 +756,12 @@
    "电影"
   ],
   "script": "kr",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notoserifkr/NotoSerifKR%5Bwght%5D.ttf",
+   "bytes": 23795420,
+   "git": "cc85b383766708c9291f72baeeab05760774f492"
+  }
  },
  "noto-sans-arabic": {
   "file": "NotoSansArabic[wdth,wght].ttf",
@@ -597,7 +777,12 @@
    "通用"
   ],
   "script": "arabic",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansarabic/NotoSansArabic%5Bwdth%2Cwght%5D.ttf",
+   "bytes": 844676,
+   "git": "f1d01edce4ebaedcbe9a06fc75fec07b304ec3df"
+  }
  },
  "noto-naskh-arabic": {
   "file": "NotoNaskhArabic[wght].ttf",
@@ -614,7 +799,12 @@
    "引语"
   ],
   "script": "arabic",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notonaskharabic/NotoNaskhArabic%5Bwght%5D.ttf",
+   "bytes": 307592,
+   "git": "a8d2867262dc7bb28492ad746de5d56235735c8b"
+  }
  },
  "noto-sans-hebrew": {
   "file": "NotoSansHebrew[wdth,wght].ttf",
@@ -630,7 +820,12 @@
    "通用"
   ],
   "script": "hebrew",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanshebrew/NotoSansHebrew%5Bwdth%2Cwght%5D.ttf",
+   "bytes": 112640,
+   "git": "f31f73b8be8086692ff0156544f80975640e5a42"
+  }
  },
  "zhi-mang-xing": {
   "file": "ZhiMangXing-Regular.ttf",
@@ -646,7 +841,12 @@
    "手写"
   ],
   "script": "sc",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/zhimangxing/ZhiMangXing-Regular.ttf",
+   "bytes": 4063532,
+   "git": "d037d1f00395175de01de33e62957c30a008a1b1"
+  }
  },
  "liu-jian-mao-cao": {
   "file": "LiuJianMaoCao-Regular.ttf",
@@ -662,7 +862,12 @@
    "狂放"
   ],
   "script": "sc",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/liujianmaocao/LiuJianMaoCao-Regular.ttf",
+   "bytes": 4951804,
+   "git": "f380deef04a5ee6d5af2c6fba60d1613d831c1aa"
+  }
  },
  "lxgw-neo-xihei": {
   "file": "LXGWNeoXiHei.ttf",
@@ -678,7 +883,12 @@
    "科技"
   ],
   "script": "sc",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://github.com/lxgw/LxgwNeoXiHei/releases/download/v1.305/LXGWNeoXiHei.ttf",
+   "bytes": 7471558,
+   "sha256": "893cfbec604768f03785ab4f369508de68c274273359a5cadee17e2852975d5c"
+  }
  },
  "zcool-gaoduanhei": {
   "file": "ZCOOL-GaoDuanHei.ttf",
@@ -803,7 +1013,12 @@
    "拼贴"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/archivoblack/ArchivoBlack-Regular.ttf",
+   "bytes": 90988,
+   "git": "82d07de3b84ed4428f6a302b70f4b555148dfeb0"
+  }
  },
  "abril-fatface": {
   "file": "AbrilFatface-Regular.ttf",
@@ -819,7 +1034,12 @@
    "拼贴"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/abrilfatface/AbrilFatface-Regular.ttf",
+   "bytes": 67364,
+   "git": "e761f7b9c3c77290511fd87c296c8a3077d5db44"
+  }
  },
  "unifraktur": {
   "file": "UnifrakturMaguntia-Book.ttf",
@@ -835,7 +1055,12 @@
    "暗黑"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/unifrakturmaguntia/UnifrakturMaguntia-Book.ttf",
+   "bytes": 88508,
+   "git": "6429ce25445be1568534f5bd7f2b42f42fb6ff17"
+  }
  },
  "patrick-hand": {
   "file": "PatrickHand-Regular.ttf",
@@ -851,7 +1076,12 @@
    "白板"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/patrickhand/PatrickHand-Regular.ttf",
+   "bytes": 214772,
+   "git": "fb45ccdbd344ab7f9f4ae98792521405e48cda3e"
+  }
  },
  "roboto-cond": {
   "file": "RobotoCondensed[wght].ttf",
@@ -866,7 +1096,12 @@
    "数据"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/robotocondensed/RobotoCondensed%5Bwght%5D.ttf",
+   "bytes": 371616,
+   "git": "221055572bc92e324d26337dee7b43b435e39fc8"
+  }
  },
  "libre-caslon": {
   "file": "LibreCaslonText[wght].ttf",
@@ -881,7 +1116,12 @@
    "报纸"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/librecaslontext/LibreCaslonText%5Bwght%5D.ttf",
+   "bytes": 126876,
+   "git": "01377705e6bc046f6f81e86235abebb0e948ebad"
+  }
  },
  "old-standard": {
   "file": "OldStandard-Regular.ttf",
@@ -897,7 +1137,12 @@
    "档案"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/oldstandardtt/OldStandard-Regular.ttf",
+   "bytes": 249668,
+   "git": "655abd750736123c26a11c69fa2ad711a5ac22d7"
+  }
  },
  "press-start-2p": {
   "file": "PressStart2P-Regular.ttf",
@@ -913,7 +1158,12 @@
    "复古"
   ],
   "script": "latin",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/pressstart2p/PressStart2P-Regular.ttf",
+   "bytes": 118204,
+   "git": "39adf42efa597906e53be689474ac82214112124"
+  }
  },
  "fusion-pixel": {
   "file": "FusionPixel12-zh_hans.otf",
@@ -945,6 +1195,11 @@
    "活泼"
   ],
   "script": "sc",
-  "redistribute": true
+  "redistribute": true,
+  "get": {
+   "url": "https://raw.githubusercontent.com/lxgw/LxgwMarkerGothic/v1.004/fonts/ttf/LXGWMarkerGothic-Regular.ttf",
+   "bytes": 3190368,
+   "git": "ede3ad96de5b27a7ef457e03e7a00a9b230e0ad4"
+  }
  }
 }

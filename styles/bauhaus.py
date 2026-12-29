@@ -56,6 +56,9 @@ STYLE = {
     },
     # one geometric sans for Latin and numerals (300 / 700 only), one square heavy 黑体 for every Chinese headline and the caption,
     # a light 黑体 for Chinese inside lowercase labels
+    # effect pages: where the film's timed subtitle pages sit (this style's FX_FRAME caption slot) and their colours there
+    "fx_cap": {"v": {"color": "--bhcb:{fg}; --bhcf:{bg}"},
+               "h": {"color": "--bhcb:{fg}; --bhcf:{bg}"}},
     "fonts": {"display": ["space-grotesk", "zcool-kuhei"], "zh": ["zcool-kuhei", "noto-sans-sc"], "body": ["space-grotesk", "noto-sans-sc"],
               "cap": ["space-grotesk", "zcool-kuhei"], "num": ["space-grotesk", "zcool-kuhei"], "latin": "space-grotesk",
               "mono": ["space-grotesk", "noto-sans-sc"]},
@@ -100,7 +103,7 @@ CAP_CSS = r"""
 .st-bauhaus .cap .cp { display:flex; align-items:center; width:900px; height:96px; padding:0 110px 0 72px; background:var(--bhcb); color:var(--bhcf);
   font-family:var(--f-cap); font-weight:700; font-size:42px; letter-spacing:.02em; line-height:1; text-shadow:none; border-radius:0; white-space:nowrap;
   clip-path:polygon(0 0, 900px 0, 804px 96px, 0 96px); }
-.st-bauhaus .cap .em .emt { color:inherit; }
+.st-bauhaus .cap .em .emt { color:inherit; } .st-bauhaus .cap .l2 { padding-left:72px; }
 .st-bauhaus .mascot { display:none !important; }
 """
 
@@ -279,18 +282,26 @@ def steps(X, sel, t, n, deg, origin, svg=True):
     return t + n * (STEP + HOLD)
 
 
+def wait(X, sel, t):
+    """not in the picture before its move begins at t: a form or a label may start from a place inside the frame."""
+    X.tw(f'tl.set("{sel}", {{opacity:0}}, 0); tl.set("{sel}", {{opacity:1}}, {t:.3f});')
+
+
 def pivot_in(X, sel, t, n, deg, origin, svg=True):
     """a square pivots on a corner into place: starts n × deg away, comes back in steps."""
+    wait(X, sel, t)
     key = "svgOrigin" if svg else "transformOrigin"
-    X.tw(f'tl.set("{sel}", {{rotation:{n * deg}, {key}:"{origin}"}}, {max(0, t - 0.01):.3f});')
+    X.tw(f'tl.set("{sel}", {{rotation:{n * deg}, {key}:"{origin}"}}, 0);')
     return steps(X, sel, t, n, -deg, origin, svg)
 
 
 def slide(X, sel, t, dx=0, dy=0, n=1, dur=None):
     """slides along a grid axis, in n mechanical steps (each 10 frames + 2-frame hold)."""
-    X.tw(f'tl.set("{sel}", {{x:"+={dx}", y:"+={dy}"}}, {max(0, t - 0.01):.3f});')
+    wait(X, sel, t)
+    X.tw(f'tl.set("{sel}", {{x:{dx:.1f}, y:{dy:.1f}}}, 0);')
     for k in range(n):
-        X.tw(f'tl.to("{sel}", {{x:"-={dx / n:.1f}", y:"-={dy / n:.1f}", duration:{dur or STEP:.3f}, ease:"power2.inOut"}}, {t + k * ((dur or STEP) + HOLD):.3f});')
+        left = 1 - (k + 1) / n
+        X.tw(f'tl.to("{sel}", {{x:{dx * left:.1f}, y:{dy * left:.1f}, duration:{dur or STEP:.3f}, ease:"power2.inOut"}}, {t + k * ((dur or STEP) + HOLD):.3f});')
     return t + n * ((dur or STEP) + HOLD)
 
 
@@ -351,6 +362,7 @@ def val(X, text, px, x, y, col, cls="", align="left"):
 
 
 def slide_in(X, sel, t, dx=-1200, dy=0):
+    wait(X, sel, t)
     X.tw(f'tl.from("{sel}", {{x:{dx}, y:{dy}, duration:{STEP * 1.3:.3f}, ease:"power3.out"}}, {t:.3f});')
 
 
@@ -395,23 +407,24 @@ def page(X, b, cid, t, d, svg, html, gnd=None, counter=None, dom=None, reveal="c
     gnd = gnd or ground(X)
     G = GROUNDS[gnd]
     meta = X.v.get("meta", {})
-    slug = b.get("slug") or meta.get("slug", "ikea fy24")
+    slug = b.get("slug") or meta.get("slug") or X.channel
     src = b.get("src", "")
     band = " band" if G.get("small") == "band" else ""
     hx, hy = (72, 204) if P else (72, 48)
     X.used_text.update(slug + "0123456789/· ")
-    hd = f'<div class="bh-hd{band}" style="left:{0 if band else hx}px;top:{hy - (6 if band else 0)}px;{"padding-left:" + str(hx) + "px;" if band else ""}"><i></i><span>{X.rich(slug)} · {i + 1:02d}/{n:02d}</span></div>'
-    sy = 1452 if P else 892
+    hd = f'<div class="bh-hd{band}" style="left:{0 if band else hx}px;top:{hy - (6 if band else 0)}px;{"padding-left:" + str(hx) + "px;" if band else ""}"><i></i><span>{X.rich(slug)}{" · " if slug else ""}{i + 1:02d}/{n:02d}</span></div>'
+    sy = 1452 if P else 1012              # under the caption ribbon, clear of it
     sr = f'<div class="bh-src{band}" style="left:0;top:{sy}px;padding-left:72px;max-width:{900 if P else 1300}px">{X.rich(src)}</div>' if src else ""
     X.used_text.update(src)
     body = (f'<div class="bh g-{gnd}" style="--g:{G["bg"]};--tx:{G["tx"]}">'
             f'<svg class="cs" width="{W}" height="{H}" viewBox="0 0 {W} {H}">{svg}</svg>{html}{hd}{sr}<div class="grn"></div></div>')
     D = X.duration or (t + d)
-    ext = min(d + TR + 0.1, max(d, D - t))
+    ext = d
+    if X.beat["own_out"]: ext = min(d + TR + 0.1, max(d, D - t))      # stay under the next ground while it grows in
     X.clip(cid, t, ext, body, "scene", 2 + 3 * i, track=1 + i % 2)
     s = f"#{cid}"
     X.tw(f'tl.set("#root", {{"--bhcb":"{G["cap"]}", "--bhcf":"{G["capfg"]}"}}, {t:.3f});')
-    if i > 0:
+    if i > 0 and X.beat["own_in"]:
         _reveal(X, f"{s} .bh", t, reveal)
     prev = getattr(X, "_bh_dom", None)
     if counter:
@@ -420,7 +433,7 @@ def page(X, b, cid, t, d, svg, html, gnd=None, counter=None, dom=None, reveal="c
         X.clip(f"{cid}k", t, ext, f'<div class="bhk" style="left:{k["x"]:.0f}px;top:{k["y"]:.0f}px;width:{k["w"]:.0f}px;height:{k["h"]:.0f}px;'
                                   f'background:{k["fill"]};border-radius:{rad}"></div>', "scene", 3 + 3 * i, track=40 + i % 2)
         ks = f"#{cid}k .bhk"
-        if prev and prev.get("i") == i - 1 and i > 0:
+        if prev and prev.get("i") == i - 1 and i > 0 and X.beat["own_in"]:
             pr = "50%" if prev["k"] == "circle" else "0"
             X.tw(f'tl.fromTo("{ks}", {{x:{prev["x"] - k["x"]:.0f}, y:{prev["y"] - k["y"]:.0f}, scaleX:{prev["w"] / k["w"]:.4f}, scaleY:{prev["h"] / k["h"]:.4f}, transformOrigin:"0 0", backgroundColor:"{prev["fill"]}", borderRadius:"{pr}"}}, '
                  f'{{x:0, y:0, scaleX:1, scaleY:1, transformOrigin:"0 0", backgroundColor:"{k["fill"]}", borderRadius:"{rad}", duration:{TR + 4 * F:.3f}, ease:"power2.inOut"}}, {t:.3f});')
@@ -446,7 +459,7 @@ def hero(b, X, t, d, cid):
     然后数字一个模块一个模块搭起来，压在圆上的那一截涂成黄色；最后圆里的四分之一圆弧按 90° 两步转动。"""
     P, W, H = X.portrait, X.W, X.H
     gnd = ground(X); G = C(gnd)
-    big = str(b.get("big", "451")); unit = b.get("unit", ""); title = b.get("title", "")
+    big = str(b["big"]); unit = b.get("unit", ""); title = b.get("title", "")
     if P:
         cx, cy, r = 560, 1470, 470
         nh, nx, ny = 460, 72, 690
@@ -579,7 +592,7 @@ def slice_(b, X, t, d, cid):
     压在圆上的那一截变成黑色，所以字在蓝底和黄圆上都读得清。"""
     P, W, H = X.portrait, X.W, X.H
     gnd = ground(X); G = C(gnd)
-    pct = float(b.get("pct", 10)); big = str(b.get("big", f"{pct:g}%"))
+    pct = float(b["pct"]); big = str(b.get("big", f"{pct:g}%"))
     title = b.get("title", ""); note = b.get("note", "")
     a1 = 360 * pct / 100
     if P:
@@ -620,7 +633,9 @@ def slice_(b, X, t, d, cid):
     tc = T(X, b, "at_cut", t, t0 + 1.5)
     X.tw(f'tl.to("{s} .cut", {{x:{70 if P else 80}, duration:{STEP:.3f}, ease:"power2.inOut"}}, {tc:.3f});')
     X.tw(f'tl.to("{s} .cut", {{y:{-48}, duration:{STEP:.3f}, ease:"power2.inOut"}}, {tc + STEP + HOLD:.3f});')
-    if note: X.tw(f'tl.from("{s} .note", {{x:-900, duration:{STEP * 1.3:.3f}, ease:"power3.out"}}, {t0 + 0.5:.3f});')
+    if note:
+        wait(X, f"{s} .note", t0 + 0.5)
+        X.tw(f'tl.from("{s} .note", {{x:-900, duration:{STEP * 1.3:.3f}, ease:"power3.out"}}, {t0 + 0.5:.3f});')
 
 
 def quote(b, X, t, d, cid):
@@ -675,7 +690,9 @@ def quote(b, X, t, d, cid):
     X.tw(f'tl.from("{s} .qm path", {{rotation:-90, svgOrigin:"{qx + qs} {qy + qs}", duration:{STEP:.3f}, ease:"power2.inOut", stagger:{2 * F:.4f}}}, {t0 + 0.2:.3f});')
     grow(X, f"{s} .hair", t0 + 0.4, "x", f"{hx0[0]} {hx0[1]}")
     X.tw(f'tl.from("#{cid}o .hair2", {{scaleX:0, svgOrigin:"{hx0[0]} {hx0[1]}", duration:{STEP:.3f}, ease:"power2.inOut"}}, {t0 + 0.4:.3f});')
+    wait(X, f"{s} .by", t0 + 0.7)
     X.tw(f'tl.from("{s} .by", {{x:-900, duration:{STEP * 1.3:.3f}, ease:"power3.out"}}, {t0 + 0.7:.3f});')
+    wait(X, f"{s} .key", t0 + 0.5)
     X.tw(f'tl.from("{s} .key", {{x:900, duration:{STEP * 1.3:.3f}, ease:"power3.out"}}, {t0 + 0.5:.3f});')
     tw = T(X, b, "at_wave", t, t0 + 1.3)
     X.tw(f'tl.to("{s} .cl", {{fill:"{RED}", y:{cell * 0.25:.0f}, duration:{STEP:.3f}, ease:"power2.inOut", delay:(i,el)=>+el.dataset.d*{F:.4f}}}, {tw:.3f});')
@@ -745,6 +762,7 @@ def rings(b, X, t, d, cid):
     for k, it in enumerate(items):
         tk = T(X, it, "at", t, t0 + 1.0 + k * 0.45)
         X.tw(f'tl.from("{s} .ld{k}", {{scaleX:0, svgOrigin:"{cx} {ly[k]}", duration:{STEP:.3f}, ease:"power2.inOut"}}, {tk:.3f});')
+        wait(X, f"{s} .lv{k}, {s} .ll{k}", tk + STEP)
         X.tw(f'tl.from("{s} .lv{k}, {s} .ll{k}", {{x:-600, duration:{STEP * 1.3:.3f}, ease:"power3.out", stagger:{2 * F:.4f}}}, {tk + STEP:.3f});')
     steps(X, f"{s} .rg", t + d * 0.7, 1, 90, f"{cx} {cy}")
 
@@ -778,7 +796,7 @@ def squares(b, X, t, d, cid):
     # the ratio is the hero: a constructed numeral in the big square's free top band, "倍" beside it
     rh = 340 if P else 320
     rx, ry = x0 + 40, y1 - La + 60 if P else y1 - La + 60
-    rtxt = str(b.get("ratio_num", "5.1"))
+    rtxt = str(b.get("ratio_num") or f"{va / vb:.1f}".removesuffix(".0"))       # how many times the small one fits into the big one
     svg += numeral(rtxt, rh, rx, ry, GW, "rnum", W, H)
     rw = numeral_width(rtxt, rh)
     html = hl(X, title, tpx, 72 if P else 110, by, G["tx"], "ttl")
@@ -801,11 +819,15 @@ def squares(b, X, t, d, cid):
     rise(X, f"{s} .ttl", t0 + 0.3)
     grow(X, f"{s} .hair", t0 + 0.6, "y", f"{h0[0]} {h0[1]}")
     ta = T(X, A, "at", t, t0 + 1.2); tb = T(X, B, "at", t, t0 + 0.6)
+    wait(X, f"{s} .vb, {s} .lb2", max(t0 + 0.6, tb))
     X.tw(f'tl.from("{s} .vb, {s} .lb2", {{x:-700, duration:{STEP * 1.3:.3f}, ease:"power3.out", stagger:{2 * F:.4f}}}, {max(t0 + 0.6, tb):.3f});')
+    wait(X, f"{s} .va, {s} .la", max(t0 + 0.8, ta))
     X.tw(f'tl.from("{s} .va, {s} .la", {{x:-900, duration:{STEP * 1.3:.3f}, ease:"power3.out", stagger:{2 * F:.4f}}}, {max(t0 + 0.8, ta):.3f});')
     tr_ = max(t0 + 1.2, ta + 0.45)
     assemble(X, f"{s} .rnum", tr_)
+    wait(X, f"{s} .rt", tr_)
     X.tw(f'tl.from("{s} .rt", {{x:-900, duration:{STEP * 1.3:.3f}, ease:"power3.out"}}, {tr_:.3f});')
+    wait(X, f"{s} .rtu", tr_ + 0.3)
     X.tw(f'tl.from("{s} .rtu", {{y:-700, duration:{STEP * 1.3:.3f}, ease:"power3.out"}}, {tr_ + 0.3:.3f});')
 
 
@@ -866,9 +888,11 @@ def blocks(b, X, t, d, cid):
     tc = T(X, b, "at_cut", t, t0 + 0.6)
     grow(X, f"{s} .hair", tc, "y", f"{xs:.1f} 0")
     pivot_in(X, f"{s} .col", tc + STEP, 2, -45, f"{xs:.1f} {y0}")
+    wait(X, f"{s} .v0, {s} .l0", t0 + 0.45)
     X.tw(f'tl.from("{s} .v0, {s} .l0", {{x:-800, duration:{STEP * 1.3:.3f}, ease:"power3.out", stagger:{2 * F:.4f}}}, {t0 + 0.45:.3f});')
     for k, (p_, *_r) in enumerate(geo):
         tk = T(X, p_, "at", t, tc + 2 * (STEP + HOLD) + k * 0.3)
+        wait(X, f"{s} .vr{k}, {s} .lr{k}", tk)
         X.tw(f'tl.from("{s} .vr{k}, {s} .lr{k}", {{x:500, duration:{STEP * 1.3:.3f}, ease:"power3.out", stagger:{2 * F:.4f}}}, {tk:.3f});')
 
 
@@ -914,15 +938,18 @@ def chain(b, X, t, d, cid):
     t0 = t + TR
     pivot_in(X, f"{s} .ta", t0, 2, 45, f"{ta_[0][0]} {ta_[0][1]}")
     grow(X, f"{s} .hair", t0 + 0.2, "x", f"{h0[0]} {h0[1]}")
+    wait(X, f"{s} .va, {s} .la", t0 + 0.4)
     X.tw(f'tl.from("{s} .va, {s} .la", {{x:-600, duration:{STEP * 1.3:.3f}, ease:"power3.out", stagger:{2 * F:.4f}}}, {t0 + 0.4:.3f});')
     tm_ = T(X, m, "at", t, t0 + 1.0)
     pivot_in(X, f"{s} .tm", tm_ - 0.3, 2, -45, f"{tm[0][0]} {tm[0][1]}")
     show(X, f"{s} .ov", tm_ - 0.3 + 2 * (STEP + HOLD))
+    wait(X, f"{s} .vm, {s} .lm, {s} .lm2", tm_ + 0.2)
     X.tw(f'tl.from("{s} .vm, {s} .lm, {s} .lm2", {{x:-900, duration:{STEP * 1.3:.3f}, ease:"power3.out", stagger:{2 * F:.4f}}}, {tm_ + 0.2:.3f});')
     tz_ = T(X, z, "at", t, t0 + 2.0)
     slide(X, f"{s} .tz", tz_ - 0.4, dy=-(tz[0][1] + 40) * 0 + 500, n=2)
     grow(X, f"{s} .hb", tz_ - 0.3, "x", f"0 {by}")
     rise(X, f"{s} .ttl", tz_ - 0.15)
+    wait(X, f"{s} .sign", tz_ + 0.2)
     X.tw(f'tl.from("{s} .sign", {{x:-500, duration:{STEP * 1.3:.3f}, ease:"power3.out"}}, {tz_ + 0.2:.3f});')
 
 
@@ -947,22 +974,28 @@ FX_CSS = r"""
 .fx [class*="card"], .fx .sc .sc-c, .fx .nt .nt-cv, .fx .wp-mock, .fx .wpm-lb, .fx .nt .nt-k, .fx .nt .nt-w, .fx .sc .sc-hint { border-radius:0 !important; box-shadow:none !important; }
 .fx .op .op-sweep, .fx .nt .nt-cv .rgb, .fx .nt .nt-cv .scan { display:none; }
 .fx .dn .dnlg div i, .fx .dn .dnt i.sw, .fx .iu .iulg i { border-radius:0; }
-.ctx.bhx .bhf { position:absolute; inset:0; pointer-events:none; }
-.ctx.bhx .bhf svg { position:absolute; left:0; top:0; }
+.bhf { position:absolute; inset:0; pointer-events:none; }
+.fx > .bhf { z-index:-1; }
+.bhf svg { position:absolute; left:0; top:0; }
 .ctx.bhx .hd { position:absolute; left:72px; right:auto; top:48px; display:flex; align-items:center; justify-content:flex-start; gap:16px; font-family:var(--f-body); font-weight:300; font-size:24px;
   letter-spacing:.06em; text-transform:lowercase; color:var(--fg); border:none; height:auto; }
 .ctx.bhx .hd span { opacity:1; margin-left:0; }
 .ctx.bhx .hd .fxid { background:none; color:var(--fg); font-family:var(--f-body); padding:0; }
 .ctx.bhx .hd i { display:block; width:28px; height:28px; background:currentColor; }
 .ctx.bhx .hd .fxid { margin-left:18px; font-weight:700; }
-.ctx.bhx .cap { position:absolute; left:0; bottom:84px; top:auto; right:auto; width:900px; padding:0; text-align:left; }
-.ctx.bhx .cap > span { display:block; width:900px; max-width:none; min-height:96px; padding:22px 110px 22px 72px; background:var(--bh-cap); color:var(--bh-capfg);
-  font-family:var(--f-cap); font-weight:700; line-height:1.25; border-radius:0; box-shadow:none; text-shadow:none; clip-path:polygon(0 0, 900px 0, 804px 100%, 0 100%); }
+.ctx.bhx .cap { position:absolute; left:0; bottom:76px; top:auto; right:auto; width:auto; padding:0; text-align:left; }
+.ctx.bhx .cap > span { display:block; width:max-content; min-width:480px; max-width:none; min-height:80px; padding:15px 118px 15px 72px; background:var(--bh-cap); color:var(--bh-capfg);
+  font-family:var(--f-cap); font-weight:700; line-height:1.25; border-radius:0; box-shadow:none; text-shadow:none; clip-path:polygon(0 0, 100% 0, calc(100% - 80px) 100%, 0 100%); }
 .ctx.bhx .cap .em .emt { color:inherit; background:none; }
 .ctx.bhx .ft { position:absolute; left:72px; bottom:32px; right:auto; font-family:var(--f-body); font-weight:300; font-size:22px; color:var(--fg); opacity:1; display:flex; gap:24px; letter-spacing:.02em; }
 .ctx.bhx .ft > div { max-width:none; }
+#root.h .ctx.bhx .ft { max-width:1560px; } #root.h .ctx.bhx .ft > div + div { flex:none; max-width:1100px; }      /* the source is never shortened in favour of the note */
+.ctx.bhx.over3d .hd, .ctx.bhx.over3d .ft { color:var(--fg); font-weight:700; }
+/* over a photo: light print on the shade at the top and the bottom */
+.ctx.bhx.photo .hd, .ctx.bhx.photo .hd .fxid, .ctx.bhx.photo .ft { color:#fff; font-weight:700; text-shadow:0 1px 8px rgba(0,0,0,.6); }
 #root.v .ctx.bhx .hd { top:204px; font-size:26px; }
-#root.v .ctx.bhx .cap { top:1300px; bottom:auto; }
+#root.v .ctx.bhx .cap { top:1300px; bottom:auto; padding:0; width:900px; }
+#root.v .ctx.bhx .cap > span { width:900px; min-height:96px; padding:22px 110px 22px 72px; clip-path:polygon(0 0, 900px 0, 804px 100%, 0 100%); }
 #root.v .ctx.bhx .ft { top:1460px; bottom:auto; font-size:24px; flex-direction:column; gap:6px; max-width:828px; }
 """
 def _fx_grain():
@@ -984,25 +1017,47 @@ def FX_FRAME(X, cid, t, d, p, parts):
     fg = G["tx"]
     accent = {"white": RED, "black": YEL, "cobalt": YEL, "yellow": COB}[FX_GROUND[th]]
     second = {"white": COB, "black": RED, "cobalt": GW, "yellow": BLK}[FX_GROUND[th]]
+    if parts["photo"]:
+        fg = GW
     if P:
-        qd = f'<path class="q" d="M{W} {H}L{W - 420} {H}A420 420 0 0 1 {W} {H - 420}Z" fill="{accent}"/>'
-        bar = f'<rect class="b" x="0" y="{H - 250}" width="{W}" height="24" fill="{second}"/>'
-        hair = f'<line class="h" x1="0" y1="{H - 60}" x2="{560}" y2="{H - 620}" stroke="{fg}" stroke-width="4"/>'
-    else:
-        qd = f'<path class="q" d="M{W} {H}L{W - 300} {H}A300 300 0 0 1 {W} {H - 300}Z" fill="{accent}"/>'
-        bar = f'<rect class="b" x="{W - 24 - 60}" y="0" width="24" height="{H}" fill="{second}"/>'
-        hair = f'<line class="h" x1="{W - 520}" y1="{H}" x2="{W}" y2="{H - 520}" stroke="{fg}" stroke-width="4"/>'
+        r = 240 if parts["own"] else 420       # an effect with its own picture down to the bottom edge keeps it: smaller disc
+        qd = f'<path class="q" d="M{W} {H}L{W - r} {H}A{r} {r} 0 0 1 {W} {H - r}Z" fill="{accent}"/>'
+        low = 60 if parts["own"] else 250
+        bar = f'<rect class="b" x="0" y="{H - low}" width="{W}" height="24" fill="{second}"/>'
+        hair = "" if parts["own"] else f'<line class="h" x1="0" y1="{H - 60}" x2="{560}" y2="{H - 620}" stroke="{fg}" stroke-width="4"/>'
+    else:                                      # in the corner and at the edge, right of the column where effects set their words
+        qd = f'<path class="q" d="M{W} {H}L{W - 210} {H}A210 210 0 0 1 {W} {H - 210}Z" fill="{accent}"/>'
+        bar = f'<rect class="b" x="{W - 48}" y="0" width="24" height="{H}" fill="{second}"/>'
+        hair = f'<line class="h" x1="{W - 298}" y1="{H}" x2="{W}" y2="{H - 298}" stroke="{fg}" stroke-width="4"/>'      # touches the disc
     furn = f'<div class="bhf"><svg width="{W}" height="{H}" viewBox="0 0 {W} {H}">{qd}{bar}{hair}</svg></div>'
+    if not P:                                  # 16:9: the furniture lies on the paper under the effect, never over its words
+        furn = furn.replace('class="q"', 'class="bhq"').replace('class="b"', 'class="bhb"').replace('class="h"', 'class="bhh"')
+        for k in range(len(X.els) - 1, -1, -1):
+            if f'id="{cid}"' in X.els[k][:120]:
+                end = X.els[k].index(">") + 1
+                X.els[k] = X.els[k][:end] + furn + X.els[k][end:]
+                break
+        furn = ""
     src = f'<div>{parts["src"]}</div>' if parts["src"] else ""
+    from h9 import aefx, fit
+    if P:
+        cap, cpx = aefx.cap_fit(X, p, 700, 44, 30, 3)          # the slanted bar holds 718 px of text
+    else:                                                      # as long as its words: one low line, clear of a chart's labels
+        em = fit.width(fit.plain(fit.as_text(p.get("line", ""), " ")))
+        cap, cpx = aefx.cap_fit(X, p, 1380, 40, 32, 1 if em * 32 <= 1380 else 2)
     inner = (('<div class="scrim"></div>' if parts["photo"] else "") + furn
-             + f'<div class="hd"><i></i><span>{X.rich(X.channel)} · {parts["topic"]}</span><span class="fxid">{parts["fxid"]}</span></div>'
-             + f'<div class="cap"><span style="font-size:{max(38, parts["cap_px"])}px">{parts["cap"]}</span></div>'
+             + f'<div class="hd"><i></i><span>{X.rich(X.channel)}{" · " + parts["topic"] if parts["topic"] else ""}</span><span class="fxid">{parts["fxid"]}</span></div>'
+             + f'<div class="cap"><span style="font-size:{cpx}px">{cap}</span></div>'
              + f'<div class="ft"><div>{parts["foot"]}</div>{src}</div>')
     X.used_text.update(X.channel)
     X.clip(f"{cid}c", t, d, inner, f"ctx bhx{' photo' if parts['photo'] else ''}", 30, track=20, sty=sty)
     s = f"#{cid}c"
     q0 = f"{W} {H}"
-    X.tw(f'tl.from("{s} .q", {{rotation:-90, svgOrigin:"{q0}", duration:{STEP:.3f}, ease:"power2.inOut"}}, {t + 0.05:.3f});')
-    X.tw(f'tl.from("{s} .b", {{{"scaleX" if P else "scaleY"}:0, svgOrigin:"0 0", duration:{STEP:.3f}, ease:"power2.inOut"}}, {t + 0.1:.3f});')
-    X.tw(f'tl.from("{s} .h", {{scale:0, svgOrigin:"{"0 " + str(H - 60) if P else str(W - 520) + " " + str(H)}", duration:{STEP:.3f}, ease:"power2.inOut"}}, {t + 0.15:.3f});')
+    disc, beam, line = f"{s} .q", f"{s} .b", f"{s} .h"
+    if not P:
+        disc, beam, line = f"#{cid} .bhq", f"#{cid} .bhb", f"#{cid} .bhh"
+    X.tw(f'tl.from("{disc}", {{rotation:-90, svgOrigin:"{q0}", duration:{STEP:.3f}, ease:"power2.inOut"}}, {t + 0.05:.3f});')
+    X.tw(f'tl.from("{beam}", {{{"scaleX" if P else "scaleY"}:0, svgOrigin:"0 0", duration:{STEP:.3f}, ease:"power2.inOut"}}, {t + 0.1:.3f});')
+    if hair:
+        X.tw(f'tl.from("{line}", {{scale:0, svgOrigin:"{"0 " + str(H - 60) if P else str(W - 298) + " " + str(H)}", duration:{STEP:.3f}, ease:"power2.inOut"}}, {t + 0.15:.3f});')
     X.tw(f'tl.from("{s} .cap > span", {{x:-920, duration:{STEP * 1.3:.3f}, ease:"power3.out"}}, {t + 0.08:.3f});')

@@ -1,8 +1,8 @@
-# `stacked_bars` · 
+# `stacked_bars` · 堆叠柱状图 · Stacked Bars
 
 <img src="../../assets/previews/fx/stacked_bars.webp" width="480" alt="stacked_bars 横屏"> <img src="../../assets/previews/fx/stacked_bars_v.webp" width="160" alt="stacked_bars 竖屏">
 
-**怎么动**：
+**怎么动**：每根柱子从基线起一段段往上叠，段内标数、顶上总数滚动，最后某一类被提到前面、其余变淡，它的占比标签亮起。
 
 | 项 | 内容 |
 |---|---|

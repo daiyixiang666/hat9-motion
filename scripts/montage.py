@@ -101,7 +101,7 @@ def main():
     a = ap.parse_args()
     spath = Path(a.spec).resolve()
     base = spath.parent
-    spec = json.loads(spath.read_text())
+    spec = json.loads(spath.read_text(encoding="utf-8-sig"))
     W, H = spec.get("size", [1080, 1920])
     fps = int(spec.get("fps", 30))
     clips = spec["clips"]
@@ -124,7 +124,7 @@ def main():
             parts.append(p)
             print(f"  {t0 + edges[k] / fps:7.2f}s  {Path(c['src']).name} @ {start:.2f}s  「{c.get('label', '')}」 ← {c['line']}")
         listing = tmp / "list.txt"
-        listing.write_text("".join(f"file '{p}'\n" for p in parts))
+        listing.write_text("".join(f"file '{p}'\n" for p in parts), encoding="utf-8")
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(listing), "-c", "copy", str(out)], check=True)
     end = t0 + edges[-1] / fps
     print(f"快切：{out}  {t0:.2f}–{end:.2f}s  {len(clips)} 刀")

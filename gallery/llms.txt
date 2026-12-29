@@ -2,142 +2,143 @@
 
 在 video.json 里写 {"scene": "fx", "fx": "<id>", ...}；转场写在下一个 beat："tr": "<id>"。配方卡：references/effects/<id>.md
 
-- parallax [照片]: 2.5D 照片视差 (#2, VoluMax/Photomotion; MDMZ 1171万播放) — 开场大图、人物故事
-- burst [图形]: 形状元素爆发 (Shape Elements burst) — 爆款、数字揭晓、强调
-- stomp [字效]: 重拍排版 Stomp (#4, TypoKing 1.34万份; B站动态歌词排版 898万) — 节奏快的一句话、金句拆字
-- mask_up [字效]: 行遮罩上移 (the most-used title reveal) — 任何标题、两行观点
-- mosaic [照片]: 照片墙拼合 (#6, Mosaic Photo Reveal 1.6万份) — 大量案例、作品合集
-- cartoon [图形]: 卡通冲击特效 (#7, 140 Flash FX 1.47万份) — 搞笑、吐槽、意外
-- apple_blur [字效]: 苹果式逐字模糊渐显 (#9, 206.8万 2025) — 结论、产品口吻的判断句
-- portal [照片]: 瞳孔穿梭 / 穿洞推进 (#10, B站364.5万 2025) — 从一个画面进入另一个话题
-- shine [字效]: 光泽扫过 (Shine / CC Light Sweep) on a title — 收尾、品牌
-- neon [字效]: 霓虹点亮 (#12, Neon Sign Kit 1万份) — 夜景、潮流、店招
-- notify [界面]: 手机通知界面 (#13, Envato Elements「Elements」热门第1) — 平台反馈、增长、消息
-- lower3 [界面]: 下三分之一字条 (#14, Lower Thirds 第1名 6.3K) — 人物 / 账号介绍、结尾
-- glitch [字效]: 故障 RGB 分离 (Glitch / RGB split) — 出错、警告、反转
-- triple [界面]: 三连 (like · coin · favourite …) — 片尾求三连 / 关注
-- callout [照片]: 标注引线 (Callout title) — 指出图里的细节
-- odometer [数据]: 数字滚轮 (Odometer / number wheel) — 任何数字、比例
-- collage [照片]: 拼贴剪纸 (#21, Fakeplastictree Collage 203.5万) — 资料拼贴、证据
-- write_on [字效]: 描边书写 → 填色 (Trim Paths on text / 手写签名) — 关键词、签名、毛笔字
-- match_cut [字效]: 文字匹配剪辑 Text Match Cut (#23, Envato Elements 标题热门第1/2) — 一个词贯穿多个场景
-- impact [字效]: 冲击抖动 (#24, Bricks 106.8万 2025) — 重点结论、冲击句
+- parallax [照片]: 2.5D 照片视差 · Photo Parallax — 开场大图、人物故事
+- burst [图形]: 放射爆发 · Shape Burst — 爆款、数字揭晓、强调
+- stomp [字效]: 重拍排版 · Stomp — 节奏快的一句话、金句拆字
+- mask_up [字效]: 行遮罩上移 · Mask Reveal — 任何标题、两行观点
+- mosaic [照片]: 照片墙拼合 · Mosaic Reveal — 大量案例、作品合集
+- cartoon [图形]: 卡通冲击特效 · Flash FX — 搞笑、吐槽、意外
+- apple_blur [字效]: 逐字模糊渐显 · Blur Fade — 结论、产品口吻的判断句
+- portal [照片]: 瞳孔穿梭 · Zoom-Through Portal — 从一个画面进入另一个话题
+- shine [字效]: 光泽扫过 · Shine Sweep — 收尾、品牌
+- neon [字效]: 霓虹点亮 · Neon Flicker — 夜景、潮流、店招
+- notify [界面]: 手机通知 · Notifications — 平台反馈、增长、消息
+- lower3 [界面]: 下三分之一字条 · Lower Third — 人物 / 账号介绍、结尾
+- glitch [字效]: 故障分离 · Glitch — 出错、警告、反转
+- triple [界面]: 三连图标 · Animated Icons — 片尾求三连 / 关注
+- callout [照片]: 引线标注 · Line Callout — 指出图里的细节
+- odometer [数据]: 数字滚轮 · Odometer — 任何数字、比例
+- collage [照片]: 拼贴剪纸 · Collage — 资料拼贴、证据
+- write_on [字效]: 描边书写 · Write-on — 关键词、签名、毛笔字
+- match_cut [字效]: 文字匹配剪辑 · Text Match Cut — 一个词贯穿多个场景
+- impact [字效]: 冲击抖动 · Impact Shake — 重点结论、冲击句
 - typewriter [字效]: 打字机 + 光标 — 提示词、命令、搜索
-- scramble [字效]: 乱码解码 (Decoder / Scramble) — 技术名词、英文代号
-- tracking [字效]: 字距收拢 (Tracking In) — 电影感标题、一个词
-- flip3d [字效]: 逐字三维翻转 (3D Flip per character) — 账号名、章节名
-- ghost_type [字效]: 巨型虚影背景字 (Ghost / outline background type) — 章节标题 + 小字说明
-- lockup [字效]: 中英双语锁定 + 注释引线 (type specimen lockup) — 中英双语标题、字体展示
-- diffuse [图形]: 弥散光 (diffuse gradient blobs) — 安静的过渡、情绪句
-- gooey [图形]: 粘性碰撞 (gooey metaballs) — 合并、碰撞、两者关系
-- earth_zoom [地图]:  — 地点揭晓、「在哪里」、开场定位
-- map_route [地图]:  — 路线、物流、扩张、从 A 到 B
-- bars [数据]:  — 逐年对比、排行、增长 / 下滑
-- line_draw [数据]:  — 趋势、增长曲线、穿过零线的变化
-- donut [数据]:  — 占比、构成、「一半以上」
-- timeline [数据]:  — 发展历程、关键年份、复盘
-- chat [界面]:  — 问 AI、对话、提示词演示
-- hud_lock [界面]:  — 锁定目标、指出关键人 / 物、选址
-- glass [界面]:  — 一个核心数字浮在实拍上
-- text_mask [照片]:  — 一个关键词 + 实拍，转场进入画面
-- cite_pdf [引用]:  — 引用判决书、报告、财报原文
-- cite_paper [引用]:  — 引用论文
-- cite_article [引用]:  — 引用新闻报道
-- cite_quote [引用]:  — 引用某人说过的话
-- cite_post [引用]:  — 引用一条社交帖子
-- cite_video [引用]:  — 引用别人的视频片段
-- cite_stack [引用]:  — 多个信源交叉验证
-- list_stack [结构]:  — 「三个原因」「四个要点」、清单、结尾总结
-- steps [结构]:  — 教程、流程、「三步做出……」
-- ranking [结构]:  — 盘点、年度十大、门店 / 销量排行
-- term_card [字效]:  — 名词解释、概念、术语
-- word_swap [字效]:  — 「不是 A，是 B」「它能做 X / Y / Z」
-- pros_cons [结构]:  — 测评、优缺点、该不该
-- quadrant [结构]:  — 定位、谁在哪个位置、2×2 矩阵
-- countdown [结构]:  — 「给你 5 秒」、悬念、倒数
-- chapter_bar [结构]:  — 目录、第几部分、章节过渡
-- table [数据]:  — 多年财务、对比清单、参数表
-- statement_table [数据]:  — 利润表 / 资产负债表里的一行
-- waterfall [数据]:  — 从收入一路扣到净利
-- scale_compare [数据]:  — 「相当于 N 个…」「绕赤道 N 圈」
-- bar_race [数据]: 柱状图赛跑 — 排名随时间变化、超车
-- stacked_bars [数据]:  — 构成变化、占比
-- formula [数据]:  — 一个比率怎么算出来
-- bars_csv [数据]:  — 手上只有一张表格
-- scroll_shot [屏幕]:  — 长截图、网页、长聊天记录
-- screencast [屏幕]:  — 真实录屏、教程、产品演示
-- spotlight [屏幕]:  — 「看这里」「只看这一行」
-- code [屏幕]:  — 代码、命令行、改动前后
-- comment_thread [界面]:  — 评论区截图、热评
-- im_chat [界面]:  — 聊天记录、对话证据
-- profile_card [人物]:  — 人物介绍、创始人、管理层
-- equity_tree [人物]:  — 股权穿透、组织架构
-- china_map [地图]:  — 省份对比、分级设色、门店撒点
-- danmaku [界面]:  — 弹幕刷屏、高能时刻
-- receipt [界面]:  — 小票、账单、客单价
-- cold_open [节奏]:  — 片头先画面后说话
-- suspense [节奏]:  — 「答案是……」揭晓数字
-- interlude [节奏]:  — 章节之间的空镜、纯音乐段
-- beat_cut [节奏]:  — 音乐卡点、快节奏蒙太奇
-- breather [节奏]:  — 金句后的停顿、留白
-- pip [音视频]:  — 图形 / 素材占满屏时主持人缩进角落
-- freeze_frame [音视频]:  — 「停一下，看这里」、关键瞬间标注
-- speed_ramp [音视频]:  — 慢放看细节、快进跳过
-- footage [音视频]:  — 采访切片、自带字幕的素材
-- audio_quote [音视频]:  — 引用一段原声、某人在节目里说的话
-- podcast [音视频]:  — 播客切片、对谈节目
-- talking_head [音视频]:  — 口播段落、Vlog、关键词贴纸
-- host_point [音视频]:  — 主持人指着数字 / 结论 / 图里的细节
-- text_pages [字效]:  — 一段话要完整读完（背景介绍、原文、长引用、外文原句）
-- question_card [结构]:  — 先抛问题再揭晓（选择题 / 翻面答案）
-- vertical_title [字效]:  — 国风片名、古文原句、竖排标题
-- flying_words [字效]:  — 一串关键词汇成一个结论、开场关键词
-- number_pages [数据]:  — 一句话里很多数字（财报、快讯）
-- combo [数据]:  — 连续累加的次数 / 门店数 / 点赞数
-- black_slam [字效]:  — 最重的一句结论、反转、冲击金句
-- scribble [字效]:  — 推翻一个常见误解、在原文 / 截图上圈重点
-- scanline [引用]:  — 在文件 / 截图里逐条找出关键句
-- icon_unit [数据]:  — 普及率、占比（每 100 人里有几个）
-- scatter [数据]:  — 两个指标的关系（店数对收入、价格对销量）
-- funnel [数据]:  — 转化漏斗、层层筛选
-- radar [数据]:  — 多维能力对比（两三家）
-- then_now [数据]:  — 今昔对比、前后变化
-- choose_one [结构]:  — 选择题、先猜再揭晓
-- converge [结构]:  — 多个来源汇成一个总数
-- gantt [数据]:  — 排期、阶段、并行任务
-- decision_tree [结构]:  — 如果……就……、判断流程
-- area_overlay [地图]:  — 面积有多大（把 A 叠到 B 上）
-- map_timeline [地图]:  — 逐年扩张、城市名单按年份
-- street_map [地图]:  — 街区、门店位置、步行路线（示意或自带数据）
-- logo_wall [照片]:  — 这些公司都在用、合作方、投资组合
-- halftone [照片]:  — 老照片、低清截图、档案图
-- meme_stage [照片]:  — 吐槽、一句一张反应图
-- gif_clip [照片]:  — 动图、表情包、短循环
-- svg_art [照片]:  — 图标、插画、品牌色切换
-- doc_photo [文档]:  — 手机拍的文件 / 白板 / 截图证据
-- slides [文档]:  — PPT、财报会、发布会页
-- doc_flip [文档]:  — 判决书、财报、长文档翻到某页
-- doc_pick [文档]:  — 一叠材料里的关键一页
-- handwrite [文档]:  — 学习笔记、拆解笔记
-- email_card [文档]:  — 邮件证据、offer、通知邮件
-- notice_card [文档]:  — 公告、通知、说明（版式示意）
-- app_flow [界面]:  — App 教程、「三步做出……」、新手引导
-- cursor [屏幕]:  — 在截图 / 录屏上指给观众看：点哪里、拖什么、输入什么
-- form_fill [界面]:  — 「发布前要勾选什么」「这个设置一定要打开」
-- turntable [照片]:  — 产品亮相、单品拆解、参数卖点
-- search_box [界面]:  — 「我搜了一下」、查一手来源
-- relation_graph [人物]:  — 谁投资谁、背后都是谁、阵营关系
-- dialogue [人物]:  — 采访、对谈、两个人的观点交锋
-- interview [人物]:  — 访谈 / 播客切片、嘉宾金句
-- opener [类型]:  — 系列栏目每期开头 3 秒
-- news_flash [类型]:  — 刚刚 / 快讯 / 某公司宣布
-- deal_card [类型]:  — 带货、价格对比、限时优惠
-- clip_style [类型]:  — 直播 / 访谈切片包装
-- review_card [类型]:  — 测评、打分、该不该买
-- sponsor_card [类型]:  — 口播广告位、恰饭段落
-- poll_card [类型]:  — 引导评论、你会选哪个
-- share_card [类型]:  — 结尾金句、可截图转发的结论
-- next_teaser [类型]:  — 片尾预告下一期
+- scramble [字效]: 乱码解码 · Decoder — 技术名词、英文代号
+- tracking [字效]: 字距收拢 · Tracking In — 电影感标题、一个词
+- flip3d [字效]: 逐字三维翻转 · 3D Flip — 账号名、章节名
+- ghost_type [字效]: 巨型虚影背景字 · Ghost Type — 章节标题 + 小字说明
+- lockup [字效]: 双语锁定 · Type Lockup — 中英双语标题、字体展示
+- diffuse [图形]: 弥散光 · Gradient Blobs — 安静的过渡、情绪句
+- gooey [图形]: 粘性融球 · Goo Blobs — 合并、碰撞、两者关系
+- earth_zoom [地图]: 地球推近 · Earth Zoom — 地点揭晓、「在哪里」、开场定位
+- map_route [地图]: 地图路线 · Map Route — 路线、物流、扩张、从 A 到 B
+- bars [数据]: 柱状图生长 · Bar Chart — 逐年对比、排行、增长 / 下滑
+- line_draw [数据]: 折线描绘 · Line Chart — 趋势、增长曲线、穿过零线的变化
+- donut [数据]: 环形占比 · Donut — 占比、构成、「一半以上」
+- timeline [数据]: 时间轴 · Timeline — 发展历程、关键年份、复盘
+- chat [界面]: AI 对话框 · AI Chat — 问 AI、对话、提示词演示
+- hud_lock [界面]: HUD 科技界面 · HUD Lock-on — 锁定目标、指出关键人 / 物、选址
+- glass [界面]: 液态玻璃 · Liquid Glass — 一个核心数字浮在实拍上
+- text_mask [照片]: 文字镂空透视频 · Video Inside Text — 一个关键词 + 实拍，转场进入画面
+- media [素材]: 图片视频墙 · Media Layouts — 任意张数的图片 / 视频：1 张、3 张、200 张各是一种编排
+- cite_pdf [引用]: 引用 PDF 原文 · Document Zoom — 引用判决书、报告、财报原文
+- cite_paper [引用]: 引用论文 · Paper Card — 引用论文
+- cite_article [引用]: 引用新闻 · Article Card — 引用新闻报道
+- cite_quote [引用]: 引用原话 · Quote Card — 引用某人说过的话
+- cite_post [引用]: 引用帖子 · Post Card — 引用一条社交帖子
+- cite_video [引用]: 引用视频 · Embedded Clip — 引用别人的视频片段
+- cite_stack [引用]: 多方信源 · Source Stack — 多个信源交叉验证
+- list_stack [结构]: 要点列表 · List Stack — 「三个原因」「四个要点」、清单、结尾总结
+- steps [结构]: 步骤流程 · Process Steps — 教程、流程、「三步做出……」
+- ranking [结构]: 排行榜倒数 · Countdown Ranking — 盘点、年度十大、门店 / 销量排行
+- term_card [字效]: 名词解释 · Term Card — 名词解释、概念、术语
+- word_swap [字效]: 句中换词 · Word Slot — 「不是 A，是 B」「它能做 X / Y / Z」
+- pros_cons [结构]: 优缺点两栏 · Pros & Cons — 测评、优缺点、该不该
+- quadrant [结构]: 象限图 · 2×2 Matrix — 定位、谁在哪个位置、2×2 矩阵
+- countdown [结构]: 倒计时 · Countdown — 「给你 5 秒」、悬念、倒数
+- chapter_bar [结构]: 章节进度条 · Chapter Progress — 目录、第几部分、章节过渡
+- table [数据]: 表格聚焦 · Table Focus — 多年财务、对比清单、参数表
+- statement_table [数据]: 财报表 · Statement — 利润表 / 资产负债表里的一行
+- waterfall [数据]: 瀑布图 · Waterfall — 从收入一路扣到净利
+- scale_compare [数据]: 尺度换算 · Scale Compare — 「相当于 N 个…」「绕赤道 N 圈」
+- bar_race [数据]: 柱状图赛跑 · Bar Race — 排名随时间变化、超车
+- stacked_bars [数据]: 堆叠柱状图 · Stacked Bars — 构成变化、占比
+- formula [数据]: 公式卡 · Formula — 一个比率怎么算出来
+- bars_csv [数据]: 表格直读 · CSV Chart — 手上只有一张表格
+- scroll_shot [屏幕]: 长截图滚动 · Website Scroll — 长截图、网页、长聊天记录
+- screencast [屏幕]: 真实录屏推近 · Screencast — 真实录屏、教程、产品演示
+- spotlight [屏幕]: 聚光灯 · Spotlight — 「看这里」「只看这一行」
+- code [屏幕]: 代码逐行打出 · Code — 代码、命令行、改动前后
+- comment_thread [界面]: 评论楼层 · Comment Thread — 评论区截图、热评
+- im_chat [界面]: 聊天记录 · IM Chat — 聊天记录、对话证据
+- profile_card [人物]: 人物名片 · Profile Card — 人物介绍、创始人、管理层
+- equity_tree [人物]: 股权穿透 · Ownership Tree — 股权穿透、组织架构
+- china_map [地图]: 中国地图 · 省份高亮 — 省份对比、分级设色、门店撒点
+- danmaku [界面]: 弹幕 · Danmaku — 弹幕刷屏、高能时刻
+- receipt [界面]: 小票 · Receipt — 小票、账单、客单价
+- cold_open [节奏]: 无声开场 · Cold Open — 片头先画面后说话
+- suspense [节奏]: 揭晓前悬停 · Suspense — 「答案是……」揭晓数字
+- interlude [节奏]: 空镜过场 · Interlude — 章节之间的空镜、纯音乐段
+- beat_cut [节奏]: 音乐卡点 · Beat Cut — 音乐卡点、快节奏蒙太奇
+- breather [节奏]: 留白呼吸页 · Breather — 金句后的停顿、留白
+- pip [音视频]: 画中画 · Talking-head PiP — 图形 / 素材占满屏时主持人缩进角落
+- freeze_frame [音视频]: 视频定格 + 标注 · Freeze & Annotate — 「停一下，看这里」、关键瞬间标注
+- speed_ramp [音视频]: 变速 · Speed Ramp — 慢放看细节、快进跳过
+- footage [音视频]: 带字幕素材 · Subtitled Footage — 采访切片、自带字幕的素材
+- audio_quote [音视频]: 音频引用 · Audio Quote — 引用一段原声、某人在节目里说的话
+- podcast [音视频]: 播客切片 · Podcast Clip — 播客切片、对谈节目
+- talking_head [音视频]: Vlog 口播 · Talking Head — 口播段落、Vlog、关键词贴纸
+- host_point [音视频]: 主持人指向 · Host Points — 主持人指着数字 / 结论 / 图里的细节
+- text_pages [字效]: 分屏读完 · Text Pages — 一段话要完整读完（背景介绍、原文、长引用、外文原句）
+- question_card [结构]: 设问卡 · Question Card — 先抛问题再揭晓（选择题 / 翻面答案）
+- vertical_title [字效]: 竖排古文 · Vertical Classical — 国风片名、古文原句、竖排标题
+- flying_words [字效]: 关键词飞过镜头 · Flying Words — 一串关键词汇成一个结论、开场关键词
+- number_pages [数据]: 数字拆页 · Number Pages — 一句话里很多数字（财报、快讯）
+- combo [数据]: 计数连击 · Combo — 连续累加的次数 / 门店数 / 点赞数
+- black_slam [字效]: 黑屏重击 · Black Slam — 最重的一句结论、反转、冲击金句
+- scribble [字效]: 潦草涂鸦标注 · Scribble — 推翻一个常见误解、在原文 / 截图上圈重点
+- scanline [引用]: 扫描线逐块标注 · Scanline — 在文件 / 截图里逐条找出关键句
+- icon_unit [数据]: 象形单位图 · Icon Unit — 普及率、占比（每 100 人里有几个）
+- scatter [数据]: 散点 / 气泡图 · Scatter — 两个指标的关系（店数对收入、价格对销量）
+- funnel [数据]: 转化漏斗 · Funnel — 转化漏斗、层层筛选
+- radar [数据]: 雷达图 · Radar — 多维能力对比（两三家）
+- then_now [数据]: 今昔对比 · Then vs Now — 今昔对比、前后变化
+- choose_one [结构]: 多选一 · Choose One — 选择题、先猜再揭晓
+- converge [结构]: 多源汇聚 · Converge — 多个来源汇成一个总数
+- gantt [数据]: 阶段进度 / 甘特图 · Gantt — 排期、阶段、并行任务
+- decision_tree [结构]: 决策树 · Decision Tree — 如果……就……、判断流程
+- area_overlay [地图]: 面积对比 · Area Overlay — 面积有多大（把 A 叠到 B 上）
+- map_timeline [地图]: 逐年撒点 · Map Timeline — 逐年扩张、城市名单按年份
+- street_map [地图]: 街区地图 · Street Map — 街区、门店位置、步行路线（示意或自带数据）
+- logo_wall [照片]: Logo 墙 · Logo Wall — 这些公司都在用、合作方、投资组合
+- halftone [照片]: 低清图做成风格 · Halftone / Duotone — 老照片、低清截图、档案图
+- meme_stage [照片]: 梗图舞台 · Meme Stage — 吐槽、一句一张反应图
+- gif_clip [照片]: GIF 动图 · GIF Clip — 动图、表情包、短循环
+- svg_art [照片]: SVG 矢量插画 · SVG Draw-on — 图标、插画、品牌色切换
+- doc_photo [文档]: 拍照文档摆正 · Document Scan — 手机拍的文件 / 白板 / 截图证据
+- slides [文档]: 幻灯片翻页 · Slide Deck — PPT、财报会、发布会页
+- doc_flip [文档]: 多页文档翻阅 · Document Flip — 判决书、财报、长文档翻到某页
+- doc_pick [文档]: 抽出一页 · Pick a Page — 一叠材料里的关键一页
+- handwrite [文档]: 手写笔记 · Handwriting — 学习笔记、拆解笔记
+- email_card [文档]: 邮件截图 · Email Card — 邮件证据、offer、通知邮件
+- notice_card [文档]: 公告文件 · Notice Card — 公告、通知、说明（版式示意）
+- app_flow [界面]: App 操作流程 · App Flow — App 教程、「三步做出……」、新手引导
+- cursor [屏幕]: 光标演示 · Cursor Demo — 在截图 / 录屏上指给观众看：点哪里、拖什么、输入什么
+- form_fill [界面]: 表单与开关 · Form Fill — 「发布前要勾选什么」「这个设置一定要打开」
+- turntable [照片]: 产品转台 · Product Turntable — 产品亮相、单品拆解、参数卖点
+- search_box [界面]: 搜索框打字 · Search Typing — 「我搜了一下」、查一手来源
+- relation_graph [人物]: 关系图 · Relation Graph — 谁投资谁、背后都是谁、阵营关系
+- dialogue [人物]: 对话卡 · Dialogue — 采访、对谈、两个人的观点交锋
+- interview [人物]: 访谈切片 · Interview — 访谈 / 播客切片、嘉宾金句
+- opener [类型]: 栏目片头 · Series Opener — 系列栏目每期开头 3 秒
+- news_flash [类型]: 新闻快讯 · News Flash — 刚刚 / 快讯 / 某公司宣布
+- deal_card [类型]: 带货价签 · Deal Card — 带货、价格对比、限时优惠
+- clip_style [类型]: 直播切片 · Clip Style — 直播 / 访谈切片包装
+- review_card [类型]: 测评打分卡 · Review Card — 测评、打分、该不该买
+- sponsor_card [类型]: 口播广告位 · Sponsor Slot — 口播广告位、恰饭段落
+- poll_card [类型]: 评论投票 · Poll Card — 引导评论、你会选哪个
+- share_card [类型]: 金句分享卡 · Share Card — 结尾金句、可截图转发的结论
+- next_teaser [类型]: 下期预告 · Next Teaser — 片尾预告下一期
 - drop_stack [物理]: 掉落堆叠 Drop Stack — 「到 2023 年已经有 26 座」「一年开了 N 家」——一个可数的总数，最好还能点名每一个
 - pour_fill [物理]: 倒入液面 Pour Fill — 渗透率、完成率、占比从 A 涨到 B，「已经超了」
 - topple [物理]: 多米诺推倒 Topple — 「靠的是三件事」「一个接一个」、因果链、连锁反应
@@ -194,6 +195,147 @@
 - karaoke_fill [跟口播]: 卡拉 OK 填色 Karaoke Fill — 一句引言、金句、要观众一起读的话：描边大字，填色按真实发音时长扫过
 - stack_slam [跟口播]: 叠字塔 Stack Slam — 有停顿、一层层递进的话：按录音停顿切段，一段一段砸下来
 - echo_words [跟口播]: 回声成句 Echo Words — 收尾的对仗句、金句：词从真实波形里飞出，连成整句
+- stack_build [重点信息]: 字叠在主体旁 — 开场一句定位（「开源的 AI 剪辑竖屏模板」）、人物 / 账号介绍、结尾求关注
+- side_stat [重点信息]: 数字贴在主体旁 — 「已经收录了一百七十四个动效」「7 天发了 15 个版本」——一个数字配一个人或画面
+- key_card [重点信息]: 重点信息卡 — 一段话里有 2–3 个关键数，要「单独拎出来」给观众看
+- stamp_compare [重点信息]: 截图标注对比 — 版本对比、「旧版的问题是……」、指出截图里的一个数字或一块区域
+- strike_fix [重点信息]: 删除线改口 — 口误式的改口、「不是……是……」、「动效不是越多越好」
+- chip_cycle [重点信息]: 步骤 + 标签轮换 — 「把地址发给 Claude Code、Codex、Cursor」——步骤里有几个可选项
+- action_card [重点信息]: 截图页 — 片尾行动号召：给地址、给步骤、让观众截图
+- mosaic_number [数字变形状]: 作品拼数字 · Mosaic Number — 「收录了 300 张示例」「覆盖 18 种风格」「服务过 2.6 万人」这类**数量即证据**的句子，手上又有真实作品图时。
+- card_fan [数字变形状]: 作品扇面 · Card Fan — 「看看新做的」「全面升级」「我们的作品」：要一次亮出很多作品又不想做成九宫格时。
+- seat_swarm [数字变形状]: 一个空位 · Seat Swarm — 稀缺和需求：「只有 1 个名额，100+ 人申请」「首页只有一个推荐位」「每空出一个位置就被抢走」。
+- scan_field [数字变形状]: 扫描清除 · Scan Field — 「清掉了 / 删掉了 / 过滤掉了」：清理不活跃用户、去重、过滤垃圾、扫掉问题。
+- dial [数字变形状]: 仪表 / 时钟 · Dial — gauge：兼容性、满意度、风险、完成度这类「程度」。clock：「24 小时内处理」「每天 8 小时」「一小时出片」这类「时长承诺」。
+- log_scroll [数字变形状]: 日志滚动 · Log Scroll — 用「量」证明勤奋或规模：更新记录、修过的 bug、处理过的工单、跑过的实验。
+- one_to_many [数字变形状]: 一个变一群 · One to Many — 「一个人 + 一群 Agent」「一份内容分发到 40 个平台」「1 个模板生出 18 种风格」这类一对多。
+- montage [节奏]: 卡拍快切 — 「画面基本都有」「同一条文案，完全不同的样子」——说完一句、停一下，把一批画面啪啪啪秀出来
+- ui_lift [屏幕]: 真实组件出框 — 「就是这个按钮」「它的价格表长这样」「首页最上面这一块」——讲产品 / 工具时指着真实界面说
+- blur_focus [字效]: 模糊聚焦 · Blur Focus — 开场的一个问题、金句、需要观众停一下的判断句 · 必填：`text`
+- reaction [节奏]: 反应镜头 · Reaction Beat — 「等等，这是什么」「大家连起跑都还没统一」；沉重的一句话之后留白 · 必填：无；最好给 `image` 或 `video`
+- think_loop [节奏]: 想一想 · Think Loop — 主播停下来想一想、抛出一个问题、「为什么偏偏是……」 · 必填：无
+- pop [字效]: 逐字弹出 · Pop — 开场、短标题、报出一个名字或地点 · 必填：`text`
+- chapter_breather [节奏]: 章节喘息 · Chapter Breather — 「第一部分讲完了，接下来……」；三章以上的长片 · 必填：`next`；`n` 和 `total` 按自己的章节数写
+- line_csv [数据]: 表格画折线 · CSV Line — 手上有一张表，想讲「这些年怎么变的」 · 必填：`csv`，加上 `x` 和 `y` 的列名
+- loading [节奏]: 等待加载 · Loading — 「AI 正在生成」「渲染要等一会儿」；也能拿来演一段路程、一个过程 · 必填：无；`label` 不写就是「正在生成」
+- slice_text [字效]: 斜切分割 · Slice Text — 打破纪录的数字、反转、「一分为二」 · 必填：`text`
+- dual [屏幕]: 横竖双屏 · Two Screens — 「横屏竖屏各出一版」「同一条内容发两个平台」；手机和电脑上的同一个产品 · 必填：`img_h` 和 `img_v` 至少给一个
+- tap_press [界面演示]: 点按换数 · Tap Press — 「按一下，1419 帧渲染完成」「点提交，状态变成已通过」「领完券，余额从 0 变成 12 元」 · 必填：`label`（按钮上的字）、`after`（按完的数或状态）；数字要滚动就再写 `before`
+- sheet_rise [界面演示]: 行展开成面板 · Sheet Rise — 「点开一条示例，看它的设置」「点进这一单，运费占了一半」 · 必填：`rows`（2–6 行）、`sheet.lines`（面板里 2–5 行）
+- list_insert [界面演示]: 插入排行 · List Insert — 「新文件排进第五」「这个月新上榜一家，老三掉出去了」 · 必填：`items`（2–6 行，按名次排好）、`new`（`label` + `value`；值不是数字时再写 `rank`）
+- toggle_flow [界面演示]: 开关连锁 · Toggle Flow — 「每多开一组，多 6 个效果」「三个会员一起开，一个月 98 元」「关掉自动续费，一年省 240」 · 必填：`switches`（2–4 个，每个 `label` + `add`）
+- card_expand [界面演示]: 卡片展开 · Card Expand — 「reel 风格的强调色是 #ff5a1f」「点开这款，月销 3 万」 · 必填：`cards`（2–6 张，`名字|值`）
+- swipe_deck [界面演示]: 左右滑卡 · Swipe Deck — 「六条示例，竖屏 2 条，横屏 4 条」「十个选题，留下 3 个」 · 必填：`cards`（3–10 张，每张 `text` + `side`：left / right）
+- type_search [界面演示]: 边打边筛 · Type Search — 「搜 fx5_p，只剩 physics 一条」「输入城市名，十家店只剩一家」 · 必填：`query`、`items`（3–10 条，至少一条包含 query）
+- drag_reorder [界面演示]: 拖动排序 · Drag Reorder — 「渲染要排在小样后面」「把这条需求拖到第一」 · 必填：`items`（3–7 行）；拖哪行写 `from`、拖到第几写 `to`
+- notif_stack [界面演示]: 通知堆叠 · Notif Stack — 「十天里发了五个版本」「一晚上收到 37 条催单」 · 必填：`items`（2–8 条，每条 `app` + `text`）
+- step_form [界面演示]: 分步表单 · Step Form — 「选风格、画幅、配音，出一条 37 秒的片子」「填三项，开户失败：余额不足」 · 必填：`steps`（2–5 步，`标签|内容`）、`result`（`status` + `text` + `value`）
+- pull_refresh [界面演示]: 下拉刷新 · Pull Refresh — 「刷新到 0.22，243 个动效」「下拉一刷，排名全变了」 · 必填：`rows`（2–6 行，每行 `label` + `before` + `after`）
+- cursor_tour [界面演示]: 指认界面 · Cursor Tour — 「配方卡、转场、音效，各在一处」「左上角看余额，中间看账单，右下角是客服」 · 必填：`spots`（2–4 处）；再给 `blocks`（2–4 块）或 `image`（真实截图）
+- vertigo [镜头 · 空间]: 滑动变焦 — 「那一刻他突然意识到，周围的一切都变了」「回头一看，仓库里已经有 243 个效果」——一个认知被突然改写的瞬间 · 必填：`subject`（一句话或一张图）
+- orbit_select [镜头 · 空间]: 环绕选中 — 「这么多赛道里，真正适合普通人的只有这一个」「26 种风格里，默认的是动效库」——一圈选项里挑出一个 · 必填：`items`（5–9 张）、`center`（中间的数或一两个字）
+- spiral_gather [镜头 · 空间]: 旋涡收集 — 「几百条信息，最后汇成一个判断」「25 张风格封面，最后汇成一张首图」——很多东西收拢成一个结论 · 必填：`labels` 或 `images`（至少 3 个）、`hero`（最后那句话或那张图）
+- curve_conveyor [镜头 · 空间]: 弹性画带 — 「一路弯弯绕绕，最后其实是一条直线」「八个关卡，中间最要紧的是静帧板」——一串步骤或作品，最后点出其中一个 · 必填：`items`（4–12 项）
+- ring_to_path [镜头 · 空间]: 散点成序 — 「乱七八糟的十件事，排个序，就清楚了」「六个效果文件，按行数排个序」——把一堆东西排出顺序 · 必填：`items`（4–12 项）；要重新排就写 `order`
+- squeeze_strips [镜头 · 空间]: 压缩展开 — 「四种方法，我们一个一个展开说」「这四种浅色风格，分别适合什么」——并列的几项，逐个讲 · 必填：`items`（4–6 块，每块 `title`，可加 `image` `sub`）
+- wind_poster [光学表面]: 柔性海报 · Wind Poster — 风口 / 热点 / 「来得快去得也快」「风停了，留下来的才是你的」，也适合任何「海报感」的开场：日期 + 事件 · 必填：`text` 或 `image`（至少一个）
+- reeded_glass [光学表面]: 条纹玻璃 · Reeded Glass — 真相 / 结论 / 「其实一直都在」——先让观众隔着东西看，再一下看清：「真相一直在那儿，只是你隔着一层玻璃在看」 · 必填：`text` 或 `image`（至少一个）
+- lenticular [光学表面]: 光栅双面 · Lenticular — 「同一件事，换个角度答案完全相反」「你以为是 A，其实是 B」「这张照片里的人是谁？」 · 必填：`a`、`b`（各是一句话、一张图，或 `text` + `image`）
+- moire_lens [光学表面]: 摩尔纹透镜 · Moiré Lens — 「数据看久了全是噪声，放大一个地方规律就出来了」「答案藏在细节里」——一个藏起来的数字 / 词 · 必填：`text`（≤ 6 个字符）
+- photo_ripple [光学表面]: 照片涟漪 · Photo Ripple — 「一个小决定，影响一圈一圈往外扩」「消息传开了」「从这个人开始」——一张照片里有一个关键人物或物体 · 必填：`image`；落点写 `x` `y`（照片上的 0–1 比例）
+- silver_ribbon [光学表面]: 流银缎带 · Silver Ribbon — 「所有的线索，最后都绕回到这一个词上」「说到底就是一个字：钱」——一句话里有一个最重要的词 · 必填：`text`（≤ 24 字）；关键词写 `hl`
+- orb_tunnel [环境背景]: 光球穿层 · Orb Tunnel — 「接下来要说的，是这个行业最核心的秘密。」「1977 年 9 月 5 日，旅行者 1 号出发。」 · 必填：`text` 或 `value`（二选一）
+- aurora_band [环境背景]: 极光带 · Aurora Band — 「我们先停一下，想一个问题。」「它带着一张唱片，录着 55 种语言的问候。」 · 必填：`text` 或 `value`（二选一），可加 `title`
+- marble_flow [环境背景]: 流体大理石 · Marble Flow — 「真正的高端，是看不出来的贵。」「镀金的铜唱片上，还刻着 116 张图片。」 · 必填：`text` 或 `value`（二选一）
+- geo_drift [环境背景]: 几何慢转 · Geo Drift — 「我们来拆一下它的底层逻辑。」「它的电，来自 3 台核电池。」 · 必填：`text` 或 `value`（二选一），可加 `title`
+- rising_dust [环境背景]: 浮尘上升 · Rising Dust — 「十年以后再回头看……」「从 60 亿公里外回望，地球不到一个像素。」 · 必填：`text` 或 `value`（二选一）
+- constellation_form [环境背景]: 星点连线成形 · Constellation Form — 「这些看似不相关的点，连起来是一个完整的商业模式。」「2012 年，它进入星际空间。」 · 必填：`value`（≤ 4 位最清楚）或 `shape`
+- spiral_engrave [照片]: 螺旋刻线 · Spiral Engrave — 「他的一生，其实就是一条线」「一切从这个人开始」——人物肖像、轮廓清楚的物体 · 必填：`image`（人像最好）
+- slit_time [照片]: 狭缝时间 · Slit Time — 「把时间切开看，你会发现每一刻都在变」「那十几分钟里发生了什么」——一段有动作的视频，或一张有清晰结构的照片 · 必填：`video` 或 `image`
+- divider_reveal [照片]: 分割线揭示 · Divider Reveal — 「左边是用 AI 之前，右边是之后」「修复前 / 修复后」「你看到的 vs 机器看到的」 · 必填：`before`、`after`（两张对齐的图；`after` 也可以写 "edges" / "gray"）
+- redact_lift [照片]: 涂黑揭开 · Redact Lift — 「合同里藏着一句话，几乎没人注意」「这篇演讲里，有一句后来被反复引用」——文件、条款、演讲稿、判决书 · 必填：`lines`（原文，≤ 24 句）、`reveal`（揭开哪几句，从 0 数）
+- cinemagraph [照片]: 动态照片 · Cinemagraph — 喘口气、情绪停顿：「那天下午，什么都没有发生」「发射台下的烟还在翻滚」 · 必填：`image` 或 `video`；会动的区域写 `mask`
+- ascii_pass [照片]: 字符画 · ASCII Pass — 「在程序员眼里，世界就是这样一堆字符」「数据背后是什么」——讲电脑、代码、数据的句子 · 必填：`video` 或 `image`
+- cut_line [度量 · 地图]: 斩杀线 · Cut Line — 「收入低于这条线的人，会被直接淘汰」「六个省里只有四个过了全国平均线」「达不到这个分数线的，直接出局」 · 必填：`threshold`、`items`（1–6 项，每项 `label` + `value`）
+- hex_cartogram [度量 · 地图]: 六边形地图 · Hex Cartogram — 「按人均算，排第一的根本不是你想的那几个省」「31 个省按人均收入上色，前三是上海、北京、浙江」 · 必填：`values`（省名: 数值）
+- cluster_zoom [度量 · 地图]: 缩放聚散 · Cluster Zoom — 「放大到城市级别，你会发现门店全挤在这三个区」「26 座万亿城市里，长三角就有 9 座」 · 必填：`points`（3–200 个，每个 `label` + `lon` + `lat`）
+- arc_progress [度量 · 地图]: 日弧进度 · Arc Progress — 「一个行业的生命周期，现在大概走到下午三点」「新能源车已经占到新车销量的四成」「今年的目标完成了 62%」 · 必填：`value`；不是百分数时写 `from` `to`
+- phase_disc [度量 · 地图]: 月相比例 · Phase Disc — 「真正赚到钱的，只有这一小弯」「英伟达一年的收入，88% 来自数据中心」「十个人里只有三个人做到了」 · 必填：`value`（0.12 或 "12%"）
+- signal_trace [度量 · 地图]: 实时波形 · Signal Trace — 「就在那一天，交易量突然放大到 3.5 倍」「心率一下子冲到 180」「订单峰值是平时的 12 倍」 · 必填：`value`（平时）、`peak`（尖峰，≥ value）
+- voronoi_split [度量 · 地图]: 势力划分 · Voronoi Split — 「这块市场，最后被这五家瓜分完了」「vivo 以 17% 排第一」「五个渠道各占多少」 · 必填：`seeds`（2–8 块，每块 `label` + `weight`）
+- fan_deal [卡片编排]: 扇形发牌 · Fan Deal — 「手里有五张牌，最该打的是这一张」/「几个选项里，我们选了它」 · 必填：`items`（3–7 张）；抽哪张写 `pick`
+- stack_cover [卡片编排]: 叠卡覆盖 · Stack Cover — 「第一个坑……第二个坑……第三个坑更致命」/「三个第一」 · 必填：`items`（2–6 张，每张 `title`，可加 `kicker` `number`）
+- cover_flow [卡片编排]: 环形轮播 · Cover Flow — 「我们挨个看这几个案例」/「这三个人分别是……」 · 必填：`items`（2–8 张，每张 `title` / `number` / `image`）
+- shuffle_deck [卡片编排]: 洗牌 · Shuffle Deck — 「一个一个排除，最后剩下的这张就是答案」 · 必填：`items`（2–7 张）；答案写 `final`
+- filter_collapse [卡片编排]: 筛选合拢 · Filter Collapse — 「100 个项目里，符合条件的只剩 3 个」 · 必填：`items`（6–40 个，留下的写 `"pass": true`，其余写 `fail` = 被第几个条件淘汰，从 0 数）、`filter`（1–3 个条件）
+- pack_up [卡片编排]: 打包收纳 · Pack Up — 「把这些素材打包，就是一套能卖的课程」/「带回来的一共 21.5 公斤」 · 必填：`items`（2–8 件）、`label`（包好之后贴的标签）
+- condense_card [卡片编排]: 色块凝卡 · Condense Card — 「所有这些，最后浓缩成一张会员卡」/「一共只有 12 个人」 · 必填：`card`（至少 `title` 或 `number`）；铺满画面的词写 `from`
+- text_ring_3d [字效]: 文字环 · Text Ring — 「所有人都在重复同一句话：副业要趁早」「8 小时工作，8 小时休闲，8 小时休息」「全网都在喊：降本增效」 · 必填：`text`（几句用 `|` 分开，每句 ≤ 10 字）
+- path_text [字效]: 路径文字 · Path Text — 「这条路，一开始弯弯曲曲，后来越走越直」「1994年平均每周44小时，1995年每周40小时」 · 必填：`text`（≤ 20 字；有录音时写这一拍真正说的话）；重点写 `hl`
+- stretch_word [字效]: 拉伸字 · Stretch Word — 「这钱来得太——慢——了」「从此有了双休日」「等了好——久」 · 必填：`text`（≤ 8 个字）；拉哪个字写 `glyph`
+- reading_block [字效]: 逐行高亮块 · Reading Block — 「原文是这么写的……」「《劳动法》第三十六条：国家实行……」 · 必填：`lines` 或 `text`（原文，有录音时连起来就是这一拍说的话）
+- cross_tape [字效]: 交叉胶带 · Cross Tape — 「警告：这不是一个适合所有人的赚钱方法」「注意：延长工作时间，每月不得超过36小时」 · 必填：`tapes`（2–3 条，每条 ≤ 14 字）；停在中央的词写 `hl`
+- phrase_fill [字效]: 文字成像 · Phrase Fill — 「温水、温水、温水……这片海就是这么慢慢变热的」「每周至少休息一日」 · 必填：`text`（≤ 10 字）；形状写 `shape`
+- center_build [字效]: 居中生长 · Center Build — 「不是你不努力，是方向错了」「法定休假日工作，不低于工资的300%」 · 必填：`text`（有录音时写这一拍真正说的话，可以省略）；重点写 `hl`
+- agent_trace [AI · 智能体]: 智能体运行日志 · Agent Trace — 「你只说了一句话，它自己查了 5 个网站、写了表格、还发了邮件」「整个流程它自己跑完了，一共 6 步」 · 必填：`steps`（1–8 步，每步 `tool`，可加 `args` `result` `time`）、`answer`
+- gen_develop [AI · 智能体]: 生成显影 · Gen Develop — 「输入一句话，十秒钟，一张商品图就出来了」「画面是从它自己的颜色里长出来的」 · 必填：`image`；打出来的那句写 `prompt`
+- placeholder_pop [AI · 智能体]: 占位成形 · Placeholder Pop — 「三分钟后，一份完整的竞品分析报告就生成好了」「等它几秒，表格自己出来了」 · 必填：`content`（文档写 `title` + `lines`；也可以是图片或表格）
+- voice_orb [AI · 智能体]: 语音球 · Voice Orb — 「现在你可以直接跟它说话，它听得懂语气」「这句配音是 AI 合成的」 · 必填：`audio`，或已有的 `meta.voice`；并写 `"anchor": false`
+- multi_cursor [AI · 智能体]: 多人同屏 · Multi Cursor — 「五个 AI 同时开工：一个找数据，一个写文案，一个做图」「四个分工同时写一份清单」 · 必填：`doc`（`title` + `blocks`）、`agents`（2–5 个，每个 `name` + 一个动作 `type` / `select` / `drag`）
+- seg_flood [AI · 智能体]: 智能抠图 · Seg Flood — 「点一下，AI 就把人从背景里完整抠出来」「这张图里真正的主角只占 11%」 · 必填：`image`，加 `poly`（主体轮廓点，0–1）或 `matte`（黑白蒙版）
+- vinyl_drop [物理]: 黑胶落针 · Vinyl Drop — 「那首歌，十年后突然又火了」「这个播客已经录了 300 期」「音效全部是代码合成的」 · 必填：`title` 或 `value`（至少一个）
+- arc_collect [物理]: 飞入计数 · Arc Collect — 「每卖出一单就进账 300 块，一个月下来……」「三版加了 46 个效果」「三个渠道的钱加起来」 · 必填：`items`（1–12 个大于 0 的数）
+- badge_unlock [物理]: 成就解锁 · Badge Unlock — 「坚持到第 30 天，你就解锁了第一份被动收入」「风格凑满了 26 种」「累计 5000 单」 · 必填：`value`；目标不同就写 `goal`
+- pinball_path [物理]: 弹球接力 · Pinball Path — 「一个动作触发下一个，环环相扣」「曝光、点击、下单、复购」「文案、分镜、构建、渲染」 · 必填：`nodes`（2–5 个环节）、`result`
+- sand_away [物理]: 化沙消散 · Sand Away — 「这个所谓的红利，一夜之间就没了」「平台补贴一停，收入少了一半多」「这一版把那行重复字幕去掉了」 · 必填：`items`（2–4 行，每行 `label` + `value`）或 `text`；哪一行化沙写 `target`
+- coin_spin_settle [物理]: 尘埃落定 · Coin Spin Settle — 「吵了半年，这件事终于尘埃落定」「许可证早就定了：MIT」「最后的价格定在 243」 · 必填：`face`（≤ 6 个字符）
+- confetti_fall [物理]: 彩纸飘落 · Confetti Fall — 「第一个月，他就回本了」「现在一共 243 个」「播放量破了一百万」 · 必填：`value` 或 `text`
+- sequence_lanes [科普图解]: 时序泳道 · Sequence Lanes — 「打开一个网页，浏览器要先问 DNS，再和服务器握三次手」「你下单之后，钱是这样在平台、商家、银行之间走的」「审批要先过组长，再过财务，最后回到你手里」 · 必填：`actors`（2–5 个，竖屏最多 4 个）、`messages`（1–8 条，每条 `from` + `to` + `label`）；并写 `"anchor": false`
+- loop_flow [科普图解]: 回环流程 · Loop Flow — 「余数不是零就再除一次，直到除尽为止」「证据不够就补充实验，再重新判断，直到通过」「测试没过就改代码再跑，第三轮才过」 · 必填：`nodes`（3–6 个，判断节点以「？」结尾）；往回走的线写 `edges`；并写 `"anchor": false`
+- gravity_lens [科普图解]: 引力透镜 · Gravity Lens — 「光经过太阳边缘会被弯折 1.75 角秒」「质量越大，背后的星光被弯得越厉害，会变成一个光环」；比喻用 `mode: "pull"`：「一个巨头出现，周围的小公司都被吸过去」 · 必填：`mass`（≤ 4 个字）；用作比喻时写 `"mode": "pull"`；并写 `"anchor": false`
+- wave_interference [科普图解]: 波的叠加 · Wave Interference — 「两列波路程差是波长整数倍的地方互相加强，差半个波长的地方互相抵消」「两个趋势叠在一起，效果不是相加，是相乘」 · 必填：没有必填；间距写 `separation`（单位：波长，用 3.5 这样的非整数）；并写 `"anchor": false`
+- paper_puppet [科普图解]: 纸偶表演 · Paper Puppet — 「磁铁能吸起回形针——距离减半，吸力变成 128 倍」「打个比方：你就像一块磁铁，客户就是回形针」「先指给你看这里」（`act: "point"`）、「跟大家打个招呼」（`act: "wave"`） · 必填：没有必填；动作写 `act`（magnet / point / wave）；并写 `"anchor": false`
+- voxel_resolve [科普图解]: 体素成形 · Voxel Resolve — 「格子越细，方块拼出来的球就越接近真实的球：它占外接立方体的 π/6」「零散的信息，一步步拼成一个清楚的判断」 · 必填：没有必填；物体写 `target`（sphere / cylinder / cone / pyramid）；并写 `"anchor": false`
+- night_city [数据 · 真 3D · 数字 · 排名 · 对比]: 数据夜城 · Night City — 「31 个省的 GDP，广东第一」「十家公司里，它一家顶三家」「全国前二十的城市」 · 必填：`items`（3–60 项 `["名字", 数值]`，数值大于 0）
+- million_dots [数据 · 真 3D · 数字 · 规模 · 占比]: 百万个点 · Million Dots — 「一个点是一万人，中国一共十四万个点」「一年 792 万个新生儿」「每一百个人里有 23 个过了 60 岁」 · 必填：`total`（要数的总数；÷ `per` 后在 300–100 万个点之间，不写 `per` 会自动取整）
+- data_terrain [数据 · 真 3D · 数字 · 走势 · 年份]: 数据山脉 · Data Terrain — 「1963 年出生了 2959 万人，去年只有 792 万」「这只股票三年走出一座山」「二十年的房价」 · 必填：`data`（12–400 个点 `["名称", 数值]`，或 CSV 文件名）；数值不能全都一样
+- liquid_tubes [数据 · 真 3D · 数字 · 对比 · 排名]: 液柱对比 · Liquid Tubes — 「太阳能发的电已经超过风电」「三个年龄段，差多少」「A 款卖的是 B 款的两倍」 · 必填：`items`（2–5 项 `["名字", 数值]`，数值大于 0，最小的不低于最大的 1.5%）
+- core_sample [数据 · 真 3D · 数字 · 占比]: 岩芯占比 · Core Sample — 「发一度电，将近六成还是火电」「收入里七成来自一个客户」「一百块里，房租占 31 块」 · 必填：`items`（2–7 项 `["名字", 数值]`，最小的一项占 0.8% 以上）
+- globe_flow [地图 · 真 3D · 数据 · 数字 · 流向]: 地球飞线 · Globe Flow — 「中国卖到美国的货，一年三万亿」「这批芯片从荷兰出发」「总部在新加坡，用户在巴西」 · 必填：`routes`（1–24 条，每条 `from`、`to`、`value`；国家名直接写，其他地方写 `{name, lon, lat}`）
+- real_volume [度量 · 地图 · 真 3D · 数据 · 数字 · 规模 · 对比]: 真实体积 · Real Volume — 「人类挖出来的全部黄金，只有 22.6 米见方」「一万吨水有多大」「一亿张纸币堆起来」 · 必填：三选一：`mass_t`（吨，再写 `material` 或 `density`）、`volume_m3`（立方米）、`count`（件数，再写 `unit_m3` 或 `unit_size`）
+- device_hero [屏幕 · 真 3D · 界面 · 产品 · 开场]: 设备亮相 · Device Hero — 「打开就是这个页面」「我做了三个小工具」「这个后台长这样」 · 必填：`screens`（1–5 项，每项 `media` = 截图或录屏的路径）
+- number_wheels [数据 · 真 3D · 数字 · 增长]: 机械滚轮 · Number Wheels — 「现在一共有46479家」「从197个到243个」「粉丝到十万了」 · 必填：`to`（停住的数，最多 8 位）
+- prism_split [数据 · 真 3D · 数字 · 占比]: 棱镜分光 · Prism Split — 「193个效果，都用在哪」「一块钱拆开看」「一天的时间去哪了」 · 必填：`parts`（2–7 项 `label` + `value`，每项占 2% 以上）
+- gear_train [结构 · 真 3D · 因果 · 步骤]: 齿轮传动 · Gear Train — 「选题带动点击，点击带动完播」「前面慢一点，后面快三倍」「60种字体、26种风格、25种转场」 · 必填：`gears`（2–6 个，每个 `label` + `teeth`（10–80），或全部写 `value`）
+- explode_view [结构 · 真 3D · 清单 · 组成]: 爆炸图 · Explode View — 「一条片子拆开就四层」「这东西里面是什么」「一门生意有三层」 · 必填：`layers`（2–7 层，从上到下，每层 `name`）
+- cube_solve [结构 · 真 3D · 步骤 · 揭晓]: 魔方还原 · Cube Solve — 「看着乱，其实就几步」「218加25，拼成243」「把这九件事理顺了」 · 必填：`front`（1–6 个字 / 数字，或正好 9 个字）
+- vault_open [揭晓 · 开场 · 真 3D · 答案 · 门槛 · 结论]: 金库开门 · Vault Open — 「真正的门槛是这三样」「打开之后只剩一个数」「许可证是 MIT，打开就能用」 · 必填：`text`（最多 4 个汉字，或 7 个数字 / 字母）
+- liquid_metal [光影质感 · 真 3D · 字效 · 关键词 · 开场]: 液态金属字 · Liquid Metal — 「钱要动起来才是钱」「关键就两个字：流动」「水银是唯一一种常温常压下呈液态的金属元素」 · 必填：`text`（1–4 个汉字，或最多 6 个数字 / 字母）
+- fur_type [光影质感 · 真 3D · 字效 · 关键词]: 绒毛字 · Fur Type — 「好的服务，要更柔软」「摸一下就知道不一样」「海獭每平方厘米最多有 15 万根毛」 · 必填：`text`（1–4 个汉字，或最多 6 个数字 / 字母）
+- ice_melt [光影质感 · 真 3D · 数据 · 数字 · 对比 · 下降]: 冰融数字 · Ice Melt — 「老冰从 26% 只剩 7%」「两千多人，最后只剩一半」「账上 12 万，花到一分不剩」 · 必填：`from`、`to`（数字，`to` 至少比 `from` 少 2%）
+- neon_tube [光影质感 · 真 3D · 字效 · 关键词 · 开场]: 霓虹灯管 · Neon Tube — 「凌晨一点，它还在营业」「1910 年，巴黎亮起两根霓虹灯管」「今晚九点半，开播」 · 必填：`text`（1–4 个汉字，或最多 6 个数字 / 字母）
+- brick_type [光影质感 · 真 3D · 字效 · 数字]: 积木拼字 · Brick Type — 「2180 单，是一单一单做出来的」「流量变现，得一块一块搭」「三块积木有 1560 种拼法」 · 必填：`text`（1–4 个汉字，或最多 6 个数字 / 字母）
+- glass_type [光影质感 · 真 3D · 字效 · 数字 · 开场]: 玻璃大字 · Glass Type — 「先看本质。」「这件事，要透明。」「大约 4500 年前，人类就会做玻璃了。」 · 必填：`text`（1–4 个汉字，或最多 6 个数字 / 字母）
+- foil_balloon [光影质感 · 真 3D · 字效 · 数字 · 庆祝]: 铝膜气球字 · Foil Balloon — 「今天是第 100 天。」「粉丝破万了。」「新年快乐。」 · 必填：`text`（1–4 个汉字，或最多 6 个数字 / 字母）
+- ink_drop [揭晓 · 开场 · 真 3D · 字效 · 关键词]: 墨入清水 · Ink Drop — 「先把念头放下」「一张草图开始的」「安静」「2026，慢慢来」 · 必填：`text`（1–4 个汉字，或最多 6 个数字 / 字母）
+- swarm_morph [数字变形状 · 真 3D · 数字 · 图标 · 变化]: 粒子聚形 · Swarm Morph — 「每天一点，365 天，就是千里之行」「二十九万块玻璃搭成一座房子」 · 必填：`states`（2–4 项：文字、`{icon}` 或 `{svg, viewBox}`）
+- snow_globe [揭晓 · 开场 · 真 3D · 年份 · 节日]: 水晶球 · Snow Globe — 「1851 年，它立在海德公园」「新年快乐」「把这一天留住」 · 必填：`text`（1–4 个汉字，或最多 6 个数字 / 字母）或 `image`（剪影图片）
+- photo_cloud [照片 · 真 3D · 回忆 · 对比 · 开场]: 照片点云 · Photo Cloud — 「从炉火走到玻璃大厅」「五十年后，这里变成了这样」「回到那张照片里」 · 必填：`images`（1–3 张照片的路径）
+- thread_weave [数字变形状 · 真 3D · 数据 · 字效 · 走势]: 万缕成线 · Thread Weave — 「千丝万缕」「把零散的时间拧成一股」「五年，从 12 涨到 167」 · 必填：`text`（1–4 个汉字，或最多 6 个数字 / 字母）或 `data`（3–7 个点 `["名称", 数值]`）
+- paper_burn [揭晓 · 开场 · 真 3D · 对比 · 反转 · 价格]: 纸张燃烧 · Paper Burn — 「以前要 1999，现在 0 元」「这份合同作废了」「一场大火把它烧毁了」 · 必填：`top`（被烧掉的那张：1–6 行文字，或一张图片）、`bottom`（露出来的关键字，最多 8 个汉字）
+- silk_unveil [揭晓 · 开场 · 真 3D · 产品 · 发布]: 丝绸揭幕 · Silk Unveil — 「答案是 900 米」「今天正式发布」「就是这个数」 · 必填：`text`（1–4 个汉字，或最多 6 个数字 / 字母）或 `image`（图片路径）
+- ball_pour [物理 · 真 3D · 数据 · 数字 · 占比]: 万球成字 · Ball Pour — 「最多占满 64%」「我们已经有 5000 个」「满了」 · 必填：`text`（最多 5 个数字 / 字母，或 2 个汉字）
+- slab_shatter [物理 · 真 3D · 对比 · 反转 · 辟谣]: 子弹时间 · Bullet-Time Shatter — 「都说玻璃会流，其实不会」「不是要更努力，是要换方法」 · 必填：`wrong`（最多 16 个字）、`right`（最多 12 个字）
+- ferrofluid [物理 · 真 3D · 数字 · 年份 · 声音]: 磁流体 · Ferrofluid — 「磁流体是 1963 年发明的」「一共 61%」 · 必填：`text`（最多 5 个数字 / 字母，或 2 个汉字）
+- domino_run [物理 · 真 3D · 结构 · 因果 · 步骤 · 结论]: 多米诺 · Domino Run — 「标题平淡 → 没人点开 → 数据更差 → 系统不再推荐」 · 必填：`chain`（1–5 个原因，每个最多 8 个字）、`result`（最多 12 个字）
+- jelly_drop [物理 · 真 3D · 字效 · 关键词]: 果冻字 · Jelly Drop — 「果冻」「好软」「一起晃」「好吃」 · 必填：`text`（1–4 个汉字，或最多 6 个数字 / 字母）
+- monolith [镜头 · 空间 · 真 3D · 字效 · 金句 · 结论]: 巨碑 · Monolith — 「时间会给出答案。」「我们选择登月。」 · 必填：`text`（最多 16 个汉字）
+- infinity_room [镜头 · 空间 · 真 3D · 数字 · 对比 · 增长]: 无限镜屋 · Infinity Room — 「从 1200 步到 3000 步。」「背后是 40 万人。」 · 必填：`text`（最多 6 个字），或 `from` 加 `to`
+- popup_book [镜头 · 空间 · 真 3D · 故事 · 清单]: 立体书 · Pop-up Book — 「工厂造出了火箭，全世界在看，他们坐在电视机前。」 · 必填：`title`（最多 10 个字）、`spreads`（2–4 页，每页 `scene` 和 `title`）
+- paper_plane [镜头 · 空间 · 真 3D · 步骤 · 故事 · 结尾]: 纸飞机 · Paper Plane — 「从上海出发，经过三个城市，最后回家。」「16 日发射，20 日登月，最后回家。」 · 必填：`letter`（最多 20 个字）、`stops`（2–5 站）、`end`（最多 6 个字）
+- gallery_walk [镜头 · 空间 · 真 3D · 照片 · 清单 · 案例]: 美术馆长廊 · Gallery Walk — 「三张照片，讲完一件事。」「他开过三家店。」 · 必填：`items`（3–6 项，每项 `media` 和 `title`）
+- time_tunnel [镜头 · 空间 · 真 3D · 时间线 · 年份 · 清单]: 时间隧道 · Time Tunnel — 「从 1957 年的第一颗卫星，到 1969 年登上月球。」 · 必填：`items`（3–12 项，每项 `year` 和 `text`，从早到晚）
+- sea_mirror [镜头 · 空间 · 真 3D · 字效 · 金句 · 结尾]: 海上立字 · Sea Mirror — 「把日子过慢一点。」「他们平安回来。」 · 必填：`text`（最多 8 个字）
 
 ## 转场
 - zoomin: #1 无缝缩放 · Seamless Zoom（VideoHive 销量第1 · 4.16万份）
@@ -221,3 +363,14 @@
 - slice_shuffle: 切片错位 · Slice Shuffle（画面切成条，各自按不同速度和方向滑走，再拼成下一拍）
 - page_peel: 揭页 · Page Peel（上一拍像贴纸一样从角上揭起，卷起的背面和投影，露出下面的下一拍）
 - focus_pull: 虚焦转场 · Focus Pull（上一拍虚成同色的光斑，光斑漂移后重新聚成清晰的下一拍）
+- field_cascade: 色场接替 · Field Cascade（两块纯色先后扫过，上一拍的标题留在原地，边缘扫到哪里颜色就换到哪里）
+- cube_turn: 立方体转面 · Cube Turn（画面是立方体的一面，转 90°，下一拍在相邻的那一面上）
+- parade_push: 队列推出 · Parade Push（一排物件列队走进来，把上一拍的标题挤出画面，再停成下一拍的排列）
+- clock_wipe: 时钟擦除 · Clock Wipe（一根表针绕着上一拍的重点转一圈，扫过的地方露出下一拍）
+- occluder_pass: 前景掠过 · Occluder Pass（一根虚焦的柱子 / 叶子 / 卡片贴着镜头滑过，它后面已经是下一拍）
+- out_of_screen: 冲出屏幕 · Out of Screen（上一拍缩成手机或浏览器里的画面，屏幕里的一件东西飞出来落进下一拍）
+- silk_sweep: 丝绸掠过 · Silk Sweep（真 3D：一整块缎子被拉过镜头，盖满时换拍，布边甩开露出下一拍）
+- ball_flood: 彩球淹没 · Ball Flood（真 3D：大小不一的球从下面涌上来堆满画面，脚下的地板打开，球掉光就是下一拍）
+- blast_doors: 机械闸门 · Blast Doors（真 3D：两扇带齿的厚钢门撞在一起，手轮转动、钢销锁死，再开锁拉开就是下一拍）
+- paper_storm: 纸片风暴 · Paper Storm（真 3D：一阵风卷着几百张纸扑来，最后一张拍在镜头上，掀走后是下一拍）
+- ring_portal: 圆环穿越 · Ring Portal（真 3D：一个金属圆环停在画面前，环里已经是下一拍，镜头从中间穿过去）

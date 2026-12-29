@@ -74,7 +74,7 @@ def gif_clip(X, cid, t, d, p):
 .gf-win i:nth-child(1) { left:16px; } .gf-win i:nth-child(2) { left:36px; } .gf-win i:nth-child(3) { left:56px; }
 .gf-cap { position:absolute; text-align:center; font-family:var(--f-body); font-weight:800; color:var(--fg); line-height:1.25; }
 """)
-    _clip(X, cid, t, d, f'<div class="d2 gf">{head}{chrome}{tag_html}{cap}</div>', p)
+    _clip(X, cid, t, d, f'<div class="d2-root gf">{head}{chrome}{tag_html}{cap}</div>', p)
     S = f"#{cid}"
     if chrome: X.tw(f'tl.from("{S} .gf-fr", {{y:60, opacity:0, duration:0.55, ease:"expo.out"}}, {t + 0.05:.3f});')
     X.tw(f'tl.from("{vsel}", {{y:60, opacity:0, duration:0.55, ease:"expo.out"}}, {t + 0.05:.3f});')

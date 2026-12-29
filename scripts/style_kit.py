@@ -18,7 +18,7 @@ STYLES = SKILL / "styles"
 sys.path.insert(0, str(HERE))
 from h9 import derive, fonts  # noqa: E402
 
-HF = ["npx", "--yes", "hyperframes@0.8.191"]
+from h9.system import hf  # noqa: E402
 PY = sys.executable
 SHOWCASE = {"press": "mixue"}
 TOKEN_NOTES = {
@@ -136,20 +136,20 @@ STYLE = derive.merge(_b.STYLE, {{
 def build(video, sid, aspect):
     tag = aspect.replace(":", "x")
     out = video.parent / "build" / f"{sid}_{tag}"
-    r = subprocess.run([PY, str(HERE / "build.py"), str(video), "--style", sid, "--aspect", aspect, "--out", str(out)], capture_output=True, text=True)
+    r = subprocess.run([PY, str(HERE / "build.py"), str(video), "--style", sid, "--aspect", aspect, "--out", str(out)], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode: print(r.stdout[-1500:], r.stderr[-1500:]); raise SystemExit(f"构建失败：{video.relative_to(SKILL)} · {sid} · {aspect}")
     return out
 
 
 def hf_errors(out):
-    r = subprocess.run(HF + ["check", "--json"], cwd=out, capture_output=True, text=True)
+    r = subprocess.run(hf(["check", "--json"]), cwd=out, capture_output=True, text=True, encoding="utf-8", errors="replace")
     j = json.loads(r.stdout[r.stdout.find("{"):] or "{}")
     return [f"{sec}: {f['code']} {f['message'][:120]}" for sec, v in j.items() if isinstance(v, dict) for f in v.get("findings", []) if f["severity"] == "error"]
 
 
 def sheet(out, frames, dst):
     snap = out / ".hyperframes" / "kit"
-    subprocess.run(HF + ["snapshot", str(out), "--frames", str(frames), "-o", str(snap)], capture_output=True, text=True)
+    subprocess.run(hf(["snapshot", str(out), "--frames", str(frames), "-o", str(snap)]), capture_output=True, text=True, encoding="utf-8", errors="replace")
     pngs = sorted(snap.glob("*.png"), key=lambda p: p.stat().st_mtime)
     shots = [p for p in pngs if "contact" not in p.name and "sheet" not in p.name]
     if not shots: return None
@@ -190,7 +190,7 @@ def safe_text(out, sid):
     cut): readable text under the platform's top tabs, bottom bar or right-hand buttons. Furniture listed in
     stress.SAFE_EXEMPT, the style's STYLE["safe_exempt"] and data-safe="ignore" are skipped. [] when Chrome is missing."""
     import stress
-    tl = json.loads((out / "timeline.json").read_text())
+    tl = json.loads((out / "timeline.json").read_text(encoding="utf-8-sig"))
     at = []
     for x in tl["beats"]:
         at.append(round(x["t"] + x["d"] * 0.55, 2))
@@ -212,8 +212,8 @@ def cmd_check(a):
     for role, fid in (S.get("fonts") or {}).items():
         for f in (fid if isinstance(fid, list) else [fid]):
             if f not in fonts.REG: probs.append(f"字体 {role}={f!r} 不在 assets/fonts.json 里")
-    for fid, fname, url in fonts.missing(S):      # registered but not on this machine: the build silently uses a system face
-        print(f"  ! 字体 {fid}（{fname}）本机找不到：构建会退回系统字体，看到的不是这个风格的样子。{fonts.HOW}" + (f"；下载：{url}" if url else ""))
+    for fid, fname, _url in fonts.missing(S):      # registered but not on this machine: the build silently uses a system face
+        print(f"  ! 字体 {fid}（{fname}）本机找不到：构建会退回系统字体，看到的不是这个风格的样子。{fonts.how(fid)}")
     tok = S.get("tokens", {})
     from h9.aefx import _contrast
     for fg, bg, need in (("fg", "bg", 4.5), ("card-fg", "card", 4.5), ("cap-fg", "cap-bg", 4.5), ("accent", "bg", 3.0)):

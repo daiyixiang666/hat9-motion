@@ -86,6 +86,7 @@
     },
     {
       "scene": "thesis",
+      "card_text": "MEMBER",
       "t": "@所以",
       "at_no": "@商品",
       "at_yes": "@会员卡",

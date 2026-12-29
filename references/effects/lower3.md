@@ -1,8 +1,8 @@
-# `lower3` · 下三分之一字条 (#14, Lower Thirds 第1名 6.3K)
+# `lower3` · 下三分之一字条 · Lower Third
 
 <img src="../../assets/previews/fx/lower3.webp" width="480" alt="lower3 横屏"> <img src="../../assets/previews/fx/lower3_v.webp" width="160" alt="lower3 竖屏">
 
-**怎么动**：accent bar grows, name slides out of a mask, role follows.
+**怎么动**：画面下三分之一处，一根强调色的条子长出来，名字从遮罩里滑出，身份说明随后跟上。
 
 | 项 | 内容 |
 |---|---|

@@ -1,4 +1,4 @@
-"""shared bits for the WP2 data effects (table, statement_table, waterfall, scale_compare, bar_race, stacked_bars,
+"""shared bits of the data effects (table, statement_table, waterfall, scale_compare, bar_race, stacked_bars,
 formula, bars_csv / line_csv). Files starting with _ are helpers, not effects; effects load this one by path.
 
 box(X)            content rectangle in vmin that stays clear of the page header and the caption pill, both aspects

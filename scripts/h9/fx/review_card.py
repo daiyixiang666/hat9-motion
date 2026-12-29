@@ -13,7 +13,7 @@ if "h9fx__genre" not in sys.modules:
     _s = importlib.util.spec_from_file_location("h9fx__genre", pathlib.Path(__file__).with_name("_genre.py"))
     sys.modules["h9fx__genre"] = importlib.util.module_from_spec(_s); _s.loader.exec_module(sys.modules["h9fx__genre"])
 G = sys.modules["h9fx__genre"]; S = G.S
-from h9 import fit
+from h9 import aefx, cards, fit
 
 CSS = """
 .fx .rv { position:absolute; inset:0; }
@@ -33,15 +33,15 @@ CSS = """
 .fx .rv .rv-pc { position:absolute; }
 .fx .rv .rv-pc h4 { margin:0; font-family:var(--f-display); font-weight:900; color:var(--fg); display:flex; align-items:center; gap:.4em; white-space:nowrap; }
 .fx .rv .rv-pc h4 i { display:inline-grid; place-items:center; width:1.25em; height:1.25em; border-radius:50%; font-style:normal; font-size:.8em; color:var(--bg); }
-.fx .rv .rv-pc.pro h4 i { background:#1e7a44; } .fx .rv .rv-pc.con h4 i { background:#c0362c; }
+.fx .rv .rv-pc.pro h4 i { background:var(--rv-good); } .fx .rv .rv-pc.con h4 i { background:var(--rv-bad); }
 .fx .rv .rv-pc .it { display:block; font-family:var(--f-body); font-weight:500; color:var(--fg); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .fx .rv .rv-pc .it b { font-weight:900; margin-right:.35em; }
-.fx .rv .rv-pc.pro .it b { color:#1e7a44; } .fx .rv .rv-pc.con .it b { color:#c0362c; }
+.fx .rv .rv-pc.pro .it b { color:var(--rv-good); } .fx .rv .rv-pc.con .it b { color:var(--rv-bad); }
 .fx .rv .rv-stamp { position:absolute; font-family:var(--f-display); font-weight:900; letter-spacing:.08em; white-space:nowrap; border:.55vmin solid currentColor;
   border-radius:1vmin; text-align:center; line-height:1; background:color-mix(in srgb, var(--card) 70%, transparent); }
 .fx .rv .rv-stamp small { display:block; font-family:var(--f-mono, monospace); font-weight:600; letter-spacing:.2em; font-size:.32em; margin-top:.35em; opacity:.8; }
-.fx .rv .rv-stamp.good { color:#1e7a44; } .fx .rv .rv-stamp.bad { color:#c0362c; } .fx .rv .rv-stamp.mixed { color:#a35f00; }
 """
+STAMP = {"good": "#1e7a44", "bad": "#c0362c", "mixed": "#a35f00"}      # each is made to read on the card or page it stands on
 
 
 def _scores(v):
@@ -70,6 +70,10 @@ def review_card(X, cid, t, d, p):
     pros, cons = [S.flat(p.get("pros")), S.flat(p.get("cons"))]
     verdict = fit.as_text(p.get("verdict"))
     kind = p.get("verdict_kind") or ("good" if (ov or 0) / mx >= 0.8 else "bad" if (ov or 0) / mx < 0.55 else "mixed")
+    colours = aefx._page_colours(X, p, False)
+    stamp = cards.legible(STAMP.get(kind, STAMP["good"]), cards.card_of(colours), 5.0)
+    page = cards.page_of(colours)
+    marks = f'--rv-good:{cards.legible(STAMP["good"], page)}; --rv-bad:{cards.legible(STAMP["bad"], page)}'
     img = p.get("image")
     x, y, w, h = G.area(X, p)
     g = G.vm(X, 2.6)
@@ -103,7 +107,9 @@ def review_card(X, cid, t, d, p):
         ny = ly + (lh - verdict_px * 1.7 - blockh) / 2 + (G.vm(X, 1.6) if p.get("note") else 0)
         html.append(f'<div class="rv-n" style="left:{ix:.0f}px; top:{ny:.0f}px; font-size:{nf.px}px">{G.line_html(X, nf)}</div>')
         if sf: html.append(f'<div class="rv-s" style="left:{ix:.0f}px; top:{ny + nf.n * nf.px * 1.1 + g * 0.4:.0f}px; font-size:{sf.px}px">{G.line_html(X, sf)}</div>')
-        opx = min(G.vm(X, 14), lh * 0.42)
+        shown = f"{ov:.1f}" if ov is not None else ""
+        score_w = (fit.width(shown) + fit.width(f"/{mx:g}") * 0.34 + 0.12) * 1.08      # in em
+        opx = min(G.vm(X, 14), lh * 0.42, ow / score_w)
         spx = min(G.vm(X, 4.6), (ow - G.vm(X, 1)) / 5.6)
         ox = lx + lw - pad - ow
         oy = ly + (lh - verdict_px * 1.7 - opx * 0.9 - spx - g * 0.5) / 2 + (G.vm(X, 1.6) if p.get("note") else 0)
@@ -138,7 +144,7 @@ def review_card(X, cid, t, d, p):
         else:   # beside the big score, straddling the panel's right edge
             vx = lx + lw - vw * 0.9
             vy = oy + opx * 0.05
-        html.append(f'<div class="rv-stamp {kind}" style="left:{vx:.0f}px; top:{vy:.0f}px; font-size:{vf.px}px; padding:{vf.px * 0.35:.0f}px {vf.px * 0.6:.0f}px; transform:rotate(-8deg)">'
+        html.append(f'<div class="rv-stamp {kind}" style="color:{stamp}; left:{vx:.0f}px; top:{vy:.0f}px; font-size:{vf.px}px; padding:{vf.px * 0.35:.0f}px {vf.px * 0.6:.0f}px; transform:rotate(-8deg)">'
                     f'{X.rich(vf.lines[0])}<small>VERDICT</small></div>')
     # ---- score bars + pros / cons (right in 16:9, below in 9:16)
     if P:
@@ -183,7 +189,7 @@ def review_card(X, cid, t, d, p):
         labs = fit.as_list(p.get("labels")) or ["优点", "缺点"]
         html.append(col(pros, "pro", labs[0], "+", rx))
         html.append(col(cons, "con", labs[1] if len(labs) > 1 else "缺点", "−", rx + cw + g * 1.5))
-    _clip(X, cid, t, d, f'<div class="rv">{"".join(html)}</div>', p)
+    _clip(X, cid, t, d, f'<div class="rv" style="{marks}">{"".join(html)}</div>', p)
     s = f"#{cid} .rv"
     X.tw(f'tl.from("{s} .rv-l", {{x:{-60 if not P else 0}, y:{0 if not P else -40}, opacity:0, duration:0.6, ease:"expo.out"}}, {t:.3f});')
     if img: X.tw(f'tl.from("{s} .rv-img", {{scale:1.15, opacity:0, duration:0.8, ease:"expo.out"}}, {t + 0.1:.3f});')

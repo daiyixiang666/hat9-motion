@@ -1,8 +1,8 @@
-# `tracking` · 字距收拢 (Tracking In)
+# `tracking` · 字距收拢 · Tracking In
 
 <img src="../../assets/previews/fx/tracking.webp" width="480" alt="tracking 横屏"> <img src="../../assets/previews/fx/tracking_v.webp" width="160" alt="tracking 竖屏">
 
-**怎么动**：glyphs start spread wide and drift together while sharpening — done with transforms (x offset ∝ distance from the centre of its own line), so it never snaps to whole pixels like letter-spacing would.
+**怎么动**：字一开始散得很开，一边向中间靠拢一边变清晰。
 
 | 项 | 内容 |
 |---|---|

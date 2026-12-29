@@ -1,8 +1,8 @@
-# `glass` · 
+# `glass` · 液态玻璃 · Liquid Glass
 
 <img src="../../assets/previews/fx/glass.webp" width="480" alt="glass 横屏"> <img src="../../assets/previews/fx/glass_v.webp" width="160" alt="glass 竖屏">
 
-**怎么动**：
+**怎么动**：一块磨砂玻璃卡片在流动的画面上弹入，背后景物被虚化，边缘发亮，一道高光扫过一次，卡片里的数字滚动增长。
 
 | 项 | 内容 |
 |---|---|

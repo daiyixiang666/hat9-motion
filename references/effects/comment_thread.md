@@ -1,8 +1,8 @@
-# `comment_thread` · 
+# `comment_thread` · 评论楼层 · Comment Thread
 
 <img src="../../assets/previews/fx/comment_thread.webp" width="480" alt="comment_thread 横屏"> <img src="../../assets/previews/fx/comment_thread_v.webp" width="160" alt="comment_thread 竖屏">
 
-**怎么动**：
+**怎么动**：评论一层层弹出，点赞数跳动上涨，回复缩进挂在下面，超出面板就向上滚动，最后热评被单独托起，其余变暗，爱心跳动。
 
 | 项 | 内容 |
 |---|---|

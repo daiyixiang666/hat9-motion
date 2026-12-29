@@ -58,6 +58,9 @@ STYLE = {
     },
     # a high-contrast display serif for headlines and numerals (DM Serif Display for Latin + digits, Noto Serif SC for 汉字),
     # a neutral grotesque for labels (Archivo + Noto Sans SC), Noto Sans SC medium for the caption
+    # effect pages: where the film's timed subtitle pages sit (this style's FX_FRAME caption slot) and their colours there
+    "fx_cap": {"v": {"pos": "top:1318px; bottom:auto; padding-left:72px; padding-right:120px", "color": "--ec-fg:{fg}; --ec-rule:color-mix(in srgb, {fg} 60%, transparent); --ec-band:color-mix(in srgb, {bg} 88%, transparent)", "photo": "; --ec-band:linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.4) 14%, rgba(0,0,0,.4) 86%, rgba(0,0,0,0))"},
+               "h": {"pos": "top:934px; bottom:auto; padding-left:288px; padding-right:288px", "color": "--ec-fg:{fg}; --ec-rule:color-mix(in srgb, {fg} 60%, transparent); --ec-band:color-mix(in srgb, {bg} 88%, transparent)", "photo": "; --ec-band:linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.4) 14%, rgba(0,0,0,.4) 86%, rgba(0,0,0,0))"}},
     "fonts": {"display": ["dm-serif", "noto-serif-sc"], "num": ["dm-serif", "noto-serif-sc"], "serif": ["dm-serif", "noto-serif-sc"],
               "body": ["archivo", "noto-sans-sc"], "label": ["archivo", "noto-sans-sc"], "cap": "noto-sans-sc",
               "mono": ["archivo", "noto-sans-sc"], "quote": ["dm-serif", "noto-serif-sc"]},
@@ -293,7 +296,16 @@ def axis_drift(X, s, t, d):
 
 
 def cap_skin(X, t, tpl):
-    X.tw(f'tl.set("#root", {json.dumps(CAP[X.portrait][tpl])}, {max(0.0, t - 0.02):.3f});')
+    look = CAP[X.portrait][tpl]
+    if X.beside:                     # the line stands on the picture beside the speaker, not on this page
+        look = dict(CAP[X.frame[1] > X.frame[0]]["B"])
+        look["--ec-fg"] = X.beside["fg"]
+        look["--ec-rule"] = X.beside["fg"] + "99"
+        look["--ec-band"] = X.beside["bg"] + "e6"
+        if X.frame[0] > X.frame[1]:
+            look["--ec-pl"] = "288px"
+            look["--ec-pr"] = "288px"
+    X.tw(f'tl.set("#root", {json.dumps(look)}, {max(0.0, t - 0.02):.3f});')
 
 
 def folio(X, b, dark, tpl="B"):
@@ -328,8 +340,8 @@ def page(X, b, cid, t, d, tpl, phot, body, scrim=""):
     i = X.beat["i"]
     dark = tpl in ("A", "D")
     prev_t, next_t = tpl_at(X, i - 1), tpl_at(X, i + 1)
-    push_in = i > 0 and prev_t is not None and prev_t != "D" and tpl != "D"
-    push_out = next_t is not None and next_t != "D" and tpl != "D"
+    push_in = i > 0 and prev_t is not None and prev_t != "D" and tpl != "D" and X.beat["own_in"]     # a transition named by the
+    push_out = next_t is not None and next_t != "D" and tpl != "D" and X.beat["own_out"]                 # beat turns the page instead
     D_ = X.duration or (t + d)
     ext = min(d + TR, max(d, D_ - t)) if push_out else d
     html = (f'<div class="ed ed-{tpl}{" dark" if dark else ""}"><div class="gr"></div><div class="phl">{phot}{scrim}</div>'
@@ -693,7 +705,7 @@ def share(b, X, t, d, cid):
     on its own segment; the sum underneath closes the page."""
     P = X.portrait
     num = str(b.get("num", ""))
-    pct = max(0.5, min(99.5, float(b.get("pct", 50))))
+    pct = max(0.5, min(99.5, float(b["pct"])))
     parts = b.get("parts", [])[:3]
     tot = sum(float(p.get("value", 0) or 0) for p in parts) or 1
     core_ = num.rstrip("%")
@@ -783,7 +795,8 @@ FX_CSS = r"""
 .ctx.edx .cap .em .emt { background:none; color:var(--accent); padding:0; }
 .ctx.edx .ft { font-family:var(--f-label); font-size:22px; letter-spacing:.06em; opacity:.75; }
 .ctx.edx.photo .cap > span { color:#fff; border-color:rgba(255,255,255,.6); background:linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.4) 14%, rgba(0,0,0,.4) 86%, rgba(0,0,0,0)); }
-.ctx.edx.photo .hl { background:#fff; }
+.ctx.edx.photo .hl { background:#fff; } .ctx.edx.photo .hd .fxid { color:#fff; }
+.ctx.edx:not(.photo) .cap > span { background:color-mix(in srgb, var(--bg) 88%, transparent); }
 #root.v .ctx.edx .hd { left:72px; right:72px; top:200px; } #root.v .ctx.edx .hl { left:72px; right:72px; top:242px; }
 #root.v .ctx.edx .cap { top:1318px; bottom:auto; padding:0 120px 0 72px; } #root.v .ctx.edx .cap > span { font-size:42px; }
 #root.v .ctx.edx .ft { left:72px; right:120px; top:1462px; bottom:auto; font-size:22px; }
@@ -797,7 +810,7 @@ def FX_FRAME(X, cid, t, d, p, parts):
     src = f'<div>{parts["src"]}</div>' if parts["src"] else ""
     inner = (('<div class="scrim"></div>' if parts["photo"] else "")
              + f'<div class="hd"><div><b>{X.rich(X.channel)}</b> <span>{parts["topic"]}</span></div><div class="fxid">{parts["fxid"]}</div></div><i class="hl"></i>'
-             + f'<div class="cap"><span style="font-size:{max(parts["cap_px"], 38)}px">{parts["cap"]}</span></div>'
+             + f'<div class="cap"><span style="font-size:{parts["cap_px"] if X.portrait else max(parts["cap_px"], 38)}px">{parts["cap"]}</span></div>'
              + f'<div class="ft"><div>{parts["foot"]}</div>{src}</div>')
     X.used_text.update(X.channel)
     X.clip(f"{cid}c", t, d, inner, f"ctx edx{' photo' if parts['photo'] else ''}", 30, track=20, sty=parts["sty"])

@@ -1,18 +1,24 @@
 {
  "url": "https://daiyixiang666.github.io/hat9-motion/gallery/",
  "fps": 30,
- "frames": 193,
- "duration": 6.433,
+ "frames": 200,
+ "duration": 6.667,
  "viewport": [
   390,
   844
  ],
  "clicks": [
   {
-   "t": 3.2,
-   "x": 0.3793,
-   "y": 0.1008,
-   "label": "切到竖屏预览"
+   "t": 2.7,
+   "x": 0.273,
+   "y": 0.2482,
+   "label": "只看真 3D"
+  },
+  {
+   "t": 4.733,
+   "x": 0.1667,
+   "y": 0.6902,
+   "label": "点效果名，复制 id"
   }
  ]
 }

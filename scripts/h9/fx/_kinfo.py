@@ -11,6 +11,7 @@ cues()      n moments for n items: "@词" / seconds into the beat / when the nar
 fit()       text fitted to a box → (px, lines)
 """
 import importlib.util, os, pathlib, sys
+from h9 import cards
 from h9 import fit as FT
 from h9.aefx import _clip, THEMES
 
@@ -111,6 +112,7 @@ def ground(X, p):
             for key in ("bg", "fg", "muted", "line", "card", "card-fg", "accent"):
                 if w.get(key):
                     out[key] = w[key]
+            out["card-accent"] = cards.accent(out, (w.get("accent2"), *cards.others(X.S, THEMES)))
             return out
     return style_ground(X)
 
@@ -125,6 +127,7 @@ def style_ground(X):
     out = {}
     for key, dflt in GROUND_DEFAULTS:
         out[key] = tok.get(key, dflt)
+    out["card-accent"] = cards.accent(out, cards.others(X.S, THEMES))
     return out
 
 
@@ -132,6 +135,19 @@ def _dark(c):
     from h9.aefx import _lum
     v = _lum(c)
     return v is not None and v < 0.2
+
+
+def cut_colour(X, th, alert):
+    """the colour of a line drawn across words ON THE GROUND: the style's alert colour where it reads there (red on a red page
+    does not), else the first of the style's other colours that does."""
+    under = cards.rgba(th.get("bg"))
+    if under is None:
+        return alert
+    tok = X.S.get("tokens") or {}
+    for c in (alert, tok.get("accent2"), th.get("accent"), th.get("card-fg"), th.get("fg")):
+        if c and cards.reads(c, under[:3]) >= 2.2:
+            return c
+    return alert
 
 
 def root_vars(X, p, k):
@@ -143,13 +159,13 @@ def root_vars(X, p, k):
     k["on"] = _on(acc)
     k["fg"] = th.get("fg", "#111")
     parts = []
-    for key in ("bg", "fg", "muted", "line", "card", "card-fg", "accent"):
+    for key in ("bg", "fg", "muted", "line", "card", "card-fg", "accent", "card-accent"):
         if th.get(key):
             parts.append(f"--{key}:{th[key]}")
     parts += [
         f"--k-r:{k['r']}px", f"--k-rs:{k['rs']}px", f"--k-bw:{k['bw']}px", f"--k-sh:{SHADOW[k['sh']]}",
         f"--k-kf:{KICK[k['kick']]}", f"--k-on:{_on(acc)}", f"--k-alert:{k['alert']}", f"--k-on-alert:{_on(k['alert'])}",
-        f"--k-ink:{ink}",
+        f"--k-ink:{ink}", f"--k-cut:{cut_colour(X, th, k['alert'])}",
     ]
     return "; ".join(parts)
 
@@ -246,7 +262,7 @@ def subject_ar(X, src, dflt=0.8):
     if FT.is_video(src):
         import subprocess
         try:
-            out = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", str(a)], text=True)
+            out = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", str(a)], text=True, encoding="utf-8", errors="replace")
             first = out.strip().splitlines()[0]
             w, h = first.split(",")[:2]
             return float(w) / float(h)
@@ -390,7 +406,7 @@ def hl_tween(X, sel, at, k):
     """the highlight block wipes in under the stressed word; with a filled block the word turns to the on-accent colour."""
     X.tw(f'tl.fromTo("{sel} .k-hl > b", {{scaleX:0}}, {{scaleX:1, duration:0.32, ease:"power3.out", immediateRender:true}}, {at:.3f});')
     if k["hl"] == "block":
-        X.tw(f'tl.to("{sel} .k-hl .k-hlt", {{color:"{k['on']}", duration:0.12}}, {at + 0.1:.3f});')
+        X.tw(f'tl.to("{sel} .k-hl .k-hlt", {{color:"var(--k-on)", duration:0.12}}, {at + 0.1:.3f});')      # on a card the block has the card's accent
 
 
 def rise(X, sel, at, e, dist=40, dur=0.5):

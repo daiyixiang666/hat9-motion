@@ -11,7 +11,7 @@ clip 报纸剪报 + 马克笔圈 · note 笔记本纸 + 跷跷板涂鸦 · thesi
 每页底色：beat 写 "ground": "paper" | "pink" | "teal" | "ink"；不写时按场景轮换（GROUND_OF）。
 """
 import math, random
-from h9 import fit
+from h9 import fit, fonts
 
 STYLE = {
     "name": "拼贴杂志风", "en": "Zine", "benchmarks": ["DIY punk / riot-grrrl zines", "Risograph print studios", "ransom-note collage typography"],
@@ -25,6 +25,9 @@ STYLE = {
         "punch-top": "69%", "punch-size": "70px", "mascot-bg": "#ff2e93",
     },
     # ransom letters draw on many faces; the free-commercial ones (kuhei, puhuiti) are not shipped, so every stack ends in an OFL face
+    # effect pages: where the film's timed subtitle pages sit (this style's FX_FRAME caption slot) and their colours there
+    "fx_cap": {"v": {"pos": "top:1296px; bottom:auto"},
+               "h": {"pos": "top:auto; bottom:48px"}},
     "fonts": {"display": "noto-sans-sc", "body": "noto-sans-sc", "serif": "noto-serif-sc", "kuhei": ["zcool-kuhei", "noto-sans-sc"],
               "qing": ["zcool-qingke", "noto-sans-sc"], "smiley": ["smiley-sans", "noto-sans-sc"], "xiaowei": ["zcool-xiaowei", "noto-serif-sc"],
               "puhui": ["alibaba-puhuiti-heavy", "zcool-kuhei", "noto-sans-sc"], "hand": ["lxgw-marker", "noto-sans-sc"],
@@ -265,9 +268,28 @@ def rw(text, px, tight=False):
     return sum(scrap_em(c, tight) for c in fit.plain(fit.as_text(text)).replace("~", "")) * px
 
 
-def tape(r, x, y, w=150, rot=None, pink=False):
+LATIN_WIDTH = {"archivo": 1.1, "type": 1.0, "bebas": 0.65}      # Latin letters of a face against the average fit.gw counts with
+
+
+def em_width(X, role, text):
+    """width of a text in em, read from the fonts of a role; estimated where they are not on this machine."""
+    real = fonts.advance(X.S["fonts"][role], fit.plain(text))
+    if real is not None:
+        return real
+    total = 0.0
+    for ch in fit.plain(text):
+        wide = fit.gw(ch)
+        if wide < 1:
+            wide *= LATIN_WIDTH[role]
+        total += wide
+    return total
+
+
+def tape(r, x, y, w=150, rot=None, pink=False, under=False):
+    """a strip of sticky tape on top of everything; under = the papers that come after it lie on it."""
     rot = r.uniform(-24, 24) if rot is None else rot
-    return f'<i class="tape{" pk" if pink else ""}" style="{st(left=x, top=y, width=w)}; transform:rotate({rot:.0f}deg)"></i>'
+    depth = "; z-index:0" if under else ""
+    return f'<i class="tape{" pk" if pink else ""}" style="{st(left=x, top=y, width=w)}; transform:rotate({rot:.0f}deg){depth}"></i>'
 
 
 def marker(points, color=INK, width=9, cls=""):
@@ -392,11 +414,12 @@ def litter(X, r, g, ground, fig="", sticker=None, post=None, block=None, flip=Fa
         if P and post is None: P = (g.W - P[0] - pz * 1.7, P[1] + 30)
     out = []
     pieces = [S1, S2] if kind == "strips" else [S1]
+    tape_under = g.v and kind == "receipt"              # the total of the 9:16 receipt stands at the height of this tape
     for k, (x, y, w, h, rot) in enumerate(pieces):
         col = cs[k % len(cs)]
         out.append(f'<div class="bo lt lt{k}" style="{st(left=x, top=y, width=w, height=h)}"><div class="sc" style="position:absolute; inset:0; background:{col}; '
                    f'clip-path:{torn(r, 3.2, 12)}; transform:rotate({rot:.1f}deg)">' + ('<div class="ht" style="opacity:.3"></div>' if k else "") + '</div></div>')
-        out.append(tape(r, x + w * r.uniform(.25, .6), y - 14, 150, rot=r.uniform(-14, 14), pink=(k == 1)))
+        out.append(tape(r, x + w * r.uniform(.25, .6), y - 14, 150, rot=r.uniform(-14, 14), pink=(k == 1), under=tape_under))
     if kind == "stamps":
         sw_, sh_ = (250, 290) if g.v else (200, 230)
         x0, y0 = ((90 if not flip else 60), 1610) if g.v else (1130, 800)
@@ -417,11 +440,26 @@ def litter(X, r, g, ground, fig="", sticker=None, post=None, block=None, flip=Fa
     elif kind == "receipt" and fig:
         rx_, ry_, rw_, rh_ = (590, 1330, 360, 640) if g.v else (1520, 600, 320, 520)
         X.used_text.update(str(fig) + "TOTALNo.0123456789-x")
-        lines = "".join(f'<i style="display:block; height:12px; margin:16px 0; width:{r.uniform(55, 95):.0f}%; background:rgba(20,20,20,.22)"></i>' for _ in range(9))
-        out.append(f'<div class="bo lt ltr" style="{st(left=rx_, top=ry_, width=rw_, height=rh_)}"><div class="sc" style="position:absolute; inset:0; background:{WHITE}; '
-                   f'clip-path:{torn(r, 1.6, 14)}; transform:rotate({r.choice([4, -5, 6]):.0f}deg); padding:26px 28px; font-family:var(--f-type); color:#141414">'
-                   f'<div style="font-size:28px; letter-spacing:.1em">No.{X.beat["i"] + 1:03d}</div><div style="border-top:3px dashed #141414; margin:12px 0 10px"></div>'
-                   f'<div style="display:flex; justify-content:space-between; font-size:30px"><span>TOTAL</span><b style="font-family:var(--f-archivo); font-weight:400; font-size:40px">{X.rich(str(fig))}</b></div>{lines}</div></div>')
+        lines = [f'<i style="display:block; height:12px; margin:16px 0; width:{r.uniform(55, 95):.0f}%; background:rgba(20,20,20,.22)"></i>' for _ in range(9)]
+        # the figure stands beside the word TOTAL; one too long for that gets the row under it
+        inner = rw_ - 2 * 28
+        fig_em = max(0.1, em_width(X, "archivo", str(fig)))
+        fpx = min(40, (inner - 100) / fig_em)
+        figure = '<b style="font-family:var(--f-archivo); font-weight:400; white-space:nowrap; font-size:'
+        if fpx >= 30:
+            total = f'<div style="display:flex; justify-content:space-between; font-size:30px"><span>TOTAL</span>{figure}{fpx:.0f}px">{X.rich(str(fig))}</b></div>'
+        else:
+            fpx = int(min(40, inner * 0.98 / fig_em))
+            total = f'<div style="font-size:30px">TOTAL</div><div style="text-align:right; line-height:1.15; margin-bottom:8px">{figure}{fpx}px">{X.rich(str(fig))}</b></div>'
+        number = f'<div style="font-size:28px; letter-spacing:.1em">No.{X.beat["i"] + 1:03d}</div>'
+        dashes = '<div style="border-top:3px dashed #141414; margin:12px 0 10px"></div>'
+        if g.v:                                         # 9:16: the caption lies on the paper's upper part
+            rows = "".join(lines[:6]) + dashes + total + number + "".join(lines[6:])
+        else:
+            rows = number + dashes + total + "".join(lines)
+        safe = ' data-safe="ignore"' if g.v else ""                  # it only repeats the page's figure, so it may run down behind the platform's bar
+        out.append(f'<div class="bo lt ltr"{safe} style="{st(left=rx_, top=ry_, width=rw_, height=rh_)}"><div class="sc" style="position:absolute; inset:0; background:{WHITE}; '
+                   f'clip-path:{torn(r, 1.6, 14)}; transform:rotate({r.choice([4, -5, 6]):.0f}deg); padding:26px 28px; font-family:var(--f-type); color:#141414">{rows}</div></div>')
     if B and kind == "strips":
         out.append(f'<div class="bo lt ltb" style="{st(left=B[0], top=B[1], width=bw_, height=bh_)}"><div class="sc" style="position:absolute; inset:0; background:{NEWS}; '
                    f'clip-path:{torn(r, 2.4, 10)}; transform:rotate({r.uniform(-5, -2):.1f}deg)"><div class="xblk"></div></div></div>')
@@ -450,16 +488,16 @@ def page(X, b, t, d, cid, body, ground=None, fig="", lit=None):
     G = GROUNDS[ground]
     meta = X.v.get("meta", {})
     r = R(X, f"{cid}-page")
-    mast, sec = meta.get("mast", "ZINE"), meta.get("section", "商业拆解")
+    mast = " · ".join(X.rich(x) for x in (meta.get("mast") or X.channel, f"ISSUE {int(meta['issue']):02d}" if meta.get("issue") else "", meta.get("section", "")) if x).replace(" · ", " <b>·</b> ")
     src = b.get("src", meta.get("src", ""))
-    X.used_text.update(mast + sec + src + "SRCP.0123456789ISSUE·")
+    X.used_text.update(src + "SRCP.0123456789ISSUE·")
     if g.v:
-        mastd = f'<div class="mast" style="{st(left=g.m, top=208, font_size=28)}">{X.rich(mast)} <b>·</b> ISSUE {int(meta.get("issue", 9)):02d} <b>·</b> {X.rich(sec)}</div>'
+        mastd = f'<div class="mast" style="{st(left=g.m, top=208, font_size=28)}">{mast}</div>' if mast else ""
         pg = f'<div class="pg" style="{st(right=g.m + 70, top=198)}">P.{i + 1:02d}</div>'
         srcd = f'<div class="src" style="{st(left=g.m - 10, top=1472, font_size=28)}"><i>SRC</i>{X.rich(src)}</div>' if src else ""
         staple = ""
     else:
-        mastd = f'<div class="mast" style="{st(left=g.m, top=32, font_size=24)}">{X.rich(mast)} <b>·</b> ISSUE {int(meta.get("issue", 9)):02d} <b>·</b> {X.rich(sec)}</div>'
+        mastd = f'<div class="mast" style="{st(left=g.m, top=32, font_size=24)}">{mast}</div>' if mast else ""
         pg = f'<div class="pg" style="{st(right=g.m, top=20)}">P.{i + 1:02d}</div>'
         srcd = f'<div class="src" style="{st(right=g.m + 110, top=40, font_size=24)}"><i>SRC</i>{X.rich(src)}</div>' if src else ""
         staple = f'<i class="staple" style="{st(left=24, top=330)}; transform:rotate(-84deg)"></i><i class="staple" style="{st(left=24, top=760)}; transform:rotate(-96deg)"></i>'
@@ -473,7 +511,7 @@ def page(X, b, t, d, cid, body, ground=None, fig="", lit=None):
     if kind == "receipt" and not fig: kind = "strips"
     pile = litter(X, r, g, ground, fig, flip=i % 2 == 1, kind=kind, **(lit or {}))
     peel = ""
-    if i > 0:
+    if i > 0 and X.beat["own_in"]:
         pgnd = ground_of(X, i - 1)
         peel = f'<div class="peel" style="background:{GROUNDS[pgnd]["bg"]}; clip-path:{torn(r, 2.2, 14)}"><div class="tex"></div></div>'
     X.clip(cid, t, d, f'<div class="zn g-{ground}" style="--zg:{G["bg"]}; --zst:{G["stamp"]}"><div class="cam">{pile}<div class="zb">{body}</div></div><div class="tex"></div>{ton}{crease}<div class="lid"></div>{mastd}{pg}{srcd}{staple}{peel}</div>', "scene", 2)
@@ -508,10 +546,166 @@ def stamp(X, text, sub, px, rot):
     return f'<div class="stamp" style="font-size:{px:.0f}px; transform:rotate({rot}deg)">{X.rich(text)}{f"<small>{X.rich(sub)}</small>" if sub else ""}</div>'
 
 
+def stamp_reach(X, text, sub, tilt):
+    """how far a stamp() tilted by so many degrees reaches to the right of its left edge, in em."""
+    line = em_width(X, "archivo", text)
+    small = (em_width(X, "type", sub) + 0.12 * len(fit.plain(sub))) * 0.26
+    wide = max(line, small) + 0.74                      # its padding and border (see .stamp and .stamp small)
+    a = math.radians(abs(tilt))
+    tilted = wide * math.cos(a) + 1.55 * math.sin(a)
+    return (wide + tilted) / 2
+
+
 def lab(X, text, px, hot=False, rot=-1.5):
     """a typed label on its own strip of white paper (reads on every ground)."""
     X.used_text.update(str(text))
     return f'<div class="typed lab{" hotl" if hot else ""}" style="font-size:{px:.0f}px; transform:rotate({rot}deg); display:inline-block">{X.rich(text)}</div>'
+
+
+def ring_word(X, breaks, radius, small_w=0, small_h=0):
+    """how large the word of a postmark can be in a circle of this radius when a small word of small_w × small_h px stands
+    under it. breaks = the word on one line and on two; two lines only when they make it clearly larger.
+    Returns (px, lines)."""
+    best_px, best_lines = 0, []
+    for lines in breaks:
+        widest = max(em_width(X, "archivo", line) for line in lines)
+        px = int(radius)
+        while px > 0:
+            half = (px * 1.1 * len(lines) + small_h) / 2
+            upper_corner = math.hypot(widest * px / 2, half)
+            lower_corner = math.hypot(small_w / 2, half)
+            if max(upper_corner, lower_corner) <= radius:
+                break
+            px -= 1
+        if px > best_px * 1.2:
+            best_px, best_lines = px, lines
+    return best_px, best_lines
+
+
+def postmark_size(X, word, small, w, h, least, tiny):
+    """the largest round postmark for a room of w × h px: a ring with the word, wave bars beside it, the small word under the
+    word or, where the ring is too narrow for it, between the outer two bars. least = the smallest size of the word, tiny =
+    the size of the small word. Returns the sizes for postmark(), None when the room is too small."""
+    one_line = fit.fit_text(word, 100000, 1000, 100, 10, max_lines=2).lines
+    two_lines = fit.fit_text(word, 62 * em_width(X, "archivo", word), 1000, 100, 10, max_lines=2).lines
+    breaks = [one_line, two_lines]
+    faces = []                                          # the typewriter face, else a narrow one
+    for role in ("type", "bebas"):
+        small_w = (em_width(X, role, small) + 0.06 * len(small)) * tiny
+        faces.append((role, small_w))
+    for d in range(int(h), 60, -2):
+        free = d / 2 - max(8, d * 0.03) - 4             # radius of the paper inside the ring
+        whole = 1.3 * d
+        for role, small_w in faces:
+            px, lines = ring_word(X, breaks, free, small_w, tiny + 6 if small else 0)
+            if px >= least and whole <= w:
+                return {"d": d, "w": whole, "px": px, "lines": lines, "tiny": tiny, "role": role, "small_w": small_w, "inside": True}
+        px, lines = ring_word(X, breaks, free)
+        for role, small_w in faces:
+            whole = 0.95 * d + 16 + small_w
+            if px >= least and whole <= w and 0.39 * d - 7 >= tiny:
+                return {"d": d, "w": whole, "px": px, "lines": lines, "tiny": tiny, "role": role, "small_w": small_w, "inside": False}
+    return None
+
+
+def postmark(X, m, small, color=INK, blend="multiply"):
+    """the postmark with the sizes m = postmark_size(…), in a box as large as its ring."""
+    d = m["d"]
+    word = "".join(f"<div>{X.rich(line)}</div>" for line in m["lines"])
+    face = f'font-family:var(--f-{m["role"]}); font-size:{m["tiny"]:.0f}px; letter-spacing:.06em; white-space:nowrap'
+    thick = max(7, d * 0.025)
+    under, beside = "", ""
+    rows, long = (0, 1, 2, 3), 0.35 * d - 12
+    if small and m["inside"]:
+        under = f'<div style="{face}; line-height:1; margin-top:6px">{X.rich(small)}</div>'
+    elif small:
+        rows, long = (0, 3), m["small_w"] + 4
+        between = 0.39 * d - thick                      # from the first bar to the last one
+        beside = (f'<div style="position:absolute; {st(left=d * 0.95 + 6, top=d * 0.3 + thick, width=long)}; {face}; line-height:{between:.0f}px; text-align:center; '
+                  f'color:{color}; opacity:.85; transform:rotate(-14deg)">{X.rich(small)}</div>')
+    bars = ""
+    for k in rows:
+        bars += (f'<i style="position:absolute; {st(left=d * 0.95 + k * 4, top=d * (0.3 + k * 0.13), width=long, height=thick)}; '
+                 f'border-radius:4px; background:{color}; opacity:.85; transform:rotate(-14deg)"></i>')
+    ring = (f'<div style="position:relative; {st(width=d, height=d)}; border:{max(8, d * 0.03):.0f}px solid {color}; border-radius:50%; color:{color}; '
+            f'display:grid; place-items:center; transform:rotate(-14deg); text-align:center; opacity:.8; mix-blend-mode:{blend}">'
+            f'<div><div style="font-family:var(--f-archivo); font-size:{m["px"]}px; line-height:1.1; white-space:nowrap">{word}</div>{under}</div></div>')
+    return ring + bars + beside
+
+
+def mark_on_stamp(X, word, small, steps, grid, hot, n, tilt, texts):
+    """a postmark in the free corner of stamp number `hot`, clear of its texts (see stamp_sheet), at most half as wide and .6
+    as high as the stamp. steps = the sizes to try, best first: (least size of the word, size of the small word).
+    Returns (sizes, left, top on the page), None when the stamp has no room for readable words."""
+    ox, oy, cols, sw, sh, gap = grid
+    lap = max(0, -gap)                                  # the next stamps lie on the right and lower edge of this one
+    right = sw - 21
+    bottom = sh - 25
+    if hot % cols < cols - 1 and hot < n - 1:
+        right -= lap
+    if hot + cols < n:
+        bottom -= lap
+    rooms = []                                          # every free rectangle: right of some texts, between the one above and the one below
+    for first in range(len(texts) + 1):
+        for last in range(first, len(texts) + 1):
+            left = 21
+            for _, _, end in texts[first:last]:
+                left = max(left, end + 12)
+            top = texts[first - 1][1] + 4 if first else 25
+            foot = texts[last][0] - 4 if last < len(texts) else bottom
+            rooms.append((left, top, right - left, foot - top))
+    for least, tiny in steps:
+        best, best_top = None, 0
+        for left, top, w, h in rooms:
+            m = postmark_size(X, word, small, min(w, sw * 0.53), min(h, sh * 0.6, 240), least, tiny)
+            if m and (best is None or m["d"] > best["d"]):
+                best = m
+                best_top = top + (h - m["d"]) * 0.4
+        if best:
+            # the hot stamp is tilted and grows by .06: its corner moves with it
+            half = best["d"] / 2
+            dx = right - best["w"] + half - sw / 2
+            dy = best_top + half - sh / 2
+            a = math.radians(tilt)
+            cx = ox + (hot % cols) * (sw + gap) + sw / 2 + 1.06 * (dx * math.cos(a) - dy * math.sin(a))
+            cy = oy + (hot // cols) * (sh + gap) + sh / 2 + 1.06 * (dx * math.sin(a) + dy * math.cos(a))
+            return best, cx - half, cy - half
+    return None
+
+
+def mark_on_paper(X, word, small, steps, grid, hot, n, high):
+    """a postmark on bare paper, for stamps that are too small for it: in the empty last place of a 9:16 sheet, else under a
+    sheet that is made lower for it. Returns (sizes, left, top on the page, height of the sheet), None for a word no
+    postmark can hold."""
+    ox, oy, cols, sw, sh, gap = grid
+    if X.portrait and cols == 2 and n % 2:
+        for least, tiny in steps:
+            m = postmark_size(X, word, small, sw - 48, min(sh - 44, 240), least, tiny)
+            if m:
+                left = ox + sw + gap + (sw - m["w"]) / 2
+                top = oy + (n // 2) * (sh + gap) + (sh - m["d"]) / 2 + 8
+                return m, left, top, high
+    lo, hi, floor = 20, 1000, 1362                      # 9:16: above the barcode sticker
+    if not X.portrait:                                  # 16:9: between the pieces of the pile (a film strip starts further left), above the caption
+        lo, hi, floor = 400, 1120, 930
+        if X.beat["i"] % 4 == 1:
+            hi = 870
+    wide = min(560, hi - lo)
+    best = None
+    for tall in (120, 170, 220):
+        for least, tiny in steps:
+            if best is None:
+                best = postmark_size(X, word, small, wide, tall, least, tiny)
+    least, tiny = steps[-1]
+    for share in (0.8, 0.6, 0.4):                       # a whole sentence on a postmark
+        if best is None:
+            best = postmark_size(X, word, small, wide, 220, least * share, tiny * share)
+    if best is None:
+        return None
+    middle = ox + (hot % cols + 0.5) * (sw + gap) - gap / 2
+    left = max(lo, min(middle - best["w"] / 2, hi - best["w"]))
+    top = floor - best["d"]
+    return best, left, top, min(high, top - 26 - oy)
 
 
 def midpile(X, r, box, note="", side=1):
@@ -609,13 +803,14 @@ def versus(b, X, t, d, cid):
     A, B = b["a"], b["b"]
     ta, tb, tp = T(X, b, "at_a", t, t + 0.3), T(X, b, "at_b", t, t + 1.2), T(X, b, "at_pct", t, t + 2.2)
     G = GROUNDS[gd(X)]
+    reach = stamp_reach(X, b.get("stamp", ""), b.get("stamp_sub", ""), 10 if g.v else 12)
     if g.v:
         ax, ay = 40, 370
         ah, apx, _ = ransom(X, r, A["v"], 780, 230, 190, 1, tight=True)
         bx, by = 12, 790
         bh, bpx, _ = ransom(X, r, "*" + B["v"] + "*", 1180, 420, 300, 1, tight=True)
         aw_ = min(1000, rw(A["v"], apx, True))
-        spx, sx_, sy_ = 122, 280, by + bpx * 1.32 + 24
+        spx, sx_, sy_ = int(min(122, 780 / reach)), 280, by + bpx * 1.32 + 24
         mb, mf = midpile(X, r, (bx, by, min(1060, rw(B["v"], bpx, True)), bpx * 1.2), "", side=1)
         body = (mb + f'<div class="bo ba" style="{st(left=ax, top=ay)}">{ah}</div><div class="bo bal" style="{st(left=g.m, top=300)}">{lab(X, A.get("label", ""), 28, rot=-2)}</div>'
                 f'<div class="bo bb" style="{st(left=bx, top=by)}">{bh}</div><div class="bo bbl" style="{st(left=g.m + 20, top=by - 78)}">{lab(X, B.get("label", ""), 32, hot=True, rot=1.5)}</div>'
@@ -629,6 +824,20 @@ def versus(b, X, t, d, cid):
         ah, apx, _ = ransom(X, r, A["v"], aw, ah_, 130, 1)
         bh, bpx, _ = ransom(X, r, "*" + B["v"] + "*", bw, bh_, 260, 1)
         spx, sx_, sy_ = 110, 1240, by + 50 + bpx * 1.27 + 40
+        if X.beat["i"] % 4 == 3:                        # every fourth page has the receipt at the right (see page): a wide stamp moves away from it
+            spx = int(min(110, 1400 / reach))
+            free_x = 1480 - reach * spx
+            if free_x < sx_:
+                sx_ = free_x
+                sy_ += reach * spx / 2 * math.sin(math.radians(12)) - 20      # its raised end now stands under the figure
+        elif X.beat["i"] % 4 == 2 and b.get("stamp"):     # stamps lie at the lower right (from x 1120, y 770): beside a short figure, or under the left half of a long one
+            wide = min(bw, rw(B["v"], bpx))
+            spx = int(min(110, 640 / reach))
+            sx_, sy_ = 1100 - reach * spx, sy_ + 10
+            if bx + wide + 60 + reach * spx < g.W - 50:
+                sx_, sy_ = bx + wide + 60, by + 150
+        else:
+            spx = int(min(110, (g.W - 40 - sx_) / reach))
         body = (f'<div class="bo ba" style="{st(left=ax, top=ay)}"><div style="margin-bottom:12px">{lab(X, A.get("label", ""), 24, rot=-2)}</div>{ah}</div>'
                 f'<div class="bo bb" style="{st(left=bx, top=by)}"><div style="margin-bottom:14px">{lab(X, B.get("label", ""), 28, hot=True, rot=1.5)}</div>{bh}</div>'
                 + (f'<div class="bo bs" style="{st(left=sx_, top=sy_)}">{stamp(X, b.get("stamp", ""), b.get("stamp_sub", ""), spx, -12)}</div>' if b.get("stamp") else ""))
@@ -656,7 +865,7 @@ def pie(b, X, t, d, cid):
     """a torn-paper pie: a newsprint disc, the share cut out in hot pink and slapped on, the figure in huge cut-out
     digits over the foot of the disc, the label climbing in from the top right."""
     r = R(X, cid); g = L(X)
-    p = max(1.0, min(99.0, float(b.get("pct", 38.1))))
+    p = max(1.0, min(99.0, float(b["pct"])))
     tp, ti = T(X, b, "at_pct", t, t + 0.6), T(X, b, "at_ip", t, t + 1.6)
     note, rest = b.get("note", ""), b.get("rest", "")
     X.used_text.update(note + rest)
@@ -770,20 +979,19 @@ def bars(b, X, t, d, cid):
     cam(X, f"{s} .cam", t, d, [(t, 1.0, 0.5, 0.5), (tm - 0.2, 1.05, 0.45, 0.45)])
 
 
-def stamps(b, X, t, d, cid):
-    """a sheet of postage stamps (one per item, any count), overlapping and askew, with a big postmark slammed onto the hot one."""
-    r = R(X, cid); g = L(X)
-    items = b["items"]; n = len(items)
-    th = T(X, b, "at_hot", t, t + d * 0.55)
+def stamp_sheet(X, r, g, items, high):
+    """a sheet of postage stamps `high` px high, one stamp per item. Returns (html, grid, inner, cut): grid = (left, top,
+    columns, stamp width, stamp height, gap); inner = per stamp its tilt and its texts from the top down, (top, bottom, right
+    end) in the stamp's own px; cut = how many px of a figure fall off the foot of its stamp."""
+    n = len(items)
     cols = min(n, 2 if g.v else (3 if n in (5, 6, 9) else 4)) if n > 1 else 1
     rows = math.ceil(n / cols)
-    if g.v: ox, oy, W_, H_, gap = 26, 400, 975, 920, -16      # 9:16: the sheet ends clear of the right-hand buttons
-    else:   ox, oy, W_, H_, gap = g.m + 40, 210, 1680, 640, 36
-    sw = min(600, (W_ - gap * (cols - 1)) / cols); sh = min((H_ - gap * (rows - 1)) / rows, sw * 1.15)
+    if g.v: ox, oy, W_, gap = 26, 400, 975, -16      # 9:16: the sheet ends clear of the right-hand buttons
+    else:   ox, oy, W_, gap = g.m + 40, 210, 1680, 36
+    sw = min(600, (W_ - gap * (cols - 1)) / cols); sh = min((high - gap * (rows - 1)) / rows, sw * 1.15)
     ox += (W_ - cols * sw - gap * (cols - 1)) / 2
     fn = min(58 if g.v else 46, sw / 7.5, sh / 6)
-    html = []
-    hot_k = next((k for k, it in enumerate(items) if it.get("hot")), 0)
+    html, inner, cut = [], [], 0
     for k, it in enumerate(items):
         x = ox + (k % cols) * (sw + gap); y = oy + (k // cols) * (sh + gap)
         col = PINK if it.get("hot") else [TEAL, NEWS, WHITE][k % 3]
@@ -800,19 +1008,53 @@ def stamps(b, X, t, d, cid):
                     f'<div style="font-family:var(--f-puhui); font-size:{fname:.0f}px; line-height:1; white-space:nowrap">{X.rich(it["name"])}</div>'
                     + (f'<div class="typed" style="font-size:{fsub:.0f}px; line-height:1.3; opacity:.85; margin-top:6px">{X.rich(sub)}</div>' if sub else "")
                     + f'<div style="margin-top:auto">{vh}</div><div class="ht" style="opacity:.16"></div></div></div></div>')
-    pz = 540 if g.v and n > 1 else min(240, sw * 0.55, sh * 0.55)
-    hx = ox + (hot_k % cols) * (sw + gap) + sw * (0.75 if g.v else 0.5) - pz * (0.5 if g.v else 0.35); hy = oy + (hot_k // cols) * (sh + gap) + sh * (0.42 if g.v else 0.3) - pz * 0.5
-    if g.v: hx = max(-20, min(hx, g.W - pz * 1.45))
-    pm, pms = b.get("postmark", ""), b.get("postmark_sub", "")
+        left, top = 21 + fn * 0.45, 21 + fn * 0.4                # border, inset and padding
+        texts = [(top, top + fname, left + fit.width(it["name"]) * fname)]
+        if sub:
+            under = top + fname + 6
+            texts.append((under, under + fsub * 1.3, left + (em_width(X, "type", sub) + 0.02 * len(sub)) * fsub))
+        cut = max(cut, texts[-1][1] + vpx * 1.38 - (sh - 21))    # a scrap ends 1.38 em under the top of its line
+        texts.append((sh - top - vpx * 1.5, sh - top, left + rw(it["v"], vpx, g.v)))
+        inner.append((rot, texts))
+    return "".join(html), (ox, oy, cols, sw, sh, gap), inner, cut
+
+
+def stamps(b, X, t, d, cid):
+    """a sheet of postage stamps (one per item, any count), overlapping and askew, with a postmark slammed into the free corner
+    of the hot one (onto the bare paper beside or under the sheet when the stamps are too small for it)."""
+    r = R(X, cid); g = L(X)
+    items = b["items"]; n = len(items)
+    th = T(X, b, "at_hot", t, t + d * 0.55)
+    hot_k = next((k for k, it in enumerate(items) if it.get("hot")), 0)
+    high = 920 if g.v else 640
+    html, grid, inner, cut = stamp_sheet(X, r, g, items, high)
+    pm, pms = fit.as_text(b.get("postmark")), fit.plain(b.get("postmark_sub", ""))
     X.used_text.update(pm + pms)
-    waves = "".join(f'<i style="position:absolute; left:{pz * 0.95 + k * 4:.0f}px; top:{pz * (0.3 + k * 0.13):.0f}px; width:{pz * 0.42:.0f}px; height:{max(7, pz * 0.025):.0f}px; border-radius:4px; background:{INK}; opacity:.85; transform:rotate(-14deg)"></i>' for k in range(4))
-    post = (f'<div class="bo bp" data-layout-allow-overlap style="{st(left=hx, top=hy)}"><div style="position:relative; width:{pz:.0f}px; height:{pz:.0f}px; border:{max(8, pz * 0.03):.0f}px solid {INK}; border-radius:50%; '
-            f'color:{INK}; display:grid; place-items:center; transform:rotate(-14deg); text-align:center; opacity:.8; mix-blend-mode:multiply">'
-            f'<div><div style="font-family:var(--f-archivo); font-size:{pz * 0.3:.0f}px; line-height:1">{X.rich(pm)}</div><div class="typed" style="font-size:{max(24, min(pz * 0.075, pz * 0.75 / max(1, len(pms) * 0.72))):.0f}px; letter-spacing:.14em">{X.rich(pms)}</div></div></div>{waves}</div>') if pm else ""
+    mark, ink, blend = None, INK, "multiply"
+    if pm:
+        steps = [(39, 28), (33, 24), (25, 24), (25, 20)] if g.v else [(31, 22), (22, 22), (22, 18)]
+        mark = mark_on_stamp(X, pm, pms, steps, grid, hot_k, n, *inner[hot_k])
+    if pm and not mark:
+        if gd(X) == "ink":
+            ink, blend = WHITE, "normal"
+        free = mark_on_paper(X, pm, pms, steps, grid, hot_k, n, high)
+        if free:
+            size, hx, hy, lower = free
+            sheet = stamp_sheet(X, R(X, cid), g, items, lower)   # the same cuts and tilts as before
+            if sheet[3] <= max(2, cut):
+                html, grid, inner, cut = sheet
+                mark = (size, hx, hy)
+        if not mark:
+            print(f'beat {X.beat["i"]}: 邮戳「{pm}」没有地方放，这一页不盖：邮票太多，去掉副标题或减少张数')
+    ox, oy, cols, sw, sh, gap = grid
+    post = ""
+    if mark:
+        size, hx, hy = mark
+        post = f'<div class="bo bp" data-layout-allow-overlap style="{st(left=hx, top=hy)}">{postmark(X, size, pms, ink, blend)}</div>'
     title = b.get("title", "")
     tt = f'<div class="bo bt" style="{st(left=g.m, top=g.top - (8 if g.v else 0))}">{lab(X, title, 32 if g.v else 30, rot=-1.5)}</div>' if title else ""
     hot_v = fit.plain(items[hot_k]["v"]) if items else ""
-    gg, s = page(X, b, t, d, cid, tt + "".join(html) + post, fig=hot_v)
+    gg, s = page(X, b, t, d, cid, tt + html + post, fig=hot_v)
     if title: X.tw(f'tl.from("{s} .bt", {{opacity:0, duration:0.2, ease:"steps(3)"}}, {t + 0.1:.3f});')
     step = min(0.17, max(0.05, (th - t - 0.6) / max(1, n)))
     for k in range(n):
@@ -894,7 +1136,12 @@ def note(b, X, t, d, cid):
     else:   nx, ny, nw, nh = g.m + 30, 160, 880, 720; sx, sy, ss = 1390, 600, 1.15
     txt = fit.as_text(b.get("text", ""))
     f = fit.fit_text(txt, nw - 170, nh - 100, 132 if g.v else 96, 110 if g.v else 40, lh=1.45, max_lines=4)
-    labt, left_ = b.get("label", ""), b.get("left", "公司")
+    shortened = "…" in "".join(f.lines) and "…" not in txt
+    if g.v and (len(f.lines) > 3 or shortened):
+        # the seesaw stands on the foot of the paper: a longer text ends above it
+        room = (sy - 180) - (ny + 60)
+        f = fit.fit_text(txt, nw - 170, room, 110, 44, lh=1.45, max_lines=6)
+    labt, left_ = b.get("label", ""), b.get("left", "")
     X.used_text.update(fit.plain(txt) + labt + left_)
     lh = f.px * 1.45
     lines_ = "".join(f'<div class="nl">{X.rich(l)}</div>' for l in f.lines)
@@ -1042,7 +1289,7 @@ FX_CSS = r"""
 #root.st-zine .fx :is(.cs-card, .pl-c, .sp-c, .gf-fr, .ms-pic)::before { content:""; position:absolute; left:50%; top:-15px; width:130px; height:30px; margin-left:-65px;
   background:rgba(238,228,188,.85); rotate:-3deg; box-shadow:0 1px 2px rgba(0,0,0,.2); z-index:5; pointer-events:none; }
 #root.st-zine .fx :is(.cp img, .cs-mimg, .sc-img, .ms-pic img, .sp-img img, .ca-shot img, .gf-fr img, .wpd-bg) { filter:grayscale(1) contrast(1.28) brightness(1.04); }
-#root.st-zine .fx :is(.d2 .em .emb, .ct-root .em .emb, .d2-mk) { background:var(--hl, #ff3fa0) !important; border-radius:0 !important; }
+#root.st-zine .fx :is(.d2-root .em .emb, .ct-root .em .emb, .d2-mk) { background:var(--hl, #ff3fa0) !important; border-radius:0 !important; }
 #root.st-zine .fx :is(.d2-ttl, .lw-sub, .gf-cap, .pl-q, .sp-n, .sc .sc-t, .ca-h, .cs-stat b, .cs-zh) { text-shadow:3px 3px 0 rgba(255,63,160,.5); }
 #root.st-zine .fx .d2-kick { border-radius:0; background:#141414; color:#fbf8f0; font-family:var(--f-type); rotate:-2deg; box-shadow:4px 5px 0 #ff3fa0; }
 #root.st-zine .fx .d2-tag { border-radius:0; background:#fbf8f0; color:#141414; font-family:var(--f-type); box-shadow:2px 3px 0 rgba(0,0,0,.2); }
@@ -1113,16 +1360,17 @@ def FX_FRAME(X, cid, t, d, p, parts):
         foot_h = X.rich(fit.fit_text(lab_s, lw, 24, 17, 17, max_lines=1, mono=True, ls=0.04).lines[0]) if lab_s else ""
     foot = (f'<div class="zf-src zf-b"><i>SRC</i>{src_h}</div>' if src_h else "") + (f'<div class="zf-lb zf-b">{foot_h}</div>' if foot_h else "")
     X.used_text.update("" + X.channel + "ZINE·FXSRC")
-    tapes = (f'<i class="zf-tape zf-b" style="{st(left=-34, top=118 if not v else 300, width=150)}; rotate:-38deg"></i>'
+    tapes = (f'<i class="zf-tape zf-b" style="{st(left=-34, top=118 if not v else (1120 if parts["own"] else 300), width=150)}; rotate:-38deg"></i>'
              f'<i class="zf-tape pk zf-b" style="{st(left=W - 120, top=(H - 230) if not v else 1180, width=150)}; rotate:-32deg"></i>')
     staples = "" if v else (f'<i class="zf-staple" style="{st(left=24, top=330)}; transform:rotate(-84deg)"></i>'
                             f'<i class="zf-staple" style="{st(left=24, top=760)}; transform:rotate(-96deg)"></i>')
     streaks = "".join(f'<i class="zf-streak" style="top:{r.randint(0, H)}px; opacity:{r.uniform(.3, 1):.2f}"></i>' for _ in range(3))
     col = [PINK, TEAL, INK][X.beat["i"] % 3]
     peel = f'<div class="zf-peel" style="background:{col}; clip-path:{torn(r, 2.2, 14)}"></div>' if X.beat["i"] > 0 else ""
+    name = f'<div class="zf-fx zf-b" data-layout-allow-overlap style="{fx_pos}"><i>FX</i>{parts["fxid"]}</div>' if parts["fxid"] else ""
     inner = (f'<div class="zf-tex"></div>{streaks}<div class="zf-xer"></div>{tapes}{staples}'
              f'<div class="zf-mast zf-b" data-layout-allow-overlap style="{mast_pos}">{X.rich(X.channel)} <b>·</b> ZINE <b>·</b> {parts["topic"]}</div>'
-             f'<div class="zf-fx zf-b" data-layout-allow-overlap style="{fx_pos}"><i>FX</i>{parts["fxid"]}</div>'
+             f'{name}'
              f'{cap}<div class="zf-ft" style="{ft_pos}">{foot}</div>{peel}')
     X.clip(f"{cid}c", t, d, inner, f"ctx zf{' dk' if dark else ''}", 30, track=20, sty=parts["sty"])
     s = f"#{cid}c"

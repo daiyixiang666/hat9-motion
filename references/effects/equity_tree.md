@@ -1,8 +1,8 @@
-# `equity_tree` · 
+# `equity_tree` · 股权穿透 · Ownership Tree
 
 <img src="../../assets/previews/fx/equity_tree.webp" width="480" alt="equity_tree 横屏"> <img src="../../assets/previews/fx/equity_tree_v.webp" width="160" alt="equity_tree 竖屏">
 
-**怎么动**：
+**怎么动**：公司节点先落下，通向股东的连线一层层伸出，持股比例跟着滚动，子公司在下方分出；最后控股路径亮起，弹出汇总标签。
 
 | 项 | 内容 |
 |---|---|

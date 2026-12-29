@@ -10,38 +10,13 @@
 // Uses the Chrome + puppeteer-core that HyperFrames installs on its first render (no extra dependency);
 // set CHROME_PATH / PUPPETEER_CORE to point elsewhere.
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-
-const newest = (dir, sub) => {
-  if (!fs.existsSync(dir)) return null;
-  const c = fs.readdirSync(dir).map((d) => path.join(dir, d, sub)).filter((p) => fs.existsSync(p));
-  return c.sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0] || null;
-};
+import { browserPath, puppeteer } from "./browser.mjs";
 
 export async function launch() {
-  const pptr = process.env.PUPPETEER_CORE || newest(path.join(os.homedir(), ".npm/_npx"), "node_modules/puppeteer-core");
-  if (!pptr) throw new Error("puppeteer-core not found — run one HyperFrames render first (npx --yes hyperframes@0.8.191 render), or set PUPPETEER_CORE");
-  const home = os.homedir();
-  const cands = [process.env.CHROME_PATH];
-  for (const root of [path.join(home, ".cache/puppeteer/chrome"), path.join(home, ".cache/puppeteer/chrome-headless-shell")]) {
-    const d = newest(root, "");
-    if (!d) continue;
-    for (const sub of ["chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
-                       "chrome-mac-x64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
-                       "chrome-linux64/chrome", "chrome-win64/chrome.exe",
-                       "chrome-headless-shell-mac-arm64/chrome-headless-shell", "chrome-headless-shell-linux64/chrome-headless-shell"])
-      cands.push(path.join(d, sub));
-  }
-  cands.push("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium");
-  const exe = cands.find((p) => p && fs.existsSync(p));
-  if (!exe) throw new Error("no Chrome found — set CHROME_PATH");
-  const pkg = JSON.parse(fs.readFileSync(path.join(pptr, "package.json"), "utf8"));
-  const entry = pkg.exports?.["."]?.import || pkg.module || pkg.main;
-  const mod = await import(pathToFileURL(path.join(pptr, typeof entry === "string" ? entry : entry.default)).href);
-  const puppeteer = mod.default || mod;
-  return puppeteer.launch({ executablePath: exe, headless: true, args: ["--no-sandbox", "--hide-scrollbars", "--lang=zh-CN"] });
+  const driver = await puppeteer();
+  return driver.launch({ executablePath: browserPath(), headless: true, args: ["--no-sandbox", "--hide-scrollbars", "--lang=zh-CN"] });
 }
 
 export async function openPage(browser, url, { width = 1280, height = 900, scale = 1.5, mobile = false, dark = false, wait = 1500 } = {}) {
@@ -261,7 +236,10 @@ async function main() {
       const r0 = root.getBoundingClientRect(), ox = r0.left + scrollX, oy = r0.top + scrollY;
       const meta = (n) => document.querySelector(`meta[property="${n}"],meta[name="${n}"]`)?.content || "";
       const rel = (r) => ({ x: r.left + scrollX - ox, y: r.top + scrollY - oy, w: r.width, h: r.height });
-      const main = sel ? root : (document.querySelector("article") || document.querySelector("main, [role=main]") || root);   // skip site chrome
+      // skip site chrome: the article of the page. On a page of cards every card can be an <article>; then none of them is it.
+      const tall = [...document.querySelectorAll("article")].sort((a, b) => b.scrollHeight - a.scrollHeight)[0];
+      const story = tall && tall.scrollHeight > document.documentElement.scrollHeight * 0.3 ? tall : null;
+      const main = sel ? root : (story || document.querySelector("main, [role=main]") || root);
       const headings = [...main.querySelectorAll("h1,h2,h3")].map((h) => ({ text: h.innerText.trim().slice(0, 80), level: +h.tagName[1], ...rel(h.getBoundingClientRect()) })).filter((h) => h.text && h.h > 0);
       const paragraphs = [...main.querySelectorAll("p")].map((p) => p.innerText.trim()).filter((s) => s.length > 20).slice(0, 6);
       const boxes = [];

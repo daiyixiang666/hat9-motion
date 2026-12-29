@@ -21,7 +21,7 @@ import argparse, difflib, json, os, re, subprocess, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from h9 import voicesync  # noqa: E402
+from h9 import voicesync, wordgap  # noqa: E402
 
 PUN = set("，。、；：！？,.;:!?…—“”‘’（）《》「」 ")
 STOP = set("。！？!?")
@@ -33,13 +33,17 @@ def script_text(arg):
 
 
 def load_transcript(path):
-    d = json.loads(Path(path).read_text(encoding="utf-8"))
+    d = json.loads(Path(path).read_text(encoding="utf-8-sig"))
     if isinstance(d, dict): d = [w for seg in d.get("segments", []) for w in seg.get("words", [])] or d.get("words", [])
     out = []
     for w in d:
-        tok = str(w.get("w", w.get("word", w.get("text", "")))).strip()
+        tok = str(w.get("w", w.get("word", w.get("text", ""))))
         s, e = w.get("s", w.get("start")), w.get("e", w.get("end"))
-        if tok and s is not None and e is not None: out.append({"w": tok, "s": float(s), "e": float(e)})
+        if tok.strip() and s is not None and e is not None:
+            out.append({"w": tok, "s": float(s), "e": float(e), **({"sp": True} if w.get("sp") else {})})
+    out = wordgap.mark(out)
+    for w in out:
+        w["w"] = w["w"].strip()
     return out
 
 
@@ -124,7 +128,7 @@ def fill(times, t0, t1):
 
 def voiced(audio, noise="-34dB", gap=0.22):
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(audio), "-af", f"silencedetect=noise={noise}:d={gap}", "-f", "null", "-"],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", r.stderr)
     dur = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
     sil = []
@@ -188,7 +192,7 @@ def to_words(script, sc_times):
             continue
         s, e = sc_times[k]; k += 1
         out.append({"w": ch, "s": round(s, 3), "e": round(e, 3)}); last = round(e, 3)
-    return out
+    return wordgap.from_script(out, script)
 
 
 def main():

@@ -34,139 +34,140 @@ from h9 import fit as FT
 FRAME = 1.0 / 30
 
 CSS = r"""
-.h5 { position:absolute; inset:0; }
-.h5 .abs { position:absolute; left:0; top:0; }
-.h5 svg.h5-svg { position:absolute; left:0; top:0; overflow:visible; }
-.h5 .num { font-family:var(--f-num, var(--f-display)); font-weight:900; font-variant-numeric:tabular-nums; line-height:1; white-space:nowrap; letter-spacing:-.02em; }
-.h5 .lab { position:absolute; font-family:var(--f-body); font-weight:800; line-height:1.25; white-space:nowrap; }
-.h5 .lab .sl, .h5 .big .sl { display:block; white-space:nowrap; }
-.h5 .big { position:absolute; font-family:var(--f-display); font-weight:900; line-height:1.18; }
-.h5 .cam { position:absolute; inset:0; }
-.h5 .u5 { font-size:.5em; margin-left:.12em; font-family:var(--f-display); font-weight:900; letter-spacing:0; }
+.h5-root { position:absolute; inset:0; }
+.h5-root .abs { position:absolute; left:0; top:0; }
+.h5-root svg.h5-svg { position:absolute; left:0; top:0; overflow:visible; }
+.h5-root .num { font-family:var(--f-num, var(--f-display)); font-weight:900; font-variant-numeric:tabular-nums; line-height:1; white-space:nowrap; letter-spacing:-.02em; }
+.h5-root .lab { position:absolute; font-family:var(--f-body); font-weight:800; line-height:1.25; white-space:nowrap; }
+.h5-root .lab .sl, .h5-root .big .sl { display:block; white-space:nowrap; }
+.h5-root .big { position:absolute; font-family:var(--f-display); font-weight:900; line-height:1.18; }
+.h5-root .cam { position:absolute; inset:0; }
+.h5-root .u5-root { font-size:.5em; margin-left:.12em; font-family:var(--f-display); font-weight:900; letter-spacing:0; }
 
 /* versus_slam */
-.h5 .vs-slab { position:absolute; box-sizing:border-box; overflow:hidden; }
-.h5 .vs-slab .face { position:absolute; inset:0; }
-.h5 .vs-slab img.bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
-.h5 .vs-slab .scrim { position:absolute; inset:0; }
-.h5 .vs-slab .grain { position:absolute; inset:0; opacity:.5;
+.h5-root .vs-slab { position:absolute; box-sizing:border-box; overflow:hidden; }
+.h5-root .vs-slab .face { position:absolute; inset:0; }
+.h5-root .vs-slab img.bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.h5-root .vs-slab .scrim { position:absolute; inset:0; }
+.h5-root .vs-slab .grain { position:absolute; inset:0; opacity:.5;
   background-image:repeating-linear-gradient(135deg, color-mix(in srgb, currentColor 7%, transparent) 0 2px, transparent 2px 22px); }
-.h5 .vs-edge { position:absolute; }
-.h5 .vs-val { position:absolute; }
-.h5 .vs-val .u { font-family:var(--f-display); font-weight:900; letter-spacing:0; }
-.h5 .vs-mass { position:absolute; box-sizing:border-box; }
-.h5 .vs-ghost { position:absolute; font-family:var(--f-num, var(--f-display)); font-weight:900; line-height:1; white-space:nowrap; letter-spacing:-.03em; }
-.h5 .vs-spark { position:absolute; left:0; top:0; border-radius:2px; }
-.h5 .vs-flash { position:absolute; inset:0; background:#fff; opacity:0; mix-blend-mode:screen; }
-.h5 .vs-dim { position:absolute; inset:0; background:#000; opacity:0; }
+.h5-root .vs-edge { position:absolute; }
+.h5-root .vs-val { position:absolute; }
+.h5-root .vs-val .u { font-family:var(--f-display); font-weight:900; letter-spacing:0; }
+.h5-root .vs-mass { position:absolute; box-sizing:border-box; }
+.h5-root .vs-ghost { position:absolute; font-family:var(--f-num, var(--f-display)); font-weight:900; line-height:1; white-space:nowrap; letter-spacing:-.03em; }
+.h5-root .vs-spark { position:absolute; left:0; top:0; border-radius:2px; }
+.h5-root .vs-flash { position:absolute; inset:0; background:#fff; opacity:0; mix-blend-mode:screen; }
+.h5-root .vs-dim { position:absolute; inset:0; background:#000; opacity:0; }
 
 /* myth_bust */
-.h5 .mb-card { outline:2px solid color-mix(in srgb, var(--fg) 16%, transparent); outline-offset:-2px; position:absolute; box-sizing:border-box; background:var(--card); color:var(--card-fg); border-radius:min(var(--k-r), 22px);
+.h5-root .mb-card { outline:2px solid color-mix(in srgb, var(--fg) 16%, transparent); outline-offset:-2px; position:absolute; box-sizing:border-box; background:var(--card); color:var(--card-fg); border-radius:min(var(--k-r), 22px);
   box-shadow:var(--k-sh); border:var(--k-bw) solid color-mix(in srgb, var(--card-fg) 18%, transparent); }
-.h5 .mb-piece { position:absolute; left:0; top:0; }
-.h5 .mb-kick { position:absolute; font-family:var(--f-body); font-weight:800; color:color-mix(in srgb, var(--card-fg) 60%, transparent); white-space:nowrap; letter-spacing:.04em; }
-.h5 .mb-myth { position:absolute; font-family:var(--f-display); font-weight:900; line-height:1.22; color:var(--card-fg); }
-.h5 .mb-myth .sl { display:block; white-space:nowrap; }
-.h5 .mb-quote { position:absolute; font-family:var(--f-display); font-weight:900; line-height:1; color:color-mix(in srgb, var(--card-fg) 14%, transparent); }
-.h5 .mb-stamp { position:absolute; box-sizing:border-box; display:flex; align-items:center; justify-content:center; border-radius:14%;
+.h5-root .mb-piece { position:absolute; left:0; top:0; }
+.h5-root .mb-kick { position:absolute; font-family:var(--f-body); font-weight:800; color:color-mix(in srgb, var(--card-fg) 60%, transparent); white-space:nowrap; letter-spacing:.04em; }
+.h5-root .mb-myth { position:absolute; font-family:var(--f-display); font-weight:900; line-height:1.22; color:var(--card-fg); }
+.h5-root .mb-myth .sl { display:block; white-space:nowrap; }
+.h5-root .mb-quote { position:absolute; font-family:var(--f-display); font-weight:900; line-height:1; color:color-mix(in srgb, var(--card-fg) 14%, transparent); }
+.h5-root .mb-stamp { position:absolute; box-sizing:border-box; display:flex; align-items:center; justify-content:center; border-radius:14%;
   font-family:var(--f-display); font-weight:900; line-height:1; white-space:nowrap; }
-.h5 .mb-stamp i { position:absolute; inset:9%; border-radius:10%; border:5px solid currentColor; }
-.h5 .mb-plate { position:absolute; box-sizing:border-box; background:var(--mark); color:var(--on-mark); border-radius:min(var(--k-r), 22px);
+.h5-root .mb-stamp i { position:absolute; inset:9%; border-radius:10%; border:5px solid currentColor; }
+.h5-root .mb-plate { position:absolute; box-sizing:border-box; background:var(--mark); color:var(--on-mark); border-radius:min(var(--k-r), 22px);
   box-shadow:0 40px 90px rgba(0,0,0,.35); overflow:hidden; }
-.h5 .mb-plate .shine { position:absolute; left:-30%; top:0; width:30%; height:100%; background:linear-gradient(100deg, transparent, rgba(255,255,255,.28), transparent); }
-.h5 .mb-sub { position:absolute; font-family:var(--f-body); font-weight:900; white-space:nowrap; letter-spacing:.06em; }
-.h5 .mb-fact { position:absolute; font-family:var(--f-display); font-weight:900; line-height:1.22; }
-.h5 .mb-fact .sl { display:block; white-space:nowrap; }
-.h5 .mb-fact .em { background:var(--on-mark); color:var(--mark); padding:0 .12em; border-radius:.08em; display:inline-block; line-height:1.12; }
-.h5 .mb-fact .rs { display:block; }
-.h5 .mb-fact .em-hero { display:inline-block; line-height:1; color:var(--on-mark); white-space:nowrap; }
+.h5-root .mb-plate .shine { position:absolute; left:-30%; top:0; width:30%; height:100%; background:linear-gradient(100deg, transparent, rgba(255,255,255,.28), transparent); }
+.h5-root .mb-sub { position:absolute; font-family:var(--f-body); font-weight:900; white-space:nowrap; letter-spacing:.06em; }
+.h5-root .mb-fact { position:absolute; font-family:var(--f-display); font-weight:900; line-height:1.22; }
+.h5-root .mb-fact .sl { display:block; white-space:nowrap; }
+.h5-root .mb-fact .em { background:var(--on-mark); color:var(--mark); padding:0 .12em; border-radius:.08em; display:inline-block; line-height:1.12; }
+.h5-root .mb-fact .rs { display:block; }
+.h5-root .mb-fact .em-hero { display:inline-block; line-height:1; color:var(--on-mark); white-space:nowrap; }
 
 /* tiny_vs_giant */
-.h5 .tg-scene { position:absolute; inset:0; overflow:hidden; }
-.h5 .tg-floor { position:absolute; left:0; width:100%; box-sizing:border-box; border-top:4px solid var(--fg);
+.h5-root .tg-scene { position:absolute; inset:0; overflow:hidden; }
+.h5-root .tg-floor { position:absolute; left:0; width:100%; box-sizing:border-box; border-top:4px solid var(--fg);
   background-color:color-mix(in srgb, var(--fg) 7%, var(--bg)); }
-.h5 .tg-obj { position:absolute; left:0; top:0; box-sizing:border-box; overflow:hidden; }
-.h5 .tg-obj img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
-.h5 .tg-big { background:var(--fg); }
-.h5 .tg-grid { position:absolute; inset:0; opacity:0;
+.h5-root .tg-obj { position:absolute; left:0; top:0; box-sizing:border-box; overflow:hidden; }
+.h5-root .tg-obj img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.h5-root .tg-big { background:var(--fg); }
+.h5-root .tg-grid { position:absolute; inset:0; opacity:0;
   background-image:linear-gradient(to right, color-mix(in srgb, var(--bg) 38%, transparent) 1px, transparent 1px),
                    linear-gradient(to bottom, color-mix(in srgb, var(--bg) 38%, transparent) 1px, transparent 1px); }
-.h5 .tg-small { background:var(--mark); }
-.h5 .tg-ring { position:absolute; left:0; top:0; border-radius:50%; border:4px solid var(--mark); box-sizing:border-box; opacity:0; }
-.h5 .tg-tag { position:absolute; left:0; top:0; transform-origin:0 0; }
-.h5 .tg-tag .v { font-family:var(--f-num, var(--f-display)); font-weight:900; line-height:1; white-space:nowrap; color:var(--mark); display:block; }
-.h5 .tg-tag .l { font-family:var(--f-body); font-weight:800; line-height:1.25; white-space:nowrap; color:var(--fg); display:block; }
-.h5 .tg-tag.chip { background:var(--bg); border-radius:min(var(--k-rs), 14px); padding:14px 22px; box-shadow:0 10px 30px rgba(0,0,0,.25); }
-.h5 .tg-brk { position:absolute; opacity:0; }
-.h5 .tg-head .v { font-family:var(--f-num, var(--f-display)); font-weight:900; line-height:1; white-space:nowrap; color:var(--fg); display:block;
+.h5-root .tg-small { background:var(--mark); }
+.h5-root .tg-ring { position:absolute; left:0; top:0; border-radius:50%; border:4px solid var(--mark); box-sizing:border-box; opacity:0; }
+.h5-root .tg-tag { position:absolute; left:0; top:0; transform-origin:0 0; }
+.h5-root .tg-tag .v { font-family:var(--f-num, var(--f-display)); font-weight:900; line-height:1; white-space:nowrap; color:var(--mark); display:block; }
+.h5-root .tg-tag .l { font-family:var(--f-body); font-weight:800; line-height:1.25; white-space:nowrap; color:var(--fg); display:block; }
+.h5-root .tg-tag.chip { background:var(--bg); border-radius:min(var(--k-rs), 14px); padding:14px 22px; box-shadow:0 10px 30px rgba(0,0,0,.25); }
+.h5-root .tg-brk { position:absolute; opacity:0; }
+.h5-root .tg-head .v { font-family:var(--f-num, var(--f-display)); font-weight:900; line-height:1; white-space:nowrap; color:var(--fg); display:block;
   text-shadow:3px 0 0 var(--bg), -3px 0 0 var(--bg), 0 3px 0 var(--bg), 0 -3px 0 var(--bg), 2px 2px 0 var(--bg), -2px 2px 0 var(--bg), 2px -2px 0 var(--bg), -2px -2px 0 var(--bg); }
-.h5 .tg-head .l { font-family:var(--f-body); font-weight:800; line-height:1.25; color:var(--muted); display:block; white-space:nowrap; }
-.h5 .tg-ratio { position:absolute; font-family:var(--f-num, var(--f-display)); font-weight:900; white-space:nowrap; line-height:1.1;
+.h5-root .tg-head .l { font-family:var(--f-body); font-weight:800; line-height:1.25; color:var(--muted); display:block; white-space:nowrap; }
+.h5-root .tg-ratio { position:absolute; font-family:var(--f-num, var(--f-display)); font-weight:900; white-space:nowrap; line-height:1.1;
   background:var(--mark); color:var(--on-mark); padding:.08em .3em; border-radius:min(var(--k-rs), 14px); }
-.h5 .tg-note { position:absolute; font-family:var(--f-body); font-weight:800; color:var(--muted); white-space:nowrap; }
-.h5 .tg-head .sl { display:block; white-space:nowrap; }
-.h5 .tg-glab { background:var(--bg); padding:.3em .55em; border-radius:min(var(--k-rs), 10px); }
-.h5 .tg-glab .l { color:var(--fg) !important; }
-.h5 .tg-note.chip { color:var(--fg); background:var(--bg); padding:.15em .5em; border-radius:min(var(--k-rs), 10px); }
+.h5-root .tg-note { position:absolute; font-family:var(--f-body); font-weight:800; color:var(--muted); white-space:nowrap; }
+.h5-root .tg-head .sl { display:block; white-space:nowrap; }
+.h5-root .tg-glab { background:var(--bg); padding:.3em .55em; border-radius:min(var(--k-rs), 10px); }
+.h5-root .tg-glab .l { color:var(--fg) !important; }
+.h5-root .tg-note.chip { color:var(--fg); background:var(--bg); padding:.15em .5em; border-radius:min(var(--k-rs), 10px); }
 
 /* price_tag_flip */
-.h5 .pt-card { outline:2px solid color-mix(in srgb, var(--fg) 16%, transparent); outline-offset:-2px; position:absolute; box-sizing:border-box; background:var(--card); color:var(--card-fg); border-radius:min(var(--k-r), 26px); overflow:hidden;
+.h5-root .pt-card { outline:2px solid color-mix(in srgb, var(--fg) 16%, transparent); outline-offset:-2px; position:absolute; box-sizing:border-box; background:var(--card); color:var(--card-fg); border-radius:min(var(--k-r), 26px); overflow:hidden;
   box-shadow:var(--k-sh); border:var(--k-bw) solid color-mix(in srgb, var(--card-fg) 18%, transparent); }
-.h5 .pt-card img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
-.h5 .pt-card .pat { position:absolute; inset:0; background-image:repeating-linear-gradient(-45deg, color-mix(in srgb, var(--card-fg) 6%, transparent) 0 3px, transparent 3px 26px); }
-.h5 .pt-card .band { position:absolute; left:0; right:0; }
-.h5 .pt-obj { position:absolute; font-family:var(--f-display); font-weight:900; line-height:1.15; }
-.h5 .pt-obj .sl { display:block; white-space:nowrap; }
-.h5 .pt-hole { position:absolute; border-radius:50%; box-sizing:border-box; border:6px solid color-mix(in srgb, var(--card-fg) 55%, transparent); background:var(--bg); }
-.h5 .pt-tag { position:absolute; left:0; top:0; transform-style:preserve-3d; }
-.h5 .pt-in { position:absolute; left:0; top:0; transform-style:preserve-3d; }
-.h5 .pt-side { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; box-sizing:border-box; border-radius:min(var(--k-rs), 14px);
+.h5-root .pt-card img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.h5-root .pt-card .pat { position:absolute; inset:0; background-image:repeating-linear-gradient(-45deg, color-mix(in srgb, var(--card-fg) 6%, transparent) 0 3px, transparent 3px 26px); }
+.h5-root .pt-card .band { position:absolute; left:0; right:0; }
+.h5-root .pt-obj { position:absolute; font-family:var(--f-display); font-weight:900; line-height:1.15; }
+.h5-root .pt-obj .sl { display:block; white-space:nowrap; }
+.h5-root .pt-hole { position:absolute; border-radius:50%; box-sizing:border-box; border:6px solid color-mix(in srgb, var(--card-fg) 55%, transparent); background:var(--bg); }
+.h5-root .pt-tag { position:absolute; left:0; top:0; transform-style:preserve-3d; }
+.h5-root .pt-in { position:absolute; left:0; top:0; transform-style:preserve-3d; }
+.h5-root .pt-side { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; box-sizing:border-box; border-radius:min(var(--k-rs), 14px);
   box-shadow:0 18px 40px rgba(0,0,0,.35); }
-.h5 .pt-side.front { background:var(--fg); color:var(--bg); }
-.h5 .pt-side.back { background:var(--mark); color:var(--on-mark); transform:rotateY(180deg); }
-.h5 .pt-side .gr { position:absolute; left:50%; top:20px; width:40px; height:40px; margin-left:-20px; border-radius:50%; box-sizing:border-box;
+.h5-root .pt-side.front { background:var(--fg); color:var(--bg); }
+.h5-root .pt-side.back { background:var(--mark); color:var(--on-mark); transform:rotateY(180deg); }
+.h5-root .pt-side .gr { position:absolute; left:50%; top:20px; width:40px; height:40px; margin-left:-20px; border-radius:50%; box-sizing:border-box;
   border:7px solid color-mix(in srgb, currentColor 45%, transparent); background:var(--bg); }
-.h5 .pt-side .tl { position:absolute; left:0; width:100%; text-align:center; font-family:var(--f-body); font-weight:800; white-space:nowrap; opacity:.8; }
-.h5 .pt-side .tv { position:absolute; left:0; width:100%; text-align:center; }
-.h5 .pt-floor { position:absolute; height:4px; background:color-mix(in srgb, var(--fg) 30%, transparent); border-radius:2px; }
+.h5-root .pt-side .tl { position:absolute; left:0; width:100%; text-align:center; font-family:var(--f-body); font-weight:800; white-space:nowrap; opacity:.8; }
+.h5-root .pt-side .tv { position:absolute; left:0; width:100%; text-align:center; }
+.h5-root .pt-floor { position:absolute; height:4px; background:color-mix(in srgb, var(--fg) 30%, transparent); border-radius:2px; }
 
 /* blank_fill */
-.h5 .bf-tk { position:absolute; left:0; top:0; font-family:var(--f-display); font-weight:900; line-height:1; white-space:pre; color:var(--fg); }
-.h5 .bf-slot { position:absolute; left:0; top:0; box-sizing:border-box; border-bottom:10px solid var(--mark); transform-origin:50% 100%; }
-.h5 .bf-noise { position:absolute; left:0; top:0; width:100%; text-align:center; font-family:var(--f-num, var(--f-display)); font-weight:900; line-height:1;
+.h5-root .bf-tk { position:absolute; left:0; top:0; font-family:var(--f-display); font-weight:900; line-height:1; white-space:pre; color:var(--fg); }
+.h5-root .bf-slot { position:absolute; left:0; top:0; box-sizing:border-box; border-bottom:10px solid var(--mark); transform-origin:50% 100%; }
+.h5-root .bf-noise { position:absolute; left:0; top:0; width:100%; text-align:center; font-family:var(--f-num, var(--f-display)); font-weight:900; line-height:1;
   white-space:nowrap; color:color-mix(in srgb, var(--fg) 55%, transparent); filter:blur(1.2px); letter-spacing:.04em; }
-.h5 .bf-guess { position:absolute; left:0; top:0; width:100%; text-align:center; font-family:var(--f-display); font-weight:900; line-height:1; white-space:nowrap;
+.h5-root .bf-guess { position:absolute; left:0; top:0; width:100%; text-align:center; font-family:var(--f-display); font-weight:900; line-height:1; white-space:nowrap;
   color:var(--muted); opacity:0; }
-.h5 .bf-guess i { position:absolute; left:-4%; top:48%; width:108%; height:.12em; background:var(--k-alert, var(--mark)); transform-origin:0 50%; }
-.h5 .bf-val { position:absolute; left:0; top:0; color:var(--mark); }
-.h5 .bf-ghost { position:absolute; font-family:var(--f-num, var(--f-display)); font-weight:900; line-height:1; white-space:nowrap; letter-spacing:-.03em;
+.h5-root .bf-guess i { position:absolute; left:-4%; top:48%; width:108%; height:.12em; background:var(--k-cut, var(--mark)); transform-origin:0 50%; }
+.h5-root .bf-val { position:absolute; left:0; top:0; color:var(--mark); }
+.h5-root .bf-ghost { position:absolute; font-family:var(--f-num, var(--f-display)); font-weight:900; line-height:1; white-space:nowrap; letter-spacing:-.03em;
   color:color-mix(in srgb, var(--fg) 6%, transparent); -webkit-text-stroke:3px color-mix(in srgb, var(--fg) 16%, transparent); }
-.h5 .bf-shadow { position:absolute; border-radius:50%; background:radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--fg) 38%, transparent), transparent 70%); opacity:0; transform-origin:50% 50%; }
-.h5 .bf-ring { position:absolute; border-radius:50%; border:6px solid var(--mark); opacity:0; box-sizing:border-box; }
-.h5 .bf-dust { position:absolute; border-radius:2px; background:color-mix(in srgb, var(--fg) 55%, transparent); opacity:0; }
-.h5 .bf-note { position:absolute; font-family:var(--f-body); font-weight:800; color:var(--muted); white-space:nowrap; text-align:center; }
+.h5-root .bf-shadow { position:absolute; border-radius:50%; background:radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--fg) 38%, transparent), transparent 70%); opacity:0; transform-origin:50% 50%; }
+.h5-root .bf-ring { position:absolute; border-radius:50%; border:6px solid var(--mark); opacity:0; box-sizing:border-box; }
+.h5-root .bf-dust { position:absolute; border-radius:2px; background:color-mix(in srgb, var(--fg) 55%, transparent); opacity:0; }
+.h5-root .bf-note { position:absolute; font-family:var(--f-body); font-weight:800; color:var(--muted); white-space:nowrap; text-align:center; }
 
 /* receipt_zoom */
-.h5 .rz-doc { position:absolute; left:0; top:0; box-sizing:border-box; background:var(--card); color:var(--card-fg); font-family:var(--f-mono, monospace); font-weight:600;
+.h5-root .rz-doc { position:absolute; left:0; top:0; box-sizing:border-box; background:var(--card); color:var(--card-fg); font-family:var(--f-mono, monospace); font-weight:600;
   box-shadow:0 30px 80px rgba(0,0,0,.35); transform-origin:50% 0; }
-.h5 .rz-doc .rw { position:absolute; left:0; width:100%; box-sizing:border-box; white-space:nowrap; display:flex; align-items:baseline; }
-.h5 .rz-doc .rw .lb { flex:0 0 auto; overflow:hidden; text-overflow:clip; white-space:nowrap; }
-.h5 .rz-doc .rw .dt { flex:1 1 0; min-width:0; overflow:hidden; color:color-mix(in srgb, var(--card-fg) 35%, transparent); white-space:nowrap; margin:0 .3em; }
-.h5 .rz-doc .rw .vl { flex:0 0 auto; font-weight:800; }
-.h5 .rz-doc .rw.tot { font-weight:900; }
-.h5 .rz-doc .hd { position:absolute; left:0; width:100%; text-align:center; font-weight:800; white-space:nowrap; }
-.h5 .rz-doc .ln { position:absolute; left:6%; width:88%; border-top:3px dashed color-mix(in srgb, var(--card-fg) 40%, transparent); }
-.h5 .rz-doc .hlbar { position:absolute; left:2%; width:96%; background:color-mix(in srgb, var(--mark-card) 26%, transparent); transform-origin:0 50%; }
-.h5 .rz-lens { position:absolute; left:0; top:0; border-radius:50%; overflow:hidden; box-sizing:border-box; }
-.h5 .rz-lens .rz-in { position:absolute; left:0; top:0; transform-origin:0 0; }
-.h5 .rz-rim { position:absolute; left:0; top:0; border-radius:50%; box-sizing:border-box; border:14px solid var(--fg);
+.h5-root .rz-doc .rw { position:absolute; left:0; width:100%; box-sizing:border-box; white-space:nowrap; display:flex; align-items:baseline; }
+.h5-root .rz-doc .rw .lb { flex:0 0 auto; overflow:hidden; text-overflow:clip; white-space:nowrap; }
+.h5-root .rz-doc .rw .dt { flex:1 1 0; min-width:0; overflow:hidden; color:color-mix(in srgb, var(--card-fg) 35%, transparent); white-space:nowrap; margin:0 .3em; }
+.h5-root .rz-doc .rw .vl { flex:0 0 auto; font-weight:800; }
+.h5-root .rz-doc .rw.tot { font-weight:900; }
+.h5-root .rz-doc .hd { position:absolute; left:0; width:100%; text-align:center; font-weight:800; white-space:nowrap; }
+.h5-root .rz-doc .ln { position:absolute; left:6%; width:88%; border-top:3px dashed color-mix(in srgb, var(--card-fg) 40%, transparent); }
+.h5-root .rz-doc .hlbar { position:absolute; left:2%; width:96%; background:color-mix(in srgb, var(--mark-card) 26%, transparent); transform-origin:0 50%; }
+.h5-root .rz-lens { position:absolute; left:0; top:0; border-radius:50%; overflow:hidden; box-sizing:border-box; }
+.h5-root .rz-lens .rz-in { position:absolute; left:0; top:0; transform-origin:0 0; }
+.h5-root .rz-rim { position:absolute; left:0; top:0; border-radius:50%; box-sizing:border-box; border:14px solid var(--fg);
   box-shadow:0 24px 60px rgba(0,0,0,.45), inset 0 0 0 3px color-mix(in srgb, var(--bg) 50%, transparent); pointer-events:none; }
-.h5 .rz-rim i { position:absolute; left:84%; top:84%; width:34%; height:13%; background:var(--fg); border-radius:999px; transform:rotate(45deg); transform-origin:0 50%; }
-.h5 .rz-rim b { position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle at 32% 26%, rgba(255,255,255,.35), transparent 38%); }
-.h5 .rz-head { position:absolute; }
-.h5 .rz-head .l { font-family:var(--f-body); font-weight:800; color:var(--fg); line-height:1.25; display:block; white-space:nowrap; }
-.h5 .rz-head .v { color:var(--mark); display:block; margin-top:.1em; }
-.h5 .rz-lift { position:absolute; left:0; top:0; transform-origin:0 0; box-sizing:border-box; background:var(--card); color:var(--card-fg); font-family:var(--f-mono, monospace);
+.h5-root .rz-rim i { position:absolute; left:84%; top:84%; width:34%; height:13%; background:var(--fg); border-radius:999px; transform:rotate(45deg); transform-origin:0 50%; }
+.h5-root .rz-rim b { position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle at 32% 26%, rgba(255,255,255,.35), transparent 38%); }
+.h5-root .rz-head { position:absolute; }
+.h5-root .rz-head .l { font-family:var(--f-body); font-weight:800; color:var(--fg); line-height:1.25; display:block; white-space:nowrap; }
+.h5-root .rz-head .sl { display:block; white-space:nowrap; }
+.h5-root .rz-head .v { color:var(--mark); display:block; margin-top:.1em; }
+.h5-root .rz-lift { position:absolute; left:0; top:0; transform-origin:0 0; box-sizing:border-box; background:var(--card); color:var(--card-fg); font-family:var(--f-mono, monospace);
   font-weight:800; white-space:nowrap; display:flex; align-items:baseline; box-shadow:0 20px 50px rgba(0,0,0,.4); opacity:0; }
 """
 
@@ -299,7 +300,7 @@ def _vhtml(X, v):
     num, unit = _split_unit(v)
     if not unit:
         return X.rich(num)
-    return f'{X.rich(num)}<span class="u5">{X.rich(unit)}</span>'
+    return f'{X.rich(num)}<span class="u5-root">{X.rich(unit)}</span>'
 
 
 def _cue(X, p, t, d, dflt, key="at", lo=0.25, tail=0.6):
@@ -629,7 +630,7 @@ def versus_slam(X, cid, t, d, p):
                       f'background:var(--fg); color:var(--bg); border-radius:min(var(--k-rs), 12px)">{X.rich(tl_[0])}</div>')
     inner = f'<div class="cam">{html}{svg}<div class="vs-sparks">{sparks}</div>{title_html}{mass_note}</div><div class="vs-flash"></div>'
     _css(X, "", "")
-    body = f'<div class="f2-body h5 vs" style="--mark:{mark}; --on-mark:{on_mark}; --mark-card:{mark_card}; perspective:1600px">{inner}</div>'
+    body = f'<div class="f2-body h5-root vs" style="--mark:{mark}; --on-mark:{on_mark}; --mark-card:{mark_card}; perspective:1600px">{inner}</div>'
     s, k_ = A.stage(X, cid, t, d, p, body)
     sv = f"{s} .vs"
 
@@ -779,17 +780,20 @@ def myth_bust(X, cid, t, d, p):
         plate = (40.0, 380.0, 1000.0, 770.0)
         h_max, t_max = 300.0, 84
     else:
-        cx0, cy0, cw, ch = 200.0, 190.0, 1520.0, 520.0
-        mx_pad, m_max, m_min, m_lines = 60.0, 108, 60, 3
+        cx0, cy0, cw, ch = 200.0, 170.0, 1520.0, 700.0          # the statement fills the same box as the fact that replaces it
+        mx_pad, m_max, m_min, m_lines = 60.0, 216, 60, 3
         st = 420.0
         plate = (200.0, 170.0, 1520.0, 700.0)
         h_max, t_max = 260.0, 72
-    kpx = 48 if P else 42
+    kpx = 48 if P else 52
     kick_h = kpx * 1.5 if kick else 0
     mpx, ml = _fit(myth, cw - 2 * mx_pad, m_max, m_min, m_lines, lh=1.22)
+    while not P and m_max > m_min and kick_h + mpx * 1.22 * len(ml) > ch - 110:
+        m_max = max(m_min, m_max * 0.94)                   # 16:9: as large as the card's height allows, on up to 3 lines
+        mpx, ml = _fit(myth, cw - 2 * mx_pad, m_max, m_min, m_lines, lh=1.22)
     m_h = mpx * 1.22 * len(ml)
     inner_h = kick_h + m_h
-    ch = max(ch if P else 0, inner_h + 110)
+    ch = max(ch, inner_h + 110)
     my0 = (ch - inner_h) / 2
     card_inner = ""
     card_inner += f'<div class="mb-quote" style="left:{mx_pad - 30:.0f}px; top:{my0 - 70:.0f}px; font-size:220px">“</div>'
@@ -841,6 +845,10 @@ def myth_bust(X, cid, t, d, p):
         pre = parts[0].strip()
         hero = parts[1].strip()
         post = "".join(parts[2:]).replace("*", "").strip()
+        after = re.match(r"[，。、；：！？…,.;:!?]*", post).group()       # "…*加盟费*，而是": the line break stands for the comma
+        post = post[len(after):].strip()
+        if after[:1] in ("！", "？", "!", "?"):
+            hero += after[0]
         hpx = min(h_max, iw * 0.96 / max(0.5, _num_w(hero)))
         tpx_pre, tl_pre = _fit(pre, iw, t_max, 44, 3, lh=1.22) if pre else (0, [])
         tpx_post, tl_post = _fit(post, iw, t_max, 44, 3, lh=1.22) if post else (0, [])
@@ -877,7 +885,7 @@ def myth_bust(X, cid, t, d, p):
     flash = '<div class="vs-flash"></div>'
     inner = f'<div class="cam">{plate_html}{myth_html}{stamp}</div>{flash}'
     _css(X, "", "")
-    body = f'<div class="f2-body h5 mb" style="--mark:{mark}; --on-mark:{on_mark}; --mark-card:{mark_card}; perspective:1400px">{inner}</div>'
+    body = f'<div class="f2-body h5-root mb" style="--mark:{mark}; --on-mark:{on_mark}; --mark-card:{mark_card}; perspective:1400px">{inner}</div>'
     s, k_ = A.stage(X, cid, t, d, p, body)
     sv = f"{s} .mb"
     end = t + d
@@ -1124,7 +1132,7 @@ def tiny_vs_giant(X, cid, t, d, p):
              f'{tag_html}</div>')
     inner = f'<div class="cam">{scene}{head}{ratio_html}</div>'
     _css(X, "", "")
-    body = f'<div class="f2-body h5 tg" style="--mark:{mark}; --on-mark:{on_mark}; --mark-card:{mark_card}">{inner}</div>'
+    body = f'<div class="f2-body h5-root tg" style="--mark:{mark}; --on-mark:{on_mark}; --mark-card:{mark_card}">{inner}</div>'
     s, k_ = A.stage(X, cid, t, d, p, body)
     sv = f"{s} .tg"
     data = {"sel": sv, "s0": s0, "s1": s1, "start": list(start), "fin": list(small_c), "cen": list(cen), "sc": list(small_c),
@@ -1249,19 +1257,26 @@ def price_tag_flip(X, cid, t, d, p):
         inner += f'<img src="{med}" alt="">'
     else:
         inner += '<div class="pat"></div>'
+    # the card turns about its lower right corner, which lifts the title at the upper left: it starts so much lower
+    # that it still ends up under the topic row
+    lift = (origin[0] - cx0 - 44) * math.sin(math.radians(tilt))
+    o_top = max(40.0, (272.0 if P else 118.0) + lift - cy0)
     if obj:
         if P:
             ow = cw - 100
             opx, ol = _fit(obj, ow, 104, 64, 2, lh=1.15)
-            band_h = opx * 1.15 * len(ol) + 70
+            room = pv[1] - 36 - (cy0 + o_top)          # down to the tag's eyelet
+            if len(ol) * opx * 1.15 > room:
+                opx, ol = _fit(obj, ow, max(56, int(room / (1.15 * len(ol)))), 48, 2, lh=1.15)
+            band_h = o_top + opx * 1.15 * len(ol) + 30
             inner += (f'<div class="band" style="top:0; height:{band_h:.0f}px; background:linear-gradient(180deg, color-mix(in srgb, var(--card) 92%, transparent), transparent)"></div>'
-                      f'<div class="pt-obj" style="left:44px; top:40px; width:{ow:.0f}px; font-size:{opx}px">{_lines(X, ol)}</div>')
+                      f'<div class="pt-obj" style="left:44px; top:{o_top:.0f}px; width:{ow:.0f}px; font-size:{opx}px">{_lines(X, ol)}</div>')
         else:
             ow = 300.0
             opx, ol = _fit(obj, ow, 80, 48, 3, lh=1.15)
             oh = opx * 1.15 * len(ol)
-            inner += (f'<div class="band" style="top:0; height:{oh + 110:.0f}px; background:linear-gradient(180deg, color-mix(in srgb, var(--card) 94%, transparent), transparent)"></div>'
-                      f'<div class="pt-obj" style="left:40px; top:40px; width:{ow:.0f}px; font-size:{opx}px">{_lines(X, ol)}</div>')
+            inner += (f'<div class="band" style="top:0; height:{o_top + oh + 70:.0f}px; background:linear-gradient(180deg, color-mix(in srgb, var(--card) 94%, transparent), transparent)"></div>'
+                      f'<div class="pt-obj" style="left:40px; top:{o_top:.0f}px; width:{ow:.0f}px; font-size:{opx}px">{_lines(X, ol)}</div>')
     ov = ' data-layout-allow-overflow' if P else ""
     card = (f'<div class="pt-card"{ov} style="left:{cx0:.0f}px; top:{cy0:.0f}px; width:{cw:.0f}px; height:{ch:.0f}px; '
             f'transform-origin:{origin[0] - cx0:.0f}px {origin[1] - cy0:.0f}px">{inner}</div>')
@@ -1286,14 +1301,14 @@ def price_tag_flip(X, cid, t, d, p):
     floor = "" if P else f'<div class="pt-floor" style="left:{cx0 - 160:.0f}px; top:{cy0 + ch:.0f}px; width:{cw + 520:.0f}px"></div>'
     note_html = ""
     if p.get("note"):
-        npx, nl = _fit(p["note"], 860 if P else 400, 40 if P else 36, 30, 2, lh=1.3)
+        npx, nl = _fit(p["note"], 860 if P else 340, 40 if P else 34, 28, 2, lh=1.3)
         if P:
             note_html = f'<div class="lab pt-note" style="left:60px; top:{1330 - npx * 1.3 * len(nl) - 24:.0f}px; padding:12px 20px; font-size:{npx}px; color:var(--fg); background:var(--bg); border-radius:min(var(--k-rs), 12px)">{_lines(X, nl)}</div>'
         else:
-            note_html = f'<div class="lab pt-note" style="left:1420px; top:{cy0 + ch - npx * 1.3 * len(nl):.0f}px; width:400px; font-size:{npx}px; color:var(--muted)">{_lines(X, nl)}</div>'
+            note_html = f'<div class="lab pt-note" style="left:1480px; top:{cy0 + ch - npx * 1.3 * len(nl):.0f}px; width:340px; font-size:{npx}px; color:var(--muted)">{_lines(X, nl)}</div>'
     inner_all = f'<div class="cam">{floor}{card}{hole}{string}{tag}{note_html}</div>'
     _css(X, "", "")
-    body = f'<div class="f2-body h5 pt" style="--mark:{mark}; --on-mark:{on_mark}; --mark-card:{mark_card}; perspective:1500px">{inner_all}</div>'
+    body = f'<div class="f2-body h5-root pt" style="--mark:{mark}; --on-mark:{on_mark}; --mark-card:{mark_card}; perspective:1500px">{inner_all}</div>'
     s, k_ = A.stage(X, cid, t, d, p, body)
     sv = f"{s} .pt"
     data = {"sel": sv, "t": round(t, 3), "d": round(d, 3), "f": round(flip - t, 3), "a0": 24.0, "g1": 1.3, "w1": 2 * math.pi * 0.95,
@@ -1508,7 +1523,7 @@ def blank_fill(X, cid, t, d, p):
         note_html = f'<div class="bf-note" style="left:{cx - max_w / 2:.0f}px; width:{max_w:.0f}px; top:{ny:.0f}px; font-size:{nf_px}px">{X.rich(nl[0])}</div>'
     inner = f'<div class="cam">{ghost}{tok_html}{slot_html}{val_html}{note_html}</div>'
     _css(X, "", "")
-    body = f'<div class="f2-body h5 bf" style="--mark:{mark}; --on-mark:{on_mark}; --mark-card:{mark_card}">{inner}</div>'
+    body = f'<div class="f2-body h5-root bf" style="--mark:{mark}; --on-mark:{on_mark}; --mark-card:{mark_card}">{inner}</div>'
     s, k_ = A.stage(X, cid, t, d, p, body)
     sv = f"{s} .bf"
     end = t + d
@@ -1686,7 +1701,7 @@ def receipt_zoom(X, cid, t, d, p):
         dx = 120.0
         lens_c = (540.0, 960.0)
         Dl, M = 640.0, 2.0
-        head = (60.0, 250.0, 900.0)
+        head = (60.0, 282.0, 900.0)              # under the topic row, which ends at y 262
         hv_max = 280
     else:
         DW, fpx, rh = 640.0, 26.0, 46.0
@@ -1771,7 +1786,7 @@ def receipt_zoom(X, cid, t, d, p):
     head_h = hlpx * 1.25 * len(hll) + hvpx * 1.1
     inner = f'<div class="cam"><div class="rz-docwrap" style="position:absolute; inset:0; perspective:1400px">{doc_html}</div>{lens_html}{lift_html}{head_html}</div>'
     _css(X, "", "")
-    body = f'<div class="f2-body h5 rz" style="--mark:{mark}; --on-mark:{on_mark}; --mark-card:{mark_card}">{inner}</div>'
+    body = f'<div class="f2-body h5-root rz" style="--mark:{mark}; --on-mark:{on_mark}; --mark-card:{mark_card}">{inner}</div>'
     s, k_ = A.stage(X, cid, t, d, p, body)
     sv = f"{s} .rz"
     end = t + d

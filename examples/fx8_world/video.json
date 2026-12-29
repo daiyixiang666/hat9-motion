@@ -1,0 +1,177 @@
+{
+ "meta": {
+  "title": "从选择到回家：登月的七个地方",
+  "aspect": "16:9",
+  "style": "reel",
+  "silent": true,
+  "caption_len": 16,
+  "caption_mode": "reading",
+  "words": "assets/audio/words.json",
+  "duration": 50.8,
+  "channel": "示例频道",
+  "mascot_mode": "off"
+ },
+ "beats": [
+  {
+   "scene": "fx",
+   "fx": "monolith",
+   "t": 0,
+   "d": 5.6,
+   "text": "我们选择登月",
+   "key": "登月",
+   "setting": "desert",
+   "cue": "@登月",
+   "line": "1962年9月12日，总统说，我们选择登月。",
+   "src": "NASA: Rice University speech · September 12, 1962",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "infinity_room",
+   "t": 5.6,
+   "d": 5.0,
+   "from": 3,
+   "to": "400,000",
+   "label": "高峰时参与登月计划的人",
+   "cue": "@40万",
+   "line": "把3个人送上去，背后有多少人？40万人。",
+   "src": "NASA Langley · at its peak, 400,000 Americans",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "popup_book",
+   "t": 10.6,
+   "d": 7.8,
+   "title": "1969年的夏天",
+   "spreads": [
+    {
+     "scene": "火箭",
+     "title": "造火箭",
+     "text": "立起来有36层楼高",
+     "at": "@36"
+    },
+    {
+     "scene": "月面",
+     "title": "那一小步",
+     "text": "1969年7月20日",
+     "at": "@一小步"
+    },
+    {
+     "scene": "家",
+     "title": "电视机前",
+     "text": "约6.5亿人在看",
+     "at": "@电视机"
+    }
+   ],
+   "line": "工厂造出36层楼高的火箭。7月20日，走出那一小步，约6.5亿人守在电视机前。",
+   "src": "NASA: Saturn V, 363 feet; Apollo 11, 650 million",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "paper_plane",
+   "t": 18.4,
+   "d": 10.4,
+   "letter": "登上月球，再平安回到地球",
+   "stops": [
+    {
+     "label": "16日发射",
+     "shape": "tower",
+     "at": "@发射"
+    },
+    {
+     "label": "19日绕月",
+     "shape": "balloon",
+     "at": "@绕月"
+    },
+    {
+     "label": "20日登月",
+     "shape": "peak",
+     "at": "@登月"
+    }
+   ],
+   "end": "回家",
+   "line": "任务，写在一张信纸上。16日发射，19日绕月，20日登月，24日回家。",
+   "src": "NASA: Apollo 11 mission overview · July 16–24, 1969",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "gallery_walk",
+   "t": 28.8,
+   "d": 7.6,
+   "items": [
+    {
+     "media": "demo/img/apollo11_launch.jpg",
+     "title": "发射",
+     "note": "1969年7月16日，肯尼迪角",
+     "at": "@第一张"
+    },
+    {
+     "media": "demo/img/earthrise_1968.jpg",
+     "title": "地球升起",
+     "note": "1968年12月24日，绕月途中",
+     "at": "@第二张"
+    },
+    {
+     "media": "demo/img/cde_aldrin_apollo11.jpg",
+     "title": "月面上的人",
+     "note": "1969年7月20日，静海",
+     "at": "@第三张"
+    }
+   ],
+   "line": "第一张，火箭发射。第二张，地球升起。第三张，月面上的人。",
+   "src": "NASA photos · public domain",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "time_tunnel",
+   "t": 36.4,
+   "d": 9.2,
+   "items": [
+    {
+     "year": 1957,
+     "text": "第一颗人造卫星",
+     "media": "demo/img/sputnik_replica.jpg",
+     "at": "@第一颗"
+    },
+    {
+     "year": 1961,
+     "text": "人第一次绕地球飞行",
+     "media": "demo/img/lss_gagarin.jpg",
+     "at": "@绕地球"
+    },
+    {
+     "year": 1968,
+     "text": "人第一次绕月飞行",
+     "at": "@绕月飞行"
+    },
+    {
+     "year": 1969,
+     "text": "人第一次登上月球",
+     "at": "@登上月球",
+     "media": "demo/img/aldrin_moon.jpg",
+     "focus": 0.1
+    }
+   ],
+   "line": "1957年，第一颗卫星。1961年，人绕地球飞行。1968年，人绕月飞行。1969年，登上月球。",
+   "src": "NASA: Sputnik; Gagarin; Apollo 8; Apollo 11",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "sea_mirror",
+   "t": 45.6,
+   "d": 5.2,
+   "text": "平安回来",
+   "sub": "1969年7月24日，太平洋",
+   "time": "dawn",
+   "cue": "@平安",
+   "line": "7月24日，太平洋。他们平安回来。",
+   "src": "NASA: Apollo 11 · splashdown, July 24, 1969",
+   "anchor": false
+  }
+ ]
+}

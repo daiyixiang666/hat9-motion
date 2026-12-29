@@ -1,8 +1,8 @@
-# `diffuse` · 弥散光 (diffuse gradient blobs)
+# `diffuse` · 弥散光 · Gradient Blobs
 
 <img src="../../assets/previews/fx/diffuse.webp" width="480" alt="diffuse 横屏"> <img src="../../assets/previews/fx/diffuse_v.webp" width="160" alt="diffuse 竖屏">
 
-**怎么动**：1–5 soft colour blobs orbit slowly behind a calm title.
+**怎么动**：1–5 团柔和的色块在安静的标题后面慢慢绕行。
 
 | 项 | 内容 |
 |---|---|

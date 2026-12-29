@@ -1,8 +1,8 @@
-# `scatter` · 
+# `scatter` · 散点 / 气泡图 · Scatter
 
 <img src="../../assets/previews/fx/scatter.webp" width="480" alt="scatter 横屏"> <img src="../../assets/previews/fx/scatter_v.webp" width="160" alt="scatter 竖屏">
 
-**怎么动**：
+**怎么动**：坐标轴从原点画出，网格线浮现，数据点或气泡一个个落到图上，名称在旁边错开滑出，最后某一点被圈出并加注。
 
 | 项 | 内容 |
 |---|---|

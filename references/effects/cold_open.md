@@ -1,8 +1,8 @@
-# `cold_open` · 
+# `cold_open` · 无声开场 · Cold Open
 
 <img src="../../assets/previews/fx/cold_open.webp" width="480" alt="cold_open 横屏"> <img src="../../assets/previews/fx/cold_open_v.webp" width="160" alt="cold_open 竖屏">
 
-**怎么动**：
+**怎么动**：黑场中亮起一道放映光线，素材碎片越闪越快，标题带着闪光和震动砸下，小字随后落定，画面缓缓推近停住，等旁白开口。
 
 | 项 | 内容 |
 |---|---|

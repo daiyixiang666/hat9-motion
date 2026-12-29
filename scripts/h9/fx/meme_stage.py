@@ -67,7 +67,7 @@ def meme_stage(X, cid, t, d, p):
 .ms-cap { position:absolute; left:0; right:0; text-align:center;
   font-family:var(--f-display); font-weight:900; line-height:1.08; color:#fff; -webkit-text-stroke:.09em #111; paint-order:stroke fill; letter-spacing:.01em; }
 """)
-    _clip(X, cid, t, d, f'<div class="d2 ms"><i class="ms-spot"></i><div class="ms-stage">{"".join(cards)}</div>{head}</div>', p)
+    _clip(X, cid, t, d, f'<div class="d2-root ms"><i class="ms-spot"></i><div class="ms-stage">{"".join(cards)}</div>{head}</div>', p)
     S = f"#{cid}"
     if title: X.tw(f'tl.from("{S} .ms-ttl .ct-l > span", {{yPercent:100, opacity:0, duration:0.5, ease:"expo.out"}}, {t:.3f});')
     for i, tt in enumerate(ts):

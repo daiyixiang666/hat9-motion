@@ -5,8 +5,10 @@ a beat with no words that tells the viewer how to feel.
   heavy — colour drains to grey, the camera creeps in slowly, black bars close a little, a short line fades up in
           Song, a low boom.
 Adapts: 1–8 s (funny re-pops the marks on longer holds; heavy just goes further); background = theme, a still
-("image", any aspect) or footage ("video"); text optional, a word to a sentence (fitted).
-p: mood funny | heavy · text · image | video · focus
+("image", any aspect) or footage ("video"); text optional, a word to a sentence (fitted). "fit": "whole" keeps all of a
+wide still in 9:16 (a group photo) on a blurred copy of itself, instead of cropping it to the frame.
+"text_at": "top" moves the funny line above the picture's subject (default: the lower third).
+p: mood funny | heavy · text · text_at bottom | top · image | video · focus · fit
 """
 from h9.aefx import _clip
 import importlib.util, pathlib, sys
@@ -40,25 +42,31 @@ def reaction(X, cid, t, d, p):
 .fx .p5re .sl { position:absolute; inset:-20%; background:repeating-conic-gradient(from 0deg, rgba(0,0,0,.0) 0 4deg, rgba(0,0,0,.14) 4deg 5deg); opacity:0; }
 .fx .p5re .bar { position:absolute; left:0; right:0; height:0; background:#000; } .fx .p5re .bar.t { top:0; } .fx .p5re .bar.b { bottom:0; }
 .fx .p5re.heavy .tx { font-family:var(--f-serif, var(--f-quote, var(--f-display))); font-weight:700; color:#eee; }
-#root.v .fx .p5re .tx { bottom:30%; }
+#root.v .fx .p5re .tx { bottom:30%; } #root.v .fx .p5re.heavy .tx { bottom:33.5%; }
+#root .fx .p5re.p5up .tx { bottom:auto; top:11%; } #root.v .fx .p5re.p5up .tx { top:14.6%; }
 """)
     vsel = None; bg = '<div class="pg"></div>'
     if p.get("image") or p.get("video"):
-        mk, vsel = FIT.media(X, cid, "bg", p.get("image") or p.get("video"), t, d, "bgm", focus=p.get("focus"), z=2)
+        mk, vsel = FIT.media(X, cid, "bg", p.get("image") or p.get("video"), t, d, "bgm",
+                              focus=p.get("focus"), fill="whole" if p.get("fit") == "whole" else "auto", z=2)
         bg = mk or ""
     marks = ""
+    up = mood == "funny" and p.get("text_at") == "top" and bool(tl_)
     if mood == "funny":
         spots = [(64, 20, -12), (76, 33, 10), (58, 40, -4)] if not X.portrait else [(60, 24, -12), (74, 31, 10), (56, 38, -4)]
+        if up:           # the line stands where the marks were: they move beside and below it
+            spots = [(78, 14, -12), (86, 32, 10), (12, 22, -14)] if not X.portrait else [(76, 21, -12), (84, 30, 10), (10, 23, -14)]
         marks = '<div class="sl"></div>' + "".join(f'<b class="qm q{k}" style="left:{x}%; top:{y}%; transform:rotate({r}deg)">?</b>' for k, (x, y, r) in enumerate(spots))
-        marks += '<i class="sw" style="left:38%; top:24%"></i>'
+        marks += f'<i class="sw" style="left:{30 if up else 38}%; top:{34 if up else 24}%"></i>'
     else:
         marks = '<i class="bar t"></i><i class="bar b"></i>'
-    inner = f'<div class="p5re {mood}">{bg}{marks}' + (f'<div class="tx" style="font-size:{ts:.2f}vmin">{P.lines_html(X, tl_)}</div>' if tl_ else "") + "</div>"
+    inner = f'<div class="p5re {mood}{" p5up" if up else ""}">{bg}{marks}' + (f'<div class="tx" style="font-size:{ts:.2f}vmin">{P.lines_html(X, tl_)}</div>' if tl_ else "") + "</div>"
     _clip(X, cid, t, d, inner, p, transparent=bool(vsel))
     s = f"#{cid}"
     tgt = vsel or f"{s} .p5re .bgm, {s} .p5re .pg"
     if mood == "funny":
-        X.tw(f'tl.fromTo("{tgt}", {{scale:1}}, {{keyframes:[{{scale:1.18, duration:0.08, ease:"power4.out"}}, {{scale:1.14, duration:{max(0.2, d - 0.08):.2f}, ease:"none"}}]}}, {t:.3f});')
+        near, rest = (1.08, 1.05) if p.get("fit") == "whole" else (1.18, 1.14)      # "whole": nobody at the edge is cut off
+        X.tw(f'tl.fromTo("{tgt}", {{scale:1}}, {{keyframes:[{{scale:{near}, duration:0.08, ease:"power4.out"}}, {{scale:{rest}, duration:{max(0.2, d - 0.08):.2f}, ease:"none"}}]}}, {t:.3f});')
         X.tw(f'tl.fromTo("{s} .p5re .sl", {{opacity:0.9}}, {{opacity:0, duration:0.35, ease:"steps(4)", immediateRender:false}}, {t:.3f});')
         reps = max(1, int(d // 2.5))
         for r in range(reps):

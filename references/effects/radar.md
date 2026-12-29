@@ -1,8 +1,8 @@
-# `radar` · 
+# `radar` · 雷达图 · Radar
 
 <img src="../../assets/previews/fx/radar.webp" width="480" alt="radar 横屏"> <img src="../../assets/previews/fx/radar_v.webp" width="160" alt="radar 竖屏">
 
-**怎么动**：
+**怎么动**：圆环和辐条从中心画出，各组数据依次从中心撑开成各自的形状，顶点弹出并标数值，图例说明组别，可单独突出某一项。
 
 | 项 | 内容 |
 |---|---|

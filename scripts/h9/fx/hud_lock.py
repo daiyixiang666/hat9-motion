@@ -76,8 +76,10 @@ def hud_lock(X, cid, t, d, p):
         X.tw(f'tl.from("{s} .hlb i.k:nth-of-type({k + 1})", {{x:"{dx * 40}vmin", y:"{dy * 30}vmin", opacity:0, duration:0.6, ease:"expo.out"}}, {t + 0.15 + k * 0.04:.3f});')
     X.tw(f'tl.from("{s} .hlb .hx", {{scaleX:0, duration:0.5, ease:"expo.out"}}, {t + 0.45:.3f});')
     X.tw(f'tl.from("{s} .hlb .vx", {{scaleY:0, duration:0.5, ease:"expo.out"}}, {t + 0.5:.3f});')
-    X.tw(f'tl.from("{s} .hlb svg", {{scale:2.2, opacity:0, duration:0.6, ease:"expo.out"}}, {t + 0.4:.3f});')
-    X.tw(f'tl.fromTo("{s} .hlb svg", {{rotation:0}}, {{rotation:140, duration:{d:.2f}, ease:"power1.out"}}, {t:.3f});')
+    # explicit states, set once and never taken back: a from() would undo the turning whenever the renderer starts here
+    X.tw(f'tl.set("{s} .hlb svg", {{scale:2.2, opacity:0}}, {t:.3f});')
+    X.tw(f'tl.fromTo("{s} .hlb svg", {{rotation:0}}, {{rotation:140, duration:{d:.2f}, ease:"power1.out", immediateRender:false}}, {t:.3f});')
+    X.tw(f'tl.fromTo("{s} .hlb svg", {{scale:2.2, opacity:0}}, {{scale:1, opacity:1, duration:0.6, ease:"expo.out", immediateRender:false}}, {t + 0.4:.3f});')
     X.tw(f'tl.from("{s} .hlb .hdim", {{opacity:0, duration:0.5}}, {t + 0.6:.3f});')
     X.tw(f'tl.from("{s} .hlb .hlk", {{opacity:0, duration:0.01, repeat:5, yoyo:true, ease:"steps(1)"}}, {t + 0.8:.3f});')
     X.tw(f'tl.from("{s} .hlr b", {{x:-20, opacity:0, duration:0.4, ease:"expo.out"}}, {t + 0.85:.3f});')

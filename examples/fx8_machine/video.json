@@ -1,0 +1,23 @@
+{
+ "meta": {
+   "title": "这个仓库的几个数：七台机器",
+   "aspect": "9:16",
+   "style": "reel",
+   "silent": true,
+   "caption_len": 16,
+   "caption_mode": "reading",
+   "words": "assets/audio/words.json",
+   "duration": 42.5,
+   "channel": "示例频道",
+   "mascot_mode": "off"
+ },
+ "beats": [
+  {"scene": "fx", "fx": "device_hero", "t": 0, "d": 6.0, "title": "每个动效都有预览", "screens": [{"media": "assets/page_grid.png", "label": "镜头和光影"}, {"media": "assets/page_list.png", "label": "字效"}, {"media": "assets/page_data.png", "label": "数据"}], "line": "每个动效都有预览图，先翻目录。", "src": "画面来自本仓库的效果目录", "anchor": false},
+  {"scene": "fx", "fx": "number_wheels", "t": 6.0, "d": 6.0, "title": "整个仓库", "from": 0, "to": 1751, "unit": "个文件", "cue": "@1751", "line": "数一数，仓库里一共有1751个文件。", "src": "hat9-motion 0.22.0 版，文件总数", "anchor": false},
+  {"scene": "fx", "fx": "prism_split", "t": 12.0, "d": 6.0, "title": "都用在哪", "input": "193个", "parts": [{"label": "画面", "value": 52, "show": "52"}, {"label": "数据", "value": 51, "show": "51"}, {"label": "文字", "value": 46, "show": "46"}, {"label": "界面", "value": 25, "show": "25"}, {"label": "其他", "value": 19, "show": "19"}], "cue": "@193", "line": "画廊里登记了193个效果，一多半是画面和数据。", "src": "hat9-motion 0.22.0 版，按用途归成 5 组", "anchor": false},
+  {"scene": "fx", "fx": "gear_train", "t": 18.0, "d": 6.0, "title": "齿数就是个数", "gears": [{"label": "字体", "teeth": 60}, {"label": "风格", "teeth": 26}, {"label": "转场", "teeth": 25}], "numbers": true, "cue": "@转场", "line": "60种字体、26种风格、25种转场，咬在一起转。", "src": "hat9-motion 0.22.0 版的字体、风格、转场数量", "anchor": false},
+  {"scene": "fx", "fx": "explode_view", "t": 24.0, "d": 6.0, "title": "一条片子有四层", "layers": [{"name": "字幕"}, {"name": "动效"}, {"name": "画面", "media": "assets/page_grid.png"}, {"name": "声音", "kind": "gear"}], "cue": "@拆开", "line": "把一条片子拆开，一共四层：字幕、动效、画面、声音。", "src": "一条片子的四层，本片自己的分法", "anchor": false},
+  {"scene": "fx", "fx": "cube_solve", "t": 30.0, "d": 6.0, "title": "218 + 25", "front": "243", "right": "效果", "top": "转场", "cue": "@243", "line": "218个效果，加上25种转场，拼成243。", "src": "hat9-motion 0.22.0 版，效果加转场", "anchor": false},
+  {"scene": "fx", "fx": "vault_open", "t": 36.0, "d": 6.5, "title": "打开就能用", "text": "MIT", "clicks": ["复制", "修改", "商用"], "cue": "@MIT", "line": "能复制，能修改，能商用，许可证是MIT。", "src": "hat9-motion 的许可证：MIT License", "anchor": false}
+ ]
+}

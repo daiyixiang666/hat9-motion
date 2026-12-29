@@ -1,8 +1,8 @@
-# `chapter_bar` · 
+# `chapter_bar` · 章节进度条 · Chapter Progress
 
 <img src="../../assets/previews/fx/chapter_bar.webp" width="480" alt="chapter_bar 横屏"> <img src="../../assets/previews/fx/chapter_bar_v.webp" width="160" alt="chapter_bar 竖屏">
 
-**怎么动**：
+**怎么动**：章节分段依次画出，讲完的章节填成实色，当前章节填上强调色、标题放大，「现在」图钉落在上方。横屏是横条，竖屏是竖向导轨。
 
 | 项 | 内容 |
 |---|---|

@@ -1,0 +1,26 @@
+{
+ "base": ".",
+ "note": "fx7 ambient：aurora_band / constellation_form / rising_dust / geo_drift / marble_flow / orb_tunnel — 最少参数、典型、极长文字、参数超界、只有标题",
+ "beat": 6,
+ "beats": [
+  {"fx": "aurora_band", "text": "我们先停一下", "line": "最少参数：一句话。"},
+  {"fx": "aurora_band", "title": "它带着一张唱片", "value": 55, "unit": "种语言", "label": "古代和现代语言的问候", "line": "典型：标题加数字。"},
+  {"fx": "aurora_band", "title": "一个非常非常长的标题用来测试换行", "value": "123456", "unit": "个非常长的单位", "label": "一个非常非常长的标签，用来测试会不会被省略而不是溢出画面的边缘", "intensity": 2, "y": 0.9, "colors": ["#ff0066"], "line": "极长、参数超界（会被夹住）。"},
+  {"fx": "constellation_form", "value": 2012, "line": "最少参数：一个数字。"},
+  {"fx": "constellation_form", "title": "进入星际空间", "value": "2012", "label": "8 月 25 日 · 越过日球层顶", "count": 500, "line": "典型，点数超界。"},
+  {"fx": "constellation_form", "title": "一个闭环", "shape": "M50 5 L95 50 L50 95 L5 50 Z", "value": "4", "unit": "个环节", "label": "一条 SVG 路径当形状", "count": 70, "line": "SVG 路径形状 + 数字。"},
+  {"fx": "constellation_form", "shape": "闭环", "title": "短词当形状", "line": "短词形状。"},
+  {"fx": "rising_dust", "text": "十年以后再回头看", "line": "最少参数：一句话。"},
+  {"fx": "rising_dust", "title": "60 亿公里外回望", "text": "地球，|不到一个像素", "label": "1990.02.14 · 约 0.12 个像素", "color": "cool", "line": "典型：冷色。"},
+  {"fx": "rising_dust", "title": "一个非常非常长的标题用来测试", "text": "一句非常非常长的话用来测试三行之内到底放不放得下这么多字", "density": 9, "depth": 1, "line": "极长、密度超界、只有一层。"},
+  {"fx": "geo_drift", "title": "它的电来自", "line": "最少参数：只有标题。"},
+  {"fx": "geo_drift", "title": "它的电来自", "value": 3, "unit": "台核电池", "label": "钚-238", "shapes": "arcs", "line": "典型：弧线。"},
+  {"fx": "geo_drift", "value": "99.9%", "label": "极坐标网格", "shapes": "grid", "opacity": 1, "line": "网格、透明度超界。"},
+  {"fx": "geo_drift", "text": "我们来拆一下它的底层逻辑", "shapes": "M10 10 H90 V90 H10 Z M30 30 H70 V70 H30 Z", "color": "#3366ff", "line": "SVG 标志。"},
+  {"fx": "marble_flow", "text": "真正的高端，是看不出来的贵", "line": "最少参数：一句话。"},
+  {"fx": "marble_flow", "title": "镀金铜唱片上", "value": 116, "unit": "张图片", "label": "其中 1 张用于校准", "colors": ["#c9952e", "#f7dc8a", "#5e2a12"], "speed": 0.06, "scale": 1.6, "line": "典型：自定颜色。"},
+  {"fx": "orb_tunnel", "text": "接下来要说的，是这个行业最核心的秘密", "line": "最少参数：一句话。"},
+  {"fx": "orb_tunnel", "title": "1977.09.05", "text": "旅行者 1 号|出发", "shape": "rounded-square", "layers": 20, "line": "圆角方形、层数超界。"},
+  {"fx": "orb_tunnel", "title": "核心秘密", "value": "¥29.9", "label": "一个价格", "shape": "M50 5 L95 50 L50 95 L5 50 Z", "line": "SVG 形状 + 数字。"}
+ ]
+}

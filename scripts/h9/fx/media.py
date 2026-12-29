@@ -133,7 +133,7 @@ def media(X, cid, t, d, p):
     else: bx0, by0, bx1, by1 = 96, 116, W - 96, H - max(_cap_clear(X, p), 70) - 14
     bw, bh = bx1 - bx0, by1 - by0
     photo = band in ("hero", "pair", "wall", "mosaic", "flood")
-    q = dict(p, fx="plate" if photo else "media", fxid=p.get("fxid") or f"media ×{n:,}" if n else "media")
+    q = dict(p, fx="plate" if photo else "media", _name=f"media ×{n:,}" if n else "media")
     sfx = []
 
     # ---------------------------------------------------------------- bands
@@ -217,6 +217,7 @@ def media(X, cid, t, d, p):
         js += "})();"
         X.tw(js)
         X.tw(f'tl.fromTo("{R} .mx-cam", {{scale:1.0}}, {{scale:1.07, duration:{d:.2f}, ease:"none"}}, {t:.3f});')
+        X.tw(f'tl.set("{R} .mx-vs", {{scale:0}}, {t:.3f});')
         X.tw(f'tl.fromTo("{R} .mx-vs", {{scale:0, rotation:-120}}, {{scale:1, rotation:0, duration:0.5, ease:"back.out(2.2)", immediateRender:false}}, {T1 + 0.55:.3f});')
         X.tw(f'tl.from("{R} .mx-lab", {{y:24, opacity:0, duration:0.5, ease:"expo.out", stagger:0.5}}, {t + 0.2:.3f});')
         sfx += [(T1, "whoosh_soft"), (T1 + 0.6, "pop")]
@@ -262,7 +263,25 @@ def media(X, cid, t, d, p):
         for k in range(3):
             sel = f'{R} .mx-d[data-k=\'{k}\']'
             if k == f:
-                X.tw(f'tl.to("{sel}", {{scale:1.14, rotation:0, zIndex:5, duration:0.55, ease:"back.out(1.6)"}}, {th:.3f});')
+                # enlarged, the picture and its label still lie inside the frame (the camera moves in by another 4 %)
+                x, y, w, h = pos[k]
+                reach = (W / 2 - 44) / 1.04
+                grow = min(1.14, 2 * reach / w)
+                middle = x + w / 2 - W / 2
+                over = abs(middle) + grow * w / 2 - reach
+                inward = 0
+                if over > 0:
+                    inward = -over if middle > 0 else over
+                down = 0
+                if P:                        # and it clears the page header above and the caption below
+                    top = H / 2 - (H / 2 - 285) / 1.04
+                    low = H / 2 + (1325 - H / 2) / 1.04
+                    centre = y + h / 2
+                    if centre - grow * h / 2 < top:
+                        down = top - (centre - grow * h / 2)
+                    elif centre + grow * h / 2 > low:
+                        down = max(low - (centre + grow * h / 2), top - (centre - grow * h / 2))
+                X.tw(f'tl.to("{sel}", {{x:{inward:.0f}, y:{down:.0f}, scale:{grow:.3f}, rotation:0, zIndex:5, duration:0.55, ease:"back.out(1.6)"}}, {th:.3f});')
                 X.tw(f'tl.to("{sel} .mx-ring", {{opacity:1, duration:0.3}}, {th + 0.1:.3f});')
             else:
                 X.tw(f'tl.to("{sel}", {{scale:0.9, filter:"brightness(.5) saturate(.6)", {"y" if P else "x"}:{(-1 if k < f else 1) * 26}, duration:0.55, ease:"power3.out"}}, {th:.3f});')

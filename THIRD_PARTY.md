@@ -9,8 +9,11 @@
 | 项目 | 许可 | 用法 |
 |---|---|---|
 | HyperFrames (heygen-com/hyperframes) 0.8.191 | Apache-2.0 | 渲染器：`npx --yes hyperframes@0.8.191 check / snapshot / render` |
-| GSAP 3.14.2 (greensock/GSAP) | GreenSock Standard No-Charge License（非 OSI） | 页面通过 jsdelivr CDN 加载，**不打包进本仓库**；不得用于与 Webflow 竞争的无代码动画搭建器 |
-| fontTools（可选） | MIT | 字体子集化 |
+| GSAP 3.14.2 (greensock/GSAP) | GSAP Standard "No Charge" License（Webflow 授权，非 OSI） | 页面通过公共 CDN 加载（jsdelivr，连不上时用 npmmirror），**不打包进本仓库**；不得用于与 Webflow 竞争的无代码动画搭建器 |
+| three.js 0.160.0 (mrdoob/three.js) | MIT，Copyright © 2010-2023 three.js authors | 真 3D 效果和转场，以及 `studio` `clay` `iso3d` `chrome3d` 四种三维风格。页面从固定版本的地址加载 `https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js`（三维风格另外用到同一版本的 `examples/jsm/`），**不打包进本仓库**；没有用到三维的片子不加载 |
+| fontTools | MIT | 字体子集化；真 3D 的字从字体文件取轮廓 |
+| Pillow | MIT-CMU | 读写图片：照片类效果、封面、成片检查 |
+| NumPy | BSD-3-Clause | 图片颗粒、透明导出、合成背景音乐 |
 | jieba（可选） | MIT | 字幕按词断行 |
 | edge-tts（可选） | LGPL-3.0 | 临时配音 `scripts/voice.py`，作为外部命令调用 |
 
@@ -39,6 +42,12 @@
 ## 0.18.0 新增
 - `examples/editorial/assets/img/`：7 张 Unsplash 照片（Unsplash License），每张的摄影师和原页面见 `examples/editorial/SOURCES.md`。
 - `examples/riso/` `examples/yuefen/` `examples/title/` `examples/bauhaus/` `examples/thread/` `examples/teleshop/` `examples/vapor/`：画面全部由代码绘制，无配音；数据出处见各目录的 `SOURCES.md`。
+
+## 0.23.0 新增
+- 真 3D 效果和转场（`runtime/stage3d.js`、`runtime/fx8_*.js`）：场景、材质和着色器是本仓库的代码，三维库 three.js 见上表。
+- `examples/fx7_photo/` `examples/fx7_optical/` `examples/fx7_cards/` `examples/fx7_ai/` `examples/fx8_particle/` `examples/fx8_world/` 用到的照片来自维基共享资源（公有领域或 CC0），不随仓库分发，每张的原页面和作者见各目录的 `SOURCES.md`。
+- `examples/fx8_type/` 第一拍的夜景车流来自 Mixkit（Mixkit Stock Video Free License），不随仓库分发。
+- `globe_flow` 的国家中心点坐标（只用经纬度数值）取自 Google 公开数据文档的 [countries 表](https://developers.google.com/public-data/docs/canonical/countries_csv)；陆地轮廓是仓库里已有的 Natural Earth 数据（公有领域）。
 
 ## OpenDesign（Apache-2.0）
 - 来源：[nexu-io/open-design](https://github.com/nexu-io/open-design)，Apache License 2.0。只读取文本后用我们的写法重写，没有复制代码文件。

@@ -151,7 +151,7 @@ def card_fan(X, cid, t, d, p):
     # 3 · the play badge on the centre card
     t_p = t_f + 0.75 + mid * 0.045 + 0.25
     if play:
-        X.tw(f'tl.to("{s} .cf-c[data-i=\'{ci}\']", {{y:-{ch * 0.05:.0f}, scale:1.05, duration:0.4, ease:"{e}"}}, {t_p - 0.1:.3f});')
+        X.tw(f'tl.to("{s} .cf-c[data-i=\'{ci}\']", {{y:{ch * 0.07:.0f}, scale:1.05, duration:0.4, ease:"{e}"}}, {t_p - 0.1:.3f});')
         X.tw(f'tl.from("{s} .cf-play", {{scale:0, opacity:0, duration:0.4, ease:"back.out(2.6)"}}, {t_p:.3f});')
         X.tw(f'tl.fromTo("{s} .cf-rip", {{scale:1, opacity:0.9}}, {{scale:2.2, opacity:0, duration:0.8, ease:"power2.out", immediateRender:false}}, {t_p + 0.2:.3f});')
         X.sfx(t_p, "pop")

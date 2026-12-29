@@ -1,8 +1,8 @@
-# `form_fill` · 
+# `form_fill` · 表单与开关 · Form Fill
 
 <img src="../../assets/previews/fx/form_fill.webp" width="480" alt="form_fill 横屏"> <img src="../../assets/previews/fx/form_fill_v.webp" width="160" alt="form_fill 竖屏">
 
-**怎么动**：
+**怎么动**：指针依次走过表单各项：输入框打字、开关滑开、方框打勾、下拉列表展开并选中，最后按下按钮，弹出成功提示。
 
 | 项 | 内容 |
 |---|---|

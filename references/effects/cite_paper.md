@@ -1,8 +1,8 @@
-# `cite_paper` · 
+# `cite_paper` · 引用论文 · Paper Card
 
 <img src="../../assets/previews/fx/cite_paper.webp" width="480" alt="cite_paper 横屏"> <img src="../../assets/previews/fx/cite_paper_v.webp" width="160" alt="cite_paper 竖屏">
 
-**怎么动**：
+**怎么动**：论文首页像一张白纸带着阴影升起，摘要里被引用的句子被荧光笔扫过，旁边显出年份、滚动增长的被引次数、作者字母头像和一句结论。
 
 | 项 | 内容 |
 |---|---|

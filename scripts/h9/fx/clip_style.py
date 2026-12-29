@@ -53,8 +53,8 @@ def clip_style(X, cid, t, d, p):
     x, y, w, h = G.area(X, p)
     g = G.vm(X, 2.2)
     X.css("fx-gn", G.CSS); X.css("fx-cs", CSS)
-    if p.get("line"):   # the big subtitle IS the line: hide this beat's page caption so it is not doubled
-        X.css(f"fx-cs-cap-{cid}", f"#{cid}c .cap {{ display:none; }}")
+    if quote:
+        p.setdefault("caption", False)      # the big subtitle is the spoken line itself
     # the footage frame
     if P:
         fx_, fy, fw = x, y, w

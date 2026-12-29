@@ -1,8 +1,8 @@
-# `write_on` · 描边书写 → 填色 (Trim Paths on text / 手写签名)
+# `write_on` · 描边书写 · Write-on
 
 <img src="../../assets/previews/fx/write_on.webp" width="480" alt="write_on 横屏"> <img src="../../assets/previews/fx/write_on_v.webp" width="160" alt="write_on 竖屏">
 
-**怎么动**：glyph outlines draw on, then the fill floods in.
+**怎么动**：字的轮廓线先一笔笔画出来，然后颜色涌进去填满。
 
 | 项 | 内容 |
 |---|---|

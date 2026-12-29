@@ -41,7 +41,7 @@ def cite_article(X, cid, t, d, p):
     url = str(p.get("url", ""))
     bar = 52
     X.used_text.update(url + "↻←→")
-    head = f'<div class="ca-bar"><i></i><i></i><i></i><span>{X.rich(url)}</span></div>'
+    head = f'<div class="ca-bar"><i></i><i></i><i></i><span data-layout-allow-overflow>{X.rich(url)}</span></div>'
     if shot:
         src = X.asset(shot)
         ar = fit.aspect(X, shot)

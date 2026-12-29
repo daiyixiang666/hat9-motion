@@ -1,8 +1,8 @@
-# `formula` · 
+# `formula` · 公式卡 · Formula
 
 <img src="../../assets/previews/fx/formula.webp" width="480" alt="formula 横屏"> <img src="../../assets/previews/fx/formula_v.webp" width="160" alt="formula 竖屏">
 
-**怎么动**：
+**怎么动**：公式先用文字排出，每一项依次翻面露出数字，运算符跳动着推进计算，最后结果砸在单独一行，数字滚动并划上强调线。
 
 | 项 | 内容 |
 |---|---|

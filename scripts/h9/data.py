@@ -9,7 +9,7 @@
 
 Paths are relative to the video.json (pass X.src as `base`). Nothing here needs a browser.
 """
-import csv, io, re
+import csv, io, os, re
 from pathlib import Path
 
 UNIT = {"万": 1e4, "亿": 1e8, "千": 1e3, "百万": 1e6, "k": 1e3, "K": 1e3, "M": 1e6, "B": 1e9, "bn": 1e9}
@@ -17,9 +17,11 @@ BLANK = {"", "—", "–", "-", "--", "n/a", "N/A", "NA", "null", "None", "/"}
 
 
 def _path(path, base=None):
-    p = Path(path)
+    p = Path(os.path.expandvars(os.path.expanduser(str(path))))
     if not p.is_absolute() and base is not None: p = Path(base) / p
-    if not p.exists(): raise SystemExit(f"data: file not found: {p}")
+    if not p.exists():
+        from h9.core import not_there
+        raise SystemExit(not_there(p))
     return p
 
 

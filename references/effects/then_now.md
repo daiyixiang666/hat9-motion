@@ -1,8 +1,8 @@
-# `then_now` · 
+# `then_now` · 今昔对比 · Then vs Now
 
 <img src="../../assets/previews/fx/then_now.webp" width="480" alt="then_now 横屏"> <img src="../../assets/previews/fx/then_now_v.webp" width="160" alt="then_now 竖屏">
 
-**怎么动**：
+**怎么动**：旧数字先占满画面，一道斜边把新数字扫进来分成两半，两边数值滚动，倍数或涨跌幅标签落在交界处。横屏左右分，竖屏上下分。
 
 | 项 | 内容 |
 |---|---|

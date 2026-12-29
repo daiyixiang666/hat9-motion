@@ -155,13 +155,14 @@ def regions(X, p, has_sub, sub_ar=0.8, graphic_share=None, hero_ar=1.2, row=None
     9:16: the hero spans ~90 % of the width; under it a row holds the subject card (and, with row="info", a block beside
     it); the whole group is centred between the header and the caption. row="center" puts a lone subject in the middle.
     16:9: the subject sits in a right-hand column. Boxes keep clear of the header, the caption and the platform buttons."""
+    from h9.aefx import captioned
     x0, y0, x1, y1 = W3.box(X)
     gap = 36
     if X.portrait:
         ax0 = 56
         ax1 = X.W - 56
-        top = 250
-        bottom = 1270 if p.get("line") else 1460
+        top = 250 if p.get("title") else 284          # without a title of its own the page's topic row stands at y 220–262
+        bottom = 1270 if captioned(X, p) else 1460
         avail = bottom - top
         hero_w = ax1 - ax0
         hero_h = hero_w / hero_ar
@@ -242,15 +243,18 @@ def subject(X, cid, t, d, p, box, sk, at=None):
     return html
 
 
+CLEAR = "background:none !important"      # a sheet laid over the page: a style's paper texture belongs to the page alone
+
+
 def over(X, cid, key, t, d, sk, html, cls="", track=25):
     """html in its own clip above the effect (and above any subject clip); select it with '#<cid><key> …'."""
-    X.clip(f"{cid}{key}", t, d, f'<div class="mt {cls}" style="{skin_vars(sk)}">{html}</div>', "fx mt-over", 6, track=track)
+    X.clip(f"{cid}{key}", t, d, f'<div class="mt {cls}" style="{skin_vars(sk)}">{html}</div>', "fx mt-over", 6, track=track, sty=CLEAR)
     return f"#{cid}{key}"
 
 
 def label_over(X, cid, t, d, sk, chip_html, at):
     """a name chip in its own clip above the effect, so it also sits over a subject clip (which plays above the effect)."""
-    X.clip(f"{cid}sl", t, d, f'<div class="mt" style="{skin_vars(sk)}">{chip_html}</div>', "fx mt-over", 5, track=24)
+    X.clip(f"{cid}sl", t, d, f'<div class="mt" style="{skin_vars(sk)}">{chip_html}</div>', "fx mt-over", 5, track=24, sty=CLEAR)
     X.tw(f'tl.from("#{cid}sl .mt-subl", {{y:16, opacity:0, duration:0.35, ease:"back.out(2)"}}, {at:.3f});')
 
 
@@ -443,22 +447,43 @@ def glyph_layout(X, text, box_w, box_h, cx, cy, track=0.02):
     return {"d": "".join(parts), "contours": contours, "fs": fs, "bbox": bbox, "font": fid}
 
 
+def _turn(ring):
+    """twice the signed area of a closed outline: its sign says which way round it runs"""
+    total = 0.0
+    x0, y0 = ring[-1]
+    for x1, y1 in ring:
+        total += x0 * y1 - x1 * y0
+        x0, y0 = x1, y1
+    return total
+
+
 def coverage(contours, gx0, gy0, pitch_x, pitch_y, cols, rows, W, H):
-    """fraction of each grid cell inside the glyphs (even-odd fill) -> [rows][cols] floats. Rasterised with Pillow."""
+    """fraction of each grid cell inside the glyphs -> [rows][cols] floats. Rasterised with Pillow. A letter may be built
+    of several overlapping outlines (the 4 of many variable fonts), so the filled shape is every outline that runs the
+    way the largest one does, less the ones that run the other way (the holes)."""
     from PIL import Image, ImageChops, ImageDraw
     k = 4                                   # supersampling per cell side
     mw = cols * k
     mh = rows * k
-    acc = Image.new("1", (mw, mh), 0)
+    body = Image.new("1", (mw, mh), 0)
+    holes = Image.new("1", (mw, mh), 0)
     sx = k / pitch_x
     sy = k / pitch_y
+    turns = []
     for ring in contours:
+        turns.append(_turn(ring))
+    outer = max(turns, key=abs, default=1.0)
+    for ring, turn in zip(contours, turns):
         pts = []
         for x, y in ring:
             pts.append(((x - gx0) * sx, (y - gy0) * sy))
         layer = Image.new("1", (mw, mh), 0)
         ImageDraw.Draw(layer).polygon(pts, fill=1)
-        acc = ImageChops.logical_xor(acc, layer)
+        if turn * outer >= 0:
+            body = ImageChops.logical_or(body, layer)
+        else:
+            holes = ImageChops.logical_or(holes, layer)
+    acc = ImageChops.logical_and(body, ImageChops.invert(holes))
     small = acc.convert("L").resize((cols, rows), Image.BOX)
     px = small.load()
     grid = []

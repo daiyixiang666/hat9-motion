@@ -1,8 +1,8 @@
-# `triple` · 三连 (like · coin · favourite …)
+# `triple` · 三连图标 · Animated Icons
 
 <img src="../../assets/previews/fx/triple.webp" width="480" alt="triple 横屏"> <img src="../../assets/previews/fx/triple_v.webp" width="160" alt="triple 竖屏">
 
-**怎么动**：1–5 icons pop in sequence, each with a ring burst; the B站/抖音 staple ending. labels: list of 1–5 (icons in order: 点赞 投币 收藏 转发 评论); icons: optional indices into that set.
+**怎么动**：1–5 个图标依次弹出，每个带一圈爆开的光环，是常见的求三连片尾。`labels` 给 1–5 个（图标按顺序是：点赞、投币、收藏、转发、评论）；`icons` 可不给，用来按序号从这组图标里挑。
 
 | 项 | 内容 |
 |---|---|

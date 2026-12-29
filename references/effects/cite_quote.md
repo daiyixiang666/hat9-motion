@@ -1,8 +1,8 @@
-# `cite_quote` · 
+# `cite_quote` · 引用原话 · Quote Card
 
 <img src="../../assets/previews/fx/cite_quote.webp" width="480" alt="cite_quote 横屏"> <img src="../../assets/previews/fx/cite_quote_v.webp" width="160" alt="cite_quote 竖屏">
 
-**怎么动**：
+**怎么动**：大引号摆入画面，原话一个词一个词从模糊中浮现，译文随后在下方升起，说话人的头像、姓名、身份和出处滑入，另一侧立着大号年份。
 
 | 项 | 内容 |
 |---|---|

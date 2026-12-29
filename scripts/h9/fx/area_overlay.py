@@ -38,7 +38,7 @@ def _feats():
 def _rings(X, q):
     """-> list of outer rings (lon/lat) for a shape spec."""
     if q.get("geojson"):
-        g = json.loads(W.resolve(X, q["geojson"]).read_text())
+        g = json.loads(W.resolve(X, q["geojson"]).read_text(encoding="utf-8-sig"))
         out = []
         for f in g.get("features", [g]):
             geo = f.get("geometry", f)
@@ -130,7 +130,7 @@ def area_overlay(X, cid, t, d, p):
                 f'<span>{W.fmt(area, W.dec_of([area])) if area else ""} {X.rich(unit) if area else ""}{" · " + X.rich(q["label"]) if q.get("label") else ""}</span></div></div>')
     legend = (f'<div class="aoleg" style="left:{leg_x:.0f}px; top:{leg_y:.0f}px; width:{lw:.0f}px">{row(b, "color-mix(in srgb, var(--fg) 30%, transparent)", vb)}{row(a, "var(--accent)", va)}'
               f'<div class="aor" style="font-size:{rs:.0f}px">{W.lines_html(X, rl)}</div></div>')
-    inner = (f'<div class="w3 ao">{hh}{svg}<i class="aosb" style="left:{sbx:.0f}px; top:{sby:.0f}px; width:{sbw:.0f}px"></i>'
+    inner = (f'<div class="w3-root ao">{hh}{svg}<i class="aosb" style="left:{sbx:.0f}px; top:{sby:.0f}px; width:{sbw:.0f}px"></i>'
              f'<div class="aosbl" style="left:{sbx:.0f}px; top:{sby - 30:.0f}px">{W.fmt(sb)} km</div>{legend}{W.mock_tag(X, p, x1 - 70, y0)}</div>')
     X.used_text.update(rtxt + "0123456789.,km²≈个")
     _clip(X, cid, t, d, inner, p)

@@ -1,0 +1,86 @@
+{
+ "meta": {
+  "title": "五种材质，五个真数字",
+  "aspect": "9:16",
+  "style": "reel",
+  "silent": true,
+  "caption_len": 16,
+  "caption_mode": "reading",
+  "words": "assets/audio/words.json",
+  "duration": 37.6,
+  "channel": "示例频道",
+  "mascot_mode": "off"
+ },
+ "beats": [
+  {
+   "scene": "fx",
+   "fx": "liquid_metal",
+   "t": 0,
+   "d": 7.0,
+   "text": "水银",
+   "label": "常温下还在流动的金属",
+   "cue": "@液态",
+   "src": "Wikipedia: Mercury (element)",
+   "line": "水银，是唯一一种常温常压下呈液态的金属元素。",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "fur_type",
+   "t": 7.0,
+   "d": 7.5,
+   "text": "15万",
+   "label": "海獭每平方厘米，最多",
+   "cue": "@万",
+   "src": "Wikipedia: Sea otter",
+   "line": "海獭每平方厘米最多有15万根毛，是所有动物里最密的。",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "ice_melt",
+   "t": 14.5,
+   "d": 7.8,
+   "from": 26,
+   "to": 7,
+   "unit": "%",
+   "label": "老冰占北极海冰的比例",
+   "cue": "@7%",
+   "src": "Wikipedia: Arctic sea ice decline · 1988 → 2013",
+   "line": "四年以上的老冰，1988年占北极海冰的26%，2013年只剩7%。",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "neon_tube",
+   "t": 22.3,
+   "d": 7.5,
+   "text": "1910",
+   "sub": "巴黎",
+   "colors": [
+    "#ff3b30",
+    "#ffc27a"
+   ],
+   "surface": "brick",
+   "label": "两根12米长的红色灯管",
+   "cue": "@亮起",
+   "src": "Wikipedia: Neon lighting",
+   "line": "1910年12月，巴黎车展亮起两根12米长的霓虹灯管。",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "brick_type",
+   "t": 29.8,
+   "d": 7.8,
+   "text": "1560",
+   "unit_value": 10,
+   "unit": "种",
+   "label": "三块2×4积木的拼法",
+   "cue": "@1560",
+   "src": "OEIS A112389",
+   "line": "三块2×4的积木，一共有1560种拼法。六块，超过9亿种。",
+   "anchor": false
+  }
+ ]
+}

@@ -57,18 +57,48 @@ def _year(m):
     return m.group(3) == "年" and not m.group(1) and re.fullmatch(r"(19|20)\d\d", m.group(2)) is not None
 
 
+# "收入 6.2 亿元，占 2.5%": the second number has no name of its own, only a verb; its card takes the name before it
+SHARE = re.compile(r"(约|大约|只|仅|已|近)?占(了|到|比|比为|比达)?(约|大约|近)?")
+CHANGE = re.compile(r"(同比|环比|比上年|较上年|比去年|较去年|又|再|也|只|仅|已|约|大约|近)*(增长|增加|上涨|上升|提升|提高|下降|下跌|下滑|减少|涨|跌|增|降|多|少)(了|到|至|约|近)*")
+FILLER = re.compile(r"(又|再|也|只|仅|已|约|大约|近|为|是|有|达|达到|高达|超|超过|到|至|了)+")
+
+
+def _named(words, subject):
+    """the label of a number: the words before it; when those are only a verb, with the name of the number before"""
+    if not subject or not words:
+        return words or subject
+    if SHARE.fullmatch(words):
+        return subject + "占比"
+    if CHANGE.fullmatch(words):
+        return subject + _tidy(words)
+    if FILLER.fullmatch(words):
+        return subject
+    return words
+
+
+def _tidy(words):
+    """a label stands alone on its card: "卖出约" → 卖出, "三线城市占" → 三线城市占比"""
+    words = re.sub(r"(?<=.)(大约|约为|约|达到|高达|超过|了)$", "", words)
+    return re.sub(r"(?<=.)占$", "占比", words)
+
+
 def numbers(text):
     """[(label, sign, digits, unit)] for every number in the sentence; label = the words just before it."""
     s = str(text or "")
     out, last = [], 0
+    subject = ""
     for m in NUM.finditer(s):
         if _year(m):
             if not out and m.start() < 3: last = m.end()     # a leading year is context for the whole sentence
             continue
         pre = s[last:m.start()]
         pre = re.split(r"[，,。；;：:、！？]", pre)[-1].strip()
-        pre = re.sub(r"^(其中|以及|和|与|及|而|还有|共|另外)", "", pre).strip() or (out[-1][0] if out else "")
-        out.append((pre[-12:], m.group(1).replace("−", "-"), m.group(2), m.group(3) or ""))
+        pre = re.sub(r"^(其中|以及|和|与|及|而|还有|共|另外)", "", pre).strip()
+        label = _named(pre, subject)
+        if label == pre:
+            label = _tidy(pre[-12:])
+            subject = re.sub("占比$", "", label)
+        out.append((label[-16:], m.group(1).replace("−", "-"), m.group(2), m.group(3) or ""))
         last = m.end()
     return out
 

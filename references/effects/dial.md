@@ -16,13 +16,13 @@
 
 | 参数 | 说明 |
 |---|---|
-| `mode` | gauge | clock |
+| `mode` | gauge / clock |
 | `value / min / max` | 数值和量程（clock 默认 0–hours） |
 | `unit` | 单位 |
 | `text` | 表下面的标签 |
 | `lo / hi` | gauge 两端的字 |
-| `hours` | clock：24 | 12 | 60 |
-| `stamp` | clock 结束时的章，默认「处理好 ✓」 |
+| `hours` | clock：24 / 12 / 60 |
+| `stamp` | clock 结束时的章，如「处理好 ✓」；不写就没有 |
 | `icon` | 开场图标：inbox / mail / bug 或任意内置图标名、SVG path |
 | `note` | 落进图标的便签 |
 | `daynight` | true = 天空面板日→夜 |

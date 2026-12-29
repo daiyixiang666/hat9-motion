@@ -814,6 +814,7 @@ function kick(t, list, len, f) { let v = 0; for (const x of list) { const ti = A
 
 function renderAt(t) {
   t = Math.max(0, t);
+  if (t > 0 && (CFG.pages || []).some((p) => t >= p[0] && t < p[1])) return;      // an effect page is up: the world is hidden, not drawn
   tl.seek(t, false);
   U.uT.value = t;
   for (const f of ticks) f(t);

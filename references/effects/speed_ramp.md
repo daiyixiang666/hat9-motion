@@ -1,8 +1,8 @@
-# `speed_ramp` · 
+# `speed_ramp` · 变速 · Speed Ramp
 
 <img src="../../assets/previews/fx/speed_ramp.webp" width="480" alt="speed_ramp 横屏"> <img src="../../assets/previews/fx/speed_ramp_v.webp" width="160" alt="speed_ramp 竖屏">
 
-**怎么动**：
+**怎么动**：视频在指定片段慢放或快进，每次变速时闪一下、弹出倍速角标，旁边速度曲线上的指针同步移动；慢放时还可加黑边、压低色彩。
 
 | 项 | 内容 |
 |---|---|

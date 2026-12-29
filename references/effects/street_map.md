@@ -1,8 +1,8 @@
-# `street_map` · 
+# `street_map` · 街区地图 · Street Map
 
 <img src="../../assets/previews/fx/street_map.webp" width="480" alt="street_map 横屏"> <img src="../../assets/previews/fx/street_map_v.webp" width="160" alt="street_map 竖屏">
 
-**怎么动**：
+**怎么动**：街区和公园先淡入，街道按主次一条条画出、路名落位，店铺图钉带标签弹出，最后路线亮起，一个小点沿路走过并显示距离。
 
 | 项 | 内容 |
 |---|---|

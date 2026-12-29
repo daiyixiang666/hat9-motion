@@ -18,23 +18,23 @@ S = T2.S
 from h9 import fit
 
 CSS = """
-.fx .sl2 { position:absolute; left:0; top:0; width:100%; height:100%; }
-.fx .sl2 .sl-doc { position:absolute; overflow:hidden; border-radius:.6vmin; box-shadow:0 2vmin 5vmin rgba(0,0,0,.3); background:#f4f1ea; }
-.fx .sl2 .sl-doc img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-.fx .sl2 .sl-doc .sl-txt { position:absolute; inset:6%; font-family:var(--f-quote, var(--f-body)); color:#1b1b1b; line-height:1.7; }
-.fx .sl2 .sl-dim { position:absolute; inset:0; background:rgba(0,0,0,.28); opacity:0; }
-.fx .sl2 .sl-grid { position:absolute; inset:0; background-image:linear-gradient(rgba(0,200,255,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(0,200,255,.18) 1px, transparent 1px);
+.fx .sl2-root { position:absolute; left:0; top:0; width:100%; height:100%; }
+.fx .sl2-root .sl-doc { position:absolute; overflow:hidden; border-radius:.6vmin; box-shadow:0 2vmin 5vmin rgba(0,0,0,.3); background:#f4f1ea; }
+.fx .sl2-root .sl-doc img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.fx .sl2-root .sl-doc .sl-txt { position:absolute; inset:6%; font-family:var(--f-quote, var(--f-body)); color:#1b1b1b; line-height:1.7; }
+.fx .sl2-root .sl-dim { position:absolute; inset:0; background:rgba(0,0,0,.28); opacity:0; }
+.fx .sl2-root .sl-grid { position:absolute; inset:0; background-image:linear-gradient(rgba(0,200,255,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(0,200,255,.18) 1px, transparent 1px);
   background-size:2.4vmin 2.4vmin; background-color:rgba(0,180,255,.06); }
-.fx .sl2 .sl-line { position:absolute; background:#38d9ff; box-shadow:0 0 1.6vmin .4vmin rgba(56,217,255,.85), 0 0 5vmin 1vmin rgba(56,217,255,.35); }
-.fx .sl2 .sl-blk { position:absolute; }
-.fx .sl2 .sl-blk i { position:absolute; width:1.6vmin; height:1.6vmin; border-color:#38d9ff; border-style:solid; border-width:0; }
-.fx .sl2 .sl-blk i:nth-child(1) { left:0; top:0; border-left-width:.4vmin; border-top-width:.4vmin; }
-.fx .sl2 .sl-blk i:nth-child(2) { right:0; top:0; border-right-width:.4vmin; border-top-width:.4vmin; }
-.fx .sl2 .sl-blk i:nth-child(3) { left:0; bottom:0; border-left-width:.4vmin; border-bottom-width:.4vmin; }
-.fx .sl2 .sl-blk i:nth-child(4) { right:0; bottom:0; border-right-width:.4vmin; border-bottom-width:.4vmin; }
-.fx .sl2 .sl-blk .fill { position:absolute; inset:0; background:rgba(56,217,255,.16); }
-.fx .sl2 .sl-chip { position:absolute; white-space:nowrap; font-family:var(--f-body); font-weight:800; color:#06131a; background:#38d9ff; border-radius:.5vmin; }
-.fx .sl2 .sl-chip small { font-size:1em; font-family:var(--f-mono, monospace); font-weight:600; margin-left:.6em; opacity:.8; }
+.fx .sl2-root .sl-line { position:absolute; background:#38d9ff; box-shadow:0 0 1.6vmin .4vmin rgba(56,217,255,.85), 0 0 5vmin 1vmin rgba(56,217,255,.35); }
+.fx .sl2-root .sl-blk { position:absolute; }
+.fx .sl2-root .sl-blk i { position:absolute; width:1.6vmin; height:1.6vmin; border-color:#38d9ff; border-style:solid; border-width:0; }
+.fx .sl2-root .sl-blk i:nth-child(1) { left:0; top:0; border-left-width:.4vmin; border-top-width:.4vmin; }
+.fx .sl2-root .sl-blk i:nth-child(2) { right:0; top:0; border-right-width:.4vmin; border-top-width:.4vmin; }
+.fx .sl2-root .sl-blk i:nth-child(3) { left:0; bottom:0; border-left-width:.4vmin; border-bottom-width:.4vmin; }
+.fx .sl2-root .sl-blk i:nth-child(4) { right:0; bottom:0; border-right-width:.4vmin; border-bottom-width:.4vmin; }
+.fx .sl2-root .sl-blk .fill { position:absolute; inset:0; background:rgba(56,217,255,.16); }
+.fx .sl2-root .sl-chip { position:absolute; white-space:nowrap; font-family:var(--f-body); font-weight:800; color:#06131a; background:#38d9ff; border-radius:.5vmin; }
+.fx .sl2-root .sl-chip small { font-size:1em; font-family:var(--f-mono, monospace); font-weight:600; margin-left:.6em; opacity:.8; }
 """
 
 
@@ -79,8 +79,8 @@ def scanline(X, cid, t, d, p):
             lf = fit.fit_text(lab + (" " + val if val else ""), maxw, cpx * 1.8, cpx, S.vm(X, 2.6), max_lines=1)
             html.append(f'<div class="sl-chip" data-k="{k}" style="left:{cx_:.0f}px; top:{cy_:.0f}px; font-size:{lf.px}px; padding:{lf.px * 0.3:.0f}px {lf.px * 0.6:.0f}px; opacity:0">'
                         f'{X.rich(lab)}{f"<small>{X.rich(val)}</small>" if val else ""}</div>')
-    _clip(X, cid, t, d, f'<div class="sl2">{"".join(html)}</div>', p)
-    s = f"#{cid} .sl2"
+    _clip(X, cid, t, d, f'<div class="sl2-root">{"".join(html)}</div>', p)
+    s = f"#{cid} .sl2-root"
     X.tw(f'tl.from("{s} .sl-doc", {{opacity:0, y:30, scale:0.96, duration:0.6, ease:"expo.out"}}, {t + 0.05:.3f});')
     t0, t1 = t + 0.5, t + max(1.2, d - 0.6)
     travel = bh if down else bw

@@ -1,8 +1,8 @@
-# `cite_pdf` · 
+# `cite_pdf` · 引用 PDF 原文 · Document Zoom
 
 <img src="../../assets/previews/fx/cite_pdf.webp" width="480" alt="cite_pdf 横屏"> <img src="../../assets/previews/fx/cite_pdf_v.webp" width="160" alt="cite_pdf 竖屏">
 
-**怎么动**：
+**怎么动**：原文页面滑进阅读器，镜头扎到被引用的段落，其余部分淡下去，荧光笔一行行扫过，旁边卡片给出引文、译文和出处。
 
 | 项 | 内容 |
 |---|---|

@@ -49,6 +49,8 @@ STYLE = {
         "cap-shadow": "none", "cap-bottom": "464px", "cap-em": "#b0005e",
         "punch-top": "66%", "punch-size": "72px",
     },
+    # effect pages: where the film's timed subtitle pages sit (this style's FX_FRAME caption slot) and their colours there
+    "fx_cap": {"h": {"pos": "top:auto; bottom:80px; padding-left:420px; padding-right:420px"}},
     "fonts": {"display": "noto-sans-sc", "body": "noto-sans-sc", "cap": "noto-sans-sc", "num": "vt323", "mono": "vt323",
               "pixel": "fusion-pixel", "latin": "vt323"},
     "motion": {"ease": "power2.out", "dur": 0.3, "stagger": 0.066, "cut": "hard", "transition": "hard", "em": "static", "camera": "none"},
@@ -68,9 +70,9 @@ def L(X):
     """fixed architecture per aspect. main = (x, top, width, height): every main window ends at y 1290 (9:16) / 960 (16:9)."""
     if X.portrait:
         return {"hz": 883, "sun": (880, 883), "wire": (130, 120, 80), "main": (90, 330, 900, 960), "menu": True,
-                "src": (120, 1470, 840), "icons": [(96, 1600, "folder", "年报"), (276, 1600, "sheet", "表格"), (456, 1600, "disk", "A:")]}
+                "src": (120, 1470, 840), "icons": [(96, 1600, "folder", "文档"), (276, 1600, "sheet", "表格"), (456, 1600, "disk", "A:")]}
     return {"hz": 497, "sun": (1500, 497), "wire": (1290, 150, 80), "main": (60, 60, 1120, 900), "menu": False,
-            "src": (60, 966, 1120), "icons": [(1790, 120, "folder", "年报"), (1790, 290, "sheet", "表格"), (1790, 460, "disk", "A:")]}
+            "src": (60, 966, 1120), "icons": [(1790, 120, "folder", "文档"), (1790, 290, "sheet", "表格"), (1790, 460, "disk", "A:")]}
 
 
 def T(X, b, k, t, dflt):
@@ -177,7 +179,7 @@ frame(0);
 """
 
 
-def _glitch_filters(W, H, rnd):
+def _glitch_filters(W, H, rnd, tag=""):
     """5 SVG filters: rows of random height shifted ±24 px (displacement by a band image) with an RGB split."""
     from urllib.parse import quote
     out = ""
@@ -190,7 +192,7 @@ def _glitch_filters(W, H, rnd):
             y += h
         img = "data:image/svg+xml," + quote(f"<svg xmlns='http://www.w3.org/2000/svg' width='{W}' height='{H}'>{rects}</svg>", safe="")
         sp = 8 + 3 * k % 6
-        out += (f'<filter id="vgl{k}" x="0" y="0" width="{W}" height="{H}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">'
+        out += (f'<filter id="vgl{k}{tag}" x="0" y="0" width="{W}" height="{H}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">'
                 f'<feImage href="{img}" x="0" y="0" width="{W}" height="{H}" preserveAspectRatio="none" result="m"/>'
                 f'<feDisplacementMap in="SourceGraphic" in2="m" scale="96" xChannelSelector="R" yChannelSelector="G" result="d"/>'
                 f'<feOffset in="d" dx="{sp}" result="dr"/><feColorMatrix in="dr" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>'
@@ -203,15 +205,15 @@ def _glitch_filters(W, H, rnd):
 
 def backdrop(X):
     """the sky, sun, wireframe and grid floor: one clip for the whole film, so the set never stops at a cut."""
-    if getattr(X, "_vp_bg", False): return
-    X._vp_bg = True
-    X.css("vapor-bg", BG_CSS)
+    X.css("vapor-bg", BG_CSS)                    # on every beat: its page needs them
+    run = X.lasting("vapor")
+    if run is None: return
+    tag, start, D = run
     W, H = X.W, X.H
     l = L(X)
     hz = l["hz"]
     sx, sy = l["sun"]
     wx, wy, wr = l["wire"]
-    D = X.duration or 60
     # perspective columns: 15 lines (14 columns) from the vanishing point, spread past both edges at the bottom
     cols = ""
     n = 14
@@ -230,7 +232,7 @@ def backdrop(X):
            f'<mask id="vpsm" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}"><rect width="{W}" height="{H}" fill="#fff"/><g>{bands}</g></mask>')
     # tiny stars in the upper sky (seeded), the sun, the horizon glow
     stars = "".join(f'<rect x="{X.rand.uniform(0, W):.0f}" y="{X.rand.uniform(0, hz * 0.55):.0f}" width="3" height="3" fill="#fff" opacity="{X.rand.uniform(.25, .7):.2f}"/>' for _ in range(28))
-    svg = (f'<svg width="{W}" height="{H}" viewBox="0 0 {W} {H}"><defs>{sky}{_glitch_filters(W, H, X.rand)}</defs>'
+    svg = (f'<svg width="{W}" height="{H}" viewBox="0 0 {W} {H}"><defs>{sky}{_glitch_filters(W, H, X.rand, tag)}</defs>'
            f'<rect width="{W}" height="{hz}" fill="url(#vpsky)"/>{stars}'
            f'<rect width="{W}" height="{hz}" fill="url(#vpglow)"/>'
            f'<circle cx="{sx}" cy="{sy}" r="280" fill="url(#vpsun)" mask="url(#vpsm)"/>'
@@ -239,8 +241,14 @@ def backdrop(X):
            f'<g stroke="{GRID}" stroke-width="2" stroke-opacity=".7">{cols}</g>'
            f'<g stroke="{GRID}" stroke-width="2">{rows}</g>'
            f'<rect y="{hz - 1}" width="{W}" height="3" fill="#ff9ad0"/></svg>')
-    X.clip("vpbg", 0, D, f'<div class="vp-bg">{svg}<div class="scan"></div></div>', "vpbgc", 1, track=5)
-    X.tw(ENGINE.replace("__W__", str(W)).replace("__H__", str(H)).replace("__HZ__", str(hz)).replace("__SX__", str(sx))
+    engine = ENGINE
+    if tag:                                      # one set for each page: its own ids, and the clock starts with the page
+        for name in ("vpsky", "vpsun", "vpglow", "vpsm"):
+            svg = svg.replace(f'id="{name}"', f'id="{name}{tag}"').replace(f"url(#{name})", f"url(#{name}{tag})")
+        engine = engine.replace("#vpbg", "#vpbg" + tag).replace("frame(this.time())", f"frame({start:.3f} + this.time())")
+        engine = engine.replace("}}, 0);", f"}}}}, {start:.3f});").replace("frame(0);", f"frame({start:.3f});")
+    X.clip(f"vpbg{tag}", start, D, f'<div class="vp-bg">{svg}<div class="scan"></div></div>', "vpbgc", 1, track=5)
+    X.tw(engine.replace("__W__", str(W)).replace("__H__", str(H)).replace("__HZ__", str(hz)).replace("__SX__", str(sx))
          .replace("__WX__", str(wx)).replace("__WY__", str(wy)).replace("__WR__", str(wr)).replace("__D__", f"{D:.3f}"))
 
 
@@ -374,9 +382,11 @@ def drag_off(X, s, cur, sel, rect, t_end, dx=None, dy=None):
 def glitch(X, t, out_cid, in_cid):
     """5-frame scanline glitch on the whole frame: 2 frames of the old beat, 3 of the new."""
     for f in range(-2, 3):
-        tgt = f"#vpbg, #{out_cid} .stage" if f < 0 else f"#vpbg, #{in_cid} .stage"
+        page = out_cid if f < 0 else in_cid
+        tag = X.page_tag(page)
+        tgt = f"#vpbg{tag}, #{page} .stage"
         k = f + 2
-        X.tw(f'tl.set("{tgt}", {{filter:"url(#vgl{k})"}}, {t + f * F:.3f}); tl.set("{tgt}", {{filter:"none"}}, {t + (f + 1) * F:.3f});')
+        X.tw(f'tl.set("{tgt}", {{filter:"url(#vgl{k}{tag})"}}, {t + f * F:.3f}); tl.set("{tgt}", {{filter:"none"}}, {t + (f + 1) * F:.3f});')
     X.sfx(t - 2 * F, "glitch")
 
 
@@ -430,7 +440,7 @@ def page(X, b, cid, t, d, inner, cur, open_win=None, open_from=0, drag=None, end
     cur.bind(s)
     cur.start(t)
     prev = getattr(X, "_vp_prev", None)
-    if i > 0 and i % 2 == 1 and prev:
+    if i > 0 and i % 2 == 1 and prev and X.beat["own_in"]:
         glitch(X, t, prev, cid)
     X._vp_prev = cid
     t_open = t
@@ -444,7 +454,7 @@ def page(X, b, cid, t, d, inner, cur, open_win=None, open_from=0, drag=None, end
         X.tw(f'tl.set("{s} .ic{open_from}", {{attr:{{class:"vp-ico ic{open_from} sel"}}}}, {t + 0.03:.3f}); tl.set("{s} .ic{open_from} .hl", {{visibility:"visible"}}, {t + 0.03:.3f});')
         X.tw(f'tl.set("{s} .ic{open_from}", {{attr:{{class:"vp-ico ic{open_from}"}}}}, {t + 0.5:.3f}); tl.set("{s} .ic{open_from} .hl", {{visibility:"hidden"}}, {t + 0.5:.3f});')
         t_open = zoom_open(X, s, open_win[0], t + 0.12)
-    if drag:
+    if drag and X.beat["own_out"]:       # a named transition takes the window with the page
         drag_off(X, s, cur, f"{s} {drag[0]}", drag[1], t + d)
     if end_click:
         ex, ey, bsel = end_click
@@ -756,7 +766,7 @@ def progress(b, X, t, d, cid):
             blks += f'<i class="blk b{j}" style="left:{6 + 30 * j}px;top:6px;width:{wj:.1f}px;height:38px;background:{[MAG, CYAN, NAVY, MAG][k]}"></i>'
         X.used_text.update(bar.get("label", "") + bar.get("note", "") + f"{pct:g}")
         rows += (f'<div class="lb" style="left:30px;top:{y:.0f}px;font-size:36px">{X.rich(bar.get("label", ""))}</div>'
-                 f'<div class="sk tr tr{k}" style="left:30px;top:{y + 54:.0f}px;width:{track_w}px;height:50px">{blks}</div>'
+                 f'<div class="sk tr trk-{k}" style="left:30px;top:{y + 54:.0f}px;width:{track_w}px;height:50px">{blks}</div>'
                  f'<div class="sk pf pf{k}" style="left:{30 + track_w + 16}px;top:{y + 50:.0f}px;width:174px;height:58px;display:flex;align-items:center;justify-content:flex-end;padding-right:12px">'
                  f'<span class="num" style="position:static;font-size:58px"><span class="pv">0.0</span>%</span></div>')
     html += rows
@@ -777,7 +787,7 @@ def progress(b, X, t, d, cid):
         pct = float(bar.get("pct", 0))
         nb = int(math.ceil(nblk * pct / 100))
         for j in range(nb):
-            X.tw(f'tl.set("{s} .tr{k} .b{j}", {{visibility:"visible"}}, {ts + (j // 2) * F:.3f});')
+            X.tw(f'tl.set("{s} .trk-{k} .b{j}", {{visibility:"visible"}}, {ts + (j // 2) * F:.3f});')
         tdur = (nb // 2 + 1) * F
         hero = f', h=document.querySelector("{s} .hero .tx")' if k == 0 else ""
         upd = 'el.textContent=o.v.toFixed(1);' + ('h.textContent=o.v.toFixed(1)+"%";' if k == 0 else "")
@@ -889,7 +899,7 @@ def paint(b, X, t, d, cid):
     mx, my, mw, mh = l["main"]
     if P:
         my, mh = 300, 1030          # the tallest window of the film: a 640 px grid with the figure under it
-    pct = max(0.0, min(100.0, float(b.get("pct", 50))))
+    pct = max(0.0, min(100.0, float(b["pct"])))
     big, lab, note = b.get("big", f"{pct:g}%"), b.get("label", ""), b.get("note", "")
     X.used_text.update(big + lab + note + "文件编辑查看图像颜色帮助")
     bw, bh = mw - 12, mh - 68
@@ -1056,10 +1066,13 @@ def FX_FRAME(X, cid, t, d, p, parts):
     is the blue title bar with the effect id on a raised chip, the spoken line a tooltip plate, the footnote a dark strip."""
     th = p.get("theme") if p.get("theme") in STYLE["fx_themes"] else "ink"
     src = f'<div>{parts["src"]}</div>' if parts["src"] else ""
+    from h9 import aefx
+    cap, cpx = aefx.cap_fit(X, p, 780 if X.portrait else 1120, 44 if X.portrait else 40, 30, 3 if X.portrait else 2)
+    up = f' style="top:{round(1380 - cap.count("<br>") * cpx * 1.3)}px"' if X.portrait else ""      # a second line grows upwards: the source line stays right below
     inner = (('<div class="scrim"></div>' if parts["photo"] else "")
              + '<div class="vfr"><div class="rim"></div></div>'
              + f'<div class="hd"><span>{parts["topic"] or X.rich(X.channel)}</span><span class="fxid">{parts["fxid"]}</span></div>'
-             + f'<div class="cap"><span style="font-size:{max(40, parts["cap_px"])}px">{parts["cap"]}</span></div>'
+             + f'<div class="cap"{up}><span style="font-size:{cpx}px">{cap}</span></div>'
              + f'<div class="ft"><div>{parts["foot"]}</div>{src}</div>')
     X.used_text.update(X.channel)
     X.clip(f"{cid}c", t, d, inner, f"ctx vpx{' photo' if parts['photo'] else ''}", 30, track=20, sty=parts["sty"])
@@ -1075,4 +1088,5 @@ STYLE["css"] += """
 #root.h.st-vapor { --cap-bottom:14px; }
 #root.h.st-vapor .clip.cap { padding-left:380px; padding-right:250px; z-index:65 !important; }
 #root.h.st-vapor .clip.cap .cp { font-size:40px; line-height:44px; padding:2px 20px; box-shadow:4px 4px 0 #000; }
+.st-vapor .clip.cap .l2 { text-align:left; }
 """

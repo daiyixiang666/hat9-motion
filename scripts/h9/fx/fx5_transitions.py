@@ -33,6 +33,7 @@ import pathlib
 import re
 import sys
 
+from h9 import arrivals, fit
 from h9 import fx as TRM
 
 if "h9fx_fx2_transitions" not in sys.modules:
@@ -48,6 +49,7 @@ CSS = r"""
 .tr5 { pointer-events:none; overflow:hidden; }
 .tr5 .t5-abs { position:absolute; left:0; top:0; }
 .tr5 .t5-snap { position:absolute; left:0; top:0; }
+.tr5 .t5-snap .__render_frame__ { display:none !important; }
 .tr5 .t5-tile { position:absolute; overflow:hidden; }
 .tr5 .t5-card { position:absolute; transform-style:preserve-3d; }
 .tr5 .t5-face { position:absolute; inset:0; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
@@ -72,75 +74,227 @@ if (!window.H9T5) window.H9T5 = (function () {
       const before = tl.eventCallback("onUpdate");
       tl.eventCallback("onUpdate", function () {
         if (before) before.apply(this, arguments);
-        L.tick(tl.time());
+        L.tick(tl, tl.time());
       });
     }
   };
-  L.tick = function (time) {
+  L.enter = function (tl, it, time) {
+    // A transition measures and copies the two pages when it first draws. That is always done at its own first moment, so
+    // a render that starts (or a preview that jumps) into the middle of it gets the same pictures.
+    if (time < it.t0 + 1e-4) return;
+    const off = (it.els || []).filter(e => e.dataset.start && e.style.visibility === "hidden");      // a page that is over by now
+    const marked = off.filter(e => e.hasAttribute("data-hf-clip-hidden"));
+    for (const e of off) { e.style.visibility = "visible"; e.removeAttribute("data-hf-clip-hidden"); }
+    tl.totalTime(it.t0, true);
+    try { L.on(it.box, it.P); L.moment(it.t0); it.draw(it.t0); } catch (e) { console.error("tr5 " + it.kind + ": " + (e && e.stack || e)); }
+    tl.totalTime(time, true);
+    for (const e of off) e.style.visibility = "hidden";
+    for (const e of marked) e.setAttribute("data-hf-clip-hidden", "");
+  };
+  L.tick = function (tl, time) {
+    const running = it => time >= it.t0 - 1e-6 && time < it.t1 - 1e-6;
+    // first take off what is over, then draw: two transitions in a row share a page, and one must not wipe the other's work
     for (const it of L.list) {
-      const on = time >= it.t0 - 1e-6 && time < it.t1 - 1e-6;
-      if (on) {
-        it.on = true;
-        try { it.draw(time); } catch (e) { console.error("tr5 " + it.kind + ": " + (e && e.stack || e)); }
-      } else if (it.on !== false) {
-        it.on = false;
-        try { it.reset(time); } catch (e) { console.error("tr5 reset " + it.kind + ": " + e); }
-      }
+      if (running(it) || it.on === false) continue;
+      it.on = false;
+      try { L.on(it.box, it.P); it.reset(time); } catch (e) { console.error("tr5 reset " + it.kind + ": " + e); }
+    }
+    for (const it of L.list) {
+      if (!running(it)) continue;
+      if (!it.on) L.enter(tl, it, time);
+      it.on = true;
+      try { L.on(it.box, it.P); L.moment(time); it.draw(time); } catch (e) { console.error("tr5 " + it.kind + ": " + (e && e.stack || e)); }
     }
   };
-  // ---- pre-roll: the incoming beat is drawn ARRIVED for the whole transition window
+  L.moment = function (time) { L.now = time; L.looks.clear(); };
+  // ---- pre-roll: the incoming page stands complete while the transition shows it
+  // The entrances themselves are moved, as one block, so that they end at P.arrive. The timeline then holds that state:
+  // every frame is right however it is reached. (Holding it from a callback is not enough: the renderer seeks each frame a
+  // second time with callbacks off, and the entrances would play again in plain sight.)
   L.preroll = function (tl, P) {
-    // Every tween of the incoming beat that starts before its first word cue (minus 2 frames) is held at its state at
-    // t_poster = min(that cue - 2 frames, the end of those entrances) from the window start until real time reaches
-    // t_poster; from then on the timeline plays it naturally and the state is the same, so nothing jumps. Tweens at or
-    // after the first cue (word-anchored entrances) are left alone: they stay hidden until their word. Ambient loops
-    // (repeating, or longer than 2.5 s) are left alone too. A tween belongs to the beat when it animates an element
-    // inside the incoming layers; a tween of a plain object (a count-up) when it starts inside the beat.
-    const it = { kind: "preroll", t0: P.t0, t1: P.tpre };
-    let list = null, tPoster = P.tpre;
-    function targetsOf(ch) {
-      if (ch.targets) return ch.targets();
-      const out = [];
-      if (ch.getChildren) for (const c of ch.getChildren(true, true, false)) for (const x of (c.targets ? c.targets() : [])) out.push(x);
-      return out;
+    // right after the page script: the tweens of every beat exist, and no frame has been drawn yet
+    Promise.resolve().then(function () { if (P.moves && !P.holds) L.endPush(tl, P); L.arrive(tl, P); });      // a sheet is moved from outside: the page's own push goes on
+  };
+  // ---- the outgoing page's own slow push (scripts/h9/pacing.py) runs to the end of its beat, on the page itself. A
+  // transition that moves the page (P.moves) would write the same property, and the timeline would win on every rendered
+  // frame. So the push keeps its exact motion up to the first frame of the transition and stops there; L.push() gives what
+  // is left of it, fading out, for the transition's own transform.
+  L.MOVES = ["x", "y", "z", "xPercent", "yPercent", "scale", "scaleX", "scaleY", "rotation", "rotationX", "rotationY", "skewX", "skewY", "transform"];
+  L.endPush = function (tl, P) {
+    const out = L.els(P.out);
+    for (const ch of tl.getChildren(false, true, false)) {
+      const page = ch.targets();
+      if (page.length !== 1 || out.indexOf(page[0]) < 0) continue;
+      const it = L.tweenInfo(ch);
+      if (!L.MOVES.some(p => it.props.has(p)) || it.length <= 0) continue;
+      const run = P.t0 - it.start;
+      if (run >= it.length || it.start >= P.t1) continue;                   // over before the transition, or after it
+      if (run <= 0.02) { ch.kill(); continue; }                             // it would only start under the transition
+      if (ch.vars.keyframes || ch.repeat() !== 0) { ch.timeScale(ch.timeScale() * it.length / run); continue; }
+      const part = run / it.length, ease = window.gsap.parseEase(ch.vars.ease || "power1.out");
+      ch.vars.ease = u => ease(u * part);
+      ch.duration(run);
+      ch.invalidate();
     }
-    function build() {
-      const ins = L.els(P.inn);
-      // entrances only: tweens that start in the beat's opening stretch and before its first word cue (an end-of-beat
-      // flash or outro is never pulled forward)
-      const lim = Math.min(P.tcue - 2 / P.fps, P.tentr);
-      let end = P.tin;
-      list = [];
-      for (const ch of tl.getChildren(false, true, true)) {
-        const st = ch.startTime(), du = ch.totalDuration();
-        if (st < P.tin - 1e-3 || st >= lim - 1e-4) continue;
-        if (du > 2.5 || (ch.repeat && ch.repeat() !== 0)) continue;
-        const tg = targetsOf(ch);
-        const dom = tg.filter(x => x && x.nodeType === 1);
-        const mine = dom.length ? dom.some(x => ins.some(e => e === x || e.contains(x))) : true;
-        if (!mine) continue;
-        list.push(ch);
-        end = Math.max(end, st + du);
+  };
+  L.push = function (el, u) {
+    const g = el._gsap, left = 1 - L.smooth(0, 0.3, u);
+    if (!g || !("scaleX" in g) || left <= 0) return { k: 1, x: 0, y: 0 };
+    return { k: 1 + (parseFloat(g.scaleX) - 1) * left, x: (parseFloat(g.x) || 0) * left, y: (parseFloat(g.y) || 0) * left };
+  };
+  L.pushT = function (el, u) {
+    const q = L.push(el, u);
+    if (q.k === 1 && !q.x && !q.y) return "";
+    return " translate(" + q.x.toFixed(2) + "px," + q.y.toFixed(2) + "px) scale(" + q.k.toFixed(5) + ")";
+  };
+  L.tweenInfo = function (ch) {
+    // what a tween (or a nested timeline) works on and which properties it writes
+    const parts = ch.getChildren ? ch.getChildren(true, true, false) : [ch];
+    const targets = [], props = new Set();
+    for (const part of parts) {
+      if (!part.targets) continue;
+      for (const x of part.targets()) targets.push(x);
+      for (const vars of [part.vars, part.vars && part.vars.startAt]) {
+        if (!vars) continue;
+        for (const name in vars) props.add(name);
+        for (const name in (vars.attr || {})) props.add(name);
       }
-      tPoster = Math.min(lim, end);
     }
-    function put(ch, local) {
-      const tot = ch.totalDuration();
-      if (tot <= 0) { ch.progress(local >= 0 ? 1 : 0, false); return; }
-      ch.totalTime(Math.max(0, Math.min(tot, local)), false);
+    for (const name of L.CONTROL) props.delete(name);
+    return { ch: ch, start: ch.startTime(), length: ch.totalDuration(), targets: targets, props: props,
+             page: targets.filter(x => x && x.nodeType === 1) };
+  };
+  L.CONTROL = ["duration", "ease", "stagger", "delay", "immediateRender", "startAt", "attr", "onUpdate", "onStart", "onComplete", "overwrite",
+               "lazy", "parent", "id", "data", "repeat", "yoyo", "repeatDelay", "runBackwards", "isStart", "isFromStart", "defaults", "paused", "keyframes"];
+  L.GROWTH = ["scaleX", "scaleY", "width", "height", "strokeDashoffset", "strokeDasharray", "clipPath", "r"];
+  // the pieces of a page's opening, each with its start on the main timeline. A short beat is played faster by
+  // scripts/h9/pacing.py: its lines stand in a nested timeline that starts long before the beat, so what counts is the
+  // start of each tween inside it. A nested timeline that starts with the beat or later is one piece, like a tween.
+  L.pieces = function (tl, P) {
+    const out = [];
+    for (const ch of tl.getChildren(false, true, true)) {
+      const start = ch.startTime();
+      if (!ch.getChildren || start >= P.tin - 1e-3) {
+        out.push({ ch: ch, start: start, speed: 1 });
+        continue;
+      }
+      const speed = ch.timeScale();
+      for (const part of ch.getChildren(false, true, true)) out.push({ ch: part, start: start + part.startTime() / speed, speed: speed });
     }
-    it.draw = function (time) {
-      if (!list) build();
-      if (time >= tPoster) { it.reset(time); return; }
-      for (const ch of list) put(ch, tPoster - ch.startTime());
+    return out;
+  };
+  L.boxed = (x, layers) => !!x.parentElement && x.parentElement.classList.contains("fxo") && layers.indexOf(x.parentElement) >= 0;
+  L.arrive = function (tl, P) {
+    const inn = L.els(P.inn);
+    const word = P.tcue - 2 / P.fps;
+    const lim = Math.min(word, P.tentr), last = Math.min(word, P.tlast);
+    const longest = Math.min(2.5, 0.6 * (P.tend - P.tin));
+    // 1. the opening of the incoming beat: what starts there
+    const counts = [], opening = [], beyond = [];
+    for (const piece of L.pieces(tl, P)) {
+      const ch = piece.ch, start = piece.start;
+      if (start >= last - 1e-4 && start < last + 0.3) beyond.push(Object.assign(L.tweenInfo(ch), { start: start }));
+      if (start < P.tin - 0.5 || start >= last - 1e-4) continue;           // from the first spoken cue on, everything waits for its word
+      const it = L.tweenInfo(ch);
+      if (start < P.tin - 1e-3 && !it.page.length) continue;               // just before the cut only what stands on the new page belongs to it
+      it.start = start;
+      it.length = it.length / piece.speed;
+      it.speed = piece.speed;
+      if (!it.targets.length) continue;                                    // its selector found nothing
+      if (it.page.length && !it.page.some(x => inn.some(e => e === x || e.contains(x)))) continue;
+      if (it.length === 0 && it.props.has("visibility") && it.page.some(x => inn.indexOf(x) >= 0 || L.boxed(x, inn))) continue;   // the on / off switch of the page or of the footage under it
+      it.end = it.start + it.length;
+      it.slow = it.length > longest || !!(ch.repeat && ch.repeat() !== 0);  // drifts, loops, drawings that last the whole beat
+      it.count = !it.page.length;                                           // a number that counts, typing, a drawn line
+      it.text = it.page.some(x => (x.textContent || "").trim());
+      it.grows = !it.count && !it.text && L.GROWTH.some(p => it.props.has(p));
+      opening.push(it);
+      if (it.count && !it.slow && it.length > 0) counts.push(it);
+    }
+    // 2. what keeps its own time
+    const onWord = it => (P.words || []).some(w => w > it.start + 0.4 * it.length && w < it.end + 2.5 / P.fps);
+    const shared = (c, it) => Math.min(c.end, it.end) - Math.max(c.start, it.start);
+    const withCount = function (it) {                                       // it shows the same value as the number: a bar, a ring, icons lighting up
+      if (it.count || it.text || it.length <= 0) return false;
+      if (it.grows) return counts.some(c => shared(c, it) > 0.6 * Math.min(c.length, it.length));
+      return counts.some(c => Math.abs(c.start - it.start) < 0.06 && it.length > 0.6 * c.length);
     };
-    it.reset = function (time) {
-      // only tweens the timeline itself will not render now (it has not reached them) go back to their start; the
-      // ones it has reached it has just rendered at their true state (re-applying them could undo a later set)
-      if (!list) return;
-      for (const ch of list) if (time < ch.startTime()) put(ch, -1);
-    };
-    L.list.push(it);
+    const kept = [], moving = [], series = [];
+    const kin = (x, y) => x.parentElement === y.parentElement || (!!x.classList[0] && x.classList[0] === y.classList[0]);
+    const oneSeries = (k, it) => kin(k.page[0], it.page[0]) && Array.from(k.props).some(p => it.props.has(p));
+    const same = (a, b) => a.targets.some(x => b.targets.indexOf(x) >= 0) && Array.from(a.props).some(p => b.props.has(p));
+    const clash = it => kept.some(k => same(k, it));
+    opening.sort((p, q) => p.start - q.start);
+    for (const it of opening) {
+      let stays = it.slow || onWord(it);                                    // it lands on a spoken word
+      if (!P.built) {
+        if (it.count) stays = true;                                         // numbers count in the open, with their own ticks
+        if (withCount(it) || (it.grows && series.some(k => oneSeries(k, it)))) {      // the later parts of one ring wait for the first
+          stays = true;
+          if (it.grows) series.push(it);
+        }
+      }
+      if (!stays && clash(it)) stays = true;                                // never overtake an earlier move of the same thing
+      if (!stays && it.length === 0 && !it.count && beyond.some(b => b.start - it.start < 0.3 && same(b, it)) && !opening.some(o => o.start > it.start + 1e-3 && same(o, it))) stays = true;
+      (stays ? kept : moving).push(it);
+    }
+    if (moving.length) {
+      // a switch that is turned back at once (a flash, an outline shown for two frames) and a move that runs straight into the
+      // next one of the same thing (a slam and its settling) are one move: the page never stops in the middle of it
+      const about = new Map(), links = [];
+      for (const m of moving) {
+        for (const x of m.targets) {
+          if (!about.has(x)) about.set(x, []);
+          about.get(x).push(m);
+        }
+      }
+      for (const m of moving) {
+        for (const x of m.targets) {
+          const next = about.get(x).find(n => n.start > m.start + 1e-3 && n.start > m.end - 1e-3 && Array.from(n.props).some(p => m.props.has(p)));
+          if (!next || next.start - m.end > (m.length > 0 ? 0.04 : 0.3)) continue;
+          links.push({ start: m.start, end: next.end });
+          if (m.length === 0) m.until = next.start;
+          if (next.length === 0) next.closes = true;
+          break;
+        }
+      }
+      // 3. the block ends where nothing is half way: the first such moment after the window, so that everything that would
+      // start under the transition is done and the rest of the beat plays in the open at its own time. A transition that
+      // lands on something of the incoming page (P.built) takes the latest one of the opening instead.
+      const still = q => !moving.concat(links).some(m => m.start < q - 1e-3 && m.end > q + 1e-3);
+      const quiet = moving.map(m => m.end).filter(q => q <= last && q > P.tin + 0.25 && still(q)).sort((p, q) => p - q);
+      const early = quiet.filter(q => q <= lim);
+      let poster;
+      if (P.built) poster = early.length ? early[early.length - 1] : quiet[0];
+      else poster = quiet.find(q => q >= P.tm - 1e-3);
+      if (poster === undefined) poster = early.length ? early[early.length - 1] : lim;
+      if (P.built) {                                                        // the bars of one chart arrive together: the last one may start late
+        const grown = moving.filter(m => m.grows).sort((p, q) => p.start - q.start);
+        for (const m of grown) {
+          if (m.start >= poster && grown.some(k => k.start < poster && oneSeries(k, m))) poster = m.end;
+        }
+      }
+      const span = poster - P.tin;
+      if (span > 0) {
+        const k = Math.min(1, P.arrive / span);                             // a cut in the film's first second: faster, never before 0
+        for (const m of moving) {
+          if (m.start >= poster - 1e-4 && !(m.closes && m.start < poster + 1e-3)) continue;
+          if (m.until > poster + 1e-3) continue;                            // on before it, off after it: both keep their time
+          const start = Math.max(0, P.arrive - (poster - m.start) * k);
+          m.ch.timeScale(m.ch.timeScale() * m.speed / k);
+          if (m.speed === 1) m.ch.startTime(start);
+          else tl.add(m.ch, start);                                         // out of the nested timeline, at the same speed
+        }
+      }
+    }
+    // 4. a number that will count is on screen earlier than its count starts: it shows its first value until then
+    const seen = [];
+    for (const it of kept) {
+      if (!it.count || it.slow || it.length <= 0 || !it.ch.render) continue;
+      if (it.targets.some(x => seen.indexOf(x) >= 0)) continue;
+      for (const x of it.targets) seen.push(x);
+      it.ch.render(0, false, true);
+    }
   };
   // ---- math
   L.clamp = (v, a, b) => v < (a === undefined ? 0 : a) ? (a === undefined ? 0 : a) : (v > (b === undefined ? 1 : b) ? (b === undefined ? 1 : b) : v);
@@ -187,34 +341,91 @@ if (!window.H9T5) window.H9T5 = (function () {
   L.chroma = function (c) { const p = L.rgba(c); return (Math.max(p[0], p[1], p[2]) - Math.min(p[0], p[1], p[2])) / 255; };
   L.painted = c => L.rgba(c)[3] > 0.55;
   // ---- the page
-  L.root = () => document.getElementById("root");
+  // Beside a presenter (scripts/h9/presenter.py) the graphics own only a part of the frame. A transition between two of their
+  // pages plays inside that part: its window (.pz-win) is the frame that everything here is measured in, and what it moves,
+  // cuts and copies are the sheets (.pz-hold) on which the two pages stand.
+  L.frame = null;
+  L.on = function (box, P) {
+    const win = box && box.parentElement;
+    L.frame = win && win.classList.contains("pz-win") ? win : null;
+    L.W = P.W; L.H = P.H; L.P = P;
+  };
+  L.root = () => L.frame || document.getElementById("root");
+  L.sheet = e => e.parentElement && e.parentElement.classList.contains("pz-win") ? e.parentElement : e;      // what lies above or below another page
+  L.shrunk = e => e.classList.contains("pz-page");       // a page drawn smaller beside a presenter: that scale is no animation
   L.els = ids => ids.map(id => document.getElementById(id)).filter(Boolean);
   L.k = function () { const r = L.root(); const b = r.getBoundingClientRect(); return (b.width / (r.offsetWidth || b.width || 1)) || 1; };
   L.rr = function (b) { const rb = L.root().getBoundingClientRect(), k = L.k(); return { x: (b.left - rb.left) / k, y: (b.top - rb.top) / k, w: b.width / k, h: b.height / k }; };
   L.rect = el => L.rr(el.getBoundingClientRect());
+  // A transition writes over properties of the page for a while. The page's own entrances may still run underneath, and
+  // end there: its own value is the one the timeline wrote last, not the one that stood there when the transition began.
+  L.orig = function (el, p) {
+    const now = el.style.getPropertyValue(p), h = el.__t5 && el.__t5[p];
+    return h && now === h.put ? h.own : now;
+  };
   L.set = function (el, p, v) {
-    if (!el.__t5) el.__t5 = {};
-    if (!(p in el.__t5)) el.__t5[p] = el.style.getPropertyValue(p);
+    const own = L.orig(el, p);
     el.style.setProperty(p, v);
+    if (!el.__t5) el.__t5 = {};
+    el.__t5[p] = { own: own, put: el.style.getPropertyValue(p) };
   };
   L.back = function (el) {
-    const o = el && el.__t5;
-    if (!o) return;
-    for (const p in o) { if (o[p]) el.style.setProperty(p, o[p]); else el.style.removeProperty(p); }
+    const held = el && el.__t5;
+    if (!held) return;
+    for (const p in held) { const own = L.orig(el, p); if (own) el.style.setProperty(p, own); else el.style.removeProperty(p); }
+    // a transform the timeline animates is written again from its own record
+    if ("transform" in held && el._gsap && el._gsap.renderTransform) el._gsap.renderTransform(1, el._gsap);
     el.__t5 = null;
   };
-  L.orig = function (el, p) { return el.__t5 && (p in el.__t5) ? el.__t5[p] : el.style.getPropertyValue(p); };
   L.raise = function (top, under) {
     // the `top` layers over the `under` layers for the window (z-index from their own inline values, never cumulative)
     let zmax = 0;
-    for (const e of under) zmax = Math.max(zmax, parseInt(L.orig(e, "z-index")) || 0);
-    const zs = top.map(e => parseInt(L.orig(e, "z-index")) || 0);
+    for (const e of under) zmax = Math.max(zmax, parseInt(L.orig(L.sheet(e), "z-index")) || 0);
+    const over = Array.from(new Set(top.map(L.sheet)));
+    const zs = over.map(e => parseInt(L.orig(e, "z-index")) || 0);
     const zmin = Math.min.apply(null, zs.concat([0]));
-    top.forEach((e, i) => L.set(e, "z-index", String(zmax + 1 + zs[i] - zmin)));
+    over.forEach((e, i) => L.set(e, "z-index", String(zmax + 1 + zs[i] - zmin)));
   };
+  L.depth = e => parseInt(L.orig(e, "z-index")) || 0;
+  L.lowest = els => els.reduce((a, b) => L.depth(b) < L.depth(a) ? b : a, els[0]);      // of two at the same height the first one lies below
   L.hide = function (els) { for (const e of els) L.set(e, "clip-path", "inset(100% 0 0 0)"); };
   L.ownText = function (el) { for (const n of el.childNodes) if (n.nodeType === 3 && n.textContent.trim()) return true; return false; };
-  L.skip = el => !!el.closest('[data-safe="ignore"], .ctx, script, style, .tr5, .cap');
+  L.skip = el => !!el.closest('[data-safe="ignore"], .ctx, script, style, .tr5, .cap, .__render_frame__');
+  L.viewBox = function (el) {
+    // the part of an element's box that shows through the windows it stands in
+    const b = L.rect(el);
+    let x0 = b.x, y0 = b.y, x1 = b.x + b.w, y1 = b.y + b.h;
+    const root = L.root();
+    for (let e = el.parentElement; e && e !== root; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (cs.overflowX === "visible" && cs.overflowY === "visible") continue;
+      const q = L.rect(e);
+      x0 = Math.max(x0, q.x); y0 = Math.max(y0, q.y); x1 = Math.min(x1, q.x + q.w); y1 = Math.min(y1, q.y + q.h);
+    }
+    return { x: x0, y: y0, w: Math.max(0, x1 - x0), h: Math.max(0, y1 - y0) };
+  };
+  // a rolling number holds ten digits one above the other and shows one
+  L.inView = function (el) { const b = L.rect(el), v = L.viewBox(el); return v.w * v.h > 0.35 * b.w * b.h; };
+  // what stands round an element's words as an ornament of theirs: the pale digits over and under a rolling number
+  L.decor = function (x, el) { const h = x.closest('[aria-hidden="true"][data-safe="ignore"]'); return !!h && h !== el && el.contains(h); };
+  L.seen = function (el) {
+    // the characters of an element that can be seen
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let n, words = "";
+    while ((n = walk.nextNode())) {
+      const own = n.textContent.replace(/[\s\u200b]/g, "");
+      if (own && !L.decor(n.parentElement, el) && L.inView(n.parentElement)) words += own;
+    }
+    return words;
+  };
+  L.skipType = function (el) {
+    if (el.closest('[aria-hidden="true"], [data-layout-ignore], .ctx, script, style, .tr5, .cap')) return true;
+    const free = el.closest('[data-safe="ignore"]');
+    if (!free) return false;
+    // a hero number is let off the safe area check because its line box runs past its ink: it is still the subject of the page
+    const words = L.seen(free);
+    return !/\d/.test(words) || words.length > 14 || parseFloat(getComputedStyle(el).fontSize) < 0.06 * Math.min(L.W, L.H);
+  };
   L.alpha = function (el) {
     let op = 1, e = el;
     const root = L.root();
@@ -224,7 +435,13 @@ if (!window.H9T5) window.H9T5 = (function () {
       op *= parseFloat(cs.opacity);
       e = e.parentElement;
     }
-    return getComputedStyle(el).visibility === "hidden" ? 0 : op;
+    return L.hidden(el) ? 0 : op;
+  };
+  L.hidden = function (el) {
+    // a film clip is always hidden while a film is rendered (its picture lies beside it): what counts is its time and its box
+    if (el.tagName !== "VIDEO") return getComputedStyle(el).visibility === "hidden";
+    const from = parseFloat(el.dataset.start) || 0, long = parseFloat(el.dataset.duration) || 1e9;
+    return L.now < from - 0.02 || L.now >= from + long || getComputedStyle(el.parentElement).visibility === "hidden";
   };
   L.layoutBox = function (el) {
     // the element's untransformed layout box in frame px (entrance offsets / scales ignored)
@@ -240,20 +457,21 @@ if (!window.H9T5) window.H9T5 = (function () {
       const kx = sb.w / vb.width, ky = sb.h / vb.height;
       return { x: sb.x + (bb.x - vb.x) * kx, y: sb.y + (bb.y - vb.y) * ky, w: bb.width * kx, h: bb.height * ky };
     }
-    let x = 0, y = 0, e = el;
-    while (e && e !== root && e.offsetParent !== undefined) {
+    let x = 0, y = 0, k = 1, e = el;
+    while (e && e !== root && e.offsetParent !== undefined && !e.classList.contains("pz-win")) {
+      if (L.shrunk(e)) { k = new DOMMatrix(getComputedStyle(e).transform).a || 1; x *= k; y *= k; }
       x += e.offsetLeft || 0;
       y += e.offsetTop || 0;
       e = e.offsetParent;
     }
-    return { x: x, y: y, w: el.offsetWidth || 1, h: el.offsetHeight || 1 };
+    return { x: x, y: y, w: (el.offsetWidth || 1) * k, h: (el.offsetHeight || 1) * k };
   };
   L.bare = function (el, fn) {
     // run fn with the inline (animated) transforms of el and its ancestors taken off
     const root = L.root(), st = [];
     let e = el;
     while (e && e !== root) {
-      if (e.style && e.style.transform) { st.push([e, e.style.transform]); e.style.removeProperty("transform"); }
+      if (e.style && e.style.transform && !L.shrunk(e)) { st.push([e, e.style.transform]); e.style.removeProperty("transform"); }
       e = e.parentElement;
     }
     try { return fn(); } finally { for (const [x, v] of st) x.style.transform = v; }
@@ -264,51 +482,136 @@ if (!window.H9T5) window.H9T5 = (function () {
     const root = L.root(), st = [];
     let e = el;
     while (e && e !== root) {
-      if (e.style && e.style.transform) { st.push([e, e.style.transform]); e.style.removeProperty("transform"); }
+      if (e.style && e.style.transform && !L.shrunk(e)) { st.push([e, e.style.transform]); e.style.removeProperty("transform"); }
       e = e.parentElement;
     }
     const r = L.rect(el);
     for (const [x, v] of st) x.style.transform = v;
     return r;
   };
+  L.pose = function (el, stop) {
+    // how an element is drawn: how much larger than its own size (k) and how far turned (a, radians), by it and by what it stands in (up to `stop`)
+    let k = 1, a = 0;
+    for (let e = el; e && e !== stop && e.id !== "root"; e = e.parentElement) {
+      const m = getComputedStyle(e).transform;
+      if (!m || m === "none") continue;
+      const v = m.slice(m.indexOf("(") + 1, -1).split(",").map(Number);
+      const area = v.length === 6 ? v[0] * v[3] - v[1] * v[2] : v[0] * v[5] - v[1] * v[4];
+      k *= Math.sqrt(Math.abs(area)) || 0;
+      a += Math.atan2(v[1], v[0]) || 0;
+    }
+    return { k: k, a: a };
+  };
+  L.ghost = function (el, ground, stop) {
+    // type that is only a pattern in the background (a huge pale figure, a bare outline): the eye does not take it for the subject
+    const cs = getComputedStyle(el);
+    const paint = el instanceof SVGElement ? cs.fill : cs.color;
+    if (/url\(/.test(paint) || cs.webkitBackgroundClip === "text" || cs.backgroundClip === "text") return false;
+    if (L.rgba(paint)[3] < 0.3) return true;
+    for (let e = el; e && e !== stop; e = e.parentElement) if (L.painted(getComputedStyle(e).backgroundColor)) return false;      // it stands on a card of its own
+    const p = L.rgba(paint);
+    const seen = L.lum(L.mix(ground, L.css([p[0], p[1], p[2], 1]), p[3] * L.alpha(el))), behind = L.lum(ground);
+    return (Math.max(seen, behind) + 0.05) / (Math.min(seen, behind) + 0.05) < 1.5;
+  };
   L.texts = function (list, live) {
-    // text elements, the largest type first
+    // text elements, the largest type first (as drawn right now, for a page that is on screen); background figures come last
     const out = [];
+    const ground = live ? L.ground(list) : null;
     for (const s of list) {
       for (const el of s.querySelectorAll("*")) {
-        if (!L.ownText(el) || L.skip(el)) continue;
-        if (live && L.alpha(el) < 0.5) continue;
-        const fs = parseFloat(getComputedStyle(el).fontSize) || 0;
+        if (!L.ownText(el) || L.skipType(el)) continue;
+        if (live && (L.alpha(el) < 0.5 || !L.inView(el))) continue;
+        const size = parseFloat(getComputedStyle(el).fontSize) || 0;
+        const pose = live ? L.pose(el, s) : { k: 1, a: 0 };
+        const fs = size * pose.k;
         const b = live ? L.rect(el) : L.settled(el);
         if (b.w < 2 || b.h < 2 || b.x > L.W || b.y > L.H || b.x + b.w < 0 || b.y + b.h < 0) continue;
-        out.push({ el: el, fs: fs, b: b });
+        out.push({ el: el, fs: fs, b: b, k: pose.k, turn: pose.a, ghost: live && L.ghost(el, ground, s) ? 1 : 0 });
       }
     }
-    out.sort((a, b) => (b.fs - a.fs) || (b.b.w - a.b.w));
+    out.sort((a, b) => (a.ghost - b.ghost) || (b.fs - a.fs) || (b.b.w - a.b.w));
     return out;
   };
+  // ---- footage. While a film is rendered no <video> plays: the renderer hides it and lays the picture of the moment beside it,
+  // as an image, after this script has drawn the frame. A copy of a page gets that picture painted on a canvas (the address of
+  // the image works only once), and L.retake() paints the copies again when the new pictures are there. In a browser that plays
+  // the film, the copy is painted from the video.
+  L.wraps = []; L.looks = new Map(); L.now = 0;
+  L.still = function (v) {
+    const n = v.nextElementSibling;
+    return n && n.classList.contains("__render_frame__") ? n : null;
+  };
+  L.LOOKS = ["object-fit", "object-position", "opacity", "filter", "mix-blend-mode", "border-radius", "clip-path", "mask-image", "mask-size",
+             "mask-position", "mask-repeat", "transform", "transform-origin", "translate", "rotate", "scale", "z-index"];
+  L.look = function (v) {
+    // where a film clip stands in its box, how it looks, and its picture of this moment
+    if (L.looks.has(v)) return L.looks.get(v);
+    const held = Object.keys(v.__t5 || {}), put = held.map(p => v.style.getPropertyValue(p));
+    for (const p of held) { const own = L.orig(v, p); if (own) v.style.setProperty(p, own); else v.style.removeProperty(p); }      // as the page has it
+    const cs = getComputedStyle(v), still = L.still(v);
+    let css = "position:absolute;left:" + v.offsetLeft + "px;top:" + v.offsetTop + "px;width:" + v.offsetWidth + "px;height:" + v.offsetHeight + "px;";
+    for (const p of L.LOOKS) css += p + ":" + cs.getPropertyValue(p) + ";";
+    if (L.hidden(v)) css += "display:none;";
+    const w = still ? still.naturalWidth : v.videoWidth, h = still ? still.naturalHeight : v.videoHeight;
+    // as sharp as it stands on the page; half of that when there are many copies (the tiles of a wall)
+    const k = Math.min(1, Math.max(v.offsetWidth / (w || 1), v.offsetHeight / (h || 1)) * (L.wraps.length > 12 ? 0.5 : 1));
+    held.forEach((p, i) => v.style.setProperty(p, put[i]));
+    const away = held.indexOf("clip-path") < 0 ? "" : "clip-path:" + v.style.clipPath + ";";      // the clip itself is the thing that is taken off its page
+    const look = { css: css, away: away, pic: w ? still || v : null, url: still ? still.getAttribute("src") : null, w: Math.round(w * k), h: Math.round(h * k) };
+    L.looks.set(v, look);
+    return look;
+  };
+  L.film = function (v, c) {
+    const look = L.look(v);
+    if (c.tagName !== "CANVAS") {
+      const n = document.createElement("canvas");
+      n.className = "t5-vid";
+      c.replaceWith(n);
+      c = n;
+    }
+    const shown = c.style.visibility;                    // M.only() has its own say in what a copy shows
+    const css = look.css + (shown === "visible" ? "" : look.away);
+    if (c.__look !== css) {
+      c.style.cssText = css;
+      if (shown) c.style.visibility = shown;
+      c.__look = css;
+    }
+    if (!look.pic) return c;
+    if (look.url && c.__url === look.url && c.width === look.w) return c;            // this picture is on it already
+    c.width = look.w; c.height = look.h;
+    try { c.getContext("2d").drawImage(look.pic, 0, 0, look.w, look.h); } catch (e) {}
+    c.__url = look.url;
+    return c;
+  };
+  L.retake = function () {
+    L.wraps = L.wraps.filter(w => w.isConnected);
+    L.looks.clear();
+    for (const w of L.wraps) {
+      if (!w.offsetParent) continue;                     // a tile that is not turning is not drawn
+      for (const p of w.__pairs) L.media(p[0], p[1]);
+    }
+  };
+  // the renderer sends this event after every seek (a 3D scene draws itself then) and again when the new pictures are in place
+  window.addEventListener("hf-seek", function (e) {
+    if (!L.wraps.length) return;
+    const done = Promise.resolve().then(L.retake);
+    if (e.detail && e.detail.waitUntil) e.detail.waitUntil(done);
+  });
   // ---- copies of a scene (for tiles and strips): cloned once, then kept in step with the live scene every frame
   L.media = function (src, dst) {
-    const sc = src.getElementsByTagName("canvas"), dc = dst.getElementsByTagName("canvas");
+    const sc = src.getElementsByTagName("canvas"), dc = dst.querySelectorAll("canvas:not(.t5-vid)");
     for (let i = 0; i < sc.length && i < dc.length; i++) {
-      if (dc[i].__vid) continue;
       try { if (dc[i].width !== sc[i].width) dc[i].width = sc[i].width; if (dc[i].height !== sc[i].height) dc[i].height = sc[i].height;
             const c = dc[i].getContext("2d"); c.clearRect(0, 0, dc[i].width, dc[i].height); c.drawImage(sc[i], 0, 0); } catch (e) {}
     }
-    const sv = src.getElementsByTagName("video");
-    const dv = dst.querySelectorAll("video, canvas.t5-vid");
-    for (let i = 0; i < sv.length && i < dv.length; i++) {
-      let cv = dv[i];
-      if (cv.tagName === "VIDEO") {
-        const n = document.createElement("canvas");
-        n.className = (cv.getAttribute("class") || "") + " t5-vid";
-        n.setAttribute("style", cv.getAttribute("style") || "");
-        n.__vid = true;
-        cv.replaceWith(n);
-        cv = n;
-      }
-      try { cv.width = sv[i].videoWidth || 16; cv.height = sv[i].videoHeight || 9; cv.getContext("2d").drawImage(sv[i], 0, 0, cv.width, cv.height); } catch (e) {}
-    }
+    const sv = src.getElementsByTagName("video"), dv = dst.querySelectorAll("video, .t5-vid");
+    for (let i = 0; i < sv.length && i < dv.length; i++) L.film(sv[i], dv[i]);
+  };
+  L.inherit = function (c) {
+    // in the copy of a sheet the layers of the page lie one deeper: they too show and hide with the copy
+    if (!L.frame) return;
+    const ids = L.P.out.concat(L.P.inn);
+    for (const d of c.querySelectorAll(".pz-page > *, .pz-hold > *")) if (ids.indexOf(d.id) >= 0) d.style.removeProperty("visibility");
   };
   L.snap = function (els) {
     const wrap = document.createElement("div");
@@ -316,14 +619,16 @@ if (!window.H9T5) window.H9T5 = (function () {
     wrap.style.width = L.W + "px";
     wrap.style.height = L.H + "px";
     wrap.__pairs = [];
+    L.wraps.push(wrap);
     for (const el of els) {
+      // the copy keeps its id: rules written for one page (#s3 .tile) hold for it too, and a lookup by id finds the page itself, which stands first
       const c = el.cloneNode(true);
-      for (const a of ["id", "data-start", "data-duration", "data-track-index", "data-hf-clip-hidden"]) c.removeAttribute(a);
+      for (const a of ["data-start", "data-duration", "data-track-index", "data-hf-clip-hidden"]) c.removeAttribute(a);
       for (const d of c.querySelectorAll("[data-start]")) d.removeAttribute("data-start");
-      const o = el.__t5 || {};
-      for (const p in o) { if (o[p]) c.style.setProperty(p, o[p]); else c.style.removeProperty(p); }
+      for (const p in el.__t5 || {}) { const own = L.orig(el, p); if (own) c.style.setProperty(p, own); else c.style.removeProperty(p); }
       c.style.removeProperty("visibility");            // inherit: a hidden tile hides its copy
       c.style.removeProperty("transform");
+      L.inherit(c);
       wrap.appendChild(c);
       L.media(el, c);
       wrap.__pairs.push([el, c]);
@@ -356,18 +661,37 @@ if (!window.H9T5) window.H9T5 = (function () {
         if (cl !== y.getAttribute("class")) { if (cl === null) y.removeAttribute("class"); else y.setAttribute("class", cl); }
         if (!x.firstElementChild && x.textContent !== y.textContent) y.textContent = x.textContent;
       }
+      L.inherit(c);
       L.media(el, c);
     }
   };
-  L.ground = function (els) {
-    // the colour behind a scene: its own painted ground, else the page ground
+  L.pageOf = function (els) {
+    // the page among the layers of a beat: the sheet its style prints on
     for (const e of els) {
-      const c = getComputedStyle(e).backgroundColor;
-      if (L.painted(c)) return c;
-      const st = e.querySelector(".stage, .fx, .scr-root");
-      if (st) { const c2 = getComputedStyle(st).backgroundColor; if (L.painted(c2)) return c2; }
+      const page = e.matches(".scene.fx") ? e : e.querySelector(".pz-page > .scene.fx");
+      if (page) return page;
     }
-    return getComputedStyle(L.root()).backgroundColor || "#000";
+    return null;
+  };
+  L.ground = function (els) {
+    // the colour behind a scene: the topmost opaque sheet that fills the frame, else the page ground
+    let found = null;
+    for (const e of els) {
+      const page = e.dataset.start ? e : e.querySelector(".pz-page > [data-start]") || e;
+      const off = getComputedStyle(page).visibility === "hidden";      // a page whose time has not come yet: only what it hides itself counts as hidden
+      const strong = x => { let op = 1; for (let q = x; q && q !== e.parentElement; q = q.parentElement) op *= parseFloat(getComputedStyle(q).opacity); return op > 0.9; };
+      for (const x of [e, ...e.querySelectorAll("*")]) {
+        if (x instanceof SVGElement || x.tagName === "VIDEO") continue;
+        const c = getComputedStyle(x).backgroundColor;
+        if (L.rgba(c)[3] < 0.95) continue;
+        const b = L.rect(x);
+        if (b.x > L.W * 0.02 || b.y > L.H * 0.02 || b.x + b.w < L.W * 0.98 || b.y + b.h < L.H * 0.98) continue;
+        if ((off || getComputedStyle(x).visibility !== "hidden") && strong(x)) found = c;
+      }
+    }
+    if (found) return found;
+    const reg = document.querySelector(".dvbg") && els[0] && els[0].querySelector(".pz-reg");      // a chapter device: every chapter has its own ground
+    return reg && getComputedStyle(reg).getPropertyValue("--bg").trim() || getComputedStyle(document.getElementById("root")).backgroundColor || "#000";
   };
   // ---- one glyph, rasterised: its ink, and the enclosed holes (counters) found by flood fill from the border
   L.glyph = function (ch, cs) {
@@ -453,8 +777,7 @@ if (!window.H9T5) window.H9T5 = (function () {
       const sx = sc.getContext("2d");
       sx.filter = "blur(1.6px)";
       sx.drawImage(hc, 0, 0);
-      res.hole = { url: sc.toDataURL("image/png"), cx: best.cx, cy: best.cy, hh: best.hh };
-      if (0) res.hole = { url: hc.toDataURL("image/png"), cx: best.cx, cy: best.cy, hh: best.hh };
+      res.hole = { pic: sc, url: sc.toDataURL("image/png"), cx: best.cx, cy: best.cy, hh: best.hh };
     }
     L.gcache[key] = res;
     return res;
@@ -469,51 +792,71 @@ const P = __P__;
 const L = window.H9T5;
 const box = document.getElementById(P.cid);
 if (!box || !L) return;
-L.W = P.W; L.H = P.H;
+L.on(box, P);
 const W = P.W, H = P.H, FR = 1 / P.fps;
-const OUT = L.els(P.out), INN = L.els(P.inn);
+const LAYERS = L.els(P.out.concat(P.inn));
+const OUT = P.holds ? L.els([P.holds.out]) : L.els(P.out), INN = P.holds ? L.els([P.holds.inn]) : L.els(P.inn);
 const ALL = OUT.concat(INN);
 let S = null;
-function resetAll() { for (const e of ALL) L.back(e); }
+function resetAll() { for (const e of ALL) { L.back(e); L.back(L.sheet(e)); } }
 """
 
 POST = r"""
 L.preroll(tl, P);
-L.add(tl, { kind: P.kind, t0: P.t0, t1: P.t1, draw: draw, reset: reset });
+L.add(tl, { kind: P.kind, t0: P.t0, t1: P.t1, els: LAYERS, box: box, P: P, draw: draw, reset: reset });
 })();
 """
 
 # ------------------------------------------------------------------------------------------------ through_glyph
 JS_GLYPH = r"""
+function holeOf(g, c, cs) {
+  // a letter's hole as it stands on the page: its picture turned with the letter, and where its deepest point lies from the middle of the letter's box
+  const s = c.fs / g.F, a = c.turn, up = /^vertical/.test(cs.writingMode);
+  const cos = Math.cos(a), sin = Math.sin(a), gap = (parseFloat(cs.letterSpacing) || 0) * c.k / 2;
+  const ux = (g.hole.cx - g.w / 2) * s - (up ? 0 : gap);
+  const uy = (g.hole.cy - (up ? g.pad + g.asc - 0.38 * g.F : g.h / 2)) * s - (up ? gap : 0);
+  const h = { url: g.hole.url, w: g.w * s, h: g.h * s, cx: g.hole.cx * s, cy: g.hole.cy * s, s: s, dx: ux * cos - uy * sin, dy: ux * sin + uy * cos, hh: g.hole.hh * s };
+  if (Math.abs(a) < 0.004) return h;
+  const R = Math.ceil(Math.hypot(Math.max(g.hole.cx, g.w - g.hole.cx), Math.max(g.hole.cy, g.h - g.hole.cy)));
+  const cv = document.createElement("canvas");
+  cv.width = R * 2; cv.height = R * 2;
+  const x = cv.getContext("2d");
+  x.translate(R, R); x.rotate(a); x.drawImage(g.hole.pic, -g.hole.cx, -g.hole.cy);
+  h.url = cv.toDataURL("image/png");
+  h.w = h.h = R * 2 * s; h.cx = h.cy = R * s; h.hh *= 1 - 0.8 * Math.abs(a);
+  return h;
+}
 function pickGlyph() {
   // the character of the outgoing type whose enclosed hole holds the largest frame-shaped window (in screen px)
   const cands = L.texts(OUT, true).slice(0, 8);
   let best = null;
   for (const c of cands) {
+    if (c.ghost && best) break;                          // a pale figure in the background only when nothing else has a hole
+    if (Math.abs(c.turn) > 0.21) continue;               // a line that stands on its side
     const cs = getComputedStyle(c.el);
-    const fs = parseFloat(cs.fontSize) || 0;
+    const fs = c.fs;
     for (const node of c.el.childNodes) {
       if (node.nodeType !== 3) continue;
       const txt = node.textContent;
       for (let i = 0; i < txt.length; i++) {
         const ch = txt[i];
         if (!ch.trim()) continue;
+        if (/^vertical/.test(cs.writingMode) && !/[\u3400-\u9fff]/.test(ch)) continue;      // Latin letters lie down in a vertical line
         const g = L.glyph(ch, cs);
         if (!g.hole) continue;
         const rg = document.createRange();
         rg.setStart(node, i); rg.setEnd(node, i + 1);
         const rc = L.rr(rg.getBoundingClientRect());
         if (rc.w < 1) continue;
-        const s = fs / g.F;
-        const hhPx = g.hole.hh * s;
+        const hhPx = g.hole.hh * fs / g.F;
         if (hhPx < 5) continue;
-        const cx = rc.x + (g.hole.cx - g.pad) * s, cy = rc.y + (g.hole.cy - g.pad) * s;
-        const dist = Math.hypot(cx - W / 2, cy - H / 2) / Math.hypot(W / 2, H / 2);
+        const dist = Math.hypot(rc.x + rc.w / 2 - W / 2, rc.y + rc.h / 2 - H / 2) / Math.hypot(W / 2, H / 2);
         const score = hhPx * (1 - 0.3 * dist);
-        if (!best || score > best.score) best = { score: score, node: node, i: i, g: g, el: c.el, fs: fs };
+        if (!best || score > best.score) best = { score: score, node: node, i: i, g: g, c: c, cs: cs };
       }
     }
   }
+  if (best) best.hole = holeOf(best.g, best.c, best.cs);
   return best;
 }
 function circleHole(cx, cy, R) {
@@ -526,9 +869,24 @@ function circleHole(cx, cy, R) {
   return { url: cv.toDataURL("image/png"), w: n, h: n, ox: cx - n / 2, oy: cy - n / 2, s: 1, hx: cx, hy: cy, hh: R / Math.sqrt(1 + (W / H) * (W / H)) };
 }
 function build() {
-  const st = { cur: { tx: 0, ty: 0, s: 1 } };
   const best = pickGlyph();
-  st.best = best;
+  const st = { cur: { tx: 0, ty: 0, s: 1 }, first: true, best: best };
+  st.page = (best && OUT.find(e => e.contains(best.node))) || OUT[0];
+  const full = e => { const b = L.rect(e); return b.x < 2 && b.y < 2 && b.x + b.w > W - 2 && b.y + b.h > H - 2; };
+  st.sheet = INN.find(full);
+  st.around = L.ground(INN);
+  st.ground = L.ground(OUT);
+  // the sheet the outgoing scene stands on: its lowest layer when that fills the frame, else one put under them all
+  st.plates = OUT.slice();
+  st.floor = L.lowest(OUT);
+  if (st.floor && !full(st.floor)) {
+    const f = document.createElement("div");
+    f.style.cssText = "position:absolute;left:0;top:0;width:" + W + "px;height:" + H + "px;z-index:" + L.depth(st.floor) + ";";
+    OUT[0].parentNode.insertBefore(f, OUT[0]);
+    st.plates.unshift(f);
+    st.floor = st.extra = f;
+  }
+  st.shadows = OUT.flatMap(e => [...e.querySelectorAll("*")]).filter(e => !/^(video|img)$/i.test(e.tagName) && getComputedStyle(e).filter !== "none");
   if (!best) {
     const hero = L.texts(OUT, true)[0];
     const c = hero ? { x: hero.b.x + hero.b.w / 2, y: hero.b.y + hero.b.h / 2 } : { x: W / 2, y: H / 2 };
@@ -544,68 +902,81 @@ function build() {
 function holeNow() {
   // where the hole is at scale 1 (frame px), measured on the live glyph through the transform this script set last
   if (S.fixed) return S.fixed;
-  const b = S.best, g = b.g;
+  const b = S.best, q = b.hole;
   const rg = document.createRange();
   rg.setStart(b.node, b.i); rg.setEnd(b.node, b.i + 1);
   const r = L.rr(rg.getBoundingClientRect());
   const c = S.cur;
-  const x = (r.x - c.tx) / c.s, y = (r.y - c.ty) / c.s;
-  const s = (r.w / c.s) / Math.max(1e-3, (g.w - 2 * g.pad) ? (g.w - 2 * g.pad) : 1);
-  const k = b.fs / g.F;
-  return { url: g.hole.url, w: g.w * k, h: g.h * k, ox: x - g.pad * k, oy: y - g.pad * k, s: k,
-           hx: x + (g.hole.cx - g.pad) * k, hy: y + (g.hole.cy - g.pad) * k, hh: g.hole.hh * k };
+  const hx = (r.x + r.w / 2 - c.tx) / c.s + q.dx, hy = (r.y + r.h / 2 - c.ty) / c.s + q.dy;
+  return { url: q.url, w: q.w, h: q.h, ox: hx - q.cx, oy: hy - q.cy, s: q.s, hx: hx, hy: hy, hh: q.hh };
 }
 function draw(time) {
   if (!S) S = build();
-  L.raise(OUT, INN);
-  // the outgoing scene sits over the incoming one: paint its ground so the incoming scene shows only through the hole
-  if (OUT.length) L.set(OUT[0], "background-color", S.ground || (S.ground = L.ground(OUT)));
-  const h = holeNow();
-  const smax = Math.min(140, (H * 0.53) / Math.max(1, h.hh));
-  const u = L.clamp((time - P.t0) / (P.tc - P.t0));
-  // the push accelerates (the counter rushes at the camera); its centre drifts to the frame centre on the way; after the
-  // cut the hole's edge keeps travelling outward past the frame for 0.15 s while the incoming scene is already there
-  const after = time >= P.tc ? (time - P.tc) / 0.15 : 0;
-  const s = time < P.tc ? Math.exp(Math.log(smax) * Math.pow(u, 2.2)) : smax * Math.pow(6, after);
-  const m = L.smooth(0, 1, u);
-  const sx = L.lerp(h.hx, W / 2, m), sy = L.lerp(h.hy, H / 2, m);
-  const tx = sx - s * h.hx, ty = sy - s * h.hy;
-  // the incoming scene sits deeper: it scales up more slowly (parallax) and keeps easing in after the cut
   const v = L.clamp((time - P.t0) / (P.t1 - P.t0));
-  const si = L.lerp(0.78, 1, L.p2o(v));
-  for (const e of INN) { L.set(e, "transform-origin", sx.toFixed(1) + "px " + sy.toFixed(1) + "px"); L.set(e, "transform", "scale(" + si.toFixed(4) + ")"); }
-  if (after >= 1) {
-    L.hide(OUT);
+  const pushed = function (e) {                          // what is left of the page's own push, counted from the top left corner
+    const q = L.push(e, v);
+    return { x: (W / 2) * (1 - q.k) + q.x, y: (H / 2) * (1 - q.k) + q.y, k: q.k };
+  };
+  if (S.first && S.page) { const q = pushed(S.page); S.cur = { tx: q.x, ty: q.y, s: q.k }; }
+  S.first = false;
+  L.raise(S.plates, INN);
+  // the outgoing scene sits over the incoming one: paint its ground so the incoming scene shows only through the hole
+  if (S.floor) L.set(S.floor, "background-color", S.ground);
+  const h = holeNow();
+  // the page has to be this large before the hole can stand in the middle of the frame without the page's own edge showing
+  const reach = Math.max(W / 2 / Math.max(1, h.hx), W / 2 / Math.max(1, W - h.hx), H / 2 / Math.max(1, h.hy), H / 2 / Math.max(1, H - h.hy));
+  const smax = Math.min(140, Math.max((H * 0.53) / Math.max(1, h.hh), reach));
+  const u = L.clamp((time - P.t0) / (P.tc - P.t0));
+  // the push accelerates (the counter rushes at the camera); its centre drifts to the frame centre on the way; at the cut the
+  // hole is as large as the frame, so the outgoing scene is gone
+  const gone = time >= P.tc - 1e-4;
+  const s = Math.exp(Math.log(smax) * Math.pow(u, 2.2));
+  const m = L.smooth(0, 1, u);
+  const tx = L.clamp(L.lerp(h.hx, W / 2, m) - s * h.hx, W * (1 - s), 0), ty = L.clamp(L.lerp(h.hy, H / 2, m) - s * h.hy, H * (1 - s), 0);
+  const sx = tx + s * h.hx, sy = ty + s * h.hy;          // where the hole is now
+  if (gone) {
+    for (const e of INN) L.back(e);                      // the incoming scene has reached its full size with the cut
+    L.hide(S.plates);
     S.shade.style.display = "none";
     S.cur = { tx: 0, ty: 0, s: 1 };
-    for (const e of OUT) { L.set(e, "transform", "none"); }
+    for (const e of S.plates) { L.set(e, "transform", "none"); }
     return;
   }
+  // the incoming scene sits deeper: it scales up more slowly (parallax) and lands at the cut
+  const si = L.lerp(0.78, 1, L.p2o(u));
+  for (const e of INN) { L.set(e, "transform-origin", sx.toFixed(1) + "px " + sy.toFixed(1) + "px"); L.set(e, "transform", "scale(" + si.toFixed(4) + ")"); }
+  if (S.sheet) L.set(S.sheet, "box-shadow", "0 0 0 " + W + "px " + S.around);      // while it is smaller than the frame, its own ground goes on around it
+  for (const e of S.shadows) { if (s > 5) L.set(e, "filter", "none"); else L.back(e); }      // a soft shadow enlarged this much is too heavy to draw in time
   const mk = "url(" + h.url + "), linear-gradient(#000, #000)";
-  for (const e of OUT) {
+  for (const e of S.plates) {
     L.set(e, "clip-path", "none");
     L.set(e, "transform-origin", "0 0");
-    L.set(e, "transform", "translate(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px) scale(" + s.toFixed(5) + ")");
+    const q = pushed(e);
+    L.set(e, "transform", "translate(" + (tx + s * q.x).toFixed(2) + "px," + (ty + s * q.y).toFixed(2) + "px) scale(" + (s * q.k).toFixed(5) + ")");
     L.set(e, "mask-image", mk);
     L.set(e, "mask-size", h.w.toFixed(2) + "px " + h.h.toFixed(2) + "px, 100% 100%");
     L.set(e, "mask-position", h.ox.toFixed(2) + "px " + h.oy.toFixed(2) + "px, 0 0");
     L.set(e, "mask-repeat", "no-repeat");
     L.set(e, "mask-composite", "exclude");
   }
-  S.cur = { tx: tx, ty: ty, s: s };
+  const own = S.page ? pushed(S.page) : { x: 0, y: 0, k: 1 };
+  S.cur = { tx: tx + s * own.x, ty: ty + s * own.y, s: s * own.k };
   // depth: the inside of the counter is shaded at its walls (an inner vignette in the shape of the hole)
   const sh = S.shade;
   sh.style.display = "block";
-  sh.style.left = (tx + s * h.ox).toFixed(1) + "px";
-  sh.style.top = (ty + s * h.oy).toFixed(1) + "px";
-  sh.style.width = (h.w * s).toFixed(1) + "px";
-  sh.style.height = (h.h * s).toFixed(1) + "px";
+  sh.style.left = (S.cur.tx + S.cur.s * h.ox).toFixed(1) + "px";
+  sh.style.top = (S.cur.ty + S.cur.s * h.oy).toFixed(1) + "px";
+  sh.style.width = (h.w * S.cur.s).toFixed(1) + "px";
+  sh.style.height = (h.h * S.cur.s).toFixed(1) + "px";
   sh.style.maskImage = "url(" + h.url + ")";
   sh.style.maskSize = "100% 100%";
   const hx = ((h.hx - h.ox) / h.w * 100).toFixed(1), hy = ((h.hy - h.oy) / h.h * 100).toFixed(1);
   sh.style.background = "radial-gradient(closest-side at " + hx + "% " + hy + "%, rgba(0,0,0,0) 62%, rgba(0,0,0," + (0.5 * (1 - u)).toFixed(3) + ") 100%)";
 }
-function reset() { resetAll(); if (S && S.shade) S.shade.style.display = "none"; S = S ? Object.assign(S, { cur: { tx: 0, ty: 0, s: 1 } }) : null; }
+function reset() {
+  resetAll();
+  if (S) { for (const e of S.shadows) L.back(e); if (S.extra) S.extra.remove(); box.innerHTML = ""; S = null; }
+}
 """
 
 # ------------------------------------------------------------------------------------------------ chart_morph
@@ -689,6 +1060,31 @@ function colOf(el, cs, svgStroke) {
   if (bw >= 3 && L.painted(cs.borderTopColor)) return cs.borderTopColor;
   return null;
 }
+function corner(cs, b) {
+  // the corner radius in px; "50%" is how most circles are written
+  const v = cs.borderTopLeftRadius || "0";
+  return v.split(" ")[0].endsWith("%") ? parseFloat(v) / 100 * Math.min(b.w, b.h) : parseFloat(v) || 0;
+}
+function cutout(cs, b) {
+  // the true outline of a box with a clip-path: "circle(…)" and "polygon(…)" can be followed, null = cannot (path, url, a mask)
+  const mask = cs.maskImage || cs.webkitMaskImage;
+  if (mask && mask !== "none") return null;
+  const c = cs.clipPath || "none";
+  if (c === "none" || c.indexOf("inset(") === 0) return {};
+  const len = (v, whole) => v.endsWith("%") ? parseFloat(v) / 100 * whole : parseFloat(v);
+  if (c.indexOf("circle(") === 0) {
+    const m = c.match(/circle\(([\d.]+(?:px|%))(?: at ([\d.]+(?:px|%)) ([\d.]+(?:px|%)))?/);
+    if (!m) return null;
+    const R = Math.min(len(m[1], Math.hypot(b.w, b.h) / Math.SQRT2), Math.min(b.w, b.h) / 2);
+    return { ring: { cx: b.x + len(m[2] || "50%", b.w), cy: b.y + len(m[3] || "50%", b.h), R: R } };
+  }
+  if (c.indexOf("polygon(") === 0) {
+    const pts = c.slice(8, -1).replace(/^(nonzero|evenodd),/, "").split(",").map(q => q.trim().split(/\s+/));
+    if (pts.length < 3 || pts.some(q => q.length !== 2 || !/^-?[\d.]+(px|%)$/.test(q[0]) || !/^-?[\d.]+(px|%)$/.test(q[1]))) return null;
+    return { line: pts.map(q => [b.x + Math.max(0, Math.min(b.w, len(q[0], b.w))), b.y + Math.max(0, Math.min(b.h, len(q[1], b.h)))]) };
+  }
+  return null;
+}
 function shapes(list, live) {
   const out = [];
   const root = L.root();
@@ -748,10 +1144,14 @@ function shapes(list, live) {
         const col = colOf(el, cs);
         if (!col) continue;
         const b = live ? L.rect(el) : L.settled(el);
-        const br = parseFloat(cs.borderTopLeftRadius) || 0;
+        const br = corner(cs, b);
+        const cut = cutout(cs, b);
+        if (!cut) continue;
         const round = br >= 0.45 * Math.min(b.w, b.h) && Math.abs(b.w - b.h) / Math.max(b.w, b.h) < 0.1;
         const bw = parseFloat(cs.borderTopWidth) || 0;
-        if (round) sh = { type: "ring", cx: b.x + b.w / 2, cy: b.y + b.h / 2, R: b.w / 2, r0: L.painted(cs.backgroundColor) ? 0 : Math.max(0, b.w / 2 - bw), col: col, el: el };
+        if (cut.ring) sh = { type: "ring", cx: cut.ring.cx, cy: cut.ring.cy, R: cut.ring.R, r0: 0, col: col, el: el };
+        else if (cut.line) sh = { type: "poly", line: null, outline: cut.line, sw: 0, x: b.x, y: b.y, w: b.w, h: b.h, col: col, el: el };
+        else if (round) sh = { type: "ring", cx: b.x + b.w / 2, cy: b.y + b.h / 2, R: b.w / 2, r0: L.painted(cs.backgroundColor) ? 0 : Math.max(0, b.w / 2 - bw), col: col, el: el };
         else sh = { type: "rect", x: b.x, y: b.y, w: b.w, h: b.h, r: br, col: col, el: el };
       }
       if (!sh || !sh.col) continue;
@@ -759,6 +1159,7 @@ function shapes(list, live) {
       const area = bb.w * bb.h;
       if (area < W * H * 0.003 || (bb.w > W * 0.9 && bb.h > H * 0.9) || bb.w < 6 || bb.h < 6) continue;
       if (bb.x > W || bb.y > H || bb.x + bb.w < 0 || bb.y + bb.h < 0) continue;
+      if ((bb.x < W * 0.01 && bb.x + bb.w > W * 0.99) || (bb.y < H * 0.01 && bb.y + bb.h > H * 0.99)) continue;      // from edge to edge: ground, scenery
       sh.area = sh.type === "ring" ? PI * (sh.R * sh.R - sh.r0 * sh.r0) * ((sh.a1 === undefined ? 2 * PI : sh.a1 - sh.a0) / (2 * PI)) : (sh.areaHint || area);
       const vx = Math.max(0, Math.min(W, bb.x + bb.w) - Math.max(0, bb.x)), vy = Math.max(0, Math.min(H, bb.y + bb.h) - Math.max(0, bb.y));
       sh.inside = (vx * vy) / Math.max(1, bb.w * bb.h);     // a shape bleeding off the frame is a poor anchor
@@ -786,7 +1187,15 @@ function shapes(list, live) {
   for (const [p, g] of groups) {
     for (const [k, arr] of g) {
       if (arr.length < 2) continue;
-      let a = 0, ch = 0;
+      let a = 0, ch = 0, over = 0, all = 0;                    // things that lie on top of each other (stacked windows) are no run
+      for (let i = 0; i < arr.length; i++) {
+        all += arr[i].w * arr[i].h;
+        for (let j = i + 1; j < arr.length; j++) {
+          const p = arr[i], q = arr[j];
+          over += Math.max(0, Math.min(p.x + p.w, q.x + q.w) - Math.max(p.x, q.x)) * Math.max(0, Math.min(p.y + p.h, q.y + q.h) - Math.max(p.y, q.y));
+        }
+      }
+      if (over > 0.25 * all) continue;
       for (const s of arr) { a += s.area * s.inside * s.inside; ch = Math.max(ch, L.chroma(s.col)); }
       const score = a * (1 + 3 * ch) * 1.25;
       if (score > bestScore) { bestScore = score; best = arr.slice(0, 12); }
@@ -799,6 +1208,21 @@ function shapes(list, live) {
     best.sort((a, b) => best.axis === "x" ? a.x - b.x : a.y - b.y);
   }
   return best;
+}
+function strip(poly, axis, lo, hi) {
+  // the part of an outline between lo and hi along one axis
+  const keep = function (pts, at, sign) {
+    const out = [];
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      const da = (a[axis] - at) * sign, db = (b[axis] - at) * sign;
+      if (da >= 0) out.push(a);
+      if ((da < 0) !== (db < 0)) { const u = da / (da - db); out.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); }
+    }
+    return out;
+  };
+  const cut = keep(keep(poly, lo, 1), hi, -1);
+  return cut.length > 2 ? cut : null;
 }
 function piecesOf(set, n, axisHint, N) {
   // n outlines (N points each) for a shape set: one per piece; a single shape is cut into n (sectors of a ring, slices
@@ -827,8 +1251,12 @@ function piecesOf(set, n, axisHint, N) {
       const gap = Math.min(10, along / n * 0.12);
       const len = (along - gap * (n - 1)) / n;
       for (let i = 0; i < n; i++) {
-        if (axisHint === "y") out.push(rrPts(s.x, s.y + i * (len + gap), s.w, len, Math.min(s.r, len / 2), N));
-        else out.push(rrPts(s.x + i * (len + gap), s.y, len, s.h, Math.min(s.r, len / 2), N));
+        const from = (axisHint === "y" ? s.y : s.x) + i * (len + gap);
+        const part = s.outline ? strip(s.outline, axisHint === "y" ? 1 : 0, from, from + len) : null;      // a shape of its own: slices of that shape
+        const r = Math.min(s.r || 0, len / 2);
+        if (part) out.push(resample(part, N));
+        else if (axisHint === "y") out.push(rrPts(s.x, from, s.w, len, r, N));
+        else out.push(rrPts(from, s.y, len, s.h, r, N));
       }
     }
     return out;
@@ -922,8 +1350,9 @@ function draw(time) {
     }
     if (time >= P.t1 - FR * 1.5) handed = true;
   }
-  for (const e of S.dst) { if (!handed) L.set(e, "visibility", "hidden"); else L.back(e); }
-  const fade = S.dst.length ? (handed ? 0 : 1) : 1 - L.clamp((time - P.tm) / Math.max(FR, P.t1 - P.tm - FR));
+  // the real shape is still being drawn when this one lands: this one thins out over it instead of standing in its place
+  for (const e of S.dst) { if (time < P.tm) L.set(e, "visibility", "hidden"); else L.back(e); }
+  const fade = S.dst.length ? (handed ? 0 : 1 - L.clamp((time - P.tm - 0.06) / 0.24)) : 1 - L.clamp((time - P.tm) / Math.max(FR, P.t1 - P.tm - FR));
   S.svg.style.opacity = fade.toFixed(3);
   const np = S.paths.length;
   const raw = L.clamp((time - (P.t0 + 0.4 * (P.tc - P.t0))) / (P.tm - (P.t0 + 0.4 * (P.tc - P.t0))));
@@ -948,7 +1377,7 @@ function draw(time) {
 }
 function reset() {
   resetAll();
-  if (S) { for (const e of S.src.concat(S.dst)) L.back(e); S.svg.style.opacity = "0"; }
+  if (S) { for (const e of S.src.concat(S.dst)) L.back(e); box.innerHTML = ""; S = null; }
 }
 """
 
@@ -983,19 +1412,20 @@ function build() {
   const md = sorted[Math.floor(sorted.length / 2)] / maxd;
   const Lf = 0.42 * (P.t1 - P.t0);
   let spread = Math.min((P.tc - Lf / 2 - P.t0) / Math.max(0.05, md), (P.t1 - P.tc - Lf / 2 - FR) / Math.max(0.05, 1 - md));
-  spread = Math.max(0, spread);
-  const start0 = P.tc - md * spread - Lf / 2;
+  // a window that ends right after the cut (a word cue follows at once): it stays a wave, and starts earlier
+  spread = Math.max(Math.min(0.16, P.t1 - P.t0 - FR - Lf), spread, 0);
+  const start0 = Math.max(P.t0, Math.min(P.tc - md * spread - Lf / 2, P.t1 - FR - Lf - spread));
   st.Lf = Lf;
   for (const t of st.tiles) t.s0 = start0 + (t.d / maxd) * spread;
   // the tiles: a dark well (the gap behind a turning tile) and a two-faced card
   for (const t of st.tiles) {
     const cell = document.createElement("div");
     cell.className = "t5-tile";
-    cell.style.cssText = "left:" + t.x + "px;top:" + t.y + "px;width:" + t.w + "px;height:" + t.h + "px;visibility:hidden;" +
+    cell.style.cssText = "left:" + t.x + "px;top:" + t.y + "px;width:" + t.w + "px;height:" + t.h + "px;display:none;" +
       "background:" + L.mix(gIn, "#000", 0.4) + ";box-shadow:inset 0 0 " + (t.w * 0.16).toFixed(0) + "px rgba(0,0,0,.55);";
     const card = document.createElement("div");
     card.className = "t5-card";
-    card.style.cssText = "left:" + t.x + "px;top:" + t.y + "px;width:" + t.w + "px;height:" + t.h + "px;visibility:hidden;";
+    card.style.cssText = "left:" + t.x + "px;top:" + t.y + "px;width:" + t.w + "px;height:" + t.h + "px;display:none;";
     const D = 16;                                   // the tile is a slab, not a sheet: two faces D px apart and lit edges
     const f = document.createElement("div"); f.className = "t5-face"; f.style.background = gOut;
     f.style.transform = "translateZ(" + D / 2 + "px)";
@@ -1033,12 +1463,11 @@ function draw(time) {
   let po = "", pi = "";
   for (const t of S.tiles) {
     const q = L.clamp((time - t.s0) / S.Lf);
-    if (q <= 0) { po += rectPath(t); t.cell.style.visibility = t.card.style.visibility = "hidden"; continue; }
-    if (q >= 1) { pi += rectPath(t); t.cell.style.visibility = t.card.style.visibility = "hidden"; continue; }
+    if (q <= 0) { po += rectPath(t); t.cell.style.display = t.card.style.display = "none"; continue; }
+    if (q >= 1) { pi += rectPath(t); t.cell.style.display = t.card.style.display = "none"; continue; }
     const th = Math.PI * L.p2io(q);
     const sn = Math.sin(th), cn = Math.cos(th);
-    t.cell.style.visibility = "visible";
-    t.card.style.visibility = "visible";
+    t.cell.style.display = t.card.style.display = "block";
     t.card.style.zIndex = String(10 + Math.round(sn * 10));
     t.card.style.transform = "perspective(" + (Math.max(W, H) * 1.1).toFixed(0) + "px) rotate3d(" + t.ax.toFixed(4) + "," + t.ay.toFixed(4) + ",0," + (th * 180 / Math.PI).toFixed(2) + "deg) scale(" + (1 + 0.07 * sn).toFixed(4) + ")";
     // light from the top left: each face is lit by its own normal as it turns
@@ -1099,7 +1528,7 @@ function textMask(el) {
   let node;
   while ((node = walker.nextNode())) {
     const cs = getComputedStyle(node.parentElement);
-    const fs = parseFloat(cs.fontSize) || 16;
+    const fs = (parseFloat(cs.fontSize) || 16) * L.pose(node.parentElement, L.root()).k;
     x.font = cs.fontStyle + " " + cs.fontWeight + " " + (fs * k) + "px " + cs.fontFamily;
     const m0 = x.measureText("H");
     const asc = (m0.fontBoundingBoxAscent || fs * k * 0.92);
@@ -1397,7 +1826,7 @@ const SVGD = (poly) => poly.length ? "M" + poly.map(q => q[0].toFixed(1) + " " +
 function draw(time) {
   if (!S) S = build();
   L.raise(OUT, INN);
-  if (OUT.length) L.set(OUT[0], "background-color", S.ground || (S.ground = L.ground(OUT)));
+  if (OUT.length) L.set(L.lowest(OUT), "background-color", S.ground || (S.ground = L.ground(OUT)));
   const u = L.p2io(L.clamp((time - P.t0) / (P.t1 - P.t0)));
   const sp = u * S.Lmax;
   const n = S.n, C = S.C, R = S.R;
@@ -1431,7 +1860,10 @@ function draw(time) {
   S.shadow.setAttribute("opacity", lift.toFixed(3));
   S.svg.style.display = "block";
 }
-function reset() { resetAll(); if (S) S.svg.style.display = "none"; }
+function reset() {
+  resetAll();
+  if (S) { box.innerHTML = ""; S = null; }
+}
 """
 
 # ------------------------------------------------------------------------------------------------ liquid_mask
@@ -1512,7 +1944,10 @@ function draw(time) {
   }
   S.ov.style.display = "block";
 }
-function reset() { resetAll(); if (S) S.ov.style.display = "none"; }
+function reset() {
+  resetAll();
+  if (S) { box.innerHTML = ""; S = null; }
+}
 """
 
 # ------------------------------------------------------------------------------------------------ focus_pull
@@ -1593,7 +2028,7 @@ function draw(time) {
   const x = L.clamp((time - (tc - 2 * FR)) / (2 * FR));   // the incoming scene is fully up (blurred) on the cut frame
   const ou = L.clamp((time - P.t0) / (P.t1 - P.t0));
   for (const e of OUT) { L.set(e, "filter", "blur(" + bo.toFixed(2) + "px)"); L.set(e, "opacity", (1 - x).toFixed(3));
-                          L.set(e, "transform-origin", "50% 50%"); L.set(e, "transform", "scale(" + (1 + 0.035 * ou).toFixed(4) + ")"); }
+                          L.set(e, "transform-origin", "50% 50%"); L.set(e, "transform", "scale(" + (1 + 0.035 * ou).toFixed(4) + ")" + L.pushT(e, ou)); }
   for (const e of INN) { L.set(e, "filter", "blur(" + bi.toFixed(2) + "px)"); L.set(e, "opacity", x.toFixed(3));
                           L.set(e, "transform-origin", "50% 50%"); L.set(e, "transform", "scale(" + (1.035 - 0.035 * ou).toFixed(4) + ")"); }
   // bokeh: discs bloom out of the outgoing colours, drift to where the incoming colours are, and shrink into focus
@@ -1620,7 +2055,10 @@ function draw(time) {
   }
   S.cv.style.display = "block";
 }
-function reset() { resetAll(); if (S) S.cv.style.display = "none"; }
+function reset() {
+  resetAll();
+  if (S) { box.innerHTML = ""; S = null; }
+}
 """
 
 
@@ -1628,35 +2066,113 @@ function reset() { resetAll(); if (S) S.cv.style.display = "none"; }
 RX = re.compile(r'<(\w+) id="([^"]+)" class="clip ([^"]*)" data-start="([\d.]+)" data-duration="([\d.]+)"')
 
 
+ROOT = re.compile(r'<(\w+) id="([^"]+)"[^>]*>')
+VIDEO = re.compile(r"<video\b[^>]*>")
+TIMES = re.compile(r'data-start="([\d.]+)" data-duration="([\d.]+)"')
+MEDIA = re.compile(r'data-media-start="([\d.]+)"')
+NEAR = 0.05                      # seconds: footage may run one frame on, under the cut
+
+
 def _layers(X, t):
-    """(outgoing, incoming): every clip that ends / starts at the cut (the scene, plus layers built with the same window),
-    as [index in X.els, id, start, duration]."""
-    outs, ins = [], []
+    """(outgoing, incoming): every layer that ends / starts at the cut (the scene, the clips built with the same window, and the
+    screens and footage that stand beside them), as [index in X.els, id, start, duration]."""
+    outs, ins, seen = [], [], []
+
+    def take(i, cid, st, du):
+        if du <= 0.1:
+            return
+        ends, starts = abs(st + du - t) < NEAR, abs(st - t) < 0.03
+        if (ends or starts) and cid is None:
+            cid = fit.boxed(X, i)
+        if ends:
+            outs.append([i, cid, st, du])
+        if starts:
+            ins.append([i, cid, st, du])
+
     for i, el in enumerate(X.els):
         m = RX.match(el)
+        if not m or m.group(1) == "video":
+            continue
+        if not any(c.startswith("tr") or c in ("cap", "mascot") for c in m.group(3).split()):
+            take(i, m.group(2), float(m.group(4)), float(m.group(5)))
+    pages = tuple(layer[1] + "_" for layer in outs + ins)
+    for i, el in enumerate(X.els):
+        box = fit.BOX.match(el)
+        at = box.end() if box else 0
+        m = RX.match(el, at)
+        if m:
+            if m.group(1) == "video" and "mascot" not in m.group(3).split():
+                take(i, None, float(m.group(4)), float(m.group(5)))
+            continue
+        m = ROOT.match(el, at)
+        if m and m.group(2).startswith(pages):
+            span = _span(X, m.group(2), el)
+            if span:
+                take(i, None, span[0], span[1] - span[0])
+    return sorted(outs), sorted(ins)       # in the order in which they lie on the page
+
+
+# ---- layers without times of their own. Footage plays in a <video> under the page's clip, as a rule inside a wrapper that is
+# switched on and off (h9/fit.py media(), fx/_media.py and fx/_screens.py stage()). For a transition it belongs to its page: a box
+# is put round it, and that box moves, is cut and leaves with the page, while the footage goes on with its own slow push inside.
+def _switch(rid):
+    return re.compile(r'(tl\.set\("#%s", \{visibility:"(visible|hidden)"[^}]*\}, )([\d.]+)(\))' % re.escape(rid))
+
+
+def _span(X, rid, el):
+    """(first, last) second of the layer #rid: its switches, else the times of the film clips in it; None when it has neither"""
+    on, off = [], []
+    rx = _switch(rid)
+    for line in X.tws:
+        for m in rx.finditer(line):
+            (on if m.group(2) == "visible" else off).append(float(m.group(3)))
+    if on and off:
+        return min(on), max(off)
+    plays = [TIMES.search(tag) for tag in VIDEO.findall(el)]
+    plays = [(float(m.group(1)), float(m.group(1)) + float(m.group(2))) for m in plays if m]
+    if not plays:
+        return None
+    return min(a for a, b in plays), max(b for a, b in plays)
+
+
+def _move(X, i, t, new, way):
+    """the layer X.els[i] comes on ("visible") or goes off ("hidden") at `new` instead of at the cut t. What it holds goes with it:
+    a film clip that starts earlier also starts earlier in its file, so that the picture on the cut stays the one that was chosen."""
+    el = X.els[i]
+    box = fit.BOX.match(el)
+    if not box:
+        m = TIMES.search(el)
+        st, du = float(m.group(1)), float(m.group(2))
+        end = new if way == "hidden" else st + du
+        st = new if way == "visible" else st
+        X.els[i] = el[:m.start()] + f'data-start="{st:.3f}" data-duration="{max(end - st, 0.05):.3f}"' + el[m.end():]
+        return
+
+    def play(tag):
+        m = TIMES.search(tag.group(0))
         if not m:
-            continue
-        cls = m.group(3).split()
-        if any(c.startswith("tr") or c in ("cap", "mascot") for c in cls):
-            continue
-        st, du = float(m.group(4)), float(m.group(5))
-        if abs(st + du - t) < 0.03 and du > 0.1:
-            outs.append([i, m.group(2), st, du])
-        if abs(st - t) < 0.03 and du > 0.1:
-            ins.append([i, m.group(2), st, du])
-    return outs, ins
+            return tag.group(0)
+        st, end = float(m.group(1)), float(m.group(1)) + float(m.group(2))
+        lead = 0.0
+        if way == "visible" and abs(st - t) < NEAR:
+            lead = st - new
+            st = new
+        elif way == "hidden" and abs(end - t) < NEAR:
+            end = new
+        text = tag.group(0).replace(m.group(0), f'data-start="{st:.3f}" data-duration="{end - st:.3f}"')
+        return MEDIA.sub(lambda q: f'data-media-start="{max(0.0, float(q.group(1)) - lead):.3f}"', text)
 
+    X.els[i] = VIDEO.sub(play, el)
+    rx = _switch(ROOT.match(el, box.end()).group(2))
 
-def _retime(X, i, start, dur):
-    X.els[i] = re.sub(r'data-start="[\d.]+" data-duration="[\d.]+"', f'data-start="{start:.3f}" data-duration="{max(dur, 0.05):.3f}"', X.els[i], count=1)
+    def turn(m):
+        if m.group(2) != way or abs(float(m.group(3)) - t) > NEAR:
+            return m.group(0)
+        return f"{m.group(1)}{new:.3f}{m.group(4)}"
 
-
-def _scr(X, cid):
-    tag = f'id="{cid}_scr"'
-    for el in X.els:
-        if tag in el:
-            return f"{cid}_scr"
-    return None
+    for k, line in enumerate(X.tws):
+        if "visibility" in line:
+            X.tws[k] = rx.sub(turn, line)
 
 
 def _dur(X, kind, nb, dflt):
@@ -1672,15 +2188,21 @@ def _dur(X, kind, nb, dflt):
     return v
 
 
+def apart(X, t, kind):
+    """say so when a named transition finds no two pages that meet at the cut."""
+    print(f"beat {X.beat['i']}: 转场 {kind} 没有画：上一拍的画面要正好在 {t:.2f} 秒结束，这一拍正好从这里开始（检查这两拍的 t 和 d）")
+
+
 def _prep(X, t, kind, dflt, pre, extend_out=True, hold=0.0):
     """time the window around the cut, clear of both beats' word cues, and let the two scenes overlap inside it.
-    Returns the parameters for the page script, or None when there is nothing to join (first beat, world styles)."""
+    Returns the parameters for the page script, or None when the two pages do not meet at the cut."""
     nb = T2._beat(X, 0)
     dur = _dur(X, kind, nb, dflt)
     fps = float(X.fps)
     fr = 1.0 / fps
     outs, ins = _layers(X, t)
     if not outs or not ins:
+        apart(X, t, kind)
         return None
     a, b = dur * pre, dur * (1 - pre)
     p_start = min(o[2] for o in outs)
@@ -1701,38 +2223,44 @@ def _prep(X, t, kind, dflt, pre, extend_out=True, hold=0.0):
     t0, t1 = t - a, t + b
     hold_end = t1 + hold
     for i, cid, st, du in ins:
-        _retime(X, i, t0, st + du - t0)
+        _move(X, i, st, t0, "visible")
     if extend_out:
         for i, cid, st, du in outs:
-            _retime(X, i, st, t1 - st)
+            _move(X, i, st + du, t1, "hidden")
     out_ids = [o[1] for o in outs]
     in_ids = [o[1] for o in ins]
-    for cid in list(out_ids):
-        s = _scr(X, cid)
-        if s:
-            out_ids.append(s)
-            if extend_out:
-                X.tw(f'tl.set("#{s}", {{visibility:"visible"}}, {t:.3f});')
-                X.tw(f'tl.set("#{s}", {{visibility:"hidden"}}, {t1:.3f});')
-    for cid in list(in_ids):
-        s = _scr(X, cid)
-        if s:
-            in_ids.append(s)
-            X.tw(f'tl.set("#{s}", {{visibility:"visible"}}, {t0:.3f});')
     seed = sum(ord(c) for c in kind) * 131 + int(t * 1000)
     tcue = min(later) if later else n_end
     tentr = t + min(1.6, 0.45 * (n_end - t))
-    tpre = max(t1 + fr, min(tcue - 2 * fr, tentr + 1.2))
+    arrive = max(0.0, t0 - fr)                               # both pages are on screen from t0 on: the next one is complete by then
     return {"kind": kind, "t0": round(t0, 4), "tc": round(t, 4), "t1": round(hold_end, 4), "tm": round(t1, 4),
-            "W": X.W, "H": X.H, "fps": fps, "portrait": bool(X.portrait), "out": out_ids, "inn": in_ids, "seed": seed,
-            "tin": round(t, 4), "tcue": round(tcue, 4), "tpre": round(tpre, 4), "tentr": round(tentr, 4)}
+            "W": X.W, "H": X.H, "fps": fps, "portrait": bool(X.portrait), "out": out_ids, "inn": in_ids, "holds": getattr(X, "holds", None), "seed": seed,
+            "tin": round(t, 4), "tend": round(n_end, 4), "tcue": round(tcue, 4), "words": [round(c, 4) for c in later if c < n_end],
+            "tentr": round(tentr, 4), "tlast": round(t + min(2.2, 0.65 * (n_end - t)), 4), "arrive": round(arrive, 4)}
+
+
+COPIES = ("grid_flip", "slice_shuffle", "out_of_screen")      # transitions that show copies of the pages instead of the pages
+
+
+def height(X, P, kind):
+    """how high a transition lies. Copies of the pages stay under the film's own grain, vignette and black bars, as the pages do;
+    else those would be gone for the length of the transition."""
+    if kind not in COPIES:
+        return Z
+    top = 0
+    for el in X.els:
+        head = ROOT.match(el)
+        if head and head.group(2) in P["out"] + P["inn"]:
+            z = re.search(r"z-index:\s*(-?\d+)", head.group(0))
+            top = max(top, int(z.group(1)) if z else 0)
+    return TRM.Z_OV - 1 if top < TRM.Z_OV - 1 else Z
 
 
 def _emit(X, P, body, cls):
     X.css("tr5", CSS)
     cid = X.uid("tr5")
     P["cid"] = cid
-    X.clip(cid, P["t0"], P["t1"] - P["t0"] + 0.04, "", f"tr5 tr5-{cls}", Z)
+    X.clip(cid, P["t0"], P["t1"] - P["t0"] + 0.04, "", f"tr5 tr5-{cls}", height(X, P, cls))
     X.tw(LIB + PRE.replace("__P__", json.dumps(P, ensure_ascii=False)) + body + POST)
 
 
@@ -1743,6 +2271,7 @@ def _run(X, t, kind, dflt, pre, body, sfx, extend_out=True, hold=0.0, extra=None
     if extra:
         P.update(extra)
     _emit(X, P, body, kind)
+    arrivals.hush(X, P)                   # the entrances that play unseen make no sound
     role, vol = sfx
     X.sfx(t, role, vol, at="hit")         # the transition's sound peaks on the cut itself
     return P
@@ -1752,7 +2281,7 @@ def through_glyph(X, t):
     """穿字而过 Through Glyph: the camera pushes into the enclosed hole of a letter / digit / glyph of the outgoing
     headline (the one whose hole holds the biggest frame-shaped window) until the hole fills the frame — and the hole
     was the incoming scene all along. No glyph with a hole: a round hole at the headline."""
-    _run(X, t, "through_glyph", 0.7, 0.62, JS_GLYPH, ("whoosh", None))
+    _run(X, t, "through_glyph", 0.7, 0.62, JS_GLYPH, ("whoosh", None), extra={"moves": True})      # it moves the outgoing page itself
 
 
 def chart_morph(X, t):
@@ -1761,7 +2290,7 @@ def chart_morph(X, t):
     card), keeping its old colour until late, and hands over to the real shape once that is fully built."""
     nb = T2._beat(X, 0)
     _run(X, t, "chart_morph", 0.65, 0.32, JS_MORPH, ("whoosh_soft", None), extend_out=False, hold=0.8,
-         extra={"anchor": nb.get("tr_anchor")})
+         extra={"anchor": nb.get("tr_anchor"), "built": True})      # the shape it lands on has to be there, grown
 
 
 def grid_flip(X, t):
@@ -1826,7 +2355,7 @@ def focus_pull(X, t):
     """虚焦转场 Focus Pull: the outgoing scene racks out of focus while bokeh discs bloom out of its own colours; the
     discs drift to where the incoming scene's colours are and shrink as it racks into focus. The unreadable stretch is
     4 frames around the cut."""
-    _run(X, t, "focus_pull", 0.6, 0.55, JS_FOCUS, ("whoosh_soft", 0.3))
+    _run(X, t, "focus_pull", 0.6, 0.55, JS_FOCUS, ("whoosh_soft", 0.3), extra={"moves": True})
 
 
 TRS = {"through_glyph": through_glyph, "chart_morph": chart_morph, "grid_flip": grid_flip, "object_wipe": object_wipe,

@@ -1,8 +1,8 @@
-# `next_teaser` · 
+# `next_teaser` · 下期预告 · Next Teaser
 
 <img src="../../assets/previews/fx/next_teaser.webp" width="480" alt="next_teaser 横屏"> <img src="../../assets/previews/fx/next_teaser_v.webp" width="160" alt="next_teaser 竖屏">
 
-**怎么动**：
+**怎么动**：白光一闪，下期封面从模糊中闪现抖动，「下期」胶带斜拍在角上，集数跳动上升，标题逐行升起，提示标签亮起，最后砸下播出时间。
 
 | 项 | 内容 |
 |---|---|

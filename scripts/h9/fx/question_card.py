@@ -48,7 +48,7 @@ def question_card(X, cid, t, d, p):
     ans_i = ans if isinstance(ans, int) and 0 <= ans < len(opts) else (None if not opts else len(opts) - 1)
     ans_text = fit.as_text(ans) if isinstance(ans, str) and ans not in opts else ""
     reveal = fit.as_text(p.get("reveal"))
-    kicker = fit.as_text(p.get("kicker") or "问题来了")
+    kicker = fit.as_text(p.get("kicker"))
     x, y, w, h = S.box(X, p)
     # card geometry
     cw = w * (0.94 if P else (0.66 if p.get("host") else 0.74))
@@ -70,14 +70,15 @@ def question_card(X, cid, t, d, p):
     # never taller than the free area: options shrink first (down to 60 %), then the question
     room = h - S.vm(X, 3) - rv_h - (S.vm(X, 3) if no else 0)
     kpx = S.vm(X, 2.6)
-    min_card = max(qm_px * 0.9, pad * 2 + kpx * 2 + q0.n * q0.px * 1.16)     # the whole question must still fit
+    kick_h = kpx * 2 if kicker else 0
+    min_card = max(qm_px * 0.9, pad * 2 + kick_h + q0.n * q0.px * 1.16)     # the whole question must still fit
     if no and opt_h > room - min_card:
         k = max(0.6, (room - min_card) / opt_h)
         oh *= k; opx *= k; opt_h *= k
     ch_max = h - opt_h - rv_h - S.vm(X, 3) - (S.vm(X, 3) if no else 0)
-    qf = fit.fit_text(qm_, qtext_w, max(S.vm(X, 8), ch_max - pad * 2 - kpx * 2), S.vm(X, 8.6 if P else 7.4), S.vm(X, 3.6), max_lines=4, lh=1.16)
+    qf = fit.fit_text(qm_, qtext_w, max(S.vm(X, 8), ch_max - pad * 2 - kick_h), S.vm(X, 8.6 if P else 7.4), S.vm(X, 3.6), max_lines=4, lh=1.16)
     if T2.is_rtl(q): qf = fit.Fit(qf.px, [q], qf.em)
-    card_h = pad * 2 + kpx * 2 + qf.n * qf.px * 1.16
+    card_h = pad * 2 + kick_h + qf.n * qf.px * 1.16
     card_h = max(card_h, qm_px * 0.9)
     total = card_h + (S.vm(X, 3) + opt_h if no else 0) + rv_h
     cx = x + (w - cw) / 2 if P else x
@@ -87,7 +88,7 @@ def question_card(X, cid, t, d, p):
     qm_left = cw - qm_px * 0.7
     face = (f'<div class="qc-face"><div class="qc-qm" data-layout-allow-overlap data-layout-allow-overflow style="left:{qm_left:.0f}px; top:{qm_px * 0.04:.0f}px; font-size:{qm_px:.0f}px">?</div>'
             f'<div class="qc-k" style="left:{pad:.0f}px; top:{pad:.0f}px; font-size:{kpx:.0f}px">{X.rich(kicker)}</div>'
-            f'<div class="qc-q" style="left:{pad:.0f}px; top:{pad + kpx * 2:.0f}px; width:{qtext_w:.0f}px; font-size:{qf.px}px;{"direction:rtl;text-align:right" if T2.is_rtl(q) else ""}">'
+            f'<div class="qc-q" style="left:{pad:.0f}px; top:{pad + kick_h:.0f}px; width:{qtext_w:.0f}px; font-size:{qf.px}px;{"direction:rtl;text-align:right" if T2.is_rtl(q) else ""}">'
             + "".join(f'<span class="sl"><span>{X.rich(l)}</span></span>' for l in qf.lines) + "</div></div>")
     back = ""
     if not no and ans_text:

@@ -1,8 +1,8 @@
-# `china_map` · 
+# `china_map` · 中国地图 · 省份高亮
 
 <img src="../../assets/previews/fx/china_map.webp" width="480" alt="china_map 横屏"> <img src="../../assets/previews/fx/china_map_v.webp" width="160" alt="china_map 竖屏">
 
-**怎么动**：
+**怎么动**：地图轮廓先描出，各省填色，重点省份按名次依次亮起并标出数值，旁边排出榜单；门店圆点可成波冒出，镜头可推近某一区域。
 
 | 项 | 内容 |
 |---|---|

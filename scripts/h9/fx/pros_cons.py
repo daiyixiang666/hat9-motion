@@ -38,14 +38,16 @@ def pros_cons(X, cid, t, d, p):
     x, y, w, h = S.box(X, p)
     P = X.portrait
     vh = (S.vm(X, 12) if verdict else 0)
-    hh = S.vm(X, 9)
+    m = max(len(pros), len(cons))
+    hpx = S.vm(X, 6.4 if P or m <= 3 else 5.6)
+    rule = hpx * 1.45                    # the line under a header; the first point starts clear below it
+    hh = rule + S.vm(X, 2.6)
     if not P:
         gx = S.vm(X, 6); colw = (w - gx) / 2
         cols = [(x, y, colw, h - vh), (x + colw + gx, y, colw, h - vh)]
     else:
         gy = S.vm(X, 5); colh = (h - vh - gy) / 2
         cols = [(x, y, w, colh), (x, y + colh + gy, w, colh)]
-    m = max(len(pros), len(cons))
     rh = min((cols[0][3] - hh) / m, S.vm(X, 14) if P else S.vm(X, 18 if m <= 3 else 14 if m <= 5 else 11))
     if not P:            # few points: the block sits in the middle of the page instead of hanging from the top
         used = hh + m * rh + vh
@@ -57,11 +59,10 @@ def pros_cons(X, cid, t, d, p):
     fsp, fsc = fs_all[:len(pros)], fs_all[len(pros):]
     X.css("fx-pc", CSS)
     html = []
-    hpx = S.vm(X, 6.4 if P else (6.4 if m <= 3 else 5.6))
     for side, (cx, cy, cw, ch), lab, mark, items_, fs in ((0, cols[0], labels[0], "✓", pros, fsp), (1, cols[1], labels[1], "✗", cons, fsc)):
         cls = "pro" if side == 0 else "con"
         html.append(f'<div class="pc-h {cls}" style="left:{cx:.0f}px; top:{cy:.0f}px; font-size:{hpx:.0f}px"><i style="width:{hpx * 1.2:.0f}px; height:{hpx * 1.2:.0f}px; font-size:{hpx * 0.7:.0f}px">{mark}</i>{X.rich(lab)}</div>')
-        html.append(f'<i class="pc-rule {cls}" style="left:{cx:.0f}px; top:{cy + hpx * 1.45:.0f}px; width:{cw:.0f}px"></i>')
+        html.append(f'<i class="pc-rule {cls}" style="left:{cx:.0f}px; top:{cy + rule:.0f}px; width:{cw:.0f}px"></i>')
         for k, f in enumerate(fs):
             html.append(f'<div class="pc-i {cls}" data-s="{side}" data-k="{k}" style="left:{cx:.0f}px; top:{cy + hh + k * rh:.0f}px; width:{cw:.0f}px; font-size:{tpx}px">'
                         f'<b>{"+" if side == 0 else "−"}</b><div>{S.lines(X, f)}</div></div>')

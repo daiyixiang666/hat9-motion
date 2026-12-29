@@ -143,13 +143,14 @@ def stack_build(X, cid, t, d, p):
     kick = p.get("kicker")
     # ---- build the rows
     if name_mode:
-        pre = p.get("pre", "我是")
+        pre = p.get("pre")
         name = p.get("name") or (p.get("lines") or ["主讲"])[0]
         role = p.get("role", "")
         desc = p.get("desc", "")
         en = p.get("en", "")
         name_px, name_lines = K.fit(name, bw, box_h * 0.42, 230 if not P else 250, 60, max_lines=1)
-        rows.append(("pre", pre, max(30, name_px * 0.3)))
+        if pre:
+            rows.append(("pre", pre, max(30, name_px * 0.3)))
         rows.append(("name", name, name_px))
         if role:
             rp, _ = K.fit(role, bw, box_h * 0.14, name_px * 0.42, 26, max_lines=1)

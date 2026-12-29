@@ -1,6 +1,6 @@
 # 九帽动效 hat9-motion
 
-> 中文优先的口播动效视频技能：文案 / 录音 → 横屏或竖屏 mp4。HTML + GSAP 场景由 HyperFrames 逐帧确定渲染；内置 26 种风格和按 VideoHive 销量、YouTube / B 站播放量排序复刻的 AE 动效库（218 个效果 + 25 种转场）。
+> 中文优先的口播动效视频技能：文案 / 录音 → 横屏或竖屏 mp4。HTML + GSAP 场景由 HyperFrames 逐帧确定渲染；内置 26 种风格和一套 AE 级动效库（334 个效果 + 36 种转场），其中 45 个是真 3D。
 
 ## 入口
 - [SKILL.md](SKILL.md): 给 AI 助手的使用说明（先读）
@@ -13,11 +13,15 @@
 - [references/effects/](references/effects/): 每个效果的配方卡
 - [references/video-json.md](references/video-json.md): video.json 格式与 "@关键词" 对时
 - [references/nav.md](references/nav.md): 讲流程的片子：步骤导航 meta.nav + 钉住的标题 beat.pin；「N 步」的稿子先开导航，画面先选 card_wall / tilt_board / time_budget / run_clock / doc_edit / wave_align / qc_sheet / pair_check，再考虑全屏大字
-- [references/sentence-to-visual.md](references/sentence-to-visual.md): 句型 → 画面；前 3 秒先挑钩子（versus_slam / myth_bust / tiny_vs_giant / price_tag_flip / blank_fill / receipt_zoom），有录音、没有数据的句子用跟口播的字（word_ride / karaoke_fill / stack_slam / split_flap / emphasis_cam / echo_words），相关两拍之间用内容转场（through_glyph / chart_morph / grid_flip / object_wipe / slice_shuffle / page_peel / liquid_mask / focus_pull）
+- [references/sentence-to-visual.md](references/sentence-to-visual.md): 句型 → 画面；前 3 秒先挑钩子（versus_slam / myth_bust / tiny_vs_giant / price_tag_flip / blank_fill / receipt_zoom），有录音、没有数据的句子用跟口播的字（word_ride / karaoke_fill / stack_slam / split_flap / emphasis_cam / echo_words），相关两拍之间用内容转场（through_glyph / chart_morph / grid_flip / object_wipe / slice_shuffle / page_peel / liquid_mask / focus_pull）；「一句话对一个效果」一节：句型 → 效果 id → 必填字段
+- [references/inputs.md](references/inputs.md): 每个效果的必填字段、条数和长度范围
+- [references/studio.md](references/studio.md): 审片台：在画面上留标记、存版本、改参数（hat9.py studio / notes / snap / versions）
+- [references/alpha.md](references/alpha.md): 透明背景导出，叠到自己的视频上（hat9.py alpha）
+- [references/fonts.md](references/fonts.md): 字体目录和下载（hat9.py fonts --get）
 - [references/motion-rules.md](references/motion-rules.md): 缓动、时长、对口播的数字规矩
 - [references/styles.md](references/styles.md): 风格目录
 
 ## 代码
-- [scripts/hat9.py](scripts/hat9.py): 命令行（doctor / quick / plan / build / render / fx / styles / pack）
+- [scripts/hat9.py](scripts/hat9.py): 命令行（doctor / fonts / quick / plan / build / render / fx / styles / studio / notes / snap / versions / alpha / pack）
 - [scripts/h9/aefx.py](scripts/h9/aefx.py): AE 动效库
 - [scripts/build.py](scripts/build.py): video.json → HyperFrames 工程

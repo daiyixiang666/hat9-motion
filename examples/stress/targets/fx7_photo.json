@@ -1,0 +1,28 @@
+{
+ "base": ".",
+ "note": "fx7 photo：slit_time / spiral_engrave / cinemagraph / ascii_pass / divider_reveal / redact_lift — 最少参数、典型、极长文字、参数超界、视频源",
+ "beat": 6,
+ "beats": [
+  {"fx": "slit_time", "image": "assets/previews/editorial_9x16.jpg", "line": "最少参数：只有一张图。"},
+  {"fx": "slit_time", "image": "assets/previews/doc_16x9.jpg", "title": "把时间切开看", "value": "1913", "unit": "年", "label": "福特开始用移动装配线", "line": "典型：图加数字。"},
+  {"fx": "slit_time", "image": "assets/previews/riso_16x9.jpg", "strips": 90, "amp": 0.9, "dur": 9, "title": "一个非常非常长的标题用来测试两行之内放不放得下的情况", "value": "12345678", "label": "一段很长很长很长很长很长很长的说明文字也要放得下", "line": "极长文字、参数超界（会被夹住）。"},
+  {"fx": "slit_time", "video": "$H9_MEDIA/broll/archive/ford-factory-wheel-assembly_prelinger-henryfor1962-889.mp4", "value": "1913", "unit": "年", "label": "福特流水线", "line": "视频源：每条取不同时刻。"},
+  {"fx": "spiral_engrave", "image": "assets/previews/editorial_9x16.jpg", "line": "最少参数：只有一张图。"},
+  {"fx": "spiral_engrave", "image": "assets/previews/doc_9x16.jpg", "title": "他的一生", "value": "108", "unit": "分钟", "label": "一条线画完", "pitch": 4, "line": "典型：人像加数字。"},
+  {"fx": "spiral_engrave", "image": "assets/previews/riso_16x9.jpg", "pitch": 40, "dur": 99, "title": "一个非常非常长的标题用来测试", "value": "12345678", "unit": "分钟", "label": "一段很长很长很长很长很长很长的说明文字", "line": "极长文字、参数超界。"},
+  {"fx": "cinemagraph", "image": "assets/previews/editorial_16x9.jpg", "line": "最少参数：下半部分在动。"},
+  {"fx": "cinemagraph", "image": "assets/previews/doc_16x9.jpg", "mask": {"x": 0.1, "y": 0.2, "w": 0.6, "h": 0.5}, "dir": 30, "strength": 6, "title": "那天下午", "label": "什么都没有发生", "line": "典型：矩形区域、斜向流动。"},
+  {"fx": "cinemagraph", "image": "assets/previews/riso_9x16.jpg", "mask": "upper", "strength": 40, "feather": 900, "speed": 9, "title": "一个非常非常长的标题用来测试两行之内放不放得下的情况", "label": "一段很长很长很长很长很长很长的说明文字也要放得下", "line": "参数超界、极长文字。"},
+  {"fx": "cinemagraph", "video": "$H9_MEDIA/broll/archive/refinery-steam_prelinger-insidest1946-512.mp4", "mask": "middle", "title": "炼油厂的蒸汽", "line": "视频源：静帧取第一帧，区域里播视频。"},
+  {"fx": "ascii_pass", "image": "assets/previews/editorial_16x9.jpg", "line": "最少参数：只有一张图。"},
+  {"fx": "ascii_pass", "image": "assets/previews/doc_9x16.jpg", "ramp": "blocks", "color": "mono", "value": "93", "unit": "分钟", "label": "绕地球一圈", "line": "典型：方块、单色。"},
+  {"fx": "ascii_pass", "image": "assets/previews/riso_16x9.jpg", "ramp": "digits", "cell": 2, "resolve": false, "title": "一个非常非常长的标题用来测试两行之内放不放得下的情况", "label": "一段很长很长很长很长很长很长的说明文字也要放得下", "line": "数字字符、不还原、参数超界。"},
+  {"fx": "ascii_pass", "video": "$H9_MEDIA/broll/archive/street-truck-streetcar-1920s_prelinger-henryfor1962-936.mp4", "title": "1920 年代的街道", "line": "视频源：逐帧采样。"},
+  {"fx": "divider_reveal", "before": "assets/previews/editorial_16x9.jpg", "after": "gray", "line": "最少参数：之前和灰度。"},
+  {"fx": "divider_reveal", "before": "assets/previews/doc_16x9.jpg", "after": "edges", "stops": [{"x": 0.3, "y": 0.3, "label": "轮廓"}, {"x": 0.7, "y": 0.6, "label": "细节"}], "title": "机器看到的", "line": "典型：边缘、两个停顿。"},
+  {"fx": "divider_reveal", "before": "assets/previews/riso_16x9.jpg", "after": "assets/previews/riso_9x16.jpg", "labels": false, "stops": [{"x": 0.1, "y": 0.1, "label": "很长很长的标签十四个字"}, {"x": 0.5, "y": 0.5, "label": "二"}, {"x": 0.9, "y": 0.9, "label": "三"}, {"x": 1, "y": 1, "label": "四"}], "line": "四个停顿、比例不一致的之后图。"},
+  {"fx": "redact_lift", "lines": ["第一条", "第二条要揭开", "第三条"], "reveal": [1], "line": "最少参数。"},
+  {"fx": "redact_lift", "kicker": "RICE UNIVERSITY · 1962", "title": "Address", "lines": ["We choose to go to the moon.", "not because they are easy,", "but because they are hard,", "because that goal will serve to organize"], "reveal": [1, 2], "callout": "不是因为它们容易，|而是因为它们困难。", "source": "肯尼迪", "line": "典型：英文文件 + 译文。"},
+  {"fx": "redact_lift", "lines": ["合同第一条：甲方应当按时付款，逾期每日按未付金额的千分之五支付违约金，直到全部付清为止", "第二条", "第三条：本合同最终解释权归甲方所有，乙方不得以任何理由提出异议", "第四条", "第五条", "第六条", "第七条", "第八条", "第九条", "第十条", "第十一条", "第十二条"], "reveal": [2], "paper": "white", "callout": "一段很长的说明文字用来测试四行之内放不放得下的情况是否会出界", "line": "长中文行、很多行。"}
+ ]
+}

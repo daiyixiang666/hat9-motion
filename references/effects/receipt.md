@@ -1,8 +1,8 @@
-# `receipt` · 
+# `receipt` · 小票 · Receipt
 
 <img src="../../assets/previews/fx/receipt.webp" width="480" alt="receipt 横屏"> <img src="../../assets/previews/fx/receipt_v.webp" width="160" alt="receipt 竖屏">
 
-**怎么动**：
+**怎么动**：热敏纸从出票口一行行吐出，列出品名、数量和价格，最后合计放大落下并被荧光笔扫过，条形码收尾；太长时纸张继续上卷。
 
 | 项 | 内容 |
 |---|---|

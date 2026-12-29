@@ -6,7 +6,7 @@ fitted(): fit.fit_text in px with house markup kept · counter(): a deterministi
 """
 import re
 from h9 import fit
-from h9.aefx import _cap_clear
+from h9.aefx import _cap_clear, captioned
 
 PAPER, INK, LEMON = "#fbfaf6", "#111111", "#f6ce3a"
 
@@ -28,8 +28,9 @@ def area(X, p):
     """(x0, y0, x1, y1) px: under the page header, above the caption pill (16:9) / above the 9:16 caption band."""
     W, H = X.W, X.H
     if X.portrait:
-        return 56, 252, W - 56, (1300 if p.get("line") else 1440)
-    bot = H - (_cap_clear(X, p) if p.get("line") else 60) - 8
+        top = 252 if p.get("title") else 284          # without a title of its own the page's topic row stands at y 220–262
+        return 56, top, W - 56, (1300 if captioned(X, p) else 1440)
+    bot = H - (_cap_clear(X, p) if captioned(X, p) else 60) - 8
     return 96, 108 if p.get("line") else 70, W - 96, bot
 
 

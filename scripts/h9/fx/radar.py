@@ -72,7 +72,7 @@ def radar(X, cid, t, d, p):
 .fx .rd .rdlg { display:flex; align-items:center; gap:12px; font:800 28px var(--f-body); color:var(--fg); white-space:nowrap; } .fx .rd .rdlg i { width:22px; height:22px; border-radius:4px; }
 """)
     svg = f'<svg class="w3s" width="{X.W}" height="{X.H}" viewBox="0 0 {X.W} {X.H}">{"".join(rings)}{spokes}{"".join(shapes)}</svg>'
-    inner = f'<div class="w3 rd">{hh}{svg}{"".join(verts)}{"".join(labs)}<div class="rdlgs" style="{lg_pos}">{legend}</div>{W.mock_tag(X, p, x1 - 70, y0)}</div>'
+    inner = f'<div class="w3-root rd">{hh}{svg}{"".join(verts)}{"".join(labs)}<div class="rdlgs" style="{lg_pos}">{legend}</div>{W.mock_tag(X, p, x1 - 70, y0)}</div>'
     _clip(X, cid, t, d, inner, p)
     s = f"#{cid}"
     W.head_in(X, s, t, p)

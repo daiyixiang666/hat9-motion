@@ -1,8 +1,8 @@
-# `neon` · 霓虹点亮 (#12, Neon Sign Kit 1万份)
+# `neon` · 霓虹点亮 · Neon Flicker
 
 <img src="../../assets/previews/fx/neon.webp" width="480" alt="neon 横屏"> <img src="../../assets/previews/fx/neon_v.webp" width="160" alt="neon 竖屏">
 
-**怎么动**：tube text stutters on (stepped flicker pattern), then holds with a steady glow.
+**怎么动**：灯管字一顿一顿地闪着亮起来，之后稳定发光。
 
 | 项 | 内容 |
 |---|---|

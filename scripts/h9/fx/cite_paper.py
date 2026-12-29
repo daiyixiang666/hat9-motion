@@ -128,6 +128,8 @@ def cite_paper(X, cid, t, d, p):
         X.tw(f'tl.from("{S} .cp-cites", {{opacity:0, y:16, duration:0.4}}, {t + 0.5:.3f});')
         C.counter(X, f"{S} .cp-cn", t + 0.5, 0, float(p["cites"]), dur=1.3)
     C.marker(X, f"{S} .cp-abs", t + 1.35, each=0.4)
+    if kf and "*" in str(take):                       # the takeaway's marked words get the same sweep (dark words on the marker)
+        C.marker(X, f"{S} .cp-take", t + 1.75, each=0.35)
     X.sfx(t + 1.35, "click")
     C.drift(X, f"{S} .cp-cam", t + 0.9, d - 0.9, s=1.025)
 

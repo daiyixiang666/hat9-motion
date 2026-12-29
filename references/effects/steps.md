@@ -1,8 +1,8 @@
-# `steps` · 
+# `steps` · 步骤流程 · Process Steps
 
 <img src="../../assets/previews/fx/steps.webp" width="480" alt="steps 横屏"> <img src="../../assets/previews/fx/steps_v.webp" width="160" alt="steps 竖屏">
 
-**怎么动**：
+**怎么动**：编号节点串在一条线上，讲到哪步线就画到哪步，光点沿线前进，当前节点填色放大，走过的变实心，步骤文字在旁升起。右下角有一个半屏高的淡色序号，讲到第几步就换成几。
 
 | 项 | 内容 |
 |---|---|

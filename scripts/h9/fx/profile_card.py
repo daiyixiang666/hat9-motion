@@ -83,12 +83,13 @@ def profile_card(X, cid, t, d, p):
         cols = 2 if P else 3
         rows = -(-n // cols)
         cw = (88 if P else 150) / cols - 2.5
-        ch = (90 if P else 70) / rows - 2.5
+        ch = ((86 if rows == 3 else 90) if P else 70) / rows - 2.5
         cards = [_card(X, k, pp, cw, ch, "v" if P else "h", min(ch * 0.42, 13) if P else min(ch * 0.62, 14), False) for k, pp in enumerate(ppl)]
-        lay = "grid"
+        lay = "grid rows3" if rows == 3 else "grid"
     X.css("fx-wpp", """
 .fx .wpp { position:relative; display:flex; flex-wrap:wrap; justify-content:center; align-content:center; gap:2.5vmin; }
 #root.v .fx .wpp { margin-top:-14vmin; max-width:92vmin; }
+#root.v .fx .wpp.rows3 { margin-top:-29.4vmin; }
 .fx .wpp.row { flex-wrap:nowrap; } #root.v .fx .wpp.row { flex-direction:column; }
 .fx .wpp.grid { max-width:156vmin; }
 .fx .wpp-cd { position:relative; display:flex; gap:3vmin; padding:3vmin; border-radius:2.4vmin; background:var(--card); color:var(--card-fg); overflow:hidden;

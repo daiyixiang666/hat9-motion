@@ -23,9 +23,40 @@ import re, subprocess
 from pathlib import Path
 
 
+OPENING = "“‘「『（《〈【([{"
+
+
+def _later(text, start, end, at):
+    """does this word belong to what comes after `at`? A full stop or comma standing exactly there ends the words before it."""
+    if start < at - 1e-6:
+        return False
+    is_mark = end - start <= 1e-6
+    if is_mark and start <= at + 1e-6 and text not in OPENING:
+        return False
+    return True
+
+
 def _shift(X, at, by):
-    X.chars = [(c, s + by, e + by) if s >= at - 1e-6 else (c, s, e) for c, s, e in X.chars]
-    X._words = [dict(w, s=w["s"] + by, e=w["e"] + by) if w["s"] >= at - 1e-6 else w for w in X._words]
+    X.chars = [(c, s + by, e + by) if _later(c, s, e, at) else (c, s, e) for c, s, e in X.chars]
+    X._words = [dict(w, s=w["s"] + by, e=w["e"] + by) if _later(w["w"], w["s"], w["e"], at) else w for w in X._words]
+
+
+def _pause_after(X, at, nearest):
+    """the moment for a silence: the middle of the pause after `at`; never inside a word, also when nobody pauses there.
+    A moment inside a word waits for that word's end (`nearest`: goes to its nearer side)."""
+    spoken = [w for w in X._words if w["e"] - w["s"] > 1e-6]
+    for w in spoken:
+        if w["s"] + 1e-3 < at < w["e"] - 1e-3:
+            if nearest and at - w["s"] < w["e"] - at:
+                return w["s"]
+            at = w["e"]
+            break
+    for w in spoken:
+        if w["s"] >= at - 1e-3:
+            if w["s"] - at < 1.5:
+                return (at + w["s"]) / 2
+            break
+    return at
 
 
 def time_edits(X, meta, voice_url):
@@ -36,9 +67,12 @@ def time_edits(X, meta, voice_url):
         pts = []
         for g in gaps:
             a, dur = g.get("after"), float(g.get("dur", 1.0))
+            if isinstance(a, str):
+                cue = re.fullmatch(r"@(.+?)(\$)?([+-][\d.]+)?", a.strip())
+                if cue and not cue.group(2) and not cue.group(3):
+                    a = a.strip() + "$"                            # "after" a word is after its end
             tt = float(X.T(a)) if isinstance(a, str) else float(a)
-            nxt = next((s for _, s, e in X.chars if s > tt + 1e-3), None)
-            pts.append(((tt + nxt) / 2 if nxt is not None and nxt - tt < 1.5 else tt, dur))
+            pts.append((_pause_after(X, tt, isinstance(a, str)), dur))
         pts.sort()
         src = X.out / voice_url
         dst = src.with_name(src.stem + "_gaps.wav")
@@ -95,7 +129,7 @@ def duck(X, meta, music_url):
     src = X.out / music_url
     dst = src.with_name(src.stem + "_duck.wav")
     script = X.out / "assets" / "audio" / ".duck_filter.txt"
-    script.write_text(f"[0:a]volume='{expr}':eval=frame[o]")
+    script.write_text(f"[0:a]volume='{expr}':eval=frame[o]", encoding="utf-8")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-filter_complex_script", str(script), "-map", "[o]", str(dst)], check=True)
     script.unlink()
     return str(Path(music_url).with_name(dst.name))
@@ -146,10 +180,15 @@ def _on_word(X, times, t):
     return False
 
 
-def _wrap(X, n_tw, n_audio, t, s):
+_LAYER = re.compile(r"""^\s*tl\.set\(\s*["']#[\w-]+["']\s*,\s*\{[^}]*visibility""")      # a layer going on or off
+
+
+def _wrap(X, n_tw, n_audio, t, d, s):
     """play the beat's tween lines s× faster (nested timeline, compressed towards the beat start); SFX move with them.
     Word-anchored lines and sounds stay on the main timeline at their own times: a speed-up never makes a visual land
-    before the word it belongs to (a compressed line at T would land (T - t)·(1 - 1/s) early)."""
+    before the word it belongs to (a compressed line at T would land (T - t)·(1 - 1/s) early). So do the switches of the
+    beat's picture and footage layers, at its first and last moment: compressed, a layer would go off before the beat ends
+    and leave an empty page."""
     lines = X.tws[n_tw:]
     fast = []
     kept = []
@@ -158,7 +197,9 @@ def _wrap(X, n_tw, n_audio, t, s):
         times = []
         for x in _T.findall(ln):
             times.append(float(x))
-        if _on_word(X, times, t):
+        if _LAYER.search(ln) and all(min(abs(T - t), abs(T - t - d)) < 0.002 for T in times):
+            kept.append(ln)
+        elif _on_word(X, times, t):
             kept.append(ln)
             dur = max([float(x) for x in _DUR.findall(ln)] or [0.0])
             for T in times:
@@ -195,7 +236,7 @@ def rate_adapt(X, b, t, d, cid, n_tw, n_audio, n_els):
     if n < 4 or secs < 0.6: return
     cps = n / secs
     if cps > 6.0 and X.tws[n_tw:]:
-        _wrap(X, n_tw, n_audio, t, min(1.6, cps / 5.0))
+        _wrap(X, n_tw, n_audio, t, d, min(1.6, cps / 5.0))
         b["_rate"] = "fast"
     elif cps < 3.5 and d >= 2.0:
         b["_rate"] = "slow"
@@ -218,7 +259,9 @@ def sound_moments(X, b, t, d, cid):
         sn = getattr(X, "snapper", None)
         if sn and m.get("snap") is not False:           # onto the music's beat, within tolerance; "@词" never well before its word
             ta = sn.snap(ta, at, f"sfx {X.beat.get('i', 0)}.{k} ({m.get('name', 'hit')})", t - 0.01, t + d)
+        n = len(X.audio)
         X.sfx(ta, m.get("name", "hit"), m.get("vol"), at="hit")
+        for item in X.audio[n:]: item[1].__dict__["said"] = True          # asked for in the film's own file: h9/arrivals.py never drops it
         hit = m.get("hit")
         if sn: X.__dict__.setdefault("sfx_hits", []).append({"t": round(ta, 3), "name": m.get("name", "hit"), "hit": hit})
         if hit in HITS:
@@ -260,7 +303,7 @@ def elastic(X, b, t, d, cid, n_tw, n_audio, n_els, i):
     if ent > 0.85 * d and d < 2.0:                    # short beat: the whole entrance plays faster
         s = min(3.0, ent / (0.8 * d))
         if s < 1.05: return
-        _wrap(X, n_tw, n_audio, t, s)                  # word-anchored lines keep their times
+        _wrap(X, n_tw, n_audio, t, d, s)               # word-anchored lines keep their times
         return
     if d < 1.8: return
     if re.search(rf'["\']#{re.escape(cid)}["\']\s*,', "\n".join(lines)): return     # the effect moves its own root

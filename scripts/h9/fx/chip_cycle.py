@@ -54,6 +54,8 @@ CSS = r"""
 .ki.sk-pixel .cc-win .cc-bar u, .ki.sk-poster .cc-win .cc-bar u { border-radius:0; }
 .ki .cc-win .cc-tt { position:relative; margin-left:14px; height:40px; overflow:hidden; flex:1; }
 .ki .cc-win .cc-tt b { position:absolute; left:0; top:0; height:40px; line-height:40px; font:900 30px var(--f-body); color:var(--card-fg); white-space:nowrap; }
+.ki .cc-win .cc-big { position:absolute; left:45px; right:0; overflow:hidden; }
+.ki .cc-win .cc-big b { position:absolute; left:0; top:0; line-height:1.3; font-family:var(--f-display); font-weight:900; color:var(--card-fg); white-space:nowrap; }
 .ki .cc-win .cc-tx { position:absolute; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font:600 30px/1.3 var(--f-body); color:var(--card-fg); transform-origin:0 50%; }
 .ki .cc-win .cc-ln { position:absolute; height:16px; border-radius:8px; background:color-mix(in srgb, var(--card-fg) 10%, transparent); transform-origin:0 50%; }
 .ki .cc-win .cc-file { position:absolute; display:inline-flex; align-items:center; gap:10px; white-space:nowrap; font:700 24px var(--f-mono, monospace); color:var(--accent);
@@ -126,7 +128,7 @@ def chip_cycle(X, cid, t, d, p):
     if P:
         lx, ly, lw, lh = x0, y0 + 10, aw, ah * 0.5
         bx, by = x0, y0 + ah * 0.53
-        bw, bh = aw, K.low(X, p) - by
+        bw, bh = aw, y1 - by             # a window is text: it ends above the caption, unlike a picture
     else:
         lx, ly, lw, lh = x0, y0 + ah * 0.04, aw * 0.5, ah * 0.92
         bx, by, bw, bh = x0 + aw * 0.54, y0 + ah * 0.02, aw * 0.46, ah * 0.96
@@ -158,7 +160,8 @@ def chip_cycle(X, cid, t, d, p):
     lay = _layout_chips(chips, chip_px, lw, chip_gap)
     rows_h = lay[-1][1] + lay[-1][3] if lay else 0
     step_h = spx * 2.0
-    need = ns * step_h + rows_h + 30
+    air = 0.3                              # between a step and the row of chips under it, in step sizes
+    need = ns * step_h + rows_h + 30 + spx * air
     if need < rest and P:
         # 9:16: the steps and chips grow to fill the top half instead of leaving a band under them
         grow = min(1.45, rest / need)
@@ -174,7 +177,7 @@ def chip_cycle(X, cid, t, d, p):
         lay = _layout_chips(chips, chip_px, lw, chip_gap)
         rows_h = lay[-1][1] + lay[-1][3] if lay else 0
         step_h = spx * 2.0
-        need = ns * step_h + rows_h + 30
+        need = ns * step_h + rows_h + 30 + spx * air
     if need > rest:
         sc = rest / need
         spx = spx * sc
@@ -188,8 +191,8 @@ def chip_cycle(X, cid, t, d, p):
         inner.append(f'<div class="cc-st" data-i="{i}" style="left:{lx:.0f}px; top:{y:.0f}px; font-size:{spx:.0f}px"><b class="cc-on"></b><i>{i + 1}</i>{X.rich(steps[i])}</div>')
         y += step_h
         if i == cstep:
-            chip_origin = (lx + 8, y - spx * 0.1)
-            y += rows_h + 24
+            chip_origin = (lx + 8, y - spx * 0.1 + spx * air)
+            y += rows_h + 24 + spx * air
     cxo, cyo = chip_origin
     hop0 = lay[0] if lay else (0, 0, 10, 10)
     row = [f'<i class="cc-hop" style="width:{hop0[2]:.0f}px; height:{hop0[3]:.0f}px"></i>']
@@ -248,13 +251,27 @@ def chip_cycle(X, cid, t, d, p):
             lines += f'<i class="cc-ln" data-l="{li}" style="left:28px; top:{ly2:.0f}px; width:{(ww - 56) * widths[li]:.0f}px"></i>'
             ly2 += 46
             li += 1
+    else:
+        # nothing given for the window's body: it shows the picked assistant's name, large, changing with the chips
+        free_h = wh - 64
+        names = ""
+        longest = 1.0
+        for name in titles:
+            longest = max(longest, FT.width(str(name)))
+        big = min((ww - 90) / longest, free_h * 0.34, 150 if P else 130)
+        if src:
+            big = min(big, (sx - wx - 75) / longest)
+        big_top = 64 + (free_h - big * 1.3) * (0.5 if not src else 0.34)
+        for j in range(len(titles)):
+            names += f'<b data-b="{j}">{X.rich(titles[j])}</b>'
+        lines = f'<div class="cc-big" data-layout-allow-overflow style="top:{big_top:.0f}px; height:{big * 1.3:.0f}px; font-size:{big:.0f}px">{names}</div>'
     attach = p.get("attach")
     file_html = ""
     if attach:
         X.used_text.update(str(attach) + "▤")
         file_html = f'<div class="cc-file" style="left:28px; top:92px">▤ {X.rich(attach)}</div>'
     inner.append(f'<div class="k-card cc-win" style="left:{wx:.0f}px; top:{wy:.0f}px; width:{ww:.0f}px; height:{wh:.0f}px">'
-                 f'<div class="cc-bar"><u></u><u></u><u></u><div class="cc-tt">{tt}</div></div>{lines}{file_html}</div>')
+                 f'<div class="cc-bar"><u></u><u></u><u></u><div class="cc-tt" data-layout-allow-overflow>{tt}</div></div>{lines}{file_html}</div>')
     if src:
         inner.append(K.subject(X, p, sx, sy, sw, sh, t, d, k, cls="cc-subj"))
     X.css("fx-chip-cycle", CSS)
@@ -272,6 +289,9 @@ def chip_cycle(X, cid, t, d, p):
         X.tw(f'tl.fromTo("{s_} .cc-ln", {{scaleX:0}}, {{scaleX:1, duration:0.5, ease:"power2.out", stagger:0.06, immediateRender:true}}, {t + 0.45:.3f});')
     X.tw(f'tl.set("{s_} .cc-tt b", {{y:44}}, {t:.3f});')
     X.tw(f'tl.set("{s_} .cc-tt b[data-w=\\"0\\"]", {{y:0}}, {t:.3f});')
+    if 'class="cc-big"' in lines:
+        X.tw(f'tl.set("{s_} .cc-big b", {{yPercent:110}}, {t:.3f});')
+        X.tw(f'tl.set("{s_} .cc-big b[data-b=\\"0\\"]", {{yPercent:0}}, {t:.3f});')
     if src:
         K.subject_in(X, f"{s_} .cc-subj", t + 0.25, e)
         K.subject_drift(X, f"{s_} .cc-subj > img, {s_} .cc-subj > video, {s_} .cc-subj .k-pin > *", t, d)
@@ -284,11 +304,11 @@ def chip_cycle(X, cid, t, d, p):
         sel = f'{s_} .cc-st[data-i=\\"{i}\\"]'
         X.tw(f'tl.fromTo("{sel}", {{x:-40, opacity:0}}, {{x:0, opacity:1, duration:0.45, ease:"{e}", immediateRender:true}}, {ti:.3f});')
         X.tw(f'tl.to("{sel} .cc-on", {{opacity:1, duration:0.2}}, {ti + 0.15:.3f});')
-        X.tw(f'tl.to("{sel}", {{color:"{k['on']}", duration:0.2}}, {ti + 0.15:.3f});')
+        X.tw(f'tl.to("{sel}", {{color:"{k["on"]}", duration:0.2}}, {ti + 0.15:.3f});')
         if i > 0:
             psel = f'{s_} .cc-st[data-i=\\"{i - 1}\\"]'
             X.tw(f'tl.to("{psel} .cc-on", {{opacity:0, duration:0.2}}, {ti + 0.15:.3f});')
-            X.tw(f'tl.to("{psel}", {{color:"{k['fg']}", duration:0.2}}, {ti + 0.15:.3f});')
+            X.tw(f'tl.to("{psel}", {{color:"{k["fg"]}", duration:0.2}}, {ti + 0.15:.3f});')
         X.sfx(ti, "tick")
     t_row = st_times[cstep] + 0.35
     X.tw(f'tl.fromTo("{s_} .cc-chip", {{y:24, opacity:0}}, {{y:0, opacity:1, duration:0.4, ease:"{e}", stagger:0.06, immediateRender:true}}, {t_row:.3f});')
@@ -311,10 +331,13 @@ def chip_cycle(X, cid, t, d, p):
             X.tw(f'tl.fromTo("{s_} .cc-hop", {{x:{cx:.0f}, y:{cy:.0f}, width:{cw:.0f}, scale:0.6}}, {{x:{cx:.0f}, y:{cy:.0f}, width:{cw:.0f}, scale:1, duration:0.3, ease:"back.out(2.5)", immediateRender:false}}, {tj:.3f});')
         else:
             X.tw(f'tl.to("{s_} .cc-hop", {{x:{cx:.0f}, y:{cy:.0f}, width:{cw:.0f}, duration:0.32, ease:"power3.inOut"}}, {tj - 0.16:.3f});')
-            X.tw(f'tl.to("{s_} .cc-chip[data-j=\\"{j - 1}\\"] span", {{color:"{k['fg']}", duration:0.14}}, {tj - 0.12:.3f});')
-        X.tw(f'tl.to("{s_} .cc-chip[data-j=\\"{j}\\"] span", {{color:"{k['on']}", duration:0.14}}, {tj + 0.05:.3f});')
+            X.tw(f'tl.to("{s_} .cc-chip[data-j=\\"{j - 1}\\"] span", {{color:"{k["fg"]}", duration:0.14}}, {tj - 0.12:.3f});')
+        X.tw(f'tl.to("{s_} .cc-chip[data-j=\\"{j}\\"] span", {{color:"{k["on"]}", duration:0.14}}, {tj + 0.05:.3f});')
         X.tw(f'tl.to("{s_} .cc-tt b[data-w=\\"{j}\\"]", {{y:-44, duration:0.3, ease:"power3.inOut"}}, {tj:.3f});')
         X.tw(f'tl.to("{s_} .cc-tt b[data-w=\\"{j + 1}\\"]", {{y:0, duration:0.3, ease:"power3.inOut"}}, {tj:.3f});')
+        if 'class="cc-big"' in lines:
+            X.tw(f'tl.to("{s_} .cc-big b[data-b=\\"{j}\\"]", {{yPercent:-110, duration:0.38, ease:"power3.inOut"}}, {tj:.3f});')
+            X.tw(f'tl.to("{s_} .cc-big b[data-b=\\"{j + 1}\\"]", {{yPercent:0, duration:0.38, ease:"power3.inOut"}}, {tj:.3f});')
         X.sfx(tj, "click")
     if attach:
         ta = min(t + d - 0.6, hop_t[-1] + 0.45)

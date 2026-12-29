@@ -3,6 +3,7 @@
 A transition is drawn ON TOP of the cut at time t: it covers the frame by t and uncovers after t,
 so the two scenes never need to overlap. Each one is a pure function of timeline time.
 """
+import difflib
 import math
 
 Z_TR, Z_OV = 40, 30
@@ -16,12 +17,22 @@ def noise_svg(freq=0.8, octaves=3, alpha=0.5, seed=3, tint="0 0 0"):
     return "url(\"data:image/svg+xml;utf8," + svg.replace('"', "'").replace("<", "%3C").replace(">", "%3E") + "\")"
 
 
+CUTS = ("cut", "hard", "slide", "zoom", "rise", "step", "zoomin", "whip", "spin")      # drawn by cut(): the two scenes move
+OVERLAYS = ("dip", "flash", "wipe", "bars", "leak", "paper", "ink", "glitch", "iris", "shutter", "burn")      # drawn by transition()
+
+
+def own_cut(b):
+    """does the style play its own cut into beat b? A transition the beat names takes its place; "hard" and "cut" name none."""
+    tr = b.get("tr")
+    return not isinstance(tr, str) or tr in ("hard", "cut")
+
+
 def cut(X, prev, nxt, t, kind=None):
     """velocity-matched cut (HyperFrames cut-the-curve idea): the old stage accelerates out (power4.in),
     the new one decelerates in (power4.out) from the same direction, both blurred at the seam."""
     kind = kind or X.M.get("cut", "hard")
     if kind == "hard" or not prev: return
-    if kind in ("dip", "flash", "wipe", "bars", "leak", "paper", "ink", "glitch", "iris", "shutter", "burn") or kind in TR2 or kind in TR3 or kind in TR5:
+    if kind in OVERLAYS or kind in TR_FILE:
         return transition(X, t, kind)
     a = 0.16
     if kind == "slide":
@@ -47,28 +58,73 @@ def cut(X, prev, nxt, t, kind=None):
     X.sfx(t, "cut", at="hit")
 
 
-TR2 = ("whip_carry", "shape_match", "paper_tear", "paint_wipe")     # drawn by scripts/h9/fx/fx2_transitions.py
-TR3 = ("anchor_match",)                                               # drawn by scripts/h9/fx/fx3_transitions.py
-TR5 = ("through_glyph", "chart_morph", "grid_flip", "object_wipe", "slice_shuffle", "page_peel", "liquid_mask", "focus_pull")   # scripts/h9/fx/fx5_transitions.py
+# Transition families that live in their own file: scripts/h9/fx/<name>.py → the `tr` names in its TRS table.
+# A new family needs one line here and nothing else: cut(), transition() and the studio's lists all read this table.
+TR_FAMILIES = {
+    "fx2_transitions": ("whip_carry", "shape_match", "paper_tear", "paint_wipe"),
+    "fx3_transitions": ("anchor_match",),
+    "fx5_transitions": ("through_glyph", "chart_morph", "grid_flip", "object_wipe", "slice_shuffle", "page_peel", "liquid_mask", "focus_pull"),
+    "fx7_transitions": ("field_cascade", "occluder_pass", "out_of_screen", "parade_push", "cube_turn", "clock_wipe"),
+    "fx8_covers": ("silk_sweep", "ball_flood", "blast_doors", "paper_storm", "ring_portal"),
+}
+TR_FILE = {}                                   # transition name → the file that draws it
+for _family, _names in TR_FAMILIES.items():
+    for _name in _names:
+        TR_FILE[_name] = _family
+TR_NAMES = CUTS + OVERLAYS + tuple(TR_FILE)    # every value a beat's "tr" can take (besides true / null)
+
+
+TR_SAID = {"fade": "dip", "dissolve": "dip", "crossfade": "dip", "push": "slide", "swipe": "whip", "none": "hard"}   # words people write for one of ours
+
+
+def check_tr(beats):
+    """stop the build on a `tr` nobody draws — it would come out as a plain hard cut with only a whoosh — and name the
+    nearest valid ones."""
+    bad = []
+    for i, b in enumerate(beats):
+        tr = b.get("tr")
+        if tr is None or isinstance(tr, bool) or tr in TR_NAMES:
+            continue
+        near = []
+        if isinstance(tr, str):
+            asked = tr.strip().lower().replace("-", "_").replace(" ", "_")
+            near = difflib.get_close_matches(asked, TR_NAMES, n=3, cutoff=0.55)
+            if TR_SAID.get(asked) and TR_SAID[asked] not in near:
+                near.insert(0, TR_SAID[asked])
+            for name in TR_NAMES:                  # part of a name: "door" → blast_doors
+                if len(asked) >= 4 and (asked in name or name in asked) and name not in near and len(near) < 5:
+                    near.append(name)
+        line = f"第 {i + 1} 个 beat（{b.get('fx') or b.get('scene')}）的 tr：{tr!r} 不是可用的转场名"
+        if near:
+            line += "，最接近的是 " + "、".join(near)
+        bad.append(line)
+    if bad:
+        raise SystemExit("转场名写错了，写错的名字会被当成没有转场的硬切，所以先停下：\n  " + "\n  ".join(bad)
+                         + "\n全部可用的名字：" + "、".join(sorted(TR_NAMES)))
+
+
+TR_FIXED = ("fx2_transitions", "fx3_transitions")   # the two oldest families have a fixed length; every later one reads "tr_dur"
 
 
 def _tr2(kind):
-    """the fx2 / fx3 / fx5 transition function for `kind` (the module is loaded with the effect library; loaded here if not yet)."""
+    """the transition function for `kind` (its module is loaded with the effect library; loaded here if not yet)."""
     import importlib.util, pathlib, sys
-    name = "fx5_transitions" if kind in TR5 else "fx3_transitions" if kind in TR3 else "fx2_transitions"
+    name = TR_FILE[kind]
     m = sys.modules.get("h9fx_" + name)
     if m is None:
         spec = importlib.util.spec_from_file_location("h9fx_" + name, pathlib.Path(__file__).with_name("fx") / (name + ".py"))
         m = importlib.util.module_from_spec(spec)
         sys.modules["h9fx_" + name] = m
         spec.loader.exec_module(m)
+    if kind not in m.TRS:
+        raise SystemExit(f"转场 {kind}：scripts/h9/fx/{name}.py 的 TRS 里没有它")
     return m.TRS[kind]
 
 
 def transition(X, t, kind=None):
     kind = kind or X.M["transition"]
     if not kind or kind in ("cut", "hard"): return
-    if kind in TR2 or kind in TR3 or kind in TR5:   # whip_carry also moves the two scenes it joins; the others are overlays like the ones below
+    if kind in TR_FILE:   # whip_carry also moves the two scenes it joins; the others are overlays like the ones below
         return _tr2(kind)(X, t)
     cid = X.uid("tr")
     a, b = t - 0.32, 0.7          # clip window around the cut

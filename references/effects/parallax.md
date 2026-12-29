@@ -1,8 +1,8 @@
-# `parallax` · 2.5D 照片视差 (#2, VoluMax/Photomotion; MDMZ 1171万播放)
+# `parallax` · 2.5D 照片视差 · Photo Parallax
 
 <img src="../../assets/previews/fx/parallax.webp" width="480" alt="parallax 横屏"> <img src="../../assets/previews/fx/parallax_v.webp" width="160" alt="parallax 竖屏">
 
-**怎么动**：clean plate + cut-out subject on separate depths, the camera dollies in so the subject separates from the background; optional title sits BETWEEN the layers. plate | image | video as the ground (+focus); fg optional (a transparent PNG cut-out).
+**怎么动**：干净的底图和抠出来的主体放在前后不同的远近上，镜头往前推，主体和背景拉开距离。可以加标题，标题夹在前后两层中间。底层用 `plate`、`image` 或 `video`（可配 `focus`）；前景 `fg` 可不给（一张抠好的透明 PNG）。
 
 | 项 | 内容 |
 |---|---|

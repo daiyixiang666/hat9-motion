@@ -31,6 +31,9 @@ STYLE = {
         "punch-top": "70%", "punch-size": "60px", "punch-stroke": "0",
     },
     # two families only: a clean sans for everything, an italic serif (Garamond italic for Latin + digits, Song for 汉字) for the stressed word
+    # effect pages: where the film's timed subtitle pages sit (this style's FX_FRAME caption slot) and their colours there
+    "fx_cap": {"v": {"pos": "top:1330px; bottom:auto", "color": "--cap-fg:{fg}; --cap-plate:{bg}; --cap-plate-pad:2px 18px 4px"},
+               "h": {"pos": "top:auto; bottom:64px", "color": "--cap-fg:{fg}; --cap-plate:{bg}; --cap-plate-pad:2px 18px 4px"}},
     "fonts": {"display": "noto-sans-sc", "body": "noto-sans-sc", "cap": "noto-sans-sc", "latin": "noto-sans-sc", "mono": "noto-sans-sc",
               "num": "noto-sans-sc", "em": ["eb-garamond-italic", "noto-serif-sc"], "serif": ["eb-garamond-italic", "noto-serif-sc"],
               "quote": ["eb-garamond-italic", "noto-serif-sc"]},
@@ -48,7 +51,7 @@ STYLE = {
             "mascot": None, "cut": None, "transition": None, "count": ("tick", 0.15), "hit": ("tick", 0.25)},
     "css": """
 .st-minimal .mascot { display:none !important; }
-.st-minimal .cap .cp { letter-spacing:.04em; font-size:38px; text-shadow:none; background:none; }
+.st-minimal .cap .cp { letter-spacing:.04em; font-size:38px; text-shadow:none; background:var(--cap-plate, none); padding:var(--cap-plate-pad, 0); }   /* on effect pages a strip in the page colour: not seen on plain paper, readable where the picture runs under it */
 #root.st-minimal .clip.cap { top:auto; bottom:46px; }
 #root.v.st-minimal .clip.cap { top:1418px; bottom:auto; height:auto; }   /* 9:16: all text lives in y 200-1504; the caption is its last line, the source just above it */
 .st-minimal .cap .em .emt { font-family:var(--f-em); font-style:italic; font-synthesis:none; color:inherit; }
@@ -200,6 +203,35 @@ def textblock(X, text, x, y, px, align="center", box_w=None, lh=1.4, cls="", wei
         sty = f"left:{x0:.0f}px; top:{top:.0f}px; font-size:{px:.0f}px" + (f"; color:{color}" if color else "")
         html.append(f'<div class="ln {cls}" style="{sty}">{"".join(spans)}</div>')
     return "".join(html), {"lines": geo, "stress": st, "px": px, "h": cur - y}
+
+
+def drawn_em(text):
+    """width in em of a line in the body face as it is drawn, at weight 400. adv() reads the thin master of the font: Latin
+    words come out up to 6 % wider than it says."""
+    real = h9fonts.advance("noto-sans-sc", fit.plain(text), 400)
+    if real is None:
+        real = fit.width(text)
+    return real
+
+
+def label_em(text):
+    """width in em of a line in the label face (.k: letter-spacing .06em)."""
+    return drawn_em(text) + 0.06 * len(fit.plain(text))
+
+
+def name_rows(names):
+    """a line of names on two rows: broken after a comma or before an ampersand, where the rows come out most even."""
+    best, best_w = None, 0
+    for k in range(1, len(names)):
+        if names[k - 1] not in ",，、;；" and names[k] != "&":
+            continue
+        rows = [names[:k].strip(), names[k:].strip()]
+        widest = max(label_em(row) for row in rows)
+        if best is None or widest < best_w:
+            best, best_w = rows, widest
+    if best is None:
+        best = fit.fit_text(names, 62 * fit.width(names), 1000, 100, 10, max_lines=2).lines
+    return best
 
 
 def under(px):
@@ -412,7 +444,7 @@ def furn(X, b, cid, t, d, inner, origin, dark=False, push=1.035):
     X.css("minimal", CSS)
     P = X.portrait
     meta = X.v.get("meta", {})
-    sec = meta.get("section", "认知")
+    sec = meta.get("section", "")
     i, n = X.beat["i"], X.beat["n"]
     X.used_text.update(sec + "" + X.channel + "来源 0123456789/·")
     hx = 64 if P else 96
@@ -433,7 +465,7 @@ def furn(X, b, cid, t, d, inner, origin, dark=False, push=1.035):
     X.clip(cid, t, d, html, "scene", 2)
     X.tw(f'tl.fromTo("#{cid} .cam", {{scale:1}}, {{scale:{push}, duration:{d:.2f}, ease:"sine.inOut"}}, {t:.3f});')
     if ft: X.tw(f'tl.from("#{cid} .ft", {{opacity:0, y:6, duration:0.7, ease:"power2.out"}}, {t + 0.8:.3f});')
-    if dark:     # captions turn bone-white over a charcoal page and back afterwards
+    if dark and not X.beside:     # captions turn bone-white over a charcoal page and back afterwards
         X.tw(f'tl.set("#root", {{"--cap-fg":"{BONE}"}}, {t:.3f});')
         X.tw(f'tl.set("#root", {{"--cap-fg":"{INK}"}}, {t + d:.3f});')
 
@@ -575,7 +607,8 @@ def L_year(X, b):
     P, W = X.portrait, X.W
     m = M(X)
     ay = 1120 if P else 720      # 9:16: the time axis sits with the year, inside the safe area
-    y0, y1 = b.get("axis", [1960, 2025])
+    years = [int(b["year"])] + [int(p) for p in b.get("prev", [])]
+    y0, y1 = b.get("axis") or [min(1960, min(years) - 8), max(2025, max(years) + 5)]      # the axis always holds the years on it
     def xa(yr): return m + 40 + (yr - y0) / (y1 - y0) * (W - 2 * m - 80)
     return {"ay": ay, "xa": xa, "y0": y0, "y1": y1, "entry": (m, ay)}
 
@@ -679,7 +712,7 @@ def L_card(X, b):
 
 
 def fx_entry(X):
-    return (64, 300) if X.portrait else (96, 120)
+    return (30, 300) if X.portrait else (52, 120)      # outside the text margin: the line never runs through a headline
 
 
 # ---------------------------------------------------------------- scenes
@@ -751,7 +784,7 @@ def year_scene(b, X, t, d, cid):
     g = L_year(X, b)
     dark = b.get("ground") == "dark"
     E = exit_point(X)
-    yr = int(b.get("year", 1972))
+    yr = int(b["year"])
     ay, xa = g["ay"], g["xa"]
     nx = xa(yr)
     m = M(X)
@@ -772,9 +805,34 @@ def year_scene(b, X, t, d, cid):
     y_html, yg = textblock(X, f"*{yr}*", yx, ay - ybig * 0.98 + (-24 if P else -40), ypx)
     _BOX["w"] = 920
     place, who = b.get("place", ""), b.get("who", "")
-    lx = W / 2 if P else min(max(nx, m + 360), W - m - 360)
-    p_html, _ = textblock(X, place, lx, ay + (58 if P else 84), 48 if P else 44, box_w=W - 2 * m)
-    w_html = f'<div class="ln k wh" style="left:0; right:0; text-align:center; top:{ay + (118 if P else 150)}px; font-size:{LP(X) - 4}px">{X.rich(who)}</div>' if who else ""
+    # both lines are centred on lx. They keep 28 px of air to the thread, which goes down at the right margin (9:16: they end
+    # left of the platform buttons): a long place name moves lx away from the node first, then it gets smaller
+    right = 960 if P else W - m - 28
+    place_em, place_adv = 0.1, 0.1
+    for line in str(place).split("|"):
+        if drawn_em(line) > place_em:
+            place_em, place_adv = drawn_em(line), adv(line)
+    beyond = place_em - place_adv / 2                    # em right of lx: textblock centres by adv(), what is drawn wider sticks out there
+    if P:
+        lx = W / 2
+        place_px = min(48, (right - lx) / beyond)
+    else:
+        place_px = min(44, (right - m) / place_em)
+        lx = max(nx, m + 360, m + place_adv / 2 * place_px)
+        lx = min(lx, W - m - 360, right - beyond * place_px)
+    p_html, _ = textblock(X, place, lx, ay + (58 if P else 84), place_px)
+    room = min(1000, 2 * min(lx - m, right - lx))
+    who_px, who_rows = LP(X) - 4, [who]
+    if label_em(who) * who_px > room:
+        who_px = int(room / label_em(who))
+        if who_px < 28:
+            who_rows = name_rows(who)
+            who_px = int(min(LP(X) - 4, room / max(label_em(row) for row in who_rows)))
+    who_text = "<br>".join(X.rich(row) for row in who_rows)
+    rows_lh = ""
+    if len(who_rows) > 1:
+        rows_lh = f"; line-height:{1.25 if P else 1.15}"      # 16:9: the thread comes back under these rows
+    w_html = f'<div class="ln k wh" style="left:0; right:0; text-align:center; top:{ay + (118 if P else 150)}px; font-size:{who_px}px{rows_lh}">{who_text}</div>' if who else ""
     a_html = ""
     if b.get("art"):      # the second event: what was on the table that year
         an = b["art"]
@@ -1167,7 +1225,7 @@ def ratio_scene(b, X, t, d, cid):
     ref = b.get("ref")
     lrow = (x1 - x0) * float(ref.get("of", 1)) if ref else (x1 - x0)
     xe = x0 + lrow
-    keep = float(b.get("keep", 1 / 3))
+    keep = float(b["keep"])
     xk = x0 + lrow * keep
     m = M(X)
     lp = LP(X)
@@ -1187,7 +1245,7 @@ def ratio_scene(b, X, t, d, cid):
                  f'background:var(--sl); border:3px dashed var(--mut); transform-origin:0 50%"></div>')
     # the share that went: italic, ~420 px tall, landing in the emptied part (it may run on past it)
     _CAP["px"] = 540 if P else 420
-    val = b.get("value", "*约 2/3*")
+    val = b["value"]
     acc = val.split("*")[1] if val.count("*") >= 2 else val
     pre = fit.plain(val.replace(f"*{acc}*", "")).strip()        # "约": a small word set above the share, not on its baseline
     vpx = 64 if P else 56
@@ -1243,7 +1301,7 @@ def card_scene(b, X, t, d, cid):
     align = "center" if P else "center"
     kick = b.get("kicker", "")
     k_html, _ = textblock(X, kick, g["tx"], g["ty"], 44 if P else 42, align=align, cls="kk") if kick else ("", None)
-    w_html, wg = textblock(X, b.get("text", "*相信*"), g["tx"], g["ty"] + (90 if P else 84), 230 if P else 210, align=align, cls="ww")
+    w_html, wg = textblock(X, b["text"], g["tx"], g["ty"] + (90 if P else 84), 230 if P else 210, align=align, cls="ww")
     sub = b.get("sub", "")
     s_html, sg = textblock(X, sub, g["tx"], g["ty"] + (90 if P else 84) + wg["h"] + 10, 48 if P else 46, align=align, cls="sb") if sub else ("", None)
     c = A("c"); r = A("r")
@@ -1302,10 +1360,15 @@ FX_CSS = r"""
 .ctx.mnf.photo .mnh, .ctx.mnf.photo .mnft, .ctx.mnf.photo .mnx { color:#f3eee4; text-shadow:0 1px 8px rgba(0,0,0,.6); }
 .ctx.mnf.photo .mnc .cl { color:#f7f3eb; text-shadow:0 1px 3px rgba(0,0,0,.8), 0 0 18px rgba(0,0,0,.55); }
 .ctx.mnf.photo .mnc .em .emt { color:#f7f3eb; }
+.ctx.mnf.photo .scrim { background:linear-gradient(180deg, rgba(14,16,20,.5) 0%, rgba(14,16,20,.38) 13%, rgba(14,16,20,0) 25%, rgba(14,16,20,0) 55%, rgba(14,16,20,.5) 69%, rgba(14,16,20,.5) 82%, rgba(14,16,20,.35) 100%); }   /* the caption has no plate here: the shade starts above it */
+#root.h .ctx.mnf.photo .scrim { background:linear-gradient(180deg, rgba(14,16,20,.5) 0%, rgba(14,16,20,.38) 9%, rgba(14,16,20,0) 20%, rgba(14,16,20,0) 66%, rgba(14,16,20,.5) 84%, rgba(14,16,20,.55) 100%); }
 #root.v .ctx.mnf .mnc { padding:0 120px; }
+/* over a 3D scene the page's small print stands on strips of paper: the picture behind it can be light, dark or both */
+.ctx.mnf.scene .mnh, .ctx.mnf.scene .mnx, .ctx.mnf.scene .mnft > div:not(:empty), .ctx.mnf.scene .mnc .cl { background:color-mix(in srgb, var(--bg) 92%, transparent); color:var(--fg); padding:2px 10px 3px; text-shadow:none; }
+.ctx.mnf:not(.photo) .mnc .cl { background:var(--bg); padding:2px 18px 4px; }
 /* effect internals, minimal: light sans for headlines, the stressed word in italic serif, hairlines, almost no radius */
 .st-minimal .fx .big { font-family:var(--f-body); font-weight:300; letter-spacing:0; }
-.st-minimal .fx .big .em .emt, .st-minimal .fx .em .emt { font-family:var(--f-em); font-style:italic; font-weight:400; font-synthesis:none; color:var(--fg) !important; }
+.st-minimal .fx .big .em .emt, .st-minimal .fx .em .emt { font-family:var(--f-em); font-style:italic; font-weight:400; font-synthesis:none; color:inherit !important; }
 .st-minimal .fx .em .emb { display:block; background:var(--accent) !important; height:3px !important; top:auto !important; bottom:-.06em !important; border-radius:0 !important; box-shadow:none !important; }
 .st-minimal .fx .sub { font-family:var(--f-body); font-weight:300; text-transform:none; letter-spacing:.14em; }
 .st-minimal .fx .sh { background-image:linear-gradient(110deg, var(--fg) 0%, var(--fg) 42%, var(--accent) 50%, var(--fg) 58%, var(--fg) 100%); }
@@ -1346,17 +1409,26 @@ def FX_FRAME(X, cid, t, d, p, k):
     # the thread for this page
     from h9 import fit as _fit
     E = exit_point(X)
-    lines = [_fit.plain(l) for l in k["cap_lines"]] or [""]
-    cw = max(len(l) for l in lines) * k["cap_px"] * 1.04
+    lines = k["cap_words"] or [""]
+    cw = max(_fit.width(l) for l in lines) * k["cap_px"] * 1.04
     uy = cap_top + k["cap_px"] * 1.35 * len(lines) + 6
+    if k["timed"]:            # the film's timed pages (one 38 px line of up to 16 glyphs) stand on the thread instead
+        cw = min(16, sum(_fit.width(l) for l in lines)) * 38 * 1.04
+        uy = (1330 if P else H - 64 - 55) + 55 + 6
     x0 = W / 2 - min(cw, W - 2 * hx) / 2
     pen = Pen(*fx_entry(X))
     pen.poly([(fx_entry(X)[0], uy), (x0, uy)], 30).mark("margin")
     pen.to(W / 2 + min(cw, W - 2 * hx) / 2, uy).mark("cap")
     pen.mark("end")
+    scene = 'class="s3-cv"' in eff
+    if scene:                 # a 3D scene fills the frame: no thread across the picture, the small print on paper strips
+        X.clip(f"{cid}c", t, d, hd + cap + ft, "ctx mnf scene", 30, track=20, sty=k["sty"])
+        X.tw(f'tl.from("#{cid}c .cl", {{opacity:0, y:10, duration:0.4, ease:"power2.out"}}, {t + 0.05:.3f});')
+        return
     svg = pen.svg(W, H, TW(X)).replace('class="thr"', 'class="thr" style="position:absolute;left:0;top:0;overflow:visible"')
     thr = f'<div style="--th:{BLUE_D if dark else BLUE}">{svg}</div>'
-    X.clip(f"{cid}c", t, d, hd + cap + ft + thr, f"ctx mnf{' photo' if k['photo'] else ''}", 30, track=20, sty=k["sty"])
+    shade = '<div class="scrim"></div>' if k["photo"] else ""
+    X.clip(f"{cid}c", t, d, shade + hd + cap + ft + thr, f"ctx mnf{' photo' if k['photo'] else ''}", 30, track=20, sty=k["sty"])
     X.css("minimal-fx-th", ".ctx.mnf .th { fill:none; stroke:var(--th); stroke-linecap:round; stroke-linejoin:round; }")
     s = f"#{cid}c"
     X.tw(f'tl.from("{s} .cl", {{opacity:0, y:10, filter:"blur(6px)", duration:0.6, ease:"power2.out"}}, {t + 0.05:.3f});')

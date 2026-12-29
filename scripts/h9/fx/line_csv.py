@@ -18,7 +18,7 @@ def line_csv(X, cid, t, d, p):
     if p.get("limit"): rows = rows[: int(p["limit"])] if "line" == "bars" else rows[-int(p["limit"]):]
     q = {k_: v for k_, v in p.items() if k_ not in ("csv", "x", "y", "sort", "limit", "scale")}
     q["points"] = rows or [["—", 0]]
-    q["fxid"] = p.get("fxid", "line_csv")
+    q["_name"] = "line_csv"
     aefx.FX["line_draw"](X, cid, t, d, q)
 
 

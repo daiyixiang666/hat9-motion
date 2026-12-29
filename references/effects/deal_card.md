@@ -1,8 +1,8 @@
-# `deal_card` · 
+# `deal_card` · 带货价签 · Deal Card
 
 <img src="../../assets/previews/fx/deal_card.webp" width="480" alt="deal_card 横屏"> <img src="../../assets/previews/fx/deal_card_v.webp" width="160" alt="deal_card 竖屏">
 
-**怎么动**：
+**怎么动**：原价先出现并被红线划掉，新价格带着光环砸下，省钱标签弹出，优惠券沿齿孔撕入，倒计时逐秒跳动，库存条一点点减少。
 
 | 项 | 内容 |
 |---|---|

@@ -1,8 +1,8 @@
-# `countdown` · 
+# `countdown` · 倒计时 · Countdown
 
 <img src="../../assets/previews/fx/countdown.webp" width="480" alt="countdown 横屏"> <img src="../../assets/previews/fx/countdown_v.webp" width="160" alt="countdown 竖屏">
 
-**怎么动**：
+**怎么动**：圆环每走一圈，数字翻到下一个、画面一震，数到最后圆环炸开，揭晓内容砸下来；不设揭晓时停在最后一个数字上。
 
 | 项 | 内容 |
 |---|---|

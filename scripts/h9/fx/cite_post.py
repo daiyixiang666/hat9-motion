@@ -64,7 +64,10 @@ def cite_post(X, cid, t, d, p):
             + (f'<div class="cs-counts">{cnt}</div>' if counts else "") + '</div>')
     ghosts = "".join(f'<div class="cs-ghost" style="left:{cx + dx}px; top:{cy + dy:.0f}px; width:{cw}px; height:{ch}px; transform:rotate({r}deg)"></div>'
                      for dx, dy, r in ((-26, 30, -4), (30, -24, 3.5)))
-    tr = f'<div class="cs-zh" style="left:{cx}px; top:{cy + ch + 28:.0f}px; width:{cw}px; font-size:{zf.px}px">{C.lines(X, zf)}</div>' if zf else ""
+    tr = ""
+    if zf:
+        rows = C.lines(X, zf).replace('class="ct-l"', 'class="ct-l" data-layout-allow-overflow')      # the lines rise out of these masks
+        tr = f'<div class="cs-zh" style="left:{cx}px; top:{cy + ch + 28:.0f}px; width:{cw}px; font-size:{zf.px}px">{rows}</div>'
     date = re.sub(r"[-/]", ".", str(p.get("date") or (re.search(r"\d{4}[-./]\d{1,2}[-./]\d{1,2}", str(p.get("time", ""))) or [""])[0]))
     X.used_text.update(date)
     bigdate = f'<div class="cs-date" data-layout-allow-overlap style="font-size:{(x1 - x0) * (0.13 if not P else 0.16):.0f}px; {"right:" + str(X.W - x1) + "px; bottom:" + str(X.H - y1 + 6) + "px" if not P else "left:" + str(x0) + "px; bottom:" + str(X.H - y1 + 10) + "px"}">{X.rich(date)}</div>' if date else ""
@@ -93,7 +96,7 @@ def cite_post(X, cid, t, d, p):
 .cs-k { display:flex; align-items:center; gap:10px; font:800 24px var(--f-num, var(--f-body)); }
 .cs-k svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; opacity:.7; }
 .cs-zh { position:absolute; font-family:var(--f-body); font-weight:800; line-height:1.3; color:var(--fg); border-left:6px solid var(--accent); padding-left:20px; }
-.cs-zh .ct-l { overflow:hidden; }
+.cs-zh .ct-l { overflow:hidden; padding:.12em 0; margin:-.12em 0; }
 .cs-date { position:absolute; font-family:var(--f-num, var(--f-display)); font-weight:900; line-height:.8; letter-spacing:-.03em; color:color-mix(in srgb, var(--fg) 7%, transparent); -webkit-text-stroke:2.5px color-mix(in srgb, var(--fg) 26%, transparent); white-space:nowrap; }
 .cs-stat { position:absolute; display:flex; flex-direction:column; gap:12px; color:var(--fg); }
 .cs-stat b { font:900 180px var(--f-num, var(--f-display)); line-height:.85; color:var(--accent); letter-spacing:-.03em; } .cs-stat em { font-style:normal; font:900 56px var(--f-body); margin-left:10px; }

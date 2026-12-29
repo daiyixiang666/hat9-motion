@@ -1,8 +1,8 @@
-# `match_cut` · 文字匹配剪辑 Text Match Cut (#23, Envato Elements 标题热门第1/2)
+# `match_cut` · 文字匹配剪辑 · Text Match Cut
 
 <img src="../../assets/previews/fx/match_cut.webp" width="480" alt="match_cut 横屏"> <img src="../../assets/previews/fx/match_cut_v.webp" width="160" alt="match_cut 竖屏">
 
-**怎么动**：the word holds its exact place while everything around it hard-cuts — background, colour field and typeface change every few frames. Each cut is a designed pair (ground + type treatment), so the word always reads. images: 0…N (all are cycled; clips play as grounds).
+**怎么动**：一个词的位置纹丝不动，周围的一切硬切变换：背景、色块和字体每隔几帧换一次。每一次切换的底和字体处理都是成对设计好的，所以这个词一直看得清。`images` 给 0 张到任意多张（全部轮流出现；视频片段当底播放）。
 
 | 项 | 内容 |
 |---|---|

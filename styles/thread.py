@@ -254,23 +254,25 @@ class Thread:
 
     def foreign(self, i, b, t, d):
         """a beat that is not a card group (e.g. an effect): rendered as its own page over the canvas."""
-        from h9 import aefx
+        from h9 import apart, worldpages
         import importlib.util
         X = self.X
+        if b.get("scene") == "fx":
+            worldpages.page(X, b, t, d, i, len(self.beats))
+            return
         cid = b.get("id") or X.uid("s")
         X.beat = {"t": t, "d": d, "i": i, "n": len(self.beats)}
         X.beat_marks = ""
-        if b.get("scene") == "fx":
-            fn = aefx.FX.get(b["fx"])
-            if not fn: raise SystemExit(f"unknown fx {b['fx']!r}")
-            fn(X, cid, t, d, b)
-            return
         p = SKILL / "scenes" / f"{b['scene']}.py"
         if not p.exists(): raise SystemExit(f"thread: no scene {b['scene']!r}")
         spec = importlib.util.spec_from_file_location(f"scene_{b['scene']}", p)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
+        n_els = len(X.els)
+        n_tw = len(X.tws)
+        apart.begin(X, i)
         mod.build(b, X, t, d, cid)
+        apart.end(X, i, b, n_els, n_tw)
 
     # ---------------------------------------------------- the world: groups, thread, camera
     def build_world(self):
@@ -871,6 +873,7 @@ class Thread:
         self.rise(f'#{ids["n"]} .rv', t2 + 0.4 + 3 * F, 3 * F)
         self.draw_path(f'#{ids["x"]}', ids["Lc"], t2 + 0.75, 8 * F, "power2.out")
         t3 = t2 + 1.05
+        self.tw(f'tl.set("#{ids["bin"]}", {{opacity:0}}, 0);')
         self.tw(f'tl.fromTo("#{ids["bin"]}", {{opacity:0, y:30}}, {{opacity:1, y:0, duration:0.35, ease:"power3.out", immediateRender:false}}, {t3 - 0.3:.3f});')
         self.show_sock(f'#{ids["sb"]}', t3 - 2 * F)
         self.draw_path(f'#{ids["pb"]}', ids["Lb"], t3, 0.3, "power2.in")
@@ -890,7 +893,7 @@ class Thread:
         nh = 80 if note else 30
         rh = (h - hh - th - nh - 30) / max(1, len(rows))
         vk, vv, tk, tv = (38, 84, 42, 108) if V else (34, 72, 38, 96)
-        parts = [self.rv(44, 28, X.rich(b.get("head", "单位：亿元")), "lb hd")]
+        parts = [self.rv(44, 28, X.rich(b.get("head", "")), "lb hd")]
         for j, r in enumerate(rows):
             ry = hh + j * rh
             parts.append(f'<div class="rv row" style="left:0;top:{ry:.0f}px;width:{w}px;height:{rh:.0f}px">'
@@ -926,6 +929,7 @@ class Thread:
             self.rise(f'#{c} .row:nth-of-type({j + 2})', p + 0.3 + j * 0.3, dx=-60, dy=0)
         tt = p + 0.3 + ids["n"] * 0.3 + 0.1
         self.tw(f'tl.fromTo("#{c} .tot", {{clipPath:"inset(0% 100% 0% 0%)"}}, {{clipPath:"inset(0% 0% 0% 0%)", duration:{8 * F:.4f}, ease:"power2.out", immediateRender:false}}, {tt:.3f});')
+        self.tw(f'tl.set("#{c} .tot .tx, #{c} .tot .vl", {{opacity:0}}, 0);')
         self.rise(f'#{c} .tot .tx, #{c} .tot .vl', tt + 4 * F, 3 * F, dy=30)
         self.rise(f'#{c} .nt', tt + 0.4, dy=24)
         self.tip(Lin[0], Lin[-1], tt + 0.3, 0.35, "none")
@@ -1153,24 +1157,28 @@ STYLE["fx_themes"] = {
 
 FX_CSS = r"""
 .fx { background-image:url("__GRAIN__") !important; background-size:320px !important; }
+/* the haze towards the corners lies in the paper, under the effect, and is mixed from the page's own colour */
+.scene.fx:not(.fx-clear) { background-image:radial-gradient(ellipse 72% 62% at 50% 46%, transparent 60%, color-mix(in srgb, var(--bg) 90%, #7a5a2c) 100%), url("__GRAIN__") !important; background-size:auto, 320px !important; }
 .fx [class*="card"] { border-radius:14px; }
 .ctx.thx .wire { position:absolute; inset:0; pointer-events:none; }
 .ctx.thx .wire svg { position:absolute; left:0; top:0; overflow:visible; }
 .ctx.thx .wire path { fill:none; stroke:#e8602c; stroke-width:3; stroke-linecap:round; }
 .ctx.thx .wire circle { fill:#efe9dc; stroke:#e8602c; stroke-width:3; }
-.ctx.thx .vig { position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse 72% 62% at 50% 46%, rgba(228,220,203,0) 60%, rgba(222,212,192,.7) 100%); }
-.ctx.thx .hd { position:absolute; left:96px; right:auto; top:58px; height:auto; border:none; display:block; font-family:var(--f-zh); color:var(--fg); }
-.ctx.thx .hd .k { font-family:var(--f-mono); font-size:24px; line-height:32px; color:var(--muted); letter-spacing:.04em; }
-.ctx.thx .hd .t { font-size:40px; line-height:56px; font-weight:700; }
+/* page tag and topic share one line: an effect's own headline begins right under it */
+.ctx.thx .hd { position:absolute; left:96px; right:auto; top:42px; height:auto; border:none; display:flex; align-items:baseline; gap:18px; font-family:var(--f-zh); color:var(--fg); white-space:nowrap; }
+.ctx.thx .hd .k { font-family:var(--f-mono); font-size:24px; line-height:44px; color:var(--muted); letter-spacing:.04em; }
+.ctx.thx .hd .t { font-size:32px; line-height:44px; font-weight:700; max-width:640px; overflow:hidden; text-overflow:ellipsis; }
 .ctx.thx .cap { position:absolute; left:0; right:0; bottom:112px; top:auto; text-align:center; padding:0 120px; }
 .ctx.thx .cap > span { display:inline-block; background:rgba(239,233,220,.92); color:#1d1b18; padding:14px 22px; border-radius:10px; font-family:var(--f-zh);
   font-weight:700; line-height:1.3; text-shadow:none; box-shadow:none; }
 .ctx.thx .cap .em .emt { background:#e8602c; color:#1d1b18; padding:0 .16em; border-radius:6px; }
 .ctx.thx .cap .em .emb { display:none; }
-.ctx.thx .ft { position:absolute; left:96px; right:auto; bottom:44px; font-family:var(--f-zh); font-size:22px; color:#6d6558; display:flex; gap:24px; opacity:1; }
+.ctx.thx .ft { position:absolute; left:96px; right:auto; bottom:44px; font-family:var(--f-zh); font-size:22px; color:var(--muted); display:flex; gap:24px; opacity:1; }
 .ctx.thx .ft > div { max-width:none; }
-#root.v .ctx.thx .hd { top:220px; }
-#root.v .ctx.thx .hd .k { font-size:26px; } #root.v .ctx.thx .hd .t { font-size:46px; line-height:62px; }
+/* over a photo: the shade every photo page gets, light words on it */
+.ctx.thx.photo .hd, .ctx.thx.photo .hd .k, .ctx.thx.photo .ft { color:#f6f0e4; text-shadow:0 1px 8px rgba(0,0,0,.65); }
+#root.v .ctx.thx .hd { top:216px; }
+#root.v .ctx.thx .hd .k { font-size:26px; } #root.v .ctx.thx .hd .t { font-size:34px; }
 #root.v .ctx.thx .cap { top:1380px; bottom:auto; }
 #root.v .ctx.thx .ft { left:120px; top:1476px; bottom:auto; font-size:24px; flex-direction:column; gap:4px; max-width:840px; }
 """
@@ -1182,22 +1190,25 @@ def FX_FRAME(X, cid, t, d, p, parts):
     at one edge, plugs into a socket and leaves at another — the effect sits on the path like one more card group."""
     P, W, H = X.portrait, X.W, X.H
     if P:
-        a, b = (-40, 300), (W + 40, 1720)
-        s1, s2 = (150, 360), (930, 1620)
-        dpath = f'M{a[0]} {a[1]} C{a[0] + 300} {a[1] - 40} {s1[0] - 260} {s1[1] - 30} {s1[0]} {s1[1]} M{s2[0]} {s2[1]} C{s2[0] + 120} {s2[1] + 40} {b[0] - 120} {b[1] - 80} {b[0]} {b[1]}'
+        a, b = (-40, 1130), (W + 40, 1720)          # it enters in the left margin, clear of the headline
+        s1, s2 = (42, 1190), (930, 1620)
+        dpath = f'M{a[0]} {a[1]} C{a[0] + 50} {a[1] - 16} {s1[0] - 40} {s1[1] - 40} {s1[0]} {s1[1]} M{s2[0]} {s2[1]} C{s2[0] + 120} {s2[1] + 40} {b[0] - 120} {b[1] - 80} {b[0]} {b[1]}'
     else:
         a, b = (-40, 230), (W + 40, 960)
-        s1, s2 = (110, 250), (1830, 900)
+        s1, s2 = (72, 250), (1830, 900)
         dpath = f'M{a[0]} {a[1]} C{a[0] + 120} {a[1] - 20} {s1[0] - 90} {s1[1] - 10} {s1[0]} {s1[1]} M{s2[0]} {s2[1]} C{s2[0] + 60} {s2[1] + 20} {b[0] - 60} {b[1] - 40} {b[0]} {b[1]}'
     wire = (f'<div class="wire"><svg width="{W}" height="{H}" viewBox="0 0 {W} {H}"><path class="w" d="{dpath}" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1"/>'
             f'<circle class="s1" cx="{s1[0]}" cy="{s1[1]}" r="6.5" style="transform-box:fill-box;transform-origin:50% 50%"/>'
             f'<circle class="s2" cx="{s2[0]}" cy="{s2[1]}" r="6.5" style="transform-box:fill-box;transform-origin:50% 50%"/></svg></div>')
     src = f'<div>{parts["src"]}</div>' if parts["src"] else ""
+    from h9 import aefx
+    cap, cpx = aefx.cap_fit(X, p, 790 if P else 1290, 44 if P else 40, 30, 3 if P else 2)
+    up = f' style="top:{round(1380 - cap.count("<br>") * cpx * 1.3)}px"' if P else ""      # a second line grows upwards: the source line stays right below
     k = f'{X.beat["i"] + 1:02d} / {X.beat["n"]:02d}' if getattr(X, "beat", None) else ""
     X.used_text.update(k)
-    inner = (('<div class="scrim"></div>' if parts["photo"] else "") + wire + '<div class="vig"></div>'
+    inner = (('<div class="scrim"></div>' if parts["photo"] else "") + wire
              + f'<div class="hd"><div class="k">{k}</div><div class="t">{parts["topic"]}</div></div>'
-             + f'<div class="cap"><span style="font-size:{max(40, parts["cap_px"])}px">{parts["cap"]}</span></div>'
+             + f'<div class="cap"{up}><span style="font-size:{cpx}px">{cap}</span></div>'
              + f'<div class="ft"><div>{parts["foot"]}</div>{src}</div>')
     X.clip(f"{cid}c", t, d, inner, f"ctx thx{' photo' if parts['photo'] else ''}", 30, track=20, sty=parts["sty"])
     s = f"#{cid}c"

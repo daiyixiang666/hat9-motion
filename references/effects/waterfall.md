@@ -1,8 +1,8 @@
-# `waterfall` · 
+# `waterfall` · 瀑布图 · Waterfall
 
 <img src="../../assets/previews/fx/waterfall.webp" width="480" alt="waterfall 横屏"> <img src="../../assets/previews/fx/waterfall_v.webp" width="160" alt="waterfall 竖屏">
 
-**怎么动**：
+**怎么动**：起始总数的柱子先从基线长起，之后每一步从上一步终点往下扣或往上加，虚线接续高度，读数跟着变，最后总数以强调色弹出。
 
 | 项 | 内容 |
 |---|---|

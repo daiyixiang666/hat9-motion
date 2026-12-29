@@ -4,7 +4,7 @@ shutter flash and a small tilt-and-settle say 「this one is for saving」. `exp
 scripts/share_card.py can save the card itself as a still.
 
 Adapts: quote 1 glyph to ~120 (1–8 lines, fitted to a 4:5 card; short lines set big), attribution / handle / kicker / date optional.
-p: quote (*关键词*) · by · handle · kicker (今日金句) · date · export · hint (适合截图转发)
+p: quote (*关键词*) · by · handle · kicker (a small word over the quote) · date · export · hint (a pill beside the card)
 """
 from h9.aefx import _clip
 import importlib.util, pathlib, sys
@@ -37,10 +37,10 @@ def share_card(X, cid, t, d, p):
     P = X.portrait
     q = fit.as_text(p.get("quote") or p.get("text") or "……")
     by, hd = fit.as_text(p.get("by")), fit.as_text(p.get("handle"))
-    kick, date = fit.as_text(p.get("kicker") or "今日金句"), fit.as_text(p.get("date"))
+    kick, date = fit.as_text(p.get("kicker")), fit.as_text(p.get("date"))
     exp = bool(p.get("export"))
     x, y, w, h = (0, 0, X.W, X.H) if exp else G.area(X, p)
-    hint = "" if exp else fit.as_text(p.get("hint", "适合截图转发"))
+    hint = "" if exp else fit.as_text(p.get("hint"))
     X.css("fx-sc", CSS)
     hpx = G.vm(X, 2.6) if hint else 0
     # the card: 4:5, as big as the box allows (export: the whole frame)
@@ -63,7 +63,7 @@ def share_card(X, cid, t, d, p):
     qf = fit.fit_text(q, cw - 2 * pad, qbox, qmax, cw * 0.036, max_lines=8, lh=1.3)
     html = [f'<div class="sc-c" style="left:{cx:.0f}px; top:{cy:.0f}px; width:{cw:.0f}px; height:{ch:.0f}px{"; border-radius:0; box-shadow:none" if exp else ""}"></div>']
     yy = cy + pad
-    html.append(f'<div class="sc-k" style="left:{cx + pad:.0f}px; top:{yy:.0f}px; font-size:{kpx:.0f}px">{X.rich(kick)}</div>')
+    if kick: html.append(f'<div class="sc-k" style="left:{cx + pad:.0f}px; top:{yy:.0f}px; font-size:{kpx:.0f}px">{X.rich(kick)}</div>')
     if date: html.append(f'<div class="sc-k" style="left:{cx + cw - pad - (fit.width(date, mono=True) + 0.24 * len(date)) * kpx:.0f}px; top:{yy:.0f}px; font-size:{kpx:.0f}px">{X.rich(date)}</div>')
     yy += kpx * 2
     html.append(f'<div class="sc-qm" data-layout-allow-overlap style="left:{cx + pad - qmpx * 0.06:.0f}px; top:{yy - qmpx * 0.12:.0f}px; font-size:{qmpx:.0f}px">“</div>')

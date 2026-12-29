@@ -1,8 +1,8 @@
-# `ranking` · 
+# `ranking` · 排行榜倒数 · Countdown Ranking
 
 <img src="../../assets/previews/fx/ranking.webp" width="480" alt="ranking 横屏"> <img src="../../assets/previews/fx/ranking_v.webp" width="160" alt="ranking 竖屏">
 
-**怎么动**：
+**怎么动**：榜单从末位开始往上填，每行翻入、条形伸长、数值滚动；第一名之前先停在盖住的卡片上，其余变暗，再翻开冠军并炸开光效。
 
 | 项 | 内容 |
 |---|---|

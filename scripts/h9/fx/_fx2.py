@@ -262,7 +262,10 @@ def frame(X, p):
     caption that the shared skeleton used to leave dead."""
     x0, y0, x1, y1 = K.area(X, p)
     P = X.portrait
+    if P and not p.get("title"):
+        y0 += 30                 # no title of its own: the page's topic row stands above the effect (it ends at y 262)
     return {"P": P, "W": X.W, "H": X.H, "x0": x0, "y0": y0, "x1": x1, "y1": y1, "w": x1 - x0, "h": y1 - y0,
+            "tx1": min(x1, 960.0) if P else x1,          # 9:16: where text must end in the lower half (platform buttons)
             "floor": X.H - (56 if P else 34), "cx": X.W / 2}
 
 
@@ -278,25 +281,22 @@ def stage(X, cid, t, d, p, inner, cls=""):
     beats = X.v.get("beats") or []
     chaptered = any(isinstance(b, dict) and b.get("chapter") for b in beats)
     if p.get("theme") or chaptered:
-        s = K.root(X, cid, t, d, p, inner, k, cls=("f2 " + cls).strip())
+        s = K.root(X, cid, t, d, p, inner, k, cls=("f2-root " + cls).strip())
         return s, k
     # no theme named: draw on the style's own ground (its tokens), not on the shared paper theme
     K.U.base(X)
     X.css("fx-kinfo", K.CSS)
     from h9.aefx import _clip
     _clip(X, cid, t, d, "", p)
-    tok = X.S.get("tokens", {})
-    th = {}
-    for key, dflt in (("bg", "#f0ece3"), ("fg", "#111111"), ("muted", "#625d56"), ("line", "#d3ccbf"), ("card", "#fbfaf6"), ("card-fg", "#111111"), ("accent", "#e2321f")):
-        th[key] = tok.get(key, dflt)
+    th = K.style_ground(X)
     acc = th["accent"]
     k["on"] = K._on(acc)
     k["fg"] = th["fg"]
     parts = [f"--{key}:{v}" for key, v in th.items()]
     parts += [f"--k-r:{k['r']}px", f"--k-rs:{k['rs']}px", f"--k-bw:{k['bw']}px", f"--k-sh:{K.SHADOW[k['sh']]}",
               f"--k-kf:{K.KICK[k['kick']]}", f"--k-on:{k['on']}", f"--k-alert:{k['alert']}", f"--k-on-alert:{K._on(k['alert'])}",
-              f"--k-ink:{th['fg']}"]
-    body = f'<div class="ki sk-{k["sid"]} hl-{k["hl"]} f2 {cls}" style="{"; ".join(parts)}">{inner}</div>'
+              f"--k-ink:{th['fg']}", f"--k-cut:{K.cut_colour(X, th, k['alert'])}"]
+    body = f'<div class="ki sk-{k["sid"]} hl-{k["hl"]} f2-root {cls}" style="{"; ".join(parts)}">{inner}</div>'
     sid = K.S.stage(X, cid, t, d, body, p, dark_chrome=_is_dark(th["bg"]))
     return f"#{sid}", k
 

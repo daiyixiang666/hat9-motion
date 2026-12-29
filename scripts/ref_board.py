@@ -12,6 +12,7 @@ one scene against the board before building the rest (references/director.md, pa
 """
 import argparse, statistics, subprocess, sys, tempfile
 from pathlib import Path
+import h9  # noqa: E402,F401  (UTF-8 on Windows too)
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))

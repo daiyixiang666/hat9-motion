@@ -91,14 +91,14 @@ def converge(X, cid, t, d, p):
 .fx .cv .cvt b { color:var(--accent); } .fx .cv .cvt b small { font-size:.4em; margin-left:.1em; color:var(--card-fg); opacity:.8; }
 """)
     svg = f'<svg class="w3s" width="{X.W}" height="{X.H}" viewBox="0 0 {X.W} {X.H}">{"".join(curves)}</svg>'
-    inner = f'<div class="w3 cv">{hh}{svg}{"".join(html)}{target}{"".join(dots)}{W.mock_tag(X, p, x1 - 70, y0)}</div>'
+    inner = f'<div class="w3-root cv">{hh}{svg}{"".join(html)}{target}{"".join(dots)}{W.mock_tag(X, p, x1 - 70, y0)}</div>'
     X.used_text.update("0123456789.,")
     _clip(X, cid, t, d, inner, p)
     s = f"#{cid}"
     W.head_in(X, s, t, p)
     X.tw(f'tl.from("{s} .cvt", {{scale:0.85, opacity:0, duration:0.6, ease:"expo.out"}}, {t + 0.2:.3f});')
     st = min(0.35, max(0.12, (d - 2.4) / max(n, 1) * 0.6))
-    flow = 0.9
+    flow = max(0.4, min(0.9, d - 1.9 - (n - 1) * st))      # on a short beat the flow is quicker, so the total can still be read
     run = 0.0
     for i, (lab, v) in enumerate(src):
         ti = t + 0.35 + i * st

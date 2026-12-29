@@ -4,9 +4,10 @@ says what one icon stands for.
 
 Adapts: total 4–1000 icons (grid columns from the count and the box; above ~400 the icons become dots), value as a
 count or `share` (0–100); up to 4 groups ([[label, count], ...]) light in turn in different shades; any icon from the
-built-in set (person, cup, store, car, phone, house, coin, box, globe, bolt, heart, chip) or an SVG path; labels
+built-in set (person, cup, store, car, phone, house, coin, box, video, page, day, clock, globe, bolt, heart, chip) or an SVG path; labels
 from a word to a sentence (fitted). Big totals: pass `per` (one icon = N units) or let it pick a round unit.
-p: total · value | share | groups · icon · per · unit · text · sub · title · note · mock
+p: total · value | share | groups · icon · per · unit · legend · text · sub · title · note · mock · at ("@78 个$" or
+   seconds: the last icon lights up, and the number is there, at that moment)
 """
 from h9.aefx import _clip
 import importlib.util, math, pathlib, sys
@@ -21,6 +22,8 @@ def _load(n):
 
 
 W = _load("_w3")
+U = _load("_ui")
+S = _load("_struct")
 SHADES = ["var(--accent)", "color-mix(in srgb, var(--accent) 55%, var(--fg))", "color-mix(in srgb, var(--accent) 45%, var(--bg))", "var(--fg)"]
 
 
@@ -47,7 +50,8 @@ def icon_unit(X, cid, t, d, p):
     valmode = p.get("value") is not None and p.get("share") is None and not p.get("groups")
     show = p.get("big") or (f"{W.num(p.get('value')):,.0f}" if valmode else None)
     big_suffix = p.get("big_unit", "%" if not valmode else p.get("unit", ""))
-    per_lab = p.get("legend") or (f"1 个 = {W.fmt(per)} {p.get('unit', '')}".strip() if per != 1 or p.get("unit") else "")
+    counted = str(p.get("unit", "")).startswith("/")                    # "78 / 100": the unit is the whole, one icon is one of them
+    per_lab = p.get("legend") or (f"1 个 = {W.fmt(per)} {p.get('unit', '')}".strip() if per != 1 or p.get("unit") and not counted else "")
 
     def text_h(tw, bs_max, ts_max):
         """text block size: big number, fitted text, sub, legend rows, per line -> (height, bs, ts, lines)."""
@@ -110,7 +114,7 @@ def icon_unit(X, cid, t, d, p):
               + legend
               + (f'<div class="iuper">{"<i style=width:22px;height:22px;border-radius:50%;background:var(--accent);display:inline-block></i>" if dots else W.icon_svg(icon)}{X.rich(per_lab)}</div>' if per_lab else "")
               + '</div>')
-    inner = f'<div class="w3 iu">{hh}{"".join(cells)}{tblock}{W.mock_tag(X, p, x1 - 70, top0)}</div>'
+    inner = f'{S.ghost_icon(X, W.icon_svg(icon, "iug"), stand=icon == "person")}<div class="w3-root iu">{hh}{"".join(cells)}{tblock}{W.mock_tag(X, p, x1 - 70, top0)}</div>'
     X.used_text.update(show + big_suffix + "0123456789,")
     _clip(X, cid, t, d, inner, p)
     s = f"#{cid}"
@@ -119,6 +123,11 @@ def icon_unit(X, cid, t, d, p):
     X.tw(f'tl.from("{s} .iuc", {{scale:0, opacity:0, duration:0.32, ease:"back.out(2.4)", stagger:{{grid:[{rows},{cols}], from:[0,0], amount:{pop:.2f}}}}}, {t + 0.15:.3f});')
     t_lit = t + 0.25 + pop
     lit_dur = min(1.6, max(0.6, d * 0.35))
+    if p.get("at") is not None:
+        done = min(U.when(X, p["at"], t, t_lit + lit_dur), t + d - 0.5)
+        t_lit = max(t + 0.25 + pop * 0.6, done - lit_dur)
+        lit_dur = max(0.35, done - t_lit)
+    S.ghost_turn(X, s, [t_lit + 0.1])
     X.tw(f'tl.from("{s} .iut", {{x:{0 if P else 40}, y:{30 if P else 0}, opacity:0, duration:0.6, ease:"expo.out"}}, {t + 0.3:.3f});')
     if lit:
         each = lit_dur / max(lit, 1)

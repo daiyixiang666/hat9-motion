@@ -1,0 +1,444 @@
+{
+ "meta": {
+  "title": "这个仓库怎么用",
+  "aspect": "9:16",
+  "style": "reel",
+  "silent": true,
+  "caption_len": 16,
+  "caption_mode": "reading",
+  "words": "assets/audio/words.json",
+  "duration": 54.5,
+  "channel": "示例频道",
+  "mascot_mode": "off"
+ },
+ "beats": [
+  {
+   "scene": "fx",
+   "fx": "tap_press",
+   "t": 0.0,
+   "d": 3.5,
+   "title": "导出",
+   "caption": "fx4 示例的帧数",
+   "label": "开始渲染",
+   "before": "0",
+   "after": "1,419",
+   "done": "渲染完成",
+   "note": "47.3 秒 × 每秒 30 帧",
+   "at": "@1419",
+   "line": "按下渲染，fx4共1419帧。",
+   "src": "examples/fx4/build/reel_16x9/timeline.json（duration 47.3，fps 30）",
+   "anchor": false,
+   "history": {
+    "label": "fx4 每一拍的秒数",
+    "values": [
+     5.0,
+     6.0,
+     5.5,
+     4.5,
+     5.5,
+     6.0,
+     3.0,
+     6.0,
+     5.8
+    ]
+   },
+   "stats": [
+    "拍数|9 拍",
+    "风格|reel"
+   ]
+  },
+  {
+   "scene": "fx",
+   "fx": "sheet_rise",
+   "t": 3.5,
+   "d": 4.5,
+   "tr": "hard",
+   "title": "片库",
+   "rows": [
+    "fx4|9 拍",
+    "fx5_physics|6 拍",
+    "fx5_hooks|6 拍",
+    "fx5_camera|6 拍"
+   ],
+   "pick": 2,
+   "sheet": {
+    "lines": [
+     "风格|reel",
+     "画幅|9:16",
+     "时长|37 秒",
+     "配音|静音"
+    ],
+    "highlight": 3,
+    "more": [
+     "拍数|6 拍",
+     "字幕|每行 16 字"
+    ]
+   },
+   "line": "点开一条示例，竖屏，37秒，静音。",
+   "src": "examples/*/video.json 的 beats 数和 examples/fx5_physics/video.json 的 meta",
+   "anchor": false,
+   "more": [
+    "fx5_light|6 拍",
+    "fx5_transitions|11 拍",
+    "fx5_voicetype|6 拍",
+    "fx3|3 拍"
+   ]
+  },
+  {
+   "scene": "fx",
+   "fx": "list_insert",
+   "t": 8.0,
+   "d": 4.5,
+   "tr": "hard",
+   "title": "fx5 最长的文件",
+   "count_unit": "个",
+   "items": [
+    "fx5_voicetype|2,544 行",
+    "fx4_work|2,242 行",
+    "fx5_light|2,221 行",
+    "fx5_physics|1,867 行"
+   ],
+   "new": {
+    "label": "fx5_transitions",
+    "value": "1,834 行"
+   },
+   "leave": "fx4_work",
+   "line": "新文件排第五，fx4_work移出。",
+   "src": "wc -l scripts/h9/fx/fx5_*.py scripts/h9/fx/fx4_work.py（0.22.0）",
+   "anchor": false,
+   "more": [
+    "fx5_hooks|1,831 行",
+    "fx5_camera|1,423 行"
+   ]
+  },
+  {
+   "scene": "fx",
+   "fx": "toggle_flow",
+   "t": 12.5,
+   "d": 4.5,
+   "tr": "hard",
+   "title": "效果包",
+   "base": 188,
+   "suffix": " 个",
+   "total_label": "效果数",
+   "switches": [
+    {
+     "label": "钩子",
+     "add": 6
+    },
+    {
+     "label": "物理",
+     "add": 6
+    },
+    {
+     "label": "跟口播",
+     "add": 6
+    }
+   ],
+   "line": "0.20版188个效果，每开一组多6个。",
+   "src": "CHANGELOG.md 0.20.0（188 个效果）· 0.22.0（每组 6 个）",
+   "anchor": false,
+   "stats": [
+    "0.22.0 新增|30 个效果",
+    "0.22.0 合计|218 个效果"
+   ],
+   "history": {
+    "label": "动效总数（含转场）：0.14.1 → 0.20.0 → 0.22.0",
+    "values": [
+     174,
+     205,
+     243
+    ]
+   }
+  },
+  {
+   "scene": "fx",
+   "fx": "card_expand",
+   "t": 17.0,
+   "d": 4.0,
+   "tr": "hard",
+   "title": "配色",
+   "cards": [
+    "reel|#ff5a1f",
+    "screen|#2f5bff",
+    "press|#d21f1f",
+    "minimal|#2a52e0"
+   ],
+   "pick": 1,
+   "detail": {
+    "lines": [
+     "底色|#121110",
+     "正文字体|noto-sans-sc"
+    ],
+    "more": [
+     "文字色|#f2ede4",
+     "次要色|#8a847a",
+     "卡片色|#1b1a18"
+    ]
+   },
+   "line": "reel风格的强调色，是ff5a1f。",
+   "src": "styles/reel.py · screen.py · press.py · minimal.py 的 tokens",
+   "anchor": false,
+   "more": [
+    "atlas|#ffb02e",
+    "doc|#f0a640",
+    "ink|#b2271f",
+    "pixel|#ffec27"
+   ]
+  },
+  {
+   "scene": "fx",
+   "fx": "swipe_deck",
+   "t": 21.0,
+   "d": 7.5,
+   "tr": "hard",
+   "left_label": "竖屏 9:16",
+   "right_label": "横屏 16:9",
+   "cards": [
+    {
+     "text": "fx5_camera",
+     "side": "right"
+    },
+    {
+     "text": "fx5_hooks",
+     "side": "left"
+    },
+    {
+     "text": "fx5_light",
+     "side": "right"
+    },
+    {
+     "text": "fx5_physics",
+     "side": "left"
+    },
+    {
+     "text": "fx5_transitions",
+     "side": "right"
+    },
+    {
+     "text": "fx5_voicetype",
+     "side": "right"
+    }
+   ],
+   "line": "六条fx5示例，竖屏2条，横屏4条。",
+   "src": "examples/fx5_*/video.json 的 meta.aspect",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "type_search",
+   "t": 28.5,
+   "d": 4.0,
+   "tr": "hard",
+   "query": "fx5_p",
+   "count_unit": "条示例",
+   "placeholder": "搜示例",
+   "items": [
+    "fx2",
+    "fx3",
+    "fx4",
+    "fx5_camera",
+    "fx5_hooks",
+    "fx5_light",
+    "fx5_physics",
+    "fx5_transitions"
+   ],
+   "line": "搜fx5_p，只剩physics一条。",
+   "src": "ls examples/",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "drag_reorder",
+   "t": 32.5,
+   "d": 3.5,
+   "tr": "hard",
+   "title": "示例按拍数",
+   "items": [
+    "fx2|16 拍",
+    "fx4|9 拍",
+    "fx5_transitions|11 拍",
+    "fx5_camera|6 拍",
+    "fx5_hooks|6 拍"
+   ],
+   "from": 2,
+   "to": 3,
+   "line": "按拍数排，fx4该在第三。",
+   "src": "examples/*/video.json 的 beats 条数",
+   "anchor": false,
+   "more": [
+    "fx5_light|6 拍",
+    "fx5_physics|6 拍",
+    "fx5_voicetype|6 拍",
+    "fx3|3 拍"
+   ]
+  },
+  {
+   "scene": "fx",
+   "fx": "notif_stack",
+   "t": 36.0,
+   "d": 4.0,
+   "tr": "hard",
+   "badge": {
+    "value": 5,
+    "label": "个新版本"
+   },
+   "items": [
+    {
+     "app": "0.18.0 · 11-13",
+     "text": "8 种新风格"
+    },
+    {
+     "app": "0.19.0 · 11-13",
+     "text": "四种风格重做竖屏"
+    },
+    {
+     "app": "0.20.0 · 11-20",
+     "text": "讲流程的步骤导航"
+    },
+    {
+     "app": "0.21.0 · 11-21",
+     "text": "按真实录音对时"
+    },
+    {
+     "app": "0.22.0 · 11-22",
+     "text": "30 个新效果"
+    }
+   ],
+   "line": "十天里，发了五个版本。",
+   "src": "CHANGELOG.md 0.18.0–0.22.0 · git log",
+   "anchor": false,
+   "more": [
+    {
+     "app": "0.17.0 · 11-12",
+     "text": "14 种风格重做画面"
+    },
+    {
+     "app": "0.16.1 · 11-11",
+     "text": "压暗画面上换浅色字"
+    },
+    {
+     "app": "0.16.0 · 11-11",
+     "text": "换弱模型也能出合格片"
+    }
+   ]
+  },
+  {
+   "scene": "fx",
+   "fx": "step_form",
+   "t": 40.0,
+   "d": 5.0,
+   "tr": "hard",
+   "title": "出一条片",
+   "steps": [
+    "风格|reel",
+    "画幅|9:16",
+    "配音|静音"
+   ],
+   "submit": "开始出片",
+   "result": {
+    "status": "success",
+    "text": "出片完成",
+    "value": "37 秒"
+   },
+   "line": "选风格、画幅、配音，出一条37秒的片子。",
+   "src": "examples/fx5_physics/video.json 的 meta（reel · 9:16 · silent · 37 秒）",
+   "anchor": false,
+   "stats": [
+    "拍数|6 拍",
+    "字幕|每行 16 字"
+   ],
+   "history": {
+    "label": "fx5_physics 每一拍的秒数",
+    "values": [
+     5.0,
+     6.0,
+     6.0,
+     7.0,
+     5.5,
+     7.5
+    ]
+   }
+  },
+  {
+   "scene": "fx",
+   "fx": "pull_refresh",
+   "t": 45.0,
+   "d": 5.5,
+   "tr": "hard",
+   "title": "仓库",
+   "updated": "0.22.0",
+   "rows": [
+    {
+     "label": "效果",
+     "before": "188",
+     "after": "218"
+    },
+    {
+     "label": "转场",
+     "before": "17",
+     "after": "25"
+    },
+    {
+     "label": "合计",
+     "before": "205",
+     "after": "243"
+    }
+   ],
+   "line": "刷新到0.22，243个动效。",
+   "src": "CHANGELOG.md 0.20.0（205 = 188 + 17）· 0.22.0（243 = 218 + 25）",
+   "anchor": false,
+   "more": [
+    {
+     "label": "钩子",
+     "before": "0",
+     "after": "6"
+    },
+    {
+     "label": "跟口播",
+     "before": "0",
+     "after": "6"
+    },
+    {
+     "label": "风格",
+     "before": "26",
+     "after": "26"
+    }
+   ]
+  },
+  {
+   "scene": "fx",
+   "fx": "cursor_tour",
+   "t": 50.5,
+   "d": 4.0,
+   "tr": "hard",
+   "title": "去哪找",
+   "blocks": [
+    "效果|218",
+    "转场|25",
+    "音效|56 个"
+   ],
+   "spots": [
+    {
+     "label": "references/effects",
+     "block": 1
+    },
+    {
+     "label": "h9/fx.py",
+     "block": 2
+    },
+    {
+     "label": "assets/sfx",
+     "block": 3
+    }
+   ],
+   "line": "配方卡、转场、音效，各在一处。",
+   "src": "references/effects/*.md · scripts/h9/fx.py · ls assets/sfx/*.wav",
+   "anchor": false,
+   "more": [
+    "示例|67 条",
+    "风格|26 种"
+   ]
+  }
+ ]
+}

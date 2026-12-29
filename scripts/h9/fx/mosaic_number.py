@@ -76,7 +76,8 @@ def mosaic_number(X, cid, t, d, p):
     bx0, by0, bx1, by1 = G["bbox"]
     # 2 · the tile grid over the whole frame: strokes several tiles wide, capped for render time
     ar = float(p.get("tile_ar", 0.8))
-    cap = int(p.get("tiles", 2600 if P else 2200))
+    many = 1.0 if len(text) < 4 else 1.55          # a long number has thin strokes: finer tiles, or the digits turn to blocks
+    cap = int(p.get("tiles", (2600 if P else 2200) * many))
     cw = max(12.0, fs * 0.042)
     while True:
         gap = max(2.0, round(cw * 0.08))
@@ -138,10 +139,14 @@ def mosaic_number(X, cid, t, d, p):
         if not ring_d:
             continue
         # one path per contour: a dash pattern restarts on every sub-path, so a single path would glint everywhere at once
-        glints += f'<path class="gl" d="{ring_d}Z" pathLength="1" stroke-dasharray="0.14 1" stroke-dashoffset="0.14" style="stroke-width:{sw * 1.5:.1f}px; opacity:0"/>'
+        glints += f'<path class="gl" d="{ring_d}Z" pathLength="1" stroke-dasharray="0.14 1" stroke-dashoffset="0.14" style="stroke-width:{sw * 3:.1f}px; opacity:0"/>'
+    # a digit can be drawn as several overlapping shapes: the mask keeps the half of the stroke that lies outside the
+    # digit, so the line runs round its silhouette and never across it
     outline = (f'<svg class="mn-ol" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
-               f'<path class="ol" d="{G["d"]}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" style="stroke-width:{sw:.1f}px"/>'
-               f'{glints}</svg>')
+               f'<defs><mask id="MN_{cid}" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}">'
+               f'<rect width="{W}" height="{H}" fill="white"/><path d="{G["d"]}" style="fill:black; stroke:none"/></mask></defs>'
+               f'<g mask="url(#MN_{cid})"><path class="ol" d="{G["d"]}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" style="stroke-width:{sw * 2.4:.1f}px"/>'
+               f'{glints}</g></svg>')
     sub_html = ""
     if sub:
         sub_w = min(gx1 - gx0, W - 2 * 120) if P else gx1 - gx0

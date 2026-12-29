@@ -127,7 +127,7 @@ def scatter(X, cid, t, d, p):
 .fx .sc .scnote .fl { display:block; white-space:nowrap; } .fx .sc .scnote { position:absolute; font:700 22px/1.35 var(--f-body); color:var(--bg); background:var(--fg); padding:10px 14px; border-radius:6px; }
 """)
     lg_pos = f"left:{px0}px; top:{py1 + 82}px" if P else f"left:{px0}px; top:{py1 + 44}px"
-    inner = (f'<div class="w3 sc">{hh}{"".join(ax)}{quad}{"".join(els)}{note}'
+    inner = (f'<div class="w3-root sc">{hh}{"".join(ax)}{quad}{"".join(els)}{note}'
              f'<div class="sclgs" style="{lg_pos}">{legend}</div>{W.mock_tag(X, p, x1 - 70, y0)}</div>')
     _clip(X, cid, t, d, inner, p)
     s = f"#{cid}"

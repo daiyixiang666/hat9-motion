@@ -89,7 +89,7 @@ def doc_flip(X, cid, t, d, p):
 .df-n { display:none; color:var(--accent); } .df-n[data-k="0"] { display:inline; }
 .df-cap { position:absolute; font-family:var(--f-body); font-weight:600; color:var(--muted); line-height:1.3; }
 """)
-    _clip(X, cid, t, d, f'<div class="d2 df">{book}{counter}{head}{cap}</div>', p)
+    _clip(X, cid, t, d, f'<div class="d2-root df">{book}{counter}{head}{cap}</div>', p)
     S = f"#{cid}"
     X.tw(f'tl.from("{S} .df-stack", {{y:60, rotation:-3, opacity:0, duration:0.6, ease:"expo.out"}}, {t:.3f});')
     X.sfx(t, "paper")

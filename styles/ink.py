@@ -20,6 +20,9 @@ STYLE = {
         "cap-radius": "0", "cap-shadow": "none", "cap-em": "#b2271f", "cap-bottom": "40px",
         "punch-top": "70%", "punch-size": "60px", "punch-stroke": "0",
     },
+    # effect pages: where the film's timed subtitle pages sit (this style's FX_FRAME caption slot) and their colours there
+    "fx_cap": {"v": {"pos": "top:1338px; bottom:auto", "color": "--ik-fg:{fg}; --ik-bg:{bg}"},
+               "h": {"pos": "top:auto; bottom:70px", "color": "--ik-fg:{fg}; --ik-bg:{bg}"}},
     "fonts": {"display": "ma-shan-zheng", "body": "noto-serif-sc", "cap": "noto-serif-sc", "serif": "noto-serif-sc",
               "xing": "zhi-mang-xing", "cao": "liu-jian-mao-cao", "kai": "long-cang", "num": "eb-garamond", "latin": "eb-garamond",
               "quote": "eb-garamond", "mono": "eb-garamond"},
@@ -36,11 +39,13 @@ STYLE = {
     "sfx": {"enter": ("whoosh_soft", 0.22), "brush": ("brush", 0.45), "stamp": ("hit", 0.35), "drop": ("pop", 0.25), "paper": ("paper", 0.35),
             "count": ("type", 0.2), "mascot": ("whoosh_soft", 0.22), "wash": ("whoosh_deep", 0.3)},
     "css": """
-.st-ink .cap .cp { position:relative; display:inline-block; color:#1c1a17; letter-spacing:.1em; text-shadow:0 0 4px #efe8d8, 0 0 10px #efe8d8, 0 0 20px #efe8d8; }
+.st-ink .cap .cp { position:relative; display:inline-block; color:var(--ik-fg, #1c1a17); letter-spacing:.1em; text-shadow:0 0 4px var(--ik-bg, #efe8d8), 0 0 10px var(--ik-bg, #efe8d8), 0 0 20px var(--ik-bg, #efe8d8); }
 .st-ink .cap .cp::before { content:""; position:absolute; z-index:-1; left:-30%; right:-30%; top:-85%; bottom:-120%; pointer-events:none;
-  background:radial-gradient(ellipse 50% 50% at 50% 50%, rgba(241,235,222,.97) 0, rgba(241,235,222,.92) 34%, rgba(241,235,222,.58) 62%, rgba(241,235,222,.18) 84%, rgba(241,235,222,0) 100%); }
+  --w:var(--ik-bg, #f1ebde); background:radial-gradient(ellipse 50% 50% at 50% 50%, color-mix(in srgb, var(--w) 97%, transparent) 0, color-mix(in srgb, var(--w) 92%, transparent) 34%,
+    color-mix(in srgb, var(--w) 58%, transparent) 62%, color-mix(in srgb, var(--w) 18%, transparent) 84%, color-mix(in srgb, var(--w) 0%, transparent) 100%); }
 .st-ink .cap .cp::after { content:""; position:absolute; left:50%; bottom:-20px; width:120px; height:16px; margin-left:-60px; pointer-events:none; background:url("BRUSH") center / 120px 16px no-repeat; }
 #root.v.st-ink { --cap-bottom:456px; --cap-size:40px; --cap-pad:0 20px; }
+.st-ink .cap.has2 .cp::after { content:none; }      /* a translation stands where the stroke goes */
 #root.v.st-ink .cap { padding-left:110px; padding-right:110px; }
 .st-ink .mascot { display:none !important; }
 .st-ink .cap .em .emt { color:var(--seal); }
@@ -203,7 +208,7 @@ def fig_seal(X, val, unit, px, cid, cls="", width=None, num_cls="n"):
     bh = px * 0.78 + 2 * pady
     u = f'<span class="u">{X.rich(unit)}</span>' if unit else ""
     html = (f'<div class="fsw {cls}" style="width:{bw:.0f}px; height:{bh:.0f}px; filter:url(#{cid}k)">'
-            f'<div class="fseal" style="width:{bw:.0f}px; height:{bh:.0f}px; font-size:{px:.0f}px; padding-top:{pady * 0.9:.0f}px; box-sizing:border-box">'
+            f'<div class="fseal" style="width:{bw:.0f}px; height:{bh:.0f}px; font-size:{px:.0f}px; padding-top:{px * 0.05:.0f}px; box-sizing:border-box">'
             f'<span class="{num_cls}">{X.rich(str(val))}</span>{u}</div></div>')
     return html, bw, bh
 
@@ -335,6 +340,12 @@ def seal(X, text, size, cls="", style=""):
     return f'<div class="seal {cls}" style="width:{size}px; height:{size}px; {style}">{inner}</div>'
 
 
+def seal_word(X):
+    """the name carved in the closing seal when the author gives none: the channel's Chinese characters, the first two of a long name."""
+    name = re.sub(r"[^\u4e00-\u9fff]", "", str(X.v.get("meta", {}).get("channel") or ""))
+    return name if len(name) <= 4 else name[:2]
+
+
 def ganzhi(y):
     """a year as its sexagenary name (2018 → 戊戌), the way a seal or colophon would date it; non-years pass through."""
     try: y = int(y)
@@ -364,11 +375,11 @@ def furn(X, b, cid, inner, t=None, d=None, ground="bank", extra_cls=""):
     P = X.portrait
     i, n = X.beat["i"], X.beat["n"]
     meta = X.v.get("meta", {})
-    sec = meta.get("section", "国风 · 商业")
+    sec = meta.get("section", "")
     X.used_text.update(sec + X.channel + NUMZH + "来源：")
     hx, hy, fs = (56, 204, 28) if P else (80, 44, 24)
     idx = NUMZH[(i + 1) % 11] if i + 1 <= 10 else str(i + 1)
-    hd = (f'<div class="hd" style="left:{hx}px; top:{hy}px; font-size:{fs}px"><b>{X.rich(X.channel)}</b><i></i><span>{X.rich(sec)}</span></div>'
+    hd = (f'<div class="hd" style="left:{hx}px; top:{hy}px; font-size:{fs}px"><b>{X.rich(X.channel)}</b>{"<i></i>" if X.channel and sec else ""}<span>{X.rich(sec)}</span></div>'
           f'<div class="idx" style="right:{hx}px; top:{hy - 12}px">{idx}</div>')
     ft = ""
     src = b.get("src")
@@ -389,7 +400,7 @@ def opening(X, cid, t):
     opens in its centre onto the new one; even beats = one giant dry brush stroke sweeps across. Edges are displaced
     by low-frequency noise (blot) or streaky noise (brush hairs), seeded per beat so no two seams look alike."""
     i = X.beat["i"]
-    if i == 0: return
+    if i == 0 or not X.beat["own_in"]: return        # a transition the beat names plays instead
     W, H = X.W, X.H
     tid = f"{cid}t"
     r = random.Random(100 + i)
@@ -444,7 +455,7 @@ def brush_scene(b, X, t, d, cid):
     9:16 with a 1–2 glyph word: the word hangs as one tall column (each glyph ~half the frame wide), kicker and
     sub as narrow columns either side, like the title and colophon of a hanging scroll."""
     P = X.portrait; W, H = X.W, X.H
-    word = b.get("big", "千万")
+    word = b["big"]
     kick = b.get("kicker", "")
     sub = b.get("sub", "")
     fid = b.get("font", "ma-shan-zheng")
@@ -530,7 +541,7 @@ def column(b, X, t, d, cid):
 def drops(b, X, t, d, cid):
     """people as ink drops: each dot is N people; they bleed outward from one point like ink soaking into paper; a counter runs."""
     P = X.portrait; W, H = X.W, X.H
-    total = float(b.get("value", 3000000)); per = float(b.get("per", 1000))
+    total = float(b["value"]); per = float(b.get("per", 1000))
     n = int(min(3200, max(30, round(total / per))))
     r = random.Random(7)
     cx, cy = (W * 0.5, H * 0.395) if P else (W * 0.655, H * 0.50)
@@ -542,7 +553,7 @@ def drops(b, X, t, d, cid):
         pts.append((cx + rr * math.cos(a) * (1.25 if not P else 1.0), cy + rr * math.sin(a) * (0.9 if not P else 0.95), rr))
     pts.sort(key=lambda p: p[2])
     dots = "".join(f'<circle class="dp" cx="{x:.1f}" cy="{y:.1f}" r="{r.uniform(2.2, 4.6):.1f}" fill="#171612" fill-opacity="{r.uniform(.45, .95):.2f}"/>' for x, y, _ in pts)
-    unit = b.get("unit", "万人"); label = b.get("label", ""); kicker = b.get("kicker", "")
+    unit = b.get("unit", "" if "show" in b else "万"); label = b.get("label", ""); kicker = b.get("kicker", "")
     show = float(b.get("show", total / 10000)); dec = int(b.get("dec", 0))
     final = f"{show:,.{dec}f}"
     col_w = W - 160 if P else W * 0.29
@@ -591,12 +602,25 @@ def scrolls(b, X, t, d, cid):
     sw = min((W - (2 * 34 if P else 2 * 180) - gap * (n - 1)) / n, 560)
     sh = H * (0.47 if P else 0.62)
     x0 = (W - (n * sw + (n - 1) * gap)) / 2
-    y0 = H * (0.165 if P else 0.13)
+    y0 = H * (0.186 if P else 0.166)                   # the cords hang below the page's header line
     hx, hw = sw * 0.075, sw * 0.85                     # the paper heart inside the mount: wide head (天头), short foot (地头)
     hy, hh = sh * 0.125, sh * 0.80
     fid = b.get("font", "ma-shan-zheng")
     vals = [str(it.get("value", "")) for it in items]
     fpx = min(250 if P else 220, hh * 0.3, min((sw * 1.02) / (sum(0.6 if c.isdigit() else fit.gw(c) for c in v) + 0.34) for v in vals))
+    vy = sh * (0.54 if P else 0.42)                    # in scroll coordinates: the seal rides the heart's edges
+    # a label that would run into the seal under it: then the labels of the page end above the seals, on short columns
+    lab_max = 38 if P else 34
+    lab_room = vy - hy - hh * 0.05 - 10
+    crowded = False
+    for val, it in zip(vals, items):
+        lab = it.get("label", "")
+        lfs = min(lab_max, hh * 0.3 / max(1, fit.width(lab)) * 1.6)
+        lab_long = (fit.width(lab) + 0.18 * len(lab)) * lfs
+        lab_left = hx + hw * 0.93 - lfs * 1.22
+        seal_right = (sw + fig_seal(X, val, "", fpx, cid)[1]) / 2
+        if lab_long > lab_room and lab_left < seal_right + 10:
+            crowded = True
     html = []
     for k, it in enumerate(items):
         x = x0 + k * (sw + gap)
@@ -604,8 +628,17 @@ def scrolls(b, X, t, d, cid):
         fs_html, fbw, fbh = fig_seal(X, val, "", fpx, cid, cls="val")
         upx = min(fpx * 0.5, 76 if P else 72, hw * 0.8 / max(1, len(unit)))
         usvg, uw, uh = brush(X, unit, fid, upx, flt=f"{cid}k") if unit else ("", 0, 0)
-        vy = sh * (0.54 if P else 0.42)                 # in scroll coordinates: the seal rides the heart's edges
-        lfs = min(38 if P else 34, hh * 0.3 / max(1, len(lab)) * 1.6)
+        lfs = min(lab_max, hh * 0.3 / max(1, fit.width(lab)) * 1.6)
+        lab_html, lab_lh = X.rich(lab), ""
+        if crowded:
+            f = fit.fit_text(lab, lab_room, hw * 0.6, lab_max, 18, lh=1.3, max_lines=3, ls=0.18)
+            year = re.search("[〇零一二三四五六七八九]{4}年", lab)
+            if year and year.group() not in "|".join(f.lines):           # the word cutter took a year in Chinese numerals apart
+                whole = lab.replace(year.group(), year.group() + "|", 1).strip("|")
+                f = fit.fit_text(whole, lab_room, hw * 0.6, lab_max, 18, lh=1.3, max_lines=2, ls=0.18)
+            lfs = f.px
+            lab_html = "<br>".join(X.rich(ln) for ln in f.lines)
+            lab_lh = "; line-height:1.3"
         blot = (f'<svg class="svgl" viewBox="0 0 {hw:.0f} {hh:.0f}"><ellipse class="bl" cx="{hw * 0.5:.0f}" cy="{vy - hy + fbh + uh * 0.6:.0f}" rx="{hw * 0.42:.0f}" ry="{uh * 0.9 + 20:.0f}" '
                 f'fill="#171612" fill-opacity=".1" filter="url(#{cid}s)"/></svg>')
         html.append(f'<div class="scr s{k}" style="position:absolute; left:{x:.0f}px; top:{y0:.0f}px; width:{sw:.0f}px; height:{sh:.0f}px">'
@@ -614,7 +647,7 @@ def scrolls(b, X, t, d, cid):
                     f'<circle cx="{sw * 0.5:.0f}" cy="4" r="6" fill="#3a2e22"/></svg>'
                     f'<div class="body mount" style="left:0; right:0; top:0; height:{sh:.0f}px">'
                     f'<div class="heart" style="left:{hx:.0f}px; top:{hy:.0f}px; width:{hw:.0f}px; height:{hh:.0f}px">{blot}'
-                    f'<div class="vt lab" style="right:{hw * 0.07:.0f}px; top:{hh * 0.05:.0f}px; font-size:{lfs:.0f}px; font-weight:700">{X.rich(lab)}</div>'
+                    f'<div class="vt lab" style="right:{hw * 0.07:.0f}px; top:{hh * 0.05:.0f}px; font-size:{lfs:.0f}px; font-weight:700{lab_lh}">{lab_html}</div>'
                     + (f'<div class="unit" style="position:absolute; left:{(hw - uw) / 2:.0f}px; top:{vy - hy + fbh + 18:.0f}px">{usvg}</div>' if unit else "")
                     + (seal(X, sl, int(min(84, hw * 0.2)), style=f"left:{hw * 0.08:.0f}px; top:{hh * 0.05:.0f}px; transform:rotate(-3deg)") if sl else "") +
                     f'</div>'
@@ -650,7 +683,7 @@ def scrolls(b, X, t, d, cid):
 def wash(b, X, t, d, cid):
     """a word is written, held, then water washes through it: the ink loosens (displacement + blur) and fades."""
     P = X.portrait; W, H = X.W, X.H
-    word = b.get("big", "运气"); kick = b.get("kicker", "")
+    word = b["big"]; kick = b.get("kicker", "")
     if P and len(word) <= 2:
         svg, bw, bh = brush_col(X, word, b.get("font", "liu-jian-mao-cao"), 690 if len(word) == 2 else 720, flt=f"{cid}k", lead=0.9)
         bx, by = (W - bw) / 2 + 30, H * 0.12
@@ -683,7 +716,7 @@ def wash(b, X, t, d, cid):
 def handscroll(b, X, t, d, cid):
     """a long handscroll pans right-to-left: a ridge with year seals along it, an ink line travels the ridge, then the span is written big."""
     P = X.portrait; W, H = X.W, X.H
-    years = [str(y) for y in b.get("years", [2018, 2024])]
+    years = [str(y) for y in b["years"]]
     labels = {str(k): v for k, v in (b.get("labels") or {}).items()}
     n = len(years)
     LW = W * (2.4 if not P else 3.0)
@@ -695,7 +728,7 @@ def handscroll(b, X, t, d, cid):
         y = base - H * 0.08 * (0.5 + 0.5 * math.sin(x / LW * 9.4 + 0.7)) - H * 0.03 * math.sin(x / LW * 31 + 2)
         pts.append((x, y))
     line = "M" + " L".join(f"{x:.0f} {y:.0f}" for x, y in pts)
-    big = b.get("big", "六年"); kick = b.get("kicker", "")
+    big = b["big"]; kick = b.get("kicker", "")
     px = min(H * (0.27 if P else 0.30), W * (0.92 if P else 0.42) / max(1, sum(fit.gw(c) for c in big)))
     svg, bw, bh = brush(X, big, b.get("font", "ma-shan-zheng"), px, flt=f"{cid}k")
     bx, by = ((W - bw) / 2, H * 0.19) if P else (W * 0.56, H * 0.14)
@@ -842,7 +875,7 @@ def share(b, X, t, d, cid):
     """a share as an ink-wash circle: a dry-brush ring (圆相) is drawn in one sweep, then wash floods the part that is
     the share; the figure is carved in a vermilion seal stamped across the rim."""
     P = X.portrait; W, H = X.W, X.H
-    v = max(0.0, min(100.0, float(b.get("value", 50))))
+    v = max(0.0, min(100.0, float(b["value"])))
     kick = b.get("kicker", ""); label = b.get("label", "")
     show = b.get("show", f"{v:g}%")
     cx, cy, R = (W / 2, H * 0.40, W * 0.36) if P else (W * 0.62, H * 0.47, H * 0.33)
@@ -935,15 +968,16 @@ def seal_outro(b, X, t, d, cid):
     svg, bw, bh = brush(X, name, b.get("font", "zhi-mang-xing"), px, flt=f"{cid}k")
     bx, by = (W - bw) / 2, H * (0.30 if P else 0.30)
     ssz = 128 if P else 140
+    carved = b["seal"] if "seal" in b else seal_word(X)
     inner = (f'<div style="position:absolute;inset:0;opacity:.45">{mountains(cid, X, 61, layers=3, top=0.66, amp=0.1, dark=0.6)}</div>{mist(X, 3, 31)}'
-             + seal(X, b.get("seal", "九帽"), ssz, style=f"left:{(W - ssz) / 2:.0f}px; top:{by - ssz - 40:.0f}px; transform:rotate(-3deg)")
+             + (seal(X, carved, ssz, style=f"left:{(W - ssz) / 2:.0f}px; top:{by - ssz - 40:.0f}px; transform:rotate(-3deg)") if carved else "")
              + f'<div class="nm" style="position:absolute; left:{bx:.0f}px; top:{by:.0f}px">{svg}</div>'
              + (f'<div class="serif sb" style="left:0; right:0; top:{by + bh + 30:.0f}px; text-align:center; font-size:{34 if P else 32}px; letter-spacing:.3em">{X.rich(sub)}</div>' if sub else "")
              + (f'<div class="serif ct" style="left:0; right:0; top:{by + bh + 100:.0f}px; text-align:center; font-size:{28 if P else 26}px; letter-spacing:.2em; color:var(--seal)">{X.rich(cta)}</div>' if cta else ""))
     X.clip(cid, t, d, furn(X, b, cid, inner, t, d), "scene", 2)
     s = f"#{cid}"
     opening(X, cid, t)
-    stamp(X, f"{s} .seal", t + 0.15)
+    if carved: stamp(X, f"{s} .seal", t + 0.15)
     write_on(X, f"{s} .nm", t + 0.4, dur=1.1, stagger=0.1)
     X.sfx(t + 0.45, "brush")
     X.tw(f'tl.from("{s} .sb, {s} .ct", {{opacity:0, y:12, duration:0.7, stagger:0.2}}, {t + 1.1:.3f});')
@@ -975,6 +1009,7 @@ FX_CSS = r"""
 .ctx.ikf .ikft { position:absolute; display:flex; justify-content:space-between; gap:24px; font-family:var(--f-serif); font-size:16px; color:var(--muted); letter-spacing:.06em; }
 .ctx.ikf .ikft > div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:60%; }
 .ctx.ikf.photo .ikh, .ctx.ikf.photo .ikft { color:#f4ecd9; text-shadow:0 1px 8px rgba(0,0,0,.6); }
+.ctx.ikf.photo .ikh { background:none; } .ctx.ikf.photo .ikh span { opacity:.85; }
 #root.v .ctx.ikf .ikc { padding:0 112px; } #root.v .ctx.ikf .ikc .slip { padding:6px 18px 9px 24px; }
 /* effect internals, in ink */
 .st-ink .fx .sub { font-family:var(--f-latin); font-style:italic; text-transform:none; letter-spacing:.26em; }
@@ -986,8 +1021,8 @@ FX_CSS = r"""
 .st-ink .fx .bl:nth-child(3n+1) { background:color-mix(in srgb, var(--fg) 60%, transparent) !important; }
 .st-ink .fx .bl:nth-child(3n+2) { background:color-mix(in srgb, var(--accent) 70%, transparent) !important; }
 .st-ink .fx .bl:nth-child(3n) { background:color-mix(in srgb, var(--fg) 30%, transparent) !important; }
-.st-ink .ct-root .em .emb, .st-ink .d2 .em .emb { display:block; background:color-mix(in srgb, var(--accent) 42%, transparent); border-radius:0; box-shadow:inset 0 -.1em 0 var(--accent); }
-.st-ink .ct-root .em .emt, .st-ink .d2 .em .emt { color:var(--fg) !important; }
+.st-ink .ct-root .em .emb, .st-ink .d2-root .em .emb { display:block; background:color-mix(in srgb, var(--accent) 42%, transparent); border-radius:0; box-shadow:inset 0 -.1em 0 var(--accent); }
+.st-ink .ct-root .em .emt, .st-ink .d2-root .em .emt { color:var(--fg) !important; }
 .st-ink .cp-sheet .em .emb { background:#ecc0b2; box-shadow:inset 0 -.1em 0 #b03a2e; } .st-ink .cp-sheet .em .emt { color:#111 !important; }
 .st-ink .ct-mk, .st-ink .d2-mk { background:rgba(205,72,56,.45); border-radius:0; }
 .st-ink .ct-view { border-radius:2px; background:color-mix(in srgb, var(--fg) 5%, var(--bg)); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--fg) 28%, transparent); }
@@ -1057,14 +1092,15 @@ def FX_FRAME(X, cid, t, d, p, k):
         X.tw(f'tl.fromTo("#{cid}g .mt1", {{x:0}}, {{x:-90, duration:{d:.2f}, ease:"none"}}, {t:.3f});')
         X.tw(f'tl.fromTo("#{cid}g .mist", {{x:-50}}, {{x:70, duration:{d:.2f}, ease:"sine.inOut"}}, {t:.3f});')
     hx, hy = (56, 206) if P else (80, 40)
-    X.used_text.update("" + X.channel + "九帽")
+    X.used_text.update(X.channel)
     hd = (f'<div class="ikh" style="left:{hx}px; top:{hy}px; font-size:{22 if P else 20}px"><b>{X.rich(X.channel)}</b><i></i><span>{k["topic"]}</span></div>'
           f'<div class="ikx" style="right:{hx}px; top:{hy + 5}px">{k["fxid"]}</div>')
     cap_pos = "top:1330px" if P else "bottom:62px"
     cap = f'<div class="ikc" style="{cap_pos}"><span class="slip" style="font-size:{k["cap_px"]}px">{k["cap"]}</span></div>'
     ft_pos = f"left:{hx}px; right:120px; top:1478px" if P else "left:80px; right:80px; bottom:20px"     # 9:16: the source ends clear of the right-hand buttons
     ft = f'<div class="ikft" style="{ft_pos}; font-size:{17 if P else 16}px"><div>{k["foot"]}</div><div>{k["src"]}</div></div>' if (k["foot"] or k["src"]) else ""
-    X.clip(f"{cid}c", t, d, hd + cap + ft, f"ctx ikf{' photo' if k['photo'] else ''}", 30, track=20, sty=k["sty"])
+    shade = '<div class="scrim"></div>' if k["photo"] else ""
+    X.clip(f"{cid}c", t, d, shade + hd + cap + ft, f"ctx ikf{' photo' if k['photo'] else ''}", 30, track=20, sty=k["sty"])
     X.tw(f'tl.fromTo("#{cid}c .slip", {{clipPath:"inset(0% 100% 0% 0%)"}}, {{clipPath:"inset(0% 0% 0% 0%)", duration:0.5, ease:"power2.inOut"}}, {t + 0.05:.3f});')
     X.tw(f'tl.from("#{cid}c .ikh .sl", {{scale:1.4, opacity:0, duration:0.3, ease:"back.out(2.4)"}}, {t + 0.1:.3f});')
 

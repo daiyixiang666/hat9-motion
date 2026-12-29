@@ -15,30 +15,30 @@ A = sys.modules["h9fx__fx2"]
 K = A.K
 
 CSS = r"""
-.f2 .wm-g { position:absolute; left:0; top:0; display:flex; align-items:center; justify-content:center; line-height:1; font-family:var(--f-body); font-weight:900;
+.f2-root .wm-g { position:absolute; left:0; top:0; display:flex; align-items:center; justify-content:center; line-height:1; font-family:var(--f-body); font-weight:900;
   background:var(--fg); color:var(--bg); border-radius:3px; will-change:transform; }
-.f2 .wm-a { position:absolute; left:0; top:0; line-height:1; font-family:var(--f-body); font-weight:700; color:var(--fg); opacity:.17; }
-.f2 .wm-under { position:absolute; inset:0; opacity:0; }
-.f2 .wm-ul { position:absolute; left:0; right:0; text-align:center; font-weight:900; line-height:1.02; color:var(--accent); white-space:nowrap; }
-.f2 .wm-k { position:absolute; font:800 34px var(--f-body); color:var(--muted); letter-spacing:.1em; white-space:nowrap; }
-.f2 .tm-svg { position:absolute; left:0; top:0; overflow:visible; }
-.f2 .tm-k { position:absolute; font:800 34px var(--f-body); letter-spacing:.14em; color:var(--fg); white-space:nowrap; }
-.f2 .wb-l { position:absolute; white-space:nowrap; font-family:var(--f-display); line-height:1.12; color:var(--fg); }
-.f2 .wb-l i { display:inline-block; font-style:normal; transform-origin:50% 75%; -webkit-text-stroke:var(--sw, 0px) currentColor; }
-.f2 .wb-bar { position:absolute; border-radius:999px; background:var(--accent); transform-origin:50% 100%; }
-.f2 .wb-base { position:absolute; height:4px; background:color-mix(in srgb, var(--fg) 30%, transparent); }
-.f2 .ur-rod { position:absolute; border-radius:24px; background:linear-gradient(180deg, color-mix(in srgb, var(--fg) 55%, var(--bg)), var(--fg) 45%, color-mix(in srgb, var(--fg) 40%, #000)); }
-.f2 .ur-paper { position:absolute; background:var(--card); color:var(--card-fg); overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.28); }
-.f2 .ur-paper::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(180deg, transparent 0 46px, color-mix(in srgb, var(--card-fg) 13%, transparent) 46px 49px); pointer-events:none; }
-.f2 .ur-roll { position:absolute; border-radius:999px; overflow:hidden;
+.f2-root .wm-a { position:absolute; left:0; top:0; line-height:1; font-family:var(--f-body); font-weight:700; color:var(--fg); opacity:.17; }
+.f2-root .wm-under { position:absolute; inset:0; opacity:0; }
+.f2-root .wm-ul { position:absolute; left:0; right:0; text-align:center; font-weight:900; line-height:1.02; color:var(--accent); white-space:nowrap; }
+.f2-root .wm-k { position:absolute; font:800 34px var(--f-body); color:var(--muted); letter-spacing:.1em; white-space:nowrap; }
+.f2-root .tm-svg { position:absolute; left:0; top:0; overflow:visible; }
+.f2-root .tm-k { position:absolute; font:800 34px var(--f-body); letter-spacing:.14em; color:var(--fg); white-space:nowrap; background:var(--bg); padding:8px 6px 8px 14px; border-radius:var(--k-rs); }
+.f2-root .wb-l { position:absolute; white-space:nowrap; font-family:var(--f-display); line-height:1.12; color:var(--fg); }
+.f2-root .wb-l i { display:inline-block; font-style:normal; transform-origin:50% 75%; -webkit-text-stroke:var(--sw, 0px) currentColor; }
+.f2-root .wb-bar { position:absolute; border-radius:999px; background:var(--accent); transform-origin:50% 100%; }
+.f2-root .wb-base { position:absolute; height:4px; background:color-mix(in srgb, var(--fg) 30%, transparent); }
+.f2-root .ur-rod { position:absolute; border-radius:24px; background:linear-gradient(180deg, color-mix(in srgb, var(--fg) 55%, var(--bg)), var(--fg) 45%, color-mix(in srgb, var(--fg) 40%, #000)); }
+.f2-root .ur-paper { position:absolute; background:var(--card); color:var(--card-fg); overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.28); }
+.f2-root .ur-paper::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(180deg, transparent 0 46px, color-mix(in srgb, var(--card-fg) 13%, transparent) 46px 49px); pointer-events:none; }
+.f2-root .ur-roll { position:absolute; border-radius:999px; overflow:hidden;
   background:linear-gradient(180deg, color-mix(in srgb, var(--card) 70%, #000), var(--card) 40%, color-mix(in srgb, var(--card) 60%, #000)); box-shadow:0 14px 30px rgba(0,0,0,.35); }
-.f2 .ur-roll i { position:absolute; inset:0; background:repeating-linear-gradient(180deg, transparent 0 10px, color-mix(in srgb, var(--card-fg) 14%, transparent) 10px 12px); }
-.f2 .ur-hd { position:absolute; font-family:var(--f-display); font-weight:900; line-height:1.1; text-align:center; }
-.f2 .ur-hd .sl { display:block; white-space:nowrap; }
-.f2 .ur-row { position:absolute; display:flex; justify-content:space-between; align-items:baseline; gap:20px; font:700 40px var(--f-body); white-space:nowrap;
+.f2-root .ur-roll i { position:absolute; inset:0; background:repeating-linear-gradient(180deg, transparent 0 10px, color-mix(in srgb, var(--card-fg) 14%, transparent) 10px 12px); }
+.f2-root .ur-hd { position:absolute; font-family:var(--f-display); font-weight:900; line-height:1.1; text-align:center; }
+.f2-root .ur-hd .sl { display:block; white-space:nowrap; }
+.f2-root .ur-row { position:absolute; display:flex; justify-content:space-between; align-items:baseline; gap:20px; font:700 40px var(--f-body); white-space:nowrap;
   border-bottom:3px dotted color-mix(in srgb, var(--card-fg) 35%, transparent); padding-bottom:8px; }
-.f2 .ur-row b { font-family:var(--f-num, var(--f-display)); font-weight:900; }
-.f2 .ur-val { position:absolute; text-align:center; color:var(--accent); white-space:nowrap; line-height:1; }
+.f2-root .ur-row b { font-family:var(--f-num, var(--f-display)); font-weight:900; }
+.f2-root .ur-val { position:absolute; text-align:center; color:var(--accent); white-space:nowrap; line-height:1; }
 """
 
 
@@ -46,7 +46,7 @@ def _css(X):
     X.css("fx-f2-type", CSS)
 
 
-def _pil_font(X, px, bold_cells=False):
+def _pil_font(X, px, bold_cells=False, weight=900):
     from PIL import ImageFont
     f = A.font_file(X, "display")
     if bold_cells:                       # a mosaic of a hairline brush face is unreadable: take the cells from a heavy sans
@@ -62,7 +62,7 @@ def _pil_font(X, px, bold_cells=False):
             nm = ax.get("name", b"")
             nm = nm.decode() if isinstance(nm, bytes) else str(nm)
             if "eight" in nm or nm.lower().startswith("wght"):
-                vals.append(min(900, ax.get("maximum", 900)))
+                vals.append(max(ax.get("minimum", 100), min(weight, ax.get("maximum", 900))))
             else:
                 vals.append(ax.get("default", ax.get("minimum", 0)))
         if vals:
@@ -72,15 +72,15 @@ def _pil_font(X, px, bold_cells=False):
     return font
 
 
-def _raster(X, lines, px, lh, W, H, top, bold_cells=False):
-    """the headline lines drawn white on black, centred on W, first line top at `top` → PIL L image."""
+def _raster(X, lines, px, lh, W, H, top, bold_cells=False, weight=900, cx=None):
+    """the headline lines drawn white on black, centred on W (or on cx), first line top at `top` → PIL L image."""
     from PIL import Image, ImageDraw
     im = Image.new("L", (int(W), int(H)), 0)
     dr = ImageDraw.Draw(im)
-    font = _pil_font(X, px, bold_cells)
+    font = _pil_font(X, px, bold_cells, weight)
     for i, ln in enumerate(lines):
         base = top + px * 0.88 + i * px * lh
-        dr.text((W / 2, base), A.strip(ln), font=font, fill=255, anchor="ms")
+        dr.text((W / 2 if cx is None else cx, base), A.strip(ln), font=font, fill=255, anchor="ms")
     return im
 
 
@@ -105,19 +105,20 @@ def word_mosaic(X, cid, t, d, p):
         head, hh = A.head(X, p, G["x0"], G["y0"], G["w"], align="center")
     top = G["y0"] + hh + 20
     box_h = G["y1"] - top - 20
-    px, lines = A.fit_px(A.strip(text), G["w"], box_h, 420 if P else 380, 80, max_lines=3 if P else 2, lh=1.02)
+    room = G["tx1"] - G["x0"]                      # 9:16: left of the platform's buttons
+    mid = (G["tx1"] + G["x0"]) / 2
+    px, lines = A.fit_px(A.strip(text), room, box_h, 420 if P else 380, 80, max_lines=3 if P else 2, lh=1.02)
     block_h = px * 1.02 * len(lines)
     ty0 = top + (box_h - block_h) / 2
     from PIL import ImageFilter
     disp = (X.S.get("fonts") or {}).get("display") or ""
     disp = disp[0] if isinstance(disp, list) else disp
     thin = str(disp).startswith(("ma-shan", "long-cang", "zhi-mang", "liu-jian", "lxgw", "zcool-xiaowei", "noto-serif"))
-    im = _raster(X, lines, px, 1.02, W, H, ty0, bold_cells=thin)
-    grow = int(px / 80) * 2 + 1                    # a little dilation so cells cover the strokes fully
-    if grow >= 3:
-        im = im.filter(ImageFilter.MaxFilter(grow))
+    im = _raster(X, lines, px, 1.02, W, H, ty0, bold_cells=thin, weight=620, cx=mid)
+    if thin:
+        im = im.filter(ImageFilter.MaxFilter(int(px / 160) * 2 + 1))      # a thin face: a little weight for the cells
     targets = []
-    cell = max(14, int(px / 14))
+    cell = max(14, int(px / 21))
     for _ in range(8):
         targets = []
         small = im.resize((max(1, W // cell), max(1, H // cell)), 2)
@@ -125,7 +126,7 @@ def word_mosaic(X, cid, t, d, p):
         dat = small.load()
         for yy in range(sh):
             for xx in range(sw):
-                if dat[xx, yy] > 110:
+                if dat[xx, yy] > 128:
                     targets.append((xx * cell + cell / 2, yy * cell + cell / 2))
         if len(targets) > 1400:
             cell += 2
@@ -138,7 +139,7 @@ def word_mosaic(X, cid, t, d, p):
     # a faint solid copy of the word under the tiles (15 %), so the letterforms read even where cells are coarse
     ul = ""
     for i, ln in enumerate(lines):
-        ul += f'<div class="wm-ul" style="top:{ty0 + i * px * 1.02:.0f}px; font-size:{px:.0f}px; height:{px * 1.02:.0f}px">{X.rich(A.strip(ln))}</div>'
+        ul += f'<div class="wm-ul" style="left:{G["x0"]:.0f}px; width:{room:.0f}px; top:{ty0 + i * px * 1.02:.0f}px; font-size:{px:.0f}px; height:{px * 1.02:.0f}px">{X.rich(A.strip(ln))}</div>'
     html.append(f'<div class="wm-under" style="font-family:{"var(--f-body)" if thin else "var(--f-display)"}">{ul}</div>')
     data = []
     ts_ = cell - 2
@@ -154,7 +155,7 @@ def word_mosaic(X, cid, t, d, p):
         g = glyphs[(j * 7) % len(glyphs)]
         sz = R.uniform(cell * 0.7, cell * 1.3)
         ax_, ay_ = R.uniform(0, W), R.uniform(G["y0"] - 40, H)
-        html.append(f'<i class="wm-a a{j}" style="left:{ax_:.0f}px; top:{ay_:.0f}px; font-size:{sz:.0f}px; rotate:{R.uniform(-30, 30):.0f}deg">{X.rich(g)}</i>')
+        html.append(f'<i class="wm-a a{j}" data-safe="ignore" style="left:{ax_:.0f}px; top:{ay_:.0f}px; font-size:{sz:.0f}px; rotate:{R.uniform(-30, 30):.0f}deg">{X.rich(g)}</i>')
     _css(X)
     s, k_ = A.stage(X, cid, t, d, p, f'<div class="f2-body">{"".join(html)}</div>')
     A.head_in(X, s, t, k_)
@@ -237,13 +238,13 @@ def type_mask(X, cid, t, d, p):
     for i, ln in enumerate(lines):
         base = ty0 + px * 0.88 + i * px
         texts += f'<text x="{W / 2:.0f}" y="{base:.0f}" text-anchor="middle" style="font-family:var(--f-display); font-weight:900; font-size:{px:.0f}px">{X.rich(A.strip(ln))}</text>'
-    outl = texts.replace("<text ", '<text fill="none" stroke="var(--fg)" stroke-width="4" ')
+    outl = texts.replace("<text ", '<text fill="none" stroke="var(--fg)" stroke-width="8" stroke-linejoin="round" ')
     texts = texts.replace("<text ", '<text fill="black" ')
     kick = str(p.get("kicker") or "")
-    kh = f'<div class="tm-k" style="left:{G["x0"]:.0f}px; top:{G["y0"] - 4:.0f}px">{X.rich(kick)}</div>' if kick else ""
-    svg = (f'<svg class="tm-svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}"><defs><mask id="TM_{cid}" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}">'
+    kh = f'<div class="tm-k" style="left:{G["x0"] - 14:.0f}px; top:{G["y0"] - 12:.0f}px">{X.rich(kick)}</div>' if kick else ""
+    svg = (f'<svg class="tm-svg" data-safe="ignore" width="{W}" height="{H}" viewBox="0 0 {W} {H}"><defs><mask id="TM_{cid}" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}">'
            f'<rect x="-10" y="-10" width="{W + 20}" height="{H + 20}" fill="white"/><g class="tm-g">{texts}</g></mask></defs>'
-           f'<rect x="-10" y="-10" width="{W + 20}" height="{H + 20}" fill="var(--bg)" mask="url(#TM_{cid})"/><g class="tm-g tm-o">{outl}</g></svg>')
+           f'<g mask="url(#TM_{cid})"><rect x="-10" y="-10" width="{W + 20}" height="{H + 20}" fill="var(--bg)"/><g class="tm-g tm-o">{outl}</g></g></svg>')
     _css(X)
     s, k_ = A.stage(X, cid, t, d, p, f'{media}{svg}{kh}')
     te = K.U.when(X, p.get("at"), t, t + d * 0.55)
@@ -293,7 +294,7 @@ def weight_breath(X, cid, t, d, p):
         y += px * 1.12
     n = len(units)
     # syllable meter along the bottom edge
-    mb = H - (80 if P else 46)
+    mb = H - (80 if P else 86)          # 16:9: above the source row
     mh = (330 if P else 150)
     bw = min(46.0, (G["w"] - (n - 1) * 12) / max(n, 1))
     step = (G["w"] - bw) / max(1, n - 1)
@@ -313,20 +314,20 @@ def weight_breath(X, cid, t, d, p):
         times = [start + span * i / max(1, n - 1) for i in range(n)]
     C = A.pal(X, p)
     if vf:
-        X.tw(f'tl.set("{s} .wb-l i", {{fontWeight:200, color:"{C['muted']}"}}, {t:.3f});')
+        X.tw(f'tl.set("{s} .wb-l i", {{fontWeight:200, color:"{C["muted"]}"}}, {t:.3f});')
     else:
-        X.tw(f'tl.set("{s} .wb-l i", {{"--sw":"0px", opacity:0.45, color:"{C['muted']}"}}, {t:.3f});')
+        X.tw(f'tl.set("{s} .wb-l i", {{"--sw":"0px", opacity:0.45, color:"{C["muted"]}"}}, {t:.3f});')
     X.tw(f'tl.set("{s} .wb-bar", {{scaleY:0.08}}, {t:.3f});')
     sw_hi = px * 0.07
     sw_mid = px * 0.035
     for i, at in enumerate(times):
         e = f"{s} .u{i}"
         if vf:
-            X.tw(f'tl.to("{e}", {{fontWeight:900, scaleX:1.14, color:"{C['accent']}", duration:0.13, ease:"power2.out"}}, {at:.3f});')
-            X.tw(f'tl.to("{e}", {{fontWeight:700, scaleX:1, color:"{C['fg']}", duration:0.55, ease:"power2.inOut"}}, {at + 0.13:.3f});')
+            X.tw(f'tl.to("{e}", {{fontWeight:900, scaleX:1.14, color:"{C["accent"]}", duration:0.13, ease:"power2.out"}}, {at:.3f});')
+            X.tw(f'tl.to("{e}", {{fontWeight:700, scaleX:1, color:"{C["fg"]}", duration:0.55, ease:"power2.inOut"}}, {at + 0.13:.3f});')
         else:
-            X.tw(f'tl.to("{e}", {{"--sw":"{sw_hi:.1f}px", opacity:1, scaleX:1.14, color:"{C['accent']}", duration:0.13, ease:"power2.out"}}, {at:.3f});')
-            X.tw(f'tl.to("{e}", {{"--sw":"{sw_mid:.1f}px", scaleX:1, color:"{C['fg']}", duration:0.55, ease:"power2.inOut"}}, {at + 0.13:.3f});')
+            X.tw(f'tl.to("{e}", {{"--sw":"{sw_hi:.1f}px", opacity:1, scaleX:1.14, color:"{C["accent"]}", duration:0.13, ease:"power2.out"}}, {at:.3f});')
+            X.tw(f'tl.to("{e}", {{"--sw":"{sw_mid:.1f}px", scaleX:1, color:"{C["fg"]}", duration:0.55, ease:"power2.inOut"}}, {at + 0.13:.3f});')
         X.tw(f'tl.to("{s} .m{i}", {{scaleY:1, duration:0.12, ease:"power2.out"}}, {at:.3f});')
         X.tw(f'tl.to("{s} .m{i}", {{scaleY:0.34, duration:0.6, ease:"power2.inOut"}}, {at + 0.12:.3f});')
     A.hold_push(X, f"{s} .f2-body", times[0], t + d, 1.05, "30% 40%")

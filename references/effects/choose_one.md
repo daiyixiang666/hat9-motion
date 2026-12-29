@@ -1,8 +1,8 @@
-# `choose_one` · 
+# `choose_one` · 多选一 · Choose One
 
 <img src="../../assets/previews/fx/choose_one.webp" width="480" alt="choose_one 横屏"> <img src="../../assets/previews/fx/choose_one_v.webp" width="160" alt="choose_one 竖屏">
 
-**怎么动**：
+**怎么动**：问题先落下，选项卡片逐张发出，选择框在卡片间跳动，先快后慢像转盘一样停在答案上；其余变暗，选中的抬起打勾，数值滚动显示。
 
 | 项 | 内容 |
 |---|---|

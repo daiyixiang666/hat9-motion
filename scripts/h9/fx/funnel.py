@@ -105,7 +105,7 @@ def funnel(X, cid, t, d, p):
 .fx .fn .fnc b { font:800 26px var(--f-num, var(--f-display)); color:var(--accent); }
 """)
     svg = f'<svg class="w3s" width="{X.W}" height="{X.H}" viewBox="0 0 {X.W} {X.H}">{"".join(bands)}</svg>'
-    inner = f'<div class="w3 fn">{hh}{svg}{"".join(labels)}{"".join(chips)}{W.mock_tag(X, p, x1 - 70, y0)}</div>'
+    inner = f'<div class="w3-root fn">{hh}{svg}{"".join(labels)}{"".join(chips)}{W.mock_tag(X, p, x1 - 70, y0)}</div>'
     X.used_text.update("0123456789.,%" + "".join(f[1] for f in fmts))
     _clip(X, cid, t, d, inner, p)
     s = f"#{cid}"

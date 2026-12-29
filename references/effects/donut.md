@@ -1,8 +1,8 @@
-# `donut` · 
+# `donut` · 环形占比 · Donut
 
 <img src="../../assets/previews/fx/donut.webp" width="480" alt="donut 横屏"> <img src="../../assets/previews/fx/donut_v.webp" width="160" alt="donut 竖屏">
 
-**怎么动**：
+**怎么动**：圆环扫到对应的比例，环中央数字同步增长，剩余部分留作浅色底轨，说明文字随后出现；分成多段时各段依次扫出并配图例。
 
 | 项 | 内容 |
 |---|---|

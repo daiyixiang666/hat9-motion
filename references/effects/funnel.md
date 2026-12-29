@@ -1,8 +1,8 @@
-# `funnel` · 
+# `funnel` · 转化漏斗 · Funnel
 
 <img src="../../assets/previews/fx/funnel.webp" width="480" alt="funnel 横屏"> <img src="../../assets/previews/fx/funnel_v.webp" width="160" alt="funnel 竖屏">
 
-**怎么动**：
+**怎么动**：梯形层从上方逐级落下，宽窄对应数值大小，数字滚动增长，侧边弹出每一级的百分比标签，可单独突出某一级。
 
 | 项 | 内容 |
 |---|---|

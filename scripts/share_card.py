@@ -12,7 +12,7 @@ import argparse, json, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-HF = ["npx", "--yes", "hyperframes@0.8.191"]
+from h9.system import hf  # noqa: E402
 ASPECTS = ("3:4", "4:5", "1:1", "9:16")
 
 
@@ -34,12 +34,12 @@ def main():
     video = {"meta": {"title": "share card", "duration": 1.0, "aspect": a.aspect, "canvas": False}, "beats": [beat]}
     tmp = Path(tempfile.mkdtemp(prefix="h9-share-"))
     try:
-        (tmp / "video.json").write_text(json.dumps(video, ensure_ascii=False))
+        (tmp / "video.json").write_text(json.dumps(video, ensure_ascii=False), encoding="utf-8")
         build = Path(a.keep).resolve() if a.keep else tmp / "build"
         r = subprocess.run([sys.executable, str(HERE / "build.py"), str(tmp / "video.json"), "--style", "reel",
-                            "--aspect", a.aspect, "--out", str(build)], capture_output=True, text=True)
+                            "--aspect", a.aspect, "--out", str(build)], capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode: print(r.stdout[-1500:], r.stderr[-1500:]); raise SystemExit("build failed")
-        chk = subprocess.run(HF + ["check", "--json"], cwd=build, capture_output=True, text=True).stdout
+        chk = subprocess.run(hf(["check", "--json"]), cwd=build, capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
         try:
             j = json.loads(chk[chk.find("{"):])
             errs = [f for v in j.values() if isinstance(v, dict) for f in v.get("findings", []) if f.get("severity") == "error"]
@@ -47,7 +47,7 @@ def main():
             errs = []
         for f in errs: print(f"  check: {f['code']} {f.get('selector', '')[:60]} {f['message'][:90]}")
         shots = tmp / "shots"
-        subprocess.run(HF + ["snapshot", "-o", str(shots), "--at", "0.5", "--no-end"], cwd=build, capture_output=True, text=True)
+        subprocess.run(hf(["snapshot", "-o", str(shots), "--at", "0.5", "--no-end"]), cwd=build, capture_output=True, text=True, encoding="utf-8", errors="replace")
         png = sorted(shots.glob("frame-*.png"))
         if not png: raise SystemExit("snapshot produced no frame")
         out = Path(a.out).resolve(); out.parent.mkdir(parents=True, exist_ok=True)

@@ -1,8 +1,8 @@
-# `clip_style` · 
+# `clip_style` · 直播切片 · Clip Style
 
 <img src="../../assets/previews/fx/clip_style.webp" width="480" alt="clip_style 横屏"> <img src="../../assets/previews/fx/clip_style_v.webp" width="160" alt="clip_style 竖屏">
 
-**怎么动**：
+**怎么动**：访谈画面播放时，标题横条砸入，回放红点闪烁，名牌滑出，粗描边大字幕显示说的话，评论沿侧边上飘，爱心从角落冒起。
 
 | 项 | 内容 |
 |---|---|

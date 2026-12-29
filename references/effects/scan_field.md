@@ -21,7 +21,7 @@
 | `kicker` | 数字上面的一句 |
 | `unit` | 数字下面的说明 |
 | `tag` | 扫描头上的标签 |
-| `direction` | ltr | rtl |
+| `direction` | ltr / rtl |
 | `subject / subject_label` | 主体小卡 |
 | `mock` | 示意标签 |
 

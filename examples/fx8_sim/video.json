@@ -1,0 +1,95 @@
+{
+ "meta": {
+  "title": "六种材料的脾气",
+  "aspect": "9:16",
+  "style": "press",
+  "silent": true,
+  "caption_len": 16,
+  "caption_mode": "reading",
+  "words": "assets/audio/words.json",
+  "duration": 39.1,
+  "channel": "示例频道",
+  "mascot_mode": "off"
+ },
+ "beats": [
+  {
+   "scene": "fx",
+   "fx": "silk_unveil",
+   "t": 0.0,
+   "d": 6.0,
+   "text": "900米",
+   "label": "一颗蚕茧一根丝，最长约",
+   "cue": "@900",
+   "line": "一颗蚕茧只有一根丝，最长大约900米。",
+   "src": "en.wikipedia.org/wiki/Bombyx_mori",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "ball_pour",
+   "t": 6.0,
+   "d": 6.5,
+   "text": "64%",
+   "fill": 0.64,
+   "label": "一样大的球乱堆，最多占满",
+   "cue": "@64",
+   "line": "一样大的球随便倒，再怎么摇，最多占满64%。",
+   "src": "en.wikipedia.org/wiki/Random_close_pack",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "slab_shatter",
+   "t": 12.5,
+   "d": 6.5,
+   "wrong": "玻璃会慢慢流动",
+   "right": "玻璃不会流",
+   "note": "老窗户下厚上薄，做出来那天就这样",
+   "cue": "@其实",
+   "line": "都说玻璃会慢慢流，其实，玻璃不会流。",
+   "src": "en.wikipedia.org/wiki/Glass",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "ferrofluid",
+   "t": 19.0,
+   "d": 6.5,
+   "text": "1963",
+   "label": "磁流体在这一年发明",
+   "cue": 3.6,
+   "line": "磁流体，1963年发明，想用磁铁在失重里抽燃料。",
+   "src": "en.wikipedia.org/wiki/Ferrofluid",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "domino_run",
+   "t": 25.5,
+   "d": 7.6,
+   "chain": [
+    "第一块5厘米",
+    "每块大一半",
+    "推到第20块"
+   ],
+   "result": "扳倒112米高塔",
+   "label": "20 块多米诺，一块比一块大",
+   "line": "第一块5厘米，每块大一半，推到第20块，能扳倒112米高的塔。",
+   "src": "arxiv.org/abs/1301.0615",
+   "anchor": false,
+   "cue": "@塔"
+  },
+  {
+   "scene": "fx",
+   "fx": "jelly_drop",
+   "t": 33.1,
+   "d": 6.0,
+   "text": "果冻",
+   "label": "按质量算，它几乎全是液体",
+   "cue": 1.9,
+   "line": "果冻会晃，可按质量算，它几乎全是液体。",
+   "src": "en.wikipedia.org/wiki/Gel",
+   "anchor": false
+  }
+ ]
+}

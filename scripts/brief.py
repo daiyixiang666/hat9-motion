@@ -26,7 +26,7 @@ HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent
 sys.path.insert(0, str(HERE))
 import review  # noqa: E402
-from h9 import forms  # noqa: E402
+from h9 import autoplan, forms  # noqa: E402
 
 TEMPLATE = """# 需求单：{title}
 
@@ -61,15 +61,31 @@ TEMPLATE = """# 需求单：{title}
 """
 
 VISUAL_SCENES = {"compare", "number"}       # these always carry a picture or a chart
-MOVING_FX_CATS = {"音视频", "屏幕", "素材", "节奏", "流程", "钩子", "跟口播"}   # effects that play footage, cut inside themselves or keep moving on a hold (the process kit, hooks, voice-timed type)
+MOVING_FX_CATS = {"音视频", "屏幕", "素材", "节奏", "流程", "钩子", "跟口播",   # effects that play footage, cut inside themselves or keep moving on a hold (the process kit, hooks, voice-timed type)
+                  "界面演示", "光学表面", "环境背景", "度量 · 地图", "卡片编排", "AI · 智能体", "科普图解"}   # 0.23 kits: something moves for the whole beat
 MOVING_FX = {"fly_through", "stack_explode", "device_spin", "crane_reveal", "depth_split", "scale_ladder",     # 0.22 camera / light / physics effects:
              "blueprint_draw", "xray_scan", "spotlight_stage", "glass_number", "emboss_foil", "heat_map",      # their motion runs for the whole beat (5–8 s)
-             "shatter_swap", "coin_pile", "balance_scale", "paper_fold", "rope_pull", "domino_cost"}
+             "shatter_swap", "coin_pile", "balance_scale", "paper_fold", "rope_pull", "domino_cost",
+             "vertigo", "orbit_select", "spiral_gather", "curve_conveyor", "ring_to_path", "squeeze_strips",   # 0.23 camera paths, photos, type, physical toys
+             "slit_time", "spiral_engrave", "cinemagraph", "ascii_pass", "divider_reveal", "redact_lift",
+             "text_ring_3d", "stretch_word", "cross_tape", "path_text", "phrase_fill", "center_build", "reading_block",
+             "sand_away", "confetti_fall", "badge_unlock", "arc_collect", "pinball_path", "coin_spin_settle", "vinyl_drop"}
+MOVING_TAG = "真 3D"      # every real 3D effect (tag in gallery/effects.json): the camera or the object moves for the whole beat
 
 
 def catalog():
-    data = json.loads((SKILL / "gallery" / "effects.json").read_text())
+    data = json.loads((SKILL / "gallery" / "effects.json").read_text(encoding="utf-8-sig"))
     return {e["id"]: e.get("cat", "") for e in data["effects"]}
+
+
+def moving_3d():
+    """ids of the real 3D effects, from their tag in the gallery list."""
+    data = json.loads((SKILL / "gallery" / "effects.json").read_text(encoding="utf-8-sig"))
+    found = set()
+    for row in data["effects"]:
+        if MOVING_TAG in row.get("tags", []):
+            found.add(row["id"])
+    return found
 
 
 def text_only(b, cats):
@@ -83,7 +99,9 @@ def text_only(b, cats):
 def moving(b, cats):
     if b.get("cuts") or b.get("video"):
         return True
-    return b.get("scene") == "fx" and (cats.get(b.get("fx")) in MOVING_FX_CATS or b.get("fx") in MOVING_FX)
+    if b.get("scene") != "fx":
+        return False
+    return cats.get(b.get("fx")) in MOVING_FX_CATS or b.get("fx") in MOVING_FX or b.get("fx") in moving_3d()
 
 
 def build(vpath, style, aspect):
@@ -92,17 +110,18 @@ def build(vpath, style, aspect):
         cmd += ["--style", style]
     if aspect:
         cmd += ["--aspect", aspect]
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode:
         print(r.stdout[-1500:], r.stderr[-1500:])
         raise SystemExit("build failed")
     out = Path(r.stdout.strip().splitlines()[-1].split()[0])
-    return out, json.loads((out / "timeline.json").read_text())
+    return out, json.loads((out / "timeline.json").read_text(encoding="utf-8-sig"))
 
 
 def check(vpath, style=None, aspect=None):
-    video = json.loads(vpath.read_text())
+    video = json.loads(vpath.read_text(encoding="utf-8-sig"))
     out, tl = build(vpath, style, aspect)
+    video = autoplan.as_built(video, tl)
     cats = catalog()
     beats = video["beats"]
     D = tl["duration"]
@@ -155,7 +174,7 @@ def check(vpath, style=None, aspect=None):
     for k, n in counts.items():
         if n > 3:
             found.append(("P1", "same-fx", f"{k} 用了 {n} 次（全片最多 3 次）"))
-    form_findings = forms.lint(video, tl, style)
+    form_findings = forms.lint(video, tl, style, vpath)
     for item in form_findings:
         found.append(item)
     portrait = (aspect or video.get("meta", {}).get("aspect", "16:9")) in ("9:16", "3:4", "4:5")

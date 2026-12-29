@@ -79,7 +79,9 @@ def montage(X, cid, t, d, p):
             X.tw(f'tl.fromTo("{sel}", {{scale:{1.07 * z:.3f}{org}}}, {{scale:{z:.3f}, duration:{min(n6, w):.3f}, ease:"none", immediateRender:false}}, {a:.3f});')
         if c.get("label"):
             if len(c["label"]) > 8: print(f"  注意：快切标签「{c['label']}」超过 8 个字，半秒读不完")
-            labels.append(f'<b class="lb lb{i}">{X.rich(c["label"])}</b>')
+            room = X.W - 2 * (64 if X.W < X.H else 96) - size * 2 / 3
+            fits = min(size, room / max(1.0, FIT.width(c["label"]) * 1.03))
+            labels.append(f'<b class="lb lb{i}" style="font-size:{fits:.0f}px">{X.rich(c["label"])}</b>')
             X.tw(f'tl.set("#{cid} .lb{i}", {{opacity:1}}, {a:.3f}); tl.set("#{cid} .lb{i}", {{opacity:0}}, {b:.3f});')
         p.setdefault("_cuts", []).append({"t": round(a, 3), "src": pathlib.Path(c["src"]).name, "in": round(start, 2), "line": c["line"]})
     _clip(X, cid, t, d, f'<div class="mtg">{"".join(labels)}</div>', {}, transparent=True)

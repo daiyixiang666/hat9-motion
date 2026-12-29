@@ -1,0 +1,67 @@
+{
+ "meta": {
+  "title": "玻璃和铝膜：两种立体字",
+  "aspect": "9:16",
+  "style": "reel",
+  "silent": true,
+  "caption_len": 16,
+  "caption_mode": "reading",
+  "words": "assets/audio/words.json",
+  "duration": 24.0,
+  "channel": "示例频道",
+  "mascot_mode": "off"
+ },
+ "beats": [
+  {
+   "scene": "fx",
+   "fx": "glass_type",
+   "text": "玻璃",
+   "label": "先看一块玻璃",
+   "media": "broll/city/traffic-light-trails-night-timelapse_mixkit-4240.mp4",
+   "cue": "@玻璃",
+   "line": "先看一块玻璃。",
+   "t": 0,
+   "d": 5.0,
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "glass_type",
+   "text": "4500",
+   "unit": "年",
+   "label": "最早的玻璃，是珠子",
+   "cue": "@4500",
+   "line": "大约4500年前，人类就会做玻璃珠了。",
+   "src": "Wikipedia: Glass · mid-third millennium BC",
+   "t": 5.0,
+   "d": 6.0,
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "foil_balloon",
+   "text": "1970s",
+   "color": "gold",
+   "label": "铝膜气球开始量产",
+   "cue": "@末",
+   "line": "铝膜气球要晚得多，1970年代末才开始生产。",
+   "src": "Wikipedia: Balloon · beginning in the late 1970s",
+   "t": 11.0,
+   "d": 7.0,
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "foil_balloon",
+   "text": "几周",
+   "color": "silver",
+   "label": "它能把氦气留住",
+   "cue": "@几周",
+   "line": "它能把氦气留住好几周。",
+   "src": "Wikipedia: Balloon · keep the helium for several weeks",
+   "t": 18.0,
+   "d": 6.0,
+   "anchor": false
+  }
+ ]
+}

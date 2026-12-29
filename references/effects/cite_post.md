@@ -1,8 +1,8 @@
-# `cite_post` · 
+# `cite_post` · 引用帖子 · Post Card
 
 <img src="../../assets/previews/fx/cite_post.webp" width="480" alt="cite_post 横屏"> <img src="../../assets/previews/fx/cite_post_v.webp" width="160" alt="cite_post 竖屏">
 
-**怎么动**：
+**怎么动**：一张帖子卡片落在虚影信息流上，正文逐字打出，时间和互动数字跳动增加，下方可浮出译文，背景衬着大号日期。
 
 | 项 | 内容 |
 |---|---|

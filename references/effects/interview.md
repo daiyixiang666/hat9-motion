@@ -1,8 +1,8 @@
-# `interview` · 
+# `interview` · 访谈切片 · Interview
 
 <img src="../../assets/previews/fx/interview.webp" width="480" alt="interview 横屏"> <img src="../../assets/previews/fx/interview_v.webp" width="160" alt="interview 竖屏">
 
-**怎么动**：
+**怎么动**：嘉宾画面嵌在圆角框里，时间码走动，名牌滑入，问题卡落下，回答一行行打成大字幕并标出关键词；角落可放主持人小窗。
 
 | 项 | 内容 |
 |---|---|

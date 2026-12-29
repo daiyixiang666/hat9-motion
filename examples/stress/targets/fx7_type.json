@@ -1,0 +1,42 @@
+{
+ "base": ".",
+ "note": "fx7 type：text_ring_3d / stretch_word / cross_tape / path_text / phrase_fill / center_build / reading_block — 最少参数、典型中文、中英数字混排（09:30、97.5%、GPT-4o）、极长文字、参数超界",
+ "beat": 6,
+ "beats": [
+  {"fx": "text_ring_3d", "text": "副业要趁早", "line": "最少参数：一句短语。"},
+  {"fx": "text_ring_3d", "text": "8小时工作|8小时休闲|8小时休息", "hl": "8小时休息", "label": "1817 · 欧文的口号", "line": "典型：三句、带数字。"},
+  {"fx": "text_ring_3d", "text": "AI Agent|09:30开工|97.5%自动化", "hl": "97.5%", "shape": "sphere", "tilt": 40, "speed": 500, "copies": 9, "line": "混排、球带、参数超界（会被夹住）。"},
+  {"fx": "text_ring_3d", "text": "降本增效|DeepSeek|一人公司|日更", "hl": "一人公司", "shape": "cylinder", "line": "四句、圆柱。"},
+
+  {"fx": "stretch_word", "text": "慢", "line": "最少参数：一个字。"},
+  {"fx": "stretch_word", "text": "太慢了", "glyph": "慢", "pre": "这钱来得", "sub": "平均回本 18 个月", "line": "典型：带上下文。"},
+  {"fx": "stretch_word", "text": "GPT-4o来了", "index": 1, "mode": "scale", "copies": 40, "pre": "2024年5月13日", "line": "混排、拉长字本身、参数超界。"},
+  {"fx": "stretch_word", "text": "等了好久好久好久", "index": 3, "line": "八个字（上限）。"},
+
+  {"fx": "cross_tape", "text": "警告", "line": "最少参数：只有一个 text。"},
+  {"fx": "cross_tape", "tapes": ["不适合所有人", "警告", "WARNING"], "hl": "不适合", "line": "典型：三条胶带。"},
+  {"fx": "cross_tape", "tapes": [{"text": "每月最多36小时", "speed": 2}, {"text": "OVERTIME 劳动法第41条", "color": "accent"}], "hl": "36小时", "angle": 45, "line": "两条、颜色冲突、角度超界。"},
+  {"fx": "cross_tape", "tapes": [{"text": "09:30 准时打卡"}, {"text": "97.5% 的人做不到", "color": "#2255ff"}, {"text": "WORK HARD"}], "hero": 1, "hl": "97.5%", "line": "主胶带不是第一条、自定义颜色。"},
+
+  {"fx": "path_text", "text": "这条路，一开始弯弯曲曲，后来越走越直。", "line": "最少参数：一句话。"},
+  {"fx": "path_text", "text": "1994年平均每周44小时，1995年每周40小时。", "hl": "40小时", "path": "river", "line": "典型：数字。"},
+  {"fx": "path_text", "text": "从GPT-3到GPT-4o，只用了4年，准确率到了97.5%。", "hl": "97.5%", "path": [[0.1, 0.1], [0.9, 0.3], [0.2, 0.6], [0.8, 0.95]], "line": "混排、自定义路径。"},
+  {"fx": "path_text", "text": "一段特别特别长的句子用来测试路径上放不放得下而且拉直以后会不会太小看不清楚", "path": "curve", "straighten": false, "line": "极长、不拉直。"},
+
+  {"fx": "phrase_fill", "text": "温水", "line": "最少参数：短语。"},
+  {"fx": "phrase_fill", "text": "每周至少休息一日", "hl": "休息一日", "shape": "house", "title": "《劳动法》第三十八条", "line": "典型：房子。"},
+  {"fx": "phrase_fill", "text": "97.5% AI", "hl": "97.5%", "shape": "bottle", "speed": 900, "line": "混排、瓶子、速度超界。"},
+  {"fx": "phrase_fill", "text": "充电中", "shape": [[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]], "line": "自定义菱形。"},
+  {"fx": "phrase_fill", "text": "温水煮青蛙", "hl": "青蛙", "shape": "circle", "line": "圆。"},
+
+  {"fx": "center_build", "text": "方向错了。", "line": "最少参数：短句。"},
+  {"fx": "center_build", "text": "不是你不努力，是方向错了。", "hl": "方向错了", "line": "典型。"},
+  {"fx": "center_build", "text": "09:30开会，GPT-4o写完了97.5%的代码。", "hl": "97.5%", "line": "中英数字混排。"},
+  {"fx": "center_build", "words": ["法定", "休假日", "加班，", "工资", "不低于", "300%。"], "line": "自己分块。"},
+
+  {"fx": "reading_block", "text": "原文是这么写的。", "line": "最少参数：一句。"},
+  {"fx": "reading_block", "title": "《劳动法》第三十六条", "lines": ["国家实行劳动者", "每日工作时间", "不超过8小时、", "平均每周工作时间", "不超过44小时", "的工时制度。"], "line": "典型：六行条文。"},
+  {"fx": "reading_block", "title": "OpenAI 使用条款（节选）", "lines": ["You must be at least 13", "年满13周岁才能使用，", "未满18岁需监护人同意。", "费用按月计，09:30结算，", "退款比例最高97.5%。"], "color": "fg", "line": "中英数字混排、换块色。"},
+  {"fx": "reading_block", "text": "这是一段很长很长的原文，用来测试段落超过一屏以后会不会滚动，当前读到的那一行是不是一直停在屏幕百分之四十五的位置，以及最后一行闪不闪一下强调色，还有纸张能不能一直延伸到画面底边。", "line": "极长段落（滚动）。"}
+ ]
+}

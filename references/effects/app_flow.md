@@ -1,8 +1,8 @@
-# `app_flow` · 
+# `app_flow` · App 操作流程 · App Flow
 
 <img src="../../assets/previews/fx/app_flow.webp" width="480" alt="app_flow 横屏"> <img src="../../assets/previews/fx/app_flow_v.webp" width="160" alt="app_flow 竖屏">
 
-**怎么动**：
+**怎么动**：手机框里先亮出第一屏，一个触点滑到目标处按下、荡开水波，下一屏推入或从底部升起；旁边的步骤清单跟着前进。横屏清单在手机旁，竖屏在手机下。
 
 | 项 | 内容 |
 |---|---|

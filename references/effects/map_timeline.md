@@ -1,8 +1,8 @@
-# `map_timeline` · 
+# `map_timeline` · 逐年撒点 · Map Timeline
 
 <img src="../../assets/previews/fx/map_timeline.webp" width="480" alt="map_timeline 横屏"> <img src="../../assets/previews/fx/map_timeline_v.webp" width="160" alt="map_timeline 竖屏">
 
-**怎么动**：
+**怎么动**：大号年份一年年往上走，当年新增的地点在中国地图上荡开波纹弹出并带名称，旁边累计总数增加，旧的点退成底色。
 
 | 项 | 内容 |
 |---|---|

@@ -11,7 +11,7 @@ from the count; 9:16 shows up to 6), titles / urls / snippets of any length (fit
 """
 import html, importlib.util, pathlib, re, sys
 from h9 import fit as FT
-from h9.aefx import _clip
+from h9.aefx import _clip, captioned
 
 
 def _load(name):
@@ -57,10 +57,18 @@ def search_box(X, cid, t, d, p):
     aw, ah = x1 - x0, y1 - y0
     bw = aw if P else min(aw * 0.7, 1150)
     bh = 96 if P else 86
+    solo = not sug and not res          # only the question: the box is the picture, so it is a size larger
+    if solo:
+        bh = 150 if P else 128
+        bw = aw if P else min(aw * 0.84, 1400)
     bx = x0 + (aw - bw) / 2
     by_mid = y0 + ah * (0.36 if P else 0.38)
     by_top = y0 + (44 if p.get("mock") else 10)    # the 示意 badge sits above the risen bar
-    qf = FT.fit_text(q, bw - 190, bh * 0.6, 40 if not P else 38, 20, max_lines=1)
+    button = str(p.get("button", "搜索"))
+    beside = 136 + FT.width(button) * 24 + 52                       # paddings, lens, gaps and caret, then the button
+    if solo:
+        beside = 184 + FT.width(button) * 36 + 76
+    qf = FT.fit_text(q, bw - beside, bh * 0.6, (66 if P else 60) if solo else 40 if not P else 38, 20, max_lines=1)
     eng = str(p.get("engine", "搜索"))
     # suggestions
     sh = 62 if not P else 66
@@ -88,11 +96,37 @@ def search_box(X, cid, t, d, p):
                 body += f'<div class="sb-n" style="font-size:{sf.px}px">{"<br>".join(_mark(X, FT.plain(l), kws) for l in sf.lines)}</div>'
             rows.append(f'<div class="sb-r" data-k="{k}" style="left:{bx:.0f}px; top:{ry0 + k * per:.0f}px; width:{bw:.0f}px; height:{per - 12:.0f}px">{body}<i class="sb-ring"></i></div>')
             rpts.append((bx + min(bw * 0.3, 240), ry0 + k * per + per * 0.38))
-    bar = (f'<div class="sb-bar" style="left:{bx:.0f}px; top:{by_mid:.0f}px; width:{bw:.0f}px; height:{bh:.0f}px">'
+    bar = (f'<div class="sb-bar{" solo" if solo else ""}" style="left:{bx:.0f}px; top:{by_mid:.0f}px; width:{bw:.0f}px; height:{bh:.0f}px">'
            f'<i class="sb-lens">{LENS}</i><span class="sb-q" style="font-size:{qf.px}px">{U.typed(X, qf.lines[0] if qf.lines else q)}<i class="ui-caret sb-car"></i></span>'
-           f'<b class="sb-go">{X.rich(p.get("button", "搜索"))}</b></div>')
+           f'<b class="sb-go">{X.rich(button)}</b></div>')
     ef = FT.fit_text(eng, bw, 120, 96 if not P else 80, 30, max_lines=1)
     wm = f'<div class="sb-eng" style="left:{bx:.0f}px; top:{by_mid - ef.px * 1.5:.0f}px; width:{bw:.0f}px; font-size:{ef.px}px">{X.rich(eng)}</div>'
+    # the rest of the page of results (grey bars, nothing to read) down to the edge: under the results that are given, or,
+    # when there is only a question, under the bar, which goes up after Enter
+    bones = ""
+    rise = 0.0
+    step = 236 if P else 200
+    under = ry0 + len(res) * per + 36 if res else 0
+    if solo or (res and (P or y1 - under > step)):
+        if solo:
+            rise = by_mid - (y0 + (150 if P else 96))
+            top = by_mid - rise + bh + (84 if P else 56)
+        else:
+            top = under
+        k = 0
+        while top < X.H:
+            wide = (0.86, 0.72, 0.93, 0.64, 0.8, 0.9)[k % 6]
+            bones += (f'<div class="sb-sk" data-k="{k}" data-safe="ignore" aria-hidden="true" data-layout-allow-overflow style="left:{bx:.0f}px; top:{top:.0f}px; width:{bw:.0f}px">'
+                      f'<i style="width:{24 + 9 * (k % 3)}%; height:16px"></i><i class="t" style="width:{wide * 78:.0f}%; height:{44 if P else 36}px"></i>'
+                      f'<i style="width:{wide * 100:.0f}%; height:18px"></i><i style="width:{wide * 62:.0f}%; height:18px"></i></div>')
+            top += step
+            k += 1
+        if bones and captioned(X, p):                  # the list fades out where the caption stands and goes on under it
+            if P:
+                fade = f"#000 {y1 - 70:.0f}px, transparent {y1:.0f}px, transparent {y1 + 176:.0f}px, #000 {y1 + 250:.0f}px"
+            else:
+                fade = f"#000 {y1 - 60:.0f}px, transparent {y1 + 6:.0f}px"
+            bones = f'<div class="sb-list" style="-webkit-mask-image:linear-gradient(180deg, {fade}); mask-image:linear-gradient(180deg, {fade})">{bones}</div>'
     cur = '<div class="sb-ptr">' + U.CURSOR + '</div><i class="ui-rip sb-rip"></i>'
     X.css("fx-search-box", """
 .sb-eng { position:absolute; text-align:center; font-family:var(--f-display, var(--f-body)); font-weight:900; letter-spacing:-.02em; color:var(--fg); }
@@ -102,6 +136,7 @@ def search_box(X, cid, t, d, p):
 .sb-lens { display:grid; }
 .sb-q { flex:1; min-width:0; white-space:nowrap; overflow:hidden; font-family:var(--f-body); font-weight:700; }
 .sb-go { flex:none; font:800 24px var(--f-body); color:var(--card); background:var(--accent); padding:12px 26px; border-radius:999px; }
+.sb-bar.solo { gap:26px; padding:0 20px 0 40px; } .sb-bar.solo .sb-lens svg { width:48px; height:48px; } .sb-bar.solo .sb-go { font-size:36px; padding:22px 38px; }
 .sb-drop { position:absolute; z-index:3; opacity:0; background:var(--card); border-radius:22px; padding:8px; box-shadow:0 22px 50px rgba(0,0,0,.16), 0 0 0 1px color-mix(in srgb, var(--card-fg) 10%, transparent); transform-origin:50% 0; }
 .sb-s { display:flex; align-items:center; gap:16px; padding:0 20px; border-radius:14px; font:600 26px var(--f-body); color:var(--card-fg); white-space:nowrap; }
 .sb-s i { display:grid; }
@@ -116,11 +151,15 @@ def search_box(X, cid, t, d, p):
 .sb-n { font-family:var(--f-body); line-height:1.4; color:color-mix(in srgb, var(--card-fg) 70%, transparent); }
 .sb-ring { position:absolute; inset:-4px; border-radius:18px; border:4px solid var(--accent); opacity:0; }
 .sb-ptr { position:absolute; left:0; top:0; z-index:12; opacity:0; }
+.sb-list { position:absolute; inset:0; }
+.sb-sk { position:absolute; display:flex; flex-direction:column; gap:16px; opacity:0; }
+.sb-sk i { display:block; border-radius:9px; background:linear-gradient(100deg, color-mix(in srgb, var(--fg) 13%, transparent) 40%, color-mix(in srgb, var(--fg) 24%, transparent) 50%, color-mix(in srgb, var(--fg) 13%, transparent) 60%) 0 0 / 300% 100%; }
+.sb-sk i.t { background:color-mix(in srgb, var(--accent) 46%, transparent); }
 """)
     hov = f'<i class="sb-hov" style="top:8px; height:{sh}px"></i>' if sug else ""
     drop = drop.replace('<div class="sb-drop"', '<div class="sb-drop"', 1).replace(f'width:{bw:.0f}px">', f'width:{bw:.0f}px">{hov}', 1) if drop else ""
     mk = U.mock(X, p, x1, y0, right=True)
-    _clip(X, cid, t, d, f'{wm}{drop}{cnt}{"".join(rows)}{bar}{cur}{mk}', p)
+    _clip(X, cid, t, d, f'{wm}{bones}{drop}{cnt}{"".join(rows)}{bar}{cur}{mk}', p)
     s = f"#{cid}"
     X.tw(f'tl.from("{s} .sb-eng", {{y:30, opacity:0, duration:0.6, ease:"expo.out"}}, {t + 0.02:.3f});')
     X.tw(f'tl.from("{s} .sb-bar", {{y:40, scale:0.96, opacity:0, duration:0.6, ease:"expo.out"}}, {t + 0.1:.3f});')
@@ -128,7 +167,8 @@ def search_box(X, cid, t, d, p):
     n = len(FT.plain(qf.lines[0] if qf.lines else q))
     has_res = bool(res)
     t_type = t + 0.55
-    type_dur = min(1.8, max(0.5, n / 9))
+    size = sum(0.45 if ch.isascii() else 1.0 for ch in FT.plain(qf.lines[0] if qf.lines else q))
+    type_dur = min(1.8, max(0.5, size / 9), max(0.45, (d - 0.55) * 0.5))        # readable for half of the beat
     if has_res: type_dur = min(type_dur, max(0.5, d * 0.28))
     end_type = U.type_in(X, f"{s} .sb-q", t_type, n, cps=n / type_dur)
     X.sfx(t_type, "type")
@@ -150,6 +190,8 @@ def search_box(X, cid, t, d, p):
         tr = t_enter + 0.4
         if cnt: X.tw(f'tl.from("{s} .sb-count", {{opacity:0, duration:0.3}}, {tr:.3f});')
         X.tw(f'tl.from("{s} .sb-r", {{y:30, opacity:0, duration:0.45, ease:"expo.out", stagger:{min(0.09, 0.8 / len(res)):.3f}}}, {tr + 0.05:.3f});')
+        if bones:
+            X.tw(f'tl.fromTo("{s} .sb-sk", {{y:60, opacity:0}}, {{y:0, opacity:1, duration:0.5, ease:"expo.out", stagger:0.05, immediateRender:false}}, {tr + 0.05 + min(0.5, len(res) * 0.09):.3f});')
         X.sfx(tr, "whoosh_soft")
         pk = p.get("pick")
         X.tw(f'tl.set("{s} .sb-ptr, {s} .sb-rip", {{x:{bx + bw * 0.85:.0f}, y:{y1 - 30:.0f}}}, {t:.3f});')
@@ -162,6 +204,13 @@ def search_box(X, cid, t, d, p):
             X.tw(f'tl.to("{s} .sb-r[data-k=\'{k}\'] .sb-ring", {{opacity:1, duration:0.25}}, {tp:.3f});')
             if len(res) > 1: X.tw(f'tl.to("{s} .sb-r:not([data-k=\'{k}\'])", {{opacity:0.45, duration:0.3}}, {tp:.3f});')
             X.sfx(tp, "click")
+    elif bones:
+        go = min(t_enter + 0.05, t + d - 0.9)
+        X.tw(f'tl.to("{s} .sb-bar", {{y:{-rise:.0f}, duration:0.55, ease:"power3.inOut"}}, {go:.3f});')
+        X.tw(f'tl.to("{s} .sb-eng", {{y:{-rise:.0f}, opacity:0, duration:0.4, ease:"power2.in"}}, {go:.3f});')
+        X.tw(f'tl.fromTo("{s} .sb-sk", {{y:120, opacity:0}}, {{y:0, opacity:1, duration:0.55, ease:"expo.out", stagger:0.05, immediateRender:false}}, {go + 0.2:.3f});')
+        X.tw(f'tl.fromTo("{s} .sb-sk i:not(.t)", {{backgroundPosition:"100% 0"}}, {{backgroundPosition:"0% 0", duration:{max(0.8, t + d - go - 0.2):.2f}, ease:"none"}}, {go + 0.2:.3f});')
+        X.sfx(go + 0.2, "whoosh_soft")
     else:
         X.tw(f'tl.fromTo("{s} .sb-bar", {{scale:1}}, {{scale:1.04, duration:{max(0.3, t + d - t_enter - 0.2):.2f}, ease:"none", immediateRender:false}}, {t_enter + 0.2:.3f});')
 

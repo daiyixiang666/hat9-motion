@@ -1,8 +1,8 @@
-# `audio_quote` · 
+# `audio_quote` · 音频引用 · Audio Quote
 
 <img src="../../assets/previews/fx/audio_quote.webp" width="480" alt="audio_quote 横屏"> <img src="../../assets/previews/fx/audio_quote_v.webp" width="160" alt="audio_quote 竖屏">
 
-**怎么动**：
+**怎么动**：引用卡片里原声开始播放，波形随听到的位置逐渐填满，播放指针向前走，原话按说话节奏逐字亮起，一次一行。
 
 | 项 | 内容 |
 |---|---|

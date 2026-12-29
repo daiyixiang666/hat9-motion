@@ -9,7 +9,8 @@ Writes <out>/sheet_NN.jpg (2 frames per second, time-stamped) and <out>/review.m
   hook          nothing changes in the first 2 s                                      (P0)
   slides        share of frames that are a flat ground with a little text (PPT look)  (P0 above 30 %)
   caption-dup   on-screen big text that only repeats the spoken line                  (P1, P0 above 30 % of text beats)
-  cut-gap       more than 6 s without a cut or a big change (one-world styles: a camera flight counts)  (P1)
+  cut-gap       more than 6 s without a cut or a big change (a gradual transition — a wipe, a turn, a morph — counts;
+                one-world styles: so does a camera flight)  (P1)
   fx-repeat     the same effect used more than 3 times                                (P1)
   form-repeat   with --video: the same layout family on 2 neighbouring beats             (P1)
   slogan-share  with --video: share of full-frame slogan beats                            (P1 above 25 %, P0 above 40 %)
@@ -30,6 +31,7 @@ Writes <out>/sheet_NN.jpg (2 frames per second, time-stamped) and <out>/review.m
   with --video and its build folder (also run by `brief.py check`, before any render):
   caption-frag  caption pages under 4 glyphs or cut inside a word / number / English run   (P1, P0 above 15 % of pages)
   sync-head     a beat's headline (text / title / big) spoken > 1 s after the beat starts, or before it   (P1, P0 above 3 beats)
+                (an effect with a landing moment of its own, `cue` / `at` in its card, may land on the headline instead)
   voice-sync    with a voice: the word times the film was timed by end > max(0.3 s, 2 %) away from the recording's
                 speech, or > 10 % of them start in its pauses                                (P0)
   voice-cut     the speech runs past the end of the picture                                  (P0)
@@ -47,7 +49,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from h9.beatsync import flat  # noqa: E402,F401  (re-exported: montage.py and older callers use review.flat)
-from h9 import forms  # noqa: E402
+from h9 import autoplan, forms, wordgap  # noqa: E402
+from h9.system import borrow, hf  # noqa: E402
 
 TEXT_FX = {"stomp", "black_slam", "tracking", "word_swap", "lockup", "mask_up", "flying_words", "text_mask", "typewriter",
            "scramble", "ghost_type", "write_on", "handwrite", "vertical_title", "glitch", "neon", "shine", "apple_blur", "diffuse"}
@@ -61,7 +64,7 @@ def probe(path):
 
 def freezes(path, dur):
     r = subprocess.run(["ffmpeg", "-v", "info", "-i", str(path), "-vf", "scale=270:-2,freezedetect=n=-48dB:d=2.5", "-an", "-f", "null", "-"],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     out = []
     start = None
     for line in r.stderr.splitlines():
@@ -75,14 +78,20 @@ def freezes(path, dur):
     return out
 
 
+# share of the picture that changes within one second in a gradual transition. Checked on six renders of the two
+# transition reels: scene detection sees 25 of their 68 beat changes, with this 68; a slow push, a pan and a running
+# counter give none.
+GRADUAL_SHARE = 0.10
+
+
 def scene_changes(path):
     r = subprocess.run(["ffmpeg", "-v", "info", "-i", str(path), "-vf", "scale=270:-2,select='gt(scene,0.14)',showinfo", "-an", "-f", "null", "-"],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     return [float(m.group(1)) for m in re.finditer(r"pts_time:([0-9.]+)", r.stderr)]
 
 
 def loudness(path):
-    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path), "-af", "ebur128=peak=true", "-vn", "-f", "null", "-"], capture_output=True, text=True)
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path), "-af", "ebur128=peak=true", "-vn", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     tail = r.stderr[r.stderr.rfind("Summary:"):]
     i = re.search(r"I:\s+(-?[0-9.]+) LUFS", tail)
     p = re.search(r"Peak:\s+(-?[0-9.]+) dBFS", tail)
@@ -90,7 +99,7 @@ def loudness(path):
 
 
 def silences(path):
-    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path), "-af", "silencedetect=n=-45dB:d=1.2", "-vn", "-f", "null", "-"], capture_output=True, text=True)
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path), "-af", "silencedetect=n=-45dB:d=1.2", "-vn", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     out = []
     start = None
     for line in r.stderr.splitlines():
@@ -175,16 +184,18 @@ def load_words(vpath):
     """the flat word list [{w, s, e}] the film is timed by (with a voice: the times measured on that recording,
     h9/voicesync.resolve), or [] when there is none."""
     from h9 import voicesync
-    meta = json.loads(vpath.read_text()).get("meta", {})
+    meta = json.loads(vpath.read_text(encoding="utf-8-sig")).get("meta", {})
     path = voicesync.resolve(vpath, meta)
     if not path:
         return []
-    data = json.loads(path.read_text())
-    return [w for x in data for w in (x["words"] if "words" in x else [x])]
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
+    return wordgap.mark([w for x in data for w in (x["words"] if "words" in x else [x])])
 
 
 def spoken(words, a, b):
-    return "".join(w["w"] for w in words if a - 0.1 <= w["s"] < b)
+    """what is said between two times, without the punctuation that ends the sentence before"""
+    text = wordgap.join([w for w in words if a - 0.1 <= w["s"] < b - 0.1])       # a beat starts up to 0.1 s before its first word
+    return text.lstrip("，。！？、；：,.!?;: ")
 
 
 def screen_text(beat):
@@ -199,7 +210,7 @@ def screen_text(beat):
 
 
 def caption_dups(vpath):
-    v = json.loads(vpath.read_text())
+    v = json.loads(vpath.read_text(encoding="utf-8-sig"))
     words = load_words(vpath)
     if not words:
         return [], 0
@@ -231,11 +242,11 @@ def sync_facts(vpath, bdir):
     beats.json next to meta.music and the words shifted by meta.lead. None when the film has no measured beats."""
     tl = {}
     if bdir and (bdir / "timeline.json").exists():
-        tl = json.loads((bdir / "timeline.json").read_text())
+        tl = json.loads((bdir / "timeline.json").read_text(encoding="utf-8-sig"))
     if tl.get("grid"):
         return tl.get("fps", 30), tl["grid"], tl.get("speech", []), tl.get("music_up", []), tl.get("sfx", [])
     from h9 import beatsync, pacing
-    meta = json.loads(vpath.read_text()).get("meta", {})
+    meta = json.loads(vpath.read_text(encoding="utf-8-sig")).get("meta", {})
     if isinstance(meta.get("music"), str):
         meta["music"] = beatsync._path(meta["music"], vpath.parent)
     try: info = beatsync.load(meta, vpath.parent)
@@ -257,10 +268,41 @@ def gray_frames(path, fps, w=64):
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-vf", f"fps={fps},scale={w}:-2", "-f", "rawvideo", "-pix_fmt", "gray", "-"],
                          capture_output=True, check=True).stdout
     size = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0",
-                                    str(path)], text=True).strip().split(",")
+                                    str(path)], text=True, encoding="utf-8", errors="replace").strip().split(",")
     h = int(round(int(size[1]) * w / int(size[0]) / 2) * 2)
     n = w * h
     return [raw[i:i + n] for i in range(0, len(raw) - n + 1, n)]
+
+
+def gradual_changes(path):
+    """times of the changes that scene detection cannot see, because no two neighbouring frames differ much: a wipe, a
+    cube turn, a passing object, a morph. Pictures one second apart are compared: the share of the picture that has
+    changed must be at least GRADUAL_SHARE and stand out from the seconds around it. A slow push or a drifting
+    background changes the picture at a steady rate, so it does not stand out."""
+    fps = 6
+    half = 3                                              # half a second before, half a second after
+    frames = gray_frames(path, fps, w=48)
+    shares = []
+    for k in range(half, len(frames) - half):
+        a = frames[k - half]
+        b = frames[k + half]
+        moved = 0
+        for i in range(0, len(a), 2):
+            if abs(a[i] - b[i]) > 16:
+                moved += 1
+        shares.append(moved / (len(a) / 2))
+    out = []
+    for k, share in enumerate(shares):
+        if share < GRADUAL_SHARE:
+            continue
+        near = shares[max(0, k - fps):k + fps + 1]        # one second to each side: this is the peak of the change
+        if share < max(near) or (out and k / fps + half / fps - out[-1] < 1.0):
+            continue
+        around = sorted(shares[max(0, k - 4 * fps):max(0, k - fps)] + shares[k + fps + 1:k + 4 * fps + 1])
+        usual = around[len(around) // 4] if around else 0.0       # the quiet quarter: other transitions may lie close by
+        if share >= 2 * usual:
+            out.append((k + half) / fps)
+    return out
 
 
 def hit_offset(frames, fps, t, kind):
@@ -294,7 +336,7 @@ def pcm(src, sr=8000):
 def music_levels(bdir, speech, dur, sr=8000):
     """(voice dB, music dB under speech, music dB in voiceless stretches) of the placed audio clips in index.html."""
     import math
-    html = (bdir / "index.html").read_text()
+    html = (bdir / "index.html").read_text(encoding="utf-8")
     clips = []
     for tag in re.findall(r"<audio [^>]*>", html):
         at = dict(re.findall(r'([\w-]+)="([^"]*)"', tag))
@@ -363,7 +405,7 @@ def av_checks(film, vpath, bdir, cuts, dur, found):
         speech = facts[2] if facts else None
         if speech is None:
             from h9 import pacing
-            meta = json.loads(vpath.read_text()).get("meta", {})
+            meta = json.loads(vpath.read_text(encoding="utf-8-sig")).get("meta", {})
             lead = float(meta.get("lead") or 0)
             words = [dict(w, s=w["s"] + lead, e=w["e"] + lead) for w in load_words(vpath)]
             speech = pacing.speech_spans(words) if words else []
@@ -397,7 +439,7 @@ def sfx_checks(film, bdir, tl):
     out = []
     plan = (tl or {}).get("sfx_plan")
     if not plan or not bdir: return out
-    html = (Path(bdir) / "index.html").read_text()
+    html = (Path(bdir) / "index.html").read_text(encoding="utf-8")
     placed = {}
     for tag in re.findall(r'<audio id="fx\d+"[^>]*>', html):
         at = dict(re.findall(r'([\w-]+)="([^"]*)"', tag))
@@ -464,7 +506,7 @@ def sfx_checks(film, bdir, tl):
     ref = (tl or {}).get("sfx_voice_lufs")
     lvl_note = ""
     if ref is not None:
-        man = json.loads((Path(__file__).resolve().parent.parent / "assets" / "sfx" / "manifest.json").read_text())
+        man = json.loads((Path(__file__).resolve().parent.parent / "assets" / "sfx" / "manifest.json").read_text(encoding="utf-8-sig"))
         rel = []
         for r in rows:
             m = man.get(Path(r["file"]).stem)
@@ -517,10 +559,10 @@ def world_flights(film, vpath, given=None):
 def timeline_for(vpath, bdir=None):
     """the build's timeline.json (beat times) when there is one, else None."""
     if bdir and (Path(bdir) / "timeline.json").exists():
-        return json.loads((Path(bdir) / "timeline.json").read_text())
+        return json.loads((Path(bdir) / "timeline.json").read_text(encoding="utf-8-sig"))
     builds = sorted((vpath.parent / "build").glob("*/timeline.json"))
     if builds:
-        return json.loads(builds[0].read_text())
+        return json.loads(builds[0].read_text(encoding="utf-8-sig"))
     return None
 
 
@@ -569,14 +611,10 @@ def caption_pages(bdir):
 
 def _word_boundaries(core_list, soft):
     """positions j (a cut between core[j-1] and core[j]) that are word boundaries, from jieba; None when jieba is missing."""
-    import warnings
-    try:
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            import jieba
-    except ImportError:
+    from h9 import zhwords
+    jieba = zhwords.cutter()
+    if jieba is None:
         return None
-    jieba.setLogLevel(60)
     cuts = set()
     start = 0
     n = len(core_list)
@@ -598,12 +636,12 @@ def caption_fragments(vpath, bdir):
     pages = caption_pages(bdir)
     if not pages:
         return [], 0, 0, False
-    video = json.loads(vpath.read_text())
+    video = json.loads(vpath.read_text(encoding="utf-8-sig"))
     fixes = video.get("meta", {}).get("caption_fix") or {}
     words = load_words(vpath)
     script = ""
     for w in words:
-        script += str(w["w"])
+        script += (" " if w.get("sp") and script else "") + str(w["w"]).strip()
     for k in fixes:
         script = script.replace(k, fixes[k])
     # transcript as core glyphs + whether punctuation / a space sits before each one
@@ -671,9 +709,20 @@ def caption_fragments(vpath, bdir):
 
 
 def _spoken_index(bdir, vpath, lead):
-    """(core glyph string, time of each glyph) in film time: from the caption pages when there are any, else the words."""
+    """(core glyph string, time of each glyph) in film time: from the words the build was timed by (timeline.json); a build
+    without them: from the caption pages when there are any, else the words file."""
     chars = []
     times = []
+    said = []
+    if bdir and (Path(bdir) / "timeline.json").exists():
+        said = json.loads((Path(bdir) / "timeline.json").read_text(encoding="utf-8-sig")).get("words") or []
+    if said:
+        for word, start, end in said:
+            cc = core_chars(word)
+            for k in range(len(cc)):
+                chars.append(cc[k])
+                times.append(start + (end - start) * k / len(cc))
+        return "".join(chars), times
     pages = caption_pages(bdir)
     if pages:
         for st, du, text in pages:
@@ -721,13 +770,62 @@ def _headline_anchor(beat, key):
     return None
 
 
+def _card_moment(fx):
+    """(parameter name, default) of an effect's own landing moment, read from its recipe card: the row `cue` or `at`
+    whose type is "@词" or seconds. (None, "") when the card has no such row."""
+    path = Path(__file__).resolve().parent.parent / "references" / "effects" / f"{fx}.md"
+    if not path.exists():
+        return None, ""
+    for line in path.read_text(encoding="utf-8").splitlines():
+        cells = [cell.strip() for cell in line.split("|")]
+        if len(cells) < 5:
+            continue
+        if cells[1] in ("`cue`", "`at`") and "@词" in cells[2]:
+            return cells[1].strip("`"), cells[3]
+    return None, ""
+
+
+def _own_moment(beat, key, row, cues, spoken):
+    """when the effect of this beat lands (film time), None when that is not known:
+    the "@词" or the seconds written in its `cue` / `at`, else, when its card says that it waits for the headline to be
+    spoken by itself (默认「说到 `text` 的那一刻」), the time the headline is spoken inside the beat."""
+    if beat.get("scene") != "fx":
+        return None
+    name, default = _card_moment(beat.get("fx"))
+    if name is None:
+        return None
+    start = float(row["t"])
+    end = start + float(row["d"])
+    value = beat.get(name)
+    if isinstance(value, bool):
+        value = None
+    if isinstance(value, (int, float)):
+        return start + float(value)
+    if isinstance(value, str) and value.strip():
+        for entry in cues:
+            if entry.get("beat") == row["i"] and str(entry.get("cue")).strip() == value.strip():
+                return float(entry["t"])
+        return None
+    if "说到" not in default:
+        return None
+    fields = re.findall(r"`(\w+)`", default)
+    if "标题" in default:
+        fields.append("title")
+    if fields and key not in fields:
+        return None
+    if start <= spoken < end:
+        return spoken
+    return None
+
+
 def graphics_timing(vpath, bdir, tl):
     """each beat's headline (text / title / big) should be spoken within 1 s after the beat starts — not seconds
     later (graphic shows too early) and not before it (graphic shows too late). A headline with its own scene-level
-    anchor (at_big / at_title / at_text) is measured from that anchor instead."""
-    video = json.loads(vpath.read_text())
+    anchor (at_big / at_title / at_text) is measured from that anchor instead; an effect that lands on a moment of its
+    own (its `cue` / `at`, see _own_moment) is also right when that moment falls while the headline is being spoken."""
     if not tl:
         return []
+    video = autoplan.as_built(json.loads(vpath.read_text(encoding="utf-8-sig")), tl)
     spoken_str, times = _spoken_index(bdir, vpath, float(tl.get("lead") or 0))
     if not spoken_str:
         return []
@@ -753,28 +851,43 @@ def graphics_timing(vpath, bdir, tl):
         if not needle:
             continue               # not spoken at all: caption-dup / big-text rules cover it
         best = None
+        best_pos = -1
         pos = spoken_str.find(needle)
         while pos >= 0:
             delta = times[pos] - x["t"] - shift
             if best is None or abs(delta) < abs(best):
                 best = delta
+                best_pos = pos
             pos = spoken_str.find(needle, pos + 1)
         if best is None or abs(best) > 8.0:
             continue
+        first = times[best_pos]                        # the headline is spoken from here …
+        size = len(needle)
+        rest = head[head.find(needle):]
+        while size < len(rest) and spoken_str[best_pos:best_pos + size + 1] == rest[:size + 1]:
+            size += 1
+        last = times[best_pos + size - 1]              # … to here
+        moment = _own_moment(b, key, x, tl.get("cues") or [], first)
+        if moment is not None and first - 1.0 <= moment <= last + 0.3:
+            continue
+        how = "t 用 \"@词\" 锚到说出它的词"
+        param = _card_moment(b.get("fx"))[0] if b.get("scene") == "fx" else None
+        if param:
+            how += f"，或者写 \"{param}\": \"@词\"，让效果落在那个词上"
         if best > 1.0:
-            off.append((x["i"], x["t"], head, f"画面早 {best:.1f}s（字先出，话后到）"))
+            off.append((x["i"], x["t"], head, f"画面早 {best:.1f}s（字先出，话后到）", how))
         elif best < -0.3:
-            off.append((x["i"], x["t"], head, f"画面晚 {-best:.1f}s（话说完才出）"))
+            off.append((x["i"], x["t"], head, f"画面晚 {-best:.1f}s（话说完才出）", how))
     found = []
     if len(off) > 3:
         items = []
-        for i, t, head, why in off[:8]:
+        for i, t, head, why, how in off[:8]:
             items.append(f"#{i} {t:.1f}s「{head[:10]}」{why}")
         found.append(("P0", "sync-head", f"{len(off)} 个 beat 的大字和口播对不上：" + "；".join(items)
                       + "。把 t 写成 \"@词\" 锚到说出大字的那个词"))
     else:
-        for i, t, head, why in off:
-            found.append(("P1", "sync-head", f"#{i} {t:.1f}s「{head[:10]}」{why}：t 用 \"@词\" 锚到说出它的词"))
+        for i, t, head, why, how in off:
+            found.append(("P1", "sync-head", f"#{i} {t:.1f}s「{head[:10]}」{why}：{how}"))
     return found
 
 
@@ -788,7 +901,7 @@ def text_on_face(vpath, tl):
     """real presenter footage: the build moves the speaker off any graphic that needs room (presenter.effective_places);
     what is left on the face is a beat kept full with "presenter_force" (dimmed footage + light text) → check it by eye."""
     from h9 import presenter
-    video = json.loads(vpath.read_text())
+    video = autoplan.as_built(json.loads(vpath.read_text(encoding="utf-8-sig")), tl)
     meta = video.get("meta", {})
     if not presenter_is_footage(meta):
         return []
@@ -827,7 +940,16 @@ def tiny_text(bdir, portrait):
     limit = 28 if portrait else 22
     mine, other = ("v", "h") if portrait else ("h", "v")
     off_re = re.compile(r"#root[#.\w-]*\." + other + r"(?![\w-])|#root[#.\w-]*:not\(\." + mine + r"\)")
+    page = re.sub(r"<style[^>]*>.*?</style>", "", doc, flags=re.S)
+    used = set(re.findall(r"[\w-]+", page))       # every class, id and word outside the style sheets
+
+    def on_page(selector):
+        """is there anything on this page a rule can hit: all its classes and ids are written somewhere in it"""
+        plain = re.sub(r":not\([^)]*\)", "", selector)
+        return all(name in used for name in re.findall(r"[.#]([A-Za-z_][\w-]*)", plain))
+
     small = {}
+    rules = {}                                 # {what a rule hits: (how specific, px, the rule)}
     size_re = re.compile(r"(?:^|[;{\s])font-size\s*:\s*([0-9.]+)(px|vmin)")
     short_re = re.compile(r"(?:^|[;{\s])font\s*:\s*([^;}]*)")
     num_re = re.compile(r"([0-9.]+)(px|vmin)")
@@ -850,17 +972,25 @@ def tiny_text(bdir, portrait):
                 continue
             live = []                          # only the selectors of the requested aspect (#root.v / #root.h)
             for part in sel.split(","):
-                if not off_re.search(part):
+                if not off_re.search(part) and on_page(part):
                     live.append(part.strip())
             if not live:
                 continue
-            sel = ", ".join(live)
-            for v in sizes_in(m.group(2)):
-                if v is not None and 6 <= v < limit:
-                    key = sel[:60]
-                    if key not in small or v < small[key]:
-                        small[key] = v
+            sizes = [v for v in sizes_in(m.group(2)) if v is not None and v >= 6]
+            if not sizes or ("opacity:0" in m.group(2) and "pointer-events:none" in m.group(2)):
+                continue                       # no size here, or a hidden line that only loads the fonts
+            for part in live:                  # the same element may get its size from several rules: the most specific one counts
+                names = re.findall(r"[.#][A-Za-z_][\w-]*", re.sub(r":not\([^)]*\)", "", part))
+                steps = part.split()
+                target = steps[-1] if re.search(r"[.#]", steps[-1]) else " ".join(steps[-2:])
+                if target not in rules or len(names) >= rules[target][0]:
+                    rules[target] = (len(names), min(sizes), part)
+    for target in rules:
+        if rules[target][1] < limit:
+            small[rules[target][2][:60]] = rules[target][1]
     for m in re.finditer(r'<(\w+)([^>]*?)\sstyle="([^"]*)"', doc):
+        if 'data-safe="ignore"' in m.group(2) and "opacity:0" in m.group(3).replace(" ", ""):
+            continue                           # never shown: it only loads the fonts
         cls = re.search(r'class="([^"]*)"', m.group(2))
         name = "." + ".".join(c for c in cls.group(1).split() if not re.fullmatch(r"[a-z]+\d+", c)) if cls else m.group(1)   # g0 g1 … → one entry
         for v in sizes_in(m.group(3)):
@@ -888,7 +1018,7 @@ def static_checks(vpath, bdir, tl=None, portrait=None):
     if tl is None:
         tl = timeline_for(vpath, bdir)
     if portrait is None:
-        meta = json.loads(vpath.read_text()).get("meta", {})
+        meta = json.loads(vpath.read_text(encoding="utf-8-sig")).get("meta", {})
         portrait = "9x16" in str(bdir) or meta.get("aspect") == "9:16"
     frag, n_pages, n_bad, used_jieba = caption_fragments(vpath, bdir)
     found += frag
@@ -982,11 +1112,11 @@ def _probe(bdir, times, css):
         for entry in bdir.iterdir():
             if entry.name in ("index.html", ".hyperframes", "renders"):
                 continue
-            (tmp / entry.name).symlink_to(entry.resolve())
+            borrow(entry.resolve(), tmp / entry.name)
         (tmp / "index.html").write_text(probe_doc, encoding="utf-8")
         at = ",".join(f"{t:.2f}" for t in times)
-        r = subprocess.run(["npx", "--yes", "hyperframes@0.8.191", "snapshot", "--at", at, "--no-end", "-o", str(tmp / "_snap"), "--json"],
-                           cwd=tmp, capture_output=True, text=True)
+        r = subprocess.run(hf(["snapshot", "--at", at, "--no-end", "-o", str(tmp / "_snap"), "--json"]),
+                           cwd=tmp, capture_output=True, text=True, encoding="utf-8", errors="replace")
         start = r.stdout.find("{")
         if r.returncode or start < 0:
             return {}
@@ -1100,9 +1230,9 @@ def contrast_check(film, vpath, bdir, tl):
     taken where that caption page actually sits in the build (caption_boxes); the fixed band is only the fallback."""
     from PIL import Image
     pages = caption_pages(bdir)
-    video = json.loads(vpath.read_text())
+    video = autoplan.as_built(json.loads(vpath.read_text(encoding="utf-8-sig")), tl)
     size = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
-                                    "-of", "csv=p=0", str(film)], text=True).strip().split(",")
+                                    "-of", "csv=p=0", str(film)], text=True, encoding="utf-8", errors="replace").strip().split(",")
     W = int(size[0])
     H = int(size[1])
     portrait = H > W
@@ -1129,7 +1259,7 @@ def contrast_check(film, vpath, bdir, tl):
     if tl:
         cats = {}
         try:
-            data = json.loads((Path(__file__).resolve().parent.parent / "gallery" / "effects.json").read_text())
+            data = json.loads((Path(__file__).resolve().parent.parent / "gallery" / "effects.json").read_text(encoding="utf-8-sig"))
             for e in data["effects"]:
                 cats[e["id"]] = e.get("cat", "")
         except (OSError, ValueError, KeyError):
@@ -1164,8 +1294,8 @@ def contrast_check(film, vpath, bdir, tl):
 
 def form_only(vpath, strict=False):
     """review.py --video video.json without a film: only the layout-family checks (no render needed)."""
-    video = json.loads(vpath.read_text())
-    found = forms.lint(video, timeline_for(vpath))
+    video = autoplan.as_built(json.loads(vpath.read_text(encoding="utf-8-sig")), timeline_for(vpath))
+    found = forms.lint(video, timeline_for(vpath), vpath=vpath)
     print(f"  版式：{forms.summary(video)}")
     for lv, rule, msg in found:
         print(f"  {lv} {rule:<12} {msg}")
@@ -1214,14 +1344,15 @@ def main():
     if not early and any(s <= 0.2 and e >= 2.0 for s, e in fr):
         found.append(("P0", "hook", "前 2 秒画面没有任何变化"))
     flights = world_flights(film, Path(a.video).resolve() if a.video else None, a.build)
-    edges = sorted(set([0.0] + cuts + flights + [dur]))
+    gradual = gradual_changes(film)          # for this check only: the others want the exact frame of a hard cut
+    edges = sorted(set([0.0] + cuts + gradual + flights + [dur]))
     for x, y in zip(edges, edges[1:]):
         if y - x > 6.0:
             found.append(("P1", "cut-gap", f"{x:.1f}–{y:.1f}s {y - x:.1f} 秒没有切换"))
 
     silent = False
     if a.video:
-        silent = bool(json.loads(Path(a.video).read_text()).get("meta", {}).get("silent", False))   # a silent showcase film
+        silent = bool(json.loads(Path(a.video).read_text(encoding="utf-8-sig")).get("meta", {}).get("silent", False))   # a silent showcase film
     if has_audio(film) and not silent:
         lufs, peak = loudness(film)
         if lufs is not None and not -16.5 <= lufs <= -11.5:
@@ -1265,13 +1396,14 @@ def main():
             found.append((level, "caption-dup", f"{len(dups)}/{texty} 个大字镜头只是在重复字幕：" +
                           "；".join(f"{t:.1f}s {fx}「{txt}」" for t, fx, txt in dups[:8])))
         counts = {}
-        for b in json.loads(vpath.read_text())["beats"]:
+        times = timeline_for(vpath, build_dir(film, vpath, a.build))
+        for b in autoplan.as_built(json.loads(vpath.read_text(encoding="utf-8-sig")), times)["beats"]:
             if b.get("scene") == "fx":
                 counts[b["fx"]] = counts.get(b["fx"], 0) + 1
         for fx, n in sorted(counts.items(), key=lambda x: -x[1]):
             if n > 3:
                 found.append(("P1", "fx-repeat", f"{fx} 用了 {n} 次"))
-        form_findings = forms.lint(json.loads(vpath.read_text()), timeline_for(vpath, build_dir(film, vpath, a.build)))
+        form_findings = forms.lint(json.loads(vpath.read_text(encoding="utf-8-sig")), times, vpath=vpath)
         for item in form_findings:
             found.append(item)
         av_checks(film, vpath, build_dir(film, vpath, a.build), cuts, dur, found)

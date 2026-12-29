@@ -14,6 +14,7 @@
   timeline   沿对角线排开的踏步柱，高度按真实比例，一颗金属球按年份一跳一跳滚过柱顶   items: [{label, value, show}]
   statement  立在地板上的烟色玻璃板，句子是玻璃里的亮字（透视正确），一个词朱红；可选 bars 两根躺条   lines / text
   outro      三座小台座上的白瓷数字，镜头拉远升高看见整个布景，灯只剩轮廓光     items: ["4162亿", …]
+  fx         效果库里的任何一个效果（"fx": 名称）：整页盖在展厅上，镜头这一段不动；整片都是效果时不搭展厅
 旧场景名照常可用：quote → statement；旧的 title / compare / number / statement / outro 字段会被换算成上面的展台。
 平面层只有三样：字幕（烟色玻璃条，竖屏 y 1384–1460）、出处行、顶上一行等宽小标（kicker）。不出主持人。
 """
@@ -95,7 +96,7 @@ STUDIO_CSS = """
   background:linear-gradient(180deg, rgba(46,50,60,.80), rgba(16,18,23,.86)); border-radius:14px;
   border-top:1px solid rgba(255,255,255,.42); box-shadow:inset 0 0 0 1px rgba(255,255,255,.06), 0 18px 40px rgba(0,0,0,.45);
   -webkit-backdrop-filter:blur(18px) saturate(1.2); backdrop-filter:blur(18px) saturate(1.2); }
-#root#root.st-studio .cap .em .emt { color:#ff8a6e; }
+#root#root.st-studio .clip.cap .em .emt { color:#ff8a6e; }      /* the film's subtitles; the caption on an effect page has a marker of its own */
 #root.v.st-studio { --sd-cap-top:1384px; --sd-cap-x:100px; --sd-cap-w:860px; }
 #root.h.st-studio { --sd-cap-top:932px; --sd-cap-x:460px; --sd-cap-w:1000px; }
 """
@@ -137,7 +138,7 @@ def _split6(s):
         n += w
     if cur.strip():
         lines.append(cur.strip())
-    return lines[:3] or ["示例"]
+    return lines[:3]
 
 
 def _items(raw):
@@ -163,12 +164,14 @@ def _beat_cfg(b, t, d, X):
     k = b.get("scene", "title")
     k = {"quote": "statement"}.get(k, k)
     c = {"kind": k, "t": t, "d": d}
+    if k == "fx":                      # an effect of the shared library: its own page (h9/worldpages.py), an empty station here
+        return c
     if k == "title":
         lines = b.get("lines") or _split6(b.get("title", ""))
         c["lines"] = [_runs(x) for x in lines[:3]]
         c["teaser"] = [float(x) for x in (b.get("teaser") or [])][:3]
     elif k == "number":
-        val = str(b.get("value", "0"))
+        val = str(b["value"])
         unit = str(b.get("unit", ""))
         v = _num(val)
         of = int(b.get("of", 100))
@@ -189,7 +192,7 @@ def _beat_cfg(b, t, d, X):
     elif k == "rank":
         c["items"] = _items(b.get("items"))[:5]
     elif k == "share":
-        v = _num(b.get("value", 0.5))
+        v = _num(b["value"])
         c.update(frac=v / 100 if v > 1 else v, show=str(b.get("show", f"{v:g}")), label=str(b.get("label", "")))
     elif k == "timeline":
         c["items"] = _items(b.get("items"))[:6]
@@ -199,12 +202,12 @@ def _beat_cfg(b, t, d, X):
         elif b.get("text"):
             lines = [x for x in str(b["text"]).split("|") if x.strip()]
         else:
-            lines = [str(x) for x in (b.get("words") or ["示例"])]
+            lines = [str(x) for x in b["words"]] if b.get("words") else [b["text"]]
         c["lines"] = lines[:3]
         c["bars"] = _items(b.get("bars"))[:2]
     elif k == "outro":
         items = [str(x) for x in (b.get("items") or [])][:3]
-        c["items"] = items or [_plain(b.get("title", X.channel))[:6] or "示例"]
+        c["items"] = items or [_plain(b.get("title", X.channel))[:6]]
         c["labels"] = [str(x) for x in (b.get("labels") or [])][:len(c["items"])]
         c["hi"] = int(b.get("hi", -1))
     else:
@@ -229,10 +232,23 @@ def _glyph_text(c):
     return "".join(parts)
 
 
+def _room(X, D, cfg, gl, gl2):
+    """the canvas, its runtime and the data it draws from."""
+    js = (SKILL / "runtime" / "world3d.js").read_text(encoding="utf-8")
+    X.extra_head = ('<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",'
+                    '"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>')
+    X.extra_body = ('<script>window.__hf=window.__hf||{};window.__hf.buildReady=window.__hf.buildReady||{};'
+                    'window.__hf.buildReady.world=new Promise(r=>{window.__h9WorldReady=r;});'
+                    f'window.__H9_WORLD={json.dumps(cfg, ensure_ascii=False)};window.__H9_GLYPHS={json.dumps(gl, separators=(",", ":"))};'
+                    f'window.__H9_GLYPHS2={json.dumps(gl2, separators=(",", ":"))};</script>'
+                    f'<script type="module">{js}</script>')
+    X.clip("world", 0, D, '<canvas id="w3d" width="%d" height="%d"></canvas>' % (X.W, X.H), "w3d-host", 1, track=2, attrs="data-motion-blur=\"off\"")
+
+
 def WORLD(beats, times, X, D):
     if X.S.get("look") == "clay":
         return _world_legacy(beats, times, X, D)
-    from h9 import glyphs, fonts
+    from h9 import glyphs, fonts, worldpages
     P = X.portrait
     W, H = X.W, X.H
     meta = X.v.setdefault("meta", {})
@@ -259,17 +275,10 @@ def WORLD(beats, times, X, D):
     sl_txt = "".join(sorted(slab))
     gl2 = glyphs.outlines(cjk, sl_txt, {"wght": 700})
     gl2.update(glyphs.outlines(lat, "".join(ch for ch in sl_txt if ch.isascii()), {"wght": 700}))
-    js = (SKILL / "runtime" / "world3d.js").read_text()
     X.css("w3d-import", "")
     X.css("studio-room", STUDIO_CSS)
-    X.extra_head = ('<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",'
-                    '"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>')
-    X.extra_body = ('<script>window.__hf=window.__hf||{};window.__hf.buildReady=window.__hf.buildReady||{};'
-                    'window.__hf.buildReady.world=new Promise(r=>{window.__h9WorldReady=r;});'
-                    f'window.__H9_WORLD={json.dumps(cfg, ensure_ascii=False)};window.__H9_GLYPHS={json.dumps(gl, separators=(",", ":"))};'
-                    f'window.__H9_GLYPHS2={json.dumps(gl2, separators=(",", ":"))};</script>'
-                    f'<script type="module">{js}</script>')
-    X.clip("world", 0, D, '<canvas id="w3d" width="%d" height="%d"></canvas>' % (W, H), "w3d-host", 1, track=2, attrs="data-motion-blur=\"off\"")
+    if any(c["kind"] != "fx" for c in cfg["beats"]):         # a film of effect pages only needs no room
+        _room(X, D, cfg, gl, gl2)
 
     # flat layers: kicker + source, per beat. 9:16: kicker at y 220, source at y 1474 (under the caption plate);
     # 16:9: kicker top-left, source under the caption.
@@ -278,6 +287,9 @@ def WORLD(beats, times, X, D):
     real = [c for c in cfg["beats"] if c["kind"] != "outro"]
     for i, (b, c) in enumerate(zip(beats, cfg["beats"])):
         t, d = c["t"], c["d"]
+        if c["kind"] == "fx":
+            worldpages.page(X, b, t, d, i, len(beats))
+            continue
         enter = t + (0.32 if i else 0.25)
         leave = t + d - 0.42
         k = b.get("kicker", "")
@@ -295,7 +307,7 @@ def WORLD(beats, times, X, D):
             if i + 1 < len(beats):
                 X.tw(f'tl.to("#sds{i} .sd-src",{{opacity:0,duration:0.2,ease:"power2.in"}},{leave:.3f});')
         if not silent:
-            if i:
+            if i and cfg["beats"][i - 1]["kind"] != "fx":     # after an effect page the room opens on the station: no flight
                 X.sfx(t - 0.5, "fly")
             X.sfx(t + 0.4, "enter")
 
@@ -307,7 +319,7 @@ def _world_legacy(beats, times, X, D):
     by = {b["scene"]: (b, t, d) for b, (t, d) in zip(beats, times)}
     tb, t1, d1 = by["title"]; cb, t2, d2 = by["compare"]; sb, t3, d3 = by["statement"]
     nb, t4, d4 = by["number"]; qb, t5, d5 = by["quote"]; ob, t6, d6 = by["outro"]
-    stack = sb.get("words") or ["工具", "判断"]
+    stack = sb["words"]
     look = X.S.get("look", "gold")
     cfg = {
         "w": X.W, "h": X.H, "bg": X.S.get("bg3d", "#07080b"), "floor": X.S.get("floor3d", "#0c0d11"), "floorY": -1.35, "ccw": False,
@@ -328,7 +340,7 @@ def _world_legacy(beats, times, X, D):
                     stack[0], stack[1], "0123456789%", cfg["s6"]["title"]])
     font = fonts.find(fonts.REG[X.S.get("font3d", "noto-sans-sc")]["file"])
     gl = glyphs.outlines(font, text, {"wght": 900})
-    js = (SKILL / "runtime" / "world3d.js").read_text()
+    js = (SKILL / "runtime" / "world3d.js").read_text(encoding="utf-8")
     X.css("w3d-import", "")
     X.extra_head = ('<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",'
                     '"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>')
@@ -343,7 +355,7 @@ def _world_legacy(beats, times, X, D):
     X.sfx(t1 + 0.1, "title"); X.sfx(cfg["s2"]["ts"], "pop"); X.sfx(cfg["s3"]["tb"], "hit"); X.sfx(cfg["s4"]["ta"], "count"); X.sfx(cfg["s4"]["th"], "pop"); X.sfx(t6 + 0.4, "hit")
     if cfg["s2"]["tv"]: X.sfx(cfg["s2"]["tv"], "hit")
     # crisp DOM layers where long text must read: the quote line and the outro sub/CTA
-    X.clip("wq", t5, d5, f'<div class="w-q"><div class="k">{X.rich(qb.get("kicker", "THE JUDGMENT"))}</div><div class="q">{X.rich(qb["text"], split="chars")}</div></div>', "w-ov", 5, track=3)
+    X.clip("wq", t5, d5, f'<div class="w-q"><div class="k">{X.rich(qb.get("kicker", ""))}</div><div class="q">{X.rich(qb["text"], split="chars")}</div></div>', "w-ov", 5, track=3)
     n = len(str(qb["text"]).replace("*", "").replace("|", ""))
     X.enter("#wq .k", t5 + 0.2, "text", verb="fade")
     X.enter("#wq .q .c", t5 + 0.3, "heading", verb="blurin", stagger=min(0.045, 1.4 / n), dur=0.45)

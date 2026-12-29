@@ -1,8 +1,8 @@
-# `mask_up` · 行遮罩上移 (the most-used title reveal)
+# `mask_up` · 行遮罩上移 · Mask Reveal
 
 <img src="../../assets/previews/fx/mask_up.webp" width="480" alt="mask_up 横屏"> <img src="../../assets/previews/fx/mask_up_v.webp" width="160" alt="mask_up 竖屏">
 
-**怎么动**：each line rises out of its own mask, expo.out.
+**怎么动**：每一行字从自己的遮罩里往上升出来，很快冲出，再慢慢停稳。
 
 | 项 | 内容 |
 |---|---|

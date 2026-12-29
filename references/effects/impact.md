@@ -1,8 +1,8 @@
-# `impact` · 冲击抖动 (#24, Bricks 106.8万 2025)
+# `impact` · 冲击抖动 · Impact Shake
 
 <img src="../../assets/previews/fx/impact.webp" width="480" alt="impact 横屏"> <img src="../../assets/previews/fx/impact_v.webp" width="160" alt="impact 竖屏">
 
-**怎么动**：the title slams in and the whole frame takes a decaying camera shake.
+**怎么动**：标题砸进画面，整个画面跟着震动，震幅逐渐减弱。
 
 | 项 | 内容 |
 |---|---|

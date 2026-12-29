@@ -1,8 +1,8 @@
-# `quadrant` · 
+# `quadrant` · 象限图 · 2×2 Matrix
 
 <img src="../../assets/previews/fx/quadrant.webp" width="480" alt="quadrant 横屏"> <img src="../../assets/previews/fx/quadrant_v.webp" width="160" alt="quadrant 竖屏">
 
-**怎么动**：
+**怎么动**：坐标轴从中心向外画出，轴端文字落位，四个象限名淡淡浮现，项目一个个落到各自位置，重点项泛起光圈，所在象限变暖色。
 
 | 项 | 内容 |
 |---|---|

@@ -19,6 +19,8 @@ import argparse, json, re, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from h9 import wordgap  # noqa: E402
 PUNCT = "，。、！？；：,.!?;:"
 TURN = ("但", "其实", "真正", "关键", "本质", "所以", "原来", "没想到", "核心", "结果", "问题是", "换句话说", "说白了", "重点")
 FILLER = ("嗯", "啊", "那个", "就是说", "然后呢", "对吧", "怎么说")
@@ -26,11 +28,17 @@ NUM = re.compile(r"\d|[一二两三四五六七八九十百千万亿]+(?:倍|成
 
 
 def load_words(p):
-    data = json.loads(Path(p).read_text())
+    data = json.loads(Path(p).read_text(encoding="utf-8-sig"))
     ws = []
     for x in data:
         ws += x["words"] if isinstance(x, dict) and "words" in x else [x]
-    return [{"w": str(w.get("w", w.get("t", ""))), "s": float(w["s"]), "e": float(w["e"])} for w in ws]
+    out = []
+    for w in ws:
+        entry = {"w": str(w.get("w", w.get("t", ""))), "s": float(w["s"]), "e": float(w["e"])}
+        if w.get("sp"):
+            entry["sp"] = True
+        out.append(entry)
+    return wordgap.mark(out)
 
 
 def sentences(ws, pause=0.8):
@@ -43,7 +51,7 @@ def sentences(ws, pause=0.8):
         if end or gap or nxt is None:
             spoken = [x for x in cur if x["w"].strip() and x["w"].strip() not in PUNCT and x["e"] > x["s"]]
             if spoken:
-                text = "".join(x["w"] for x in cur).strip()
+                text = wordgap.join(cur)
                 out.append({"src_start": spoken[0]["s"], "src_end": spoken[-1]["e"], "text": text, "words": cur})
             cur = []
     return out
@@ -91,15 +99,15 @@ def main():
     keep = [k for k in a.keep.split(",") if k]
     for s in ss: s["score"], s["why"] = score(s, keep)
     kept = pick(ss, a.target, a.gap)
-    (out / "cut.json").write_text(json.dumps([{k: s[k] for k in ("src_start", "src_end", "text", "score", "why")} for s in kept], ensure_ascii=False, indent=1))
+    (out / "cut.json").write_text(json.dumps([{k: s[k] for k in ("src_start", "src_end", "text", "score", "why")} for s in kept], ensure_ascii=False, indent=1), encoding="utf-8")
     # re-time the words onto the joined voice
     words, t = [], 0.0
     for s in kept:
         off = t - s["src_start"]
         for w in s["words"]:
-            words.append({"w": w["w"], "s": round(max(t, w["s"] + off), 3), "e": round(max(t, w["e"] + off), 3)})
+            words.append({**w, "s": round(max(t, w["s"] + off), 3), "e": round(max(t, w["e"] + off), 3)})
         t += s["dur"] + a.gap
-    (out / "words.json").write_text(json.dumps(words, ensure_ascii=False))
+    (out / "words.json").write_text(json.dumps(words, ensure_ascii=False), encoding="utf-8")
     if a.audio:
         parts, f = [], []
         for k, s in enumerate(kept):
@@ -108,16 +116,15 @@ def main():
             if k < len(kept) - 1:
                 f.append(f"anullsrc=r=48000:cl=mono,atrim=duration={max(0.0, a.gap - 0.12):.3f}[g{k}]"); parts.append(f"[g{k}]")
         f.append("".join(parts) + f"concat=n={len(parts)}:v=0:a=1,aresample=48000[o]")
-        script = out / ".cut_filter.txt"; script.write_text(";".join(f))
+        script = out / ".cut_filter.txt"; script.write_text(";".join(f), encoding="utf-8")
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", a.audio, "-filter_complex_script", str(script), "-map", "[o]", "-ac", "1", str(out / "voice.wav")], check=True)
         script.unlink()
-    sys.path.insert(0, str(HERE))
-    import hat9
-    v = hat9.plan("".join(s["text"] for s in kept), a.aspect)
-    v["meta"].update({"voice": "voice.wav" if a.audio else None, "words": "words.json", "tail": 0.8,
+    from h9 import autoplan
+    v = autoplan.plan("\n".join(s["text"] for s in kept), a.aspect, seconds=t)
+    v["meta"].update({"voice": "voice.wav" if a.audio else None, "words": "words.json",
                       "source_cut": {"from": str(Path(a.words).name), "sentences": len(kept), "of": len(ss)}})
-    if not a.audio: v["meta"].pop("voice"); v["meta"]["duration"] = round(t + 0.8, 2)
-    (out / "video.json").write_text(json.dumps(v, ensure_ascii=False, indent=1))
+    if not a.audio: v["meta"].pop("voice"); v["meta"]["duration"] = round(t + v["meta"]["tail"], 2)
+    (out / "video.json").write_text(json.dumps(v, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(ss)} sentences → kept {len(kept)} ({t:.1f} s of {ws[-1]['e'] if ws else 0:.1f} s) → {out}")
     for s in kept: print(f"  {s['src_start']:7.2f}–{s['src_end']:7.2f}  {s['score']:+.1f}  {s['text'][:40]}  [{' · '.join(s['why'])}]")
 

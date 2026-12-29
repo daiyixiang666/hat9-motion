@@ -6,9 +6,16 @@ Any input size: text is fitted (shrink → balanced wrap by words → ellipsis),
 pictures of any aspect are placed with a focal point, and video works where it is marked below (see references/inputs.md).
 Only generic techniques are re-created (no template designs or assets copied).
 """
+import difflib
+import inspect
+import json
 import math
+import random
+import re
 
 from h9 import fit
+from h9 import fonts
+from h9 import captions
 from h9 import core
 from h9.core import RTL_RX
 
@@ -19,7 +26,9 @@ CSS = r"""
 .fx .ln { display:block; overflow:hidden; padding:.08em .1em .14em; margin:-.08em -.1em -.14em; }
 .fx .c, .fx .w { display:inline-block; will-change:transform; }
 .fx .big { font-family:var(--f-display); font-weight:var(--display-weight, 800); font-size:var(--fx-size, 15vmin); line-height:1.05; color:var(--fg); letter-spacing:var(--display-tracking, 0); text-align:center; }
-.fx .sub { font-family:var(--f-latin, var(--f-body)); font-size:2.2vmin; letter-spacing:.42em; color:var(--muted); text-transform:uppercase; margin-top:2.2vmin; text-align:center; max-width:84vw; line-height:1.5; }
+.fx .sub { font-family:var(--f-latin, var(--f-body)); font-size:3.2vmin; letter-spacing:.2em; color:var(--muted); text-transform:uppercase; margin-top:2.8vmin; text-align:center; max-width:84vw; line-height:1.5; }
+.fx .sub.sub-zh { font-family:var(--f-body); font-weight:600; letter-spacing:.08em; }
+.fx .big:not(.sh):not(.ne):not(.r):not(.cy) .em .emt { color:var(--accent); }
 .fx .col { display:flex; flex-direction:column; align-items:center; max-width:100%; }
 .fx-tag { position:absolute; left:4vmin; bottom:4vmin; font:500 1.6vmin/1.4 var(--f-mono, monospace); color:var(--muted); letter-spacing:.12em; text-transform:uppercase; }
 .fx-tag b { color:var(--accent); font-weight:500; }
@@ -31,6 +40,55 @@ def _chars(X, s, cls="c"):
     if cls == "c": return X.rich(s, split="chars")
     if RTL_RX.search(str(s)): return f'<i class="{cls}">{X.rich(s)}</i>'      # Arabic / Hebrew keep their joins: one run
     return "".join(f'<i class="{cls}">{X.rich(ch)}</i>' if ch.strip() else " " for ch in fit.plain(s))
+
+
+CALL = re.compile(r"(?:\b(\w+)\.)?\b(\w+)\(([^()]*)")          # [module.]name(arguments up to the next bracket
+HANDS_ON = re.compile(r"(?:^|,)\s*(?:\w+=)?p\s*(?:,|$)")           # the beat itself is one of the arguments
+FILE_NAME = re.compile(r"^\S+\.(png|jpe?g|webp|avif|gif|svg|mp4|webm|mov)$", re.I)
+_READS = {}
+
+
+def _reads(fn, field, seen):
+    """True when a function, or a helper it hands the beat `p` to, reads this field of the beat."""
+    if fn in seen or fn in (_tag, _clip, _context, ctx_parts):
+        return False
+    seen.add(fn)
+    try:
+        src = inspect.getsource(fn)
+    except (OSError, TypeError):
+        return False
+    if re.search(rf'\bp(?:\.get\(|\[|,\s*)"{field}"', src):          # p.get("label"), p["label"], _str(fx, p, "label", …)
+        return True
+    for owner, name, args in CALL.findall(src):
+        if not HANDS_ON.search(args):
+            continue
+        helper = fn.__globals__.get(owner or name)
+        if owner:
+            helper = getattr(helper, name, None)
+        if inspect.isfunction(helper) and _reads(helper, field, seen):
+            return True
+    return False
+
+
+def _for_page(p):
+    """the beat as the page around an effect may print it: without the fields the effect draws itself (a button's `label`,
+    a number's `label`, an interview's `topic`) and without a file name standing in `src`. Found in the effect's own
+    source, so a new effect needs no entry here."""
+    out = dict(p)
+    fn = FX.get(p.get("fx"))
+    for field in ("label", "topic"):
+        if not p.get(field) or fn is None:
+            continue
+        key = (p["fx"], field)
+        if key not in _READS:
+            _READS[key] = _reads(fn, field, set())
+        if _READS[key]:
+            out.pop(field)
+            if field == "label":
+                out.pop("ref", None)          # the second half of the same note
+    if FILE_NAME.search(str(p.get("src") or "")):
+        out.pop("src")
+    return out
 
 
 def _tag(X, p):
@@ -56,13 +114,25 @@ CTX_CSS = r"""
 .ctx .cap .em .emt { background:var(--cap-em-bg, #f6ce3a); color:var(--cap-em-fg, #111); padding:0 .12em; } .ctx .cap .em .emb { display:none; }
 .ctx .ft { position:absolute; left:96px; right:96px; bottom:22px; display:flex; justify-content:space-between; font-family:var(--f-mono); font-size:16px; color:var(--fg); opacity:.6; letter-spacing:.04em; }
 .ctx .ft > div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:60%; }
+.ctx :is(.fxid, .id, .ikx, .mnx, .tag):empty { display:none; } .ctx .ft > div:empty { visibility:hidden; }   /* no label, no source: no empty chip in its place */
+.ctx.dp .hd, .ctx.dp .ft { text-shadow:0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 8px var(--bg), 0 0 14px var(--bg); } .ctx.dp .hd .fxid { text-shadow:none; } .ctx.dp .ft { opacity:1; color:color-mix(in srgb, var(--fg) 60%, var(--bg)); }   /* unseen on a plain page; an effect's picture can run behind both rows */
 .ctx.photo .hd, .ctx.photo .ft { color:#fff; border-color:rgba(255,255,255,.7); text-shadow:0 1px 8px rgba(0,0,0,.6); opacity:1; }
 .ctx.photo .hd .fxid { background:#fff; color:#111; text-shadow:none; }
-.ctx.photo .scrim { position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,0) 18%, rgba(0,0,0,0) 72%, rgba(0,0,0,.6)); }
+.ctx.photo .scrim { position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.4) 13%, rgba(0,0,0,0) 25%, rgba(0,0,0,0) 62%, rgba(0,0,0,.4) 77%, rgba(0,0,0,.6) 100%); }   /* dark enough where the small print stands: y 200–260 and 1450–1510 in 9:16 */
+.ctx.low :is(.ft, .ikft, .mnft, .hf-fr, .flf, .pf-ft) { --fg:var(--lo-fg); --muted:var(--lo-muted); --accent:var(--lo-accent); }   /* the source line stands on the effect's own sheet */
 #root.v .fx .sub { max-width:840px; } #root.v .ctx .hd { left:56px; right:56px; top:206px; } #root.v .ctx .ft { left:56px; right:120px; bottom:auto; top:1458px; flex-direction:column; align-items:flex-start; gap:4px; } #root.v .ctx .ft > div { max-width:100%; }
+#root.v .ctx.own .hd { top:200px; height:40px; }
 #root.v .ctx .cap { bottom:auto; top:1330px; padding:0 120px; } #root.v .ctx .cap > span { font-size:44px; max-width:100%; }
+/* over a 3D scene the page's small print crosses light and dark picture alike: a halo in the page colour, and no faint greys */
+.ctx.over3d { --muted:color-mix(in srgb, var(--fg) 84%, var(--bg)) !important; text-shadow:0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg), 0 0 14px var(--bg); }
+.ctx.photo.over3d { text-shadow:0 0 3px rgba(0,0,0,.8), 0 0 10px rgba(0,0,0,.65); }   /* a 3D place seen like a photo: white print, dark shade */
+.ctx.over3d .ft { opacity:1; } .ctx.over3d:not(.photo) .ft { color:var(--fg); } .ctx.over3d .fxid, .ctx.over3d .cap { text-shadow:none; }
+.ctx.zf.over3d, .ctx.sf.over3d, .ctx.tsx.over3d { text-shadow:none; }   /* these styles print their small text on chips */
+/* the film's timed subtitle pages are on: the caption a style's FX_FRAME draws for the same line is left out */
+.ctx.cap-timed .cap, .ctx.cap-timed .plate, .ctx.cap-timed .ikc, .ctx.cap-timed .mnc, .ctx.cap-timed .hf-cap, .ctx.cap-timed .pf-cap, .ctx.cap-timed .sf-cap, .ctx.cap-timed .zf-cap { display:none !important; }
 """
-PHOTO = {"parallax", "portal", "mosaic", "callout", "match_cut", "plate"}
+PHOTO = {"parallax", "portal", "mosaic", "callout", "match_cut", "plate", "photo_cloud",
+         "cinemagraph", "photo_ripple", "divider_reveal", "ascii_pass", "seg_flood", "slit_time"}      # their picture fills the frame
 BASE_THEMES = {k: dict(v) for k, v in THEMES.items()}
 _DARK = {"bg": "#121212", "fg": "#efeae1", "muted": "#8f897f", "line": "#2c2a27", "card": "#1c1b19", "card-fg": "#efeae1"}
 
@@ -83,13 +153,28 @@ def _contrast(a, b):
     return (hi + 0.05) / (lo + 0.05)
 
 
+def _card_accents(S):
+    """every page theme, and the style's own colours, name the accent that reads on their cards (h9/cards.py), for effects
+    that colour things on a card themselves."""
+    from h9 import cards
+    more = cards.others(S, THEMES)
+    for th in THEMES.values():
+        th["card-accent"] = cards.accent(th, more)
+    tok = S.get("tokens")
+    if tok and "card-accent" not in tok:
+        own = {k: tok.get(k, v) for k, v in BASE_THEMES["paper"].items()}
+        tok["card-accent"] = cards.accent(own, more)
+
+
 def apply_style(S):
     """point the four page themes (paper / ink / red / lemon) at the active style, in place, so every effect and every
     plugin that imported THEMES follows the style's palette. reel keeps the classic set. Derived from the style tokens
     (falling back to the card colour when text would not read on the ground); STYLE["fx_themes"] overrides any of them."""
     sid = getattr(S.get("_mod"), "__name__", "").rsplit(".", 1)[-1]
     THEMES.clear(); THEMES.update({k: dict(v) for k, v in BASE_THEMES.items()})
-    if sid in ("", "reel"): return
+    if sid in ("", "reel"):
+        _card_accents(S)
+        return
     tok = S.get("tokens", {})
     paper = {k: tok.get(k, v) for k, v in BASE_THEMES["paper"].items()}
     if _contrast(paper["fg"], paper["bg"]) < 4.5:
@@ -103,6 +188,7 @@ def apply_style(S):
     THEMES.update(paper=paper, ink=ink, red=red, lemon=lemon)
     for k, v in (S.get("fx_themes") or {}).items():
         THEMES[k] = {**THEMES.get(k, paper), **v}
+    _card_accents(S)
 
 
 def _theme_style(p, paint=True):
@@ -110,13 +196,62 @@ def _theme_style(p, paint=True):
     return (";".join(f"--{k}:{v}" for k, v in th.items()) + (";background:var(--bg)" if paint else "")) if th else ""
 
 
+def over_photo(X, p):
+    """True when a picture or footage fills the frame under this beat: the page then prints in white with a dark shade."""
+    if p.get("theme_over_photo"):
+        return False
+    name = p.get("fx")
+    if name in PHOTO:
+        return True
+    picture = p.get("image") or p.get("video")
+    if not picture:
+        return False
+    if name in ("reaction", "breather"):
+        return True
+    if name in ("footage", "freeze_frame"):            # these two put a picture of another shape on a card
+        shape = fit.aspect(X, picture, 16 / 9) / (X.W / X.H)
+        return max(shape, 1 / shape) <= 1.9
+    return False
+
+
+def _ink_on(X, p, ground):
+    """{"fg", "muted", "accent"} for small print on `ground` (a colour the effect brings itself), {} when the page's own colours
+    read there."""
+    from h9 import cards
+    colours = {**(X.S.get("tokens") or {}), **(THEMES.get(p.get("theme")) or {})}
+    under = cards.rgba(ground) if isinstance(ground, str) else cards.card_of(colours)
+    if under is None:
+        return {}
+    ink = "#f4efe6" if cards.light(under) < 0.3 else "#1c1a18"
+    if not isinstance(ground, str):                      # True = the effect's sheet is an ordinary card
+        ink = colours.get("card-fg") or ink
+    sheet = "#" + "".join(f"{round(v):02x}" for v in under[:3])
+    found = cards.palette({**colours, "card": sheet, "card-fg": ink}, cards.others(X.S, THEMES))
+    if found is None:
+        return {}
+    return {"fg": found["fg"], "muted": found["muted"], "accent": found["accent"], "bg": sheet, "line": found["line"]}
+
+
+def page_label(X, p):
+    """the small label in the corner of an effect page: what the author wrote in "fxid". The effect's own name is printed only in
+    films that show the effects off (meta.fx_names, on by itself for the films in examples/): a viewer has no use for it."""
+    if p.get("fxid"):
+        return str(p["fxid"])
+    if X.v.get("meta", {}).get("fx_names"):
+        return str(p.get("_name") or p.get("fx", ""))
+    return ""
+
+
 def ctx_parts(X, p):
     """the pieces of the page around an effect, already fitted: topic, effect id, caption (html lines + px), footnote,
     source, whether it sits over a photo, and the theme variables. A style's FX_FRAME lays these out its own way."""
-    photo = p.get("fx") in PHOTO and not p.get("theme_over_photo")
+    photo = over_photo(X, p)
     th = THEMES.get(p.get("theme"))
     sty = ";".join(f"--{k}:{v}" for k, v in th.items()) if th else ""
-    fxid = p.get("fxid") or p.get("fx", "")
+    if p.get("_under") and not photo:                    # the effect fills the page with a ground of its own colour
+        for key, value in _ink_on(X, p, p["_under"]).items():
+            sty += f"{';' if sty else ''}--{key}:{value}"
+    fxid = page_label(X, p)
     foot_s = (fit.plain(p["label"]) + ("　" + fit.plain(p["ref"]) if p.get("ref") else "")) if p.get("label") else ""
     fpx = 17 if X.portrait else 16
     avail = (X.W - 112) if X.portrait else (X.W - 192)
@@ -134,10 +269,11 @@ def ctx_parts(X, p):
     cw = (X.W - 2 * SAFE_R - 48) if X.portrait else X.W * 0.8 - 48   # caption: two lines (three in 9:16), shrinking to 28 px;
     mx = 44 if X.portrait else 40                                     # 9:16 keeps 120 px both sides for the platform buttons
     ml = 3 if X.portrait else 2
-    cf = fit.fit_text(fit.as_text(p["line"], " "), cw, mx * 1.3 * ml, mx, 28, lh=1.3, max_lines=ml)
+    high = min(mx * 1.3 * ml, CAP_ROOM) if X.portrait else mx * 1.3 * ml      # a third line shrinks the type: the small print stands right below
+    cf = fit.fit_text(fit.as_text(p["line"], " "), cw, high, mx, 28, lh=1.3, max_lines=ml)
     cap = "<br>".join(X.rich(l) for l in cf.lines)
     return {"topic": X.rich(p.get("topic", "")), "fxid": X.rich(fxid), "cap": cap, "cap_lines": [X.rich(l) for l in cf.lines],
-            "cap_px": cf.px, "foot": foot, "src": src, "photo": photo, "sty": sty}
+            "cap_words": [fit.plain(l) for l in cf.lines], "cap_px": cf.px, "foot": foot, "src": src, "photo": photo, "sty": sty, "own": full_page(p)}
 
 
 def _timed_caps(X, p=None):
@@ -146,29 +282,223 @@ def _timed_caps(X, p=None):
     then leaves out its caption pill, so a beat's `line` is never drawn twice."""
     if p is not None and p.get("caption") is False:
         return False
-    return bool(X.chars) and X.S.get("captions") is not False
+    if X.S.get("captions") is False and p is not None and p.get("line"):
+        return False                                     # a style that draws its own subtitles: the page's frame speaks the line
+    return captions.drawn(X)
+
+
+def captioned(X, p):
+    """True when words stand in the caption band under this beat: its own `line`, or the film's timed subtitle pages."""
+    return bool(p.get("line")) or _timed_caps(X, p)
+
+
+def _timed_clear(X):
+    """16:9: px from the bottom edge to the top of the film's timed subtitle line, in the place this film puts it."""
+    if X.S.get("caption_room"):                                      # a style that draws its own subtitles says how high they reach
+        return float(X.S["caption_room"])
+    tokens = X.S.get("tokens") or {}
+    meta = X.v.get("meta", {}) or {}
+    own = meta.get("caption_style") or {}
+    second = 28 if meta.get("caption_tr") else 0                       # a translation under the spoken line
+    css = str(X.S.get("css") or "") + " ".join(str(part) for part in X.css_parts.values())
+    spots = re.findall(r"#root\.h[^{}]*\{[^{}]*--cap-bottom:\s*(\d+)px", css)
+    low = own.get("cap-bottom") or (spots[-1] if spots else tokens.get("cap-bottom", 56))
+    size = own.get("cap-size") or tokens.get("cap-size", 46)
+    low = float(re.sub(r"[^\d.]", "", str(low)) or 56)
+    size = float(re.sub(r"[^\d.]", "", str(size)) or 46)
+    slot = ((X.S.get("fx_cap") or {}).get("h") or {}).get("pos", "")            # the place an effect page of this style keeps for it
+    if slot and "cap-bottom" not in own:
+        down = re.search(r"top:(\d+)px", slot)
+        up = re.search(r"bottom:(\d+)px", slot)
+        if down:
+            return max(X.H - float(down.group(1)) + 10, min(low, 200) + size * 1.3 + 24) + second
+        if up:
+            low = float(up.group(1))
+    return min(low, 200) + size * 1.3 + 24 + second
+
+
+def _blend(a, b, k):
+    """hex colour a mixed with hex colour b (k = 0: a, 1: b)."""
+    out = "#"
+    if len(a) == 4:
+        a = "#" + "".join(ch * 2 for ch in a[1:])
+    if len(b) == 4:
+        b = "#" + "".join(ch * 2 for ch in b[1:])
+    for i in (1, 3, 5):
+        x = int(a[i:i + 2], 16)
+        y = int(b[i:i + 2], 16)
+        out += f"{round(x + (y - x) * k):02x}"
+    return out
+
+
+def _toward(c, target, ground, want=4.5):
+    """colour c, mixed step by step towards `target` until it reads at `want`:1 on `ground` (unchanged when it already
+    does, or when one of them is not a plain hex colour)."""
+    if _lum(c) is None or _lum(target) is None or _lum(ground) is None:
+        return c
+    out = c
+    for step in range(21):
+        out = _blend(c, target, step / 20)
+        if _contrast(out, ground) >= want:
+            break
+    return out
+
+
+def _page_colours(X, p, photo):
+    """the colours of this effect's page: the named theme, else the style's own tokens with the running mood on top;
+    white on black over a photo. Two more for a caption: "halo" = the page colour, deepened until the text colour
+    reads on it at 4.5:1, and "em" = the accent, moved towards the text colour until it reads on that."""
+    out = _plain_page_colours(X, p, photo)
+    end = "#000000"
+    if (_lum(out.get("fg")) or 0) < 0.3:              # dark text: the ground goes lighter
+        end = "#ffffff"
+    halo = str(out.get("bg", "#141414"))
+    if _lum(out.get("fg")) is not None and _lum(halo) is not None:
+        for step in range(21):
+            trial = _blend(halo, end, step / 20)
+            if _contrast(out["fg"], trial) >= 4.5:
+                halo = trial
+                break
+    out["halo"] = halo
+    out["em"] = _toward(str(out.get("accent", "")), str(out.get("fg", "")), halo)
+    return out
+
+
+def _plain_page_colours(X, p, photo):
+    if photo:
+        return {"fg": "#ffffff", "bg": "#141414", "accent": X.S.get("tokens", {}).get("accent", "#ffffff"), "muted": "#ffffff"}
+    out = dict(X.S.get("tokens", {}))
+    mood = None
+    for b in (X.v.get("beats") or [])[:(getattr(X, "cue_beat", None) or 0) + 1]:
+        if isinstance(b, dict) and "mood" in b:
+            mood = b["mood"]
+    out.update((X.S.get("moods") or {}).get(mood) or {})
+    out.update(THEMES.get(p.get("theme")) or {})
+    if p.get("_under"):
+        out.update(_ink_on(X, p, p["_under"]))
+    return out
+
+
+FIELDS = {"glass_number"}          # they paint a field of the style's colours over the whole frame
+
+
+def scene3d(X, cid, p):
+    """True when this beat's effect is a 3D scene (h9/stage3d.py) or paints a field of colours: a picture over the whole
+    frame, not type on the page."""
+    if p.get("fx") in FIELDS:
+        return True
+    for e in reversed(X.els):
+        if e.startswith(f'<div id="{cid}"'):
+            return 'class="s3-cv"' in e
+    return False
+
+
+def full_page(p):
+    """True when the effect composes the whole page and sets its own headline at the top (every effect with a `title`,
+    and all effects of the fx6_ / fx7_ / fx8_ files): the frame keeps its name plate and ornaments away from there."""
+    if p.get("title"):
+        return True
+    fn = FX.get(p.get("fx"))
+    module = getattr(fn, "__module__", "")
+    return module.startswith(("h9fx_fx6_", "h9fx_fx7_", "h9fx_fx8_"))
+
+
+def cap_fit(X, p, width, max_px=44, min_px=30, lines=3, ls=0.0):
+    """the spoken line fitted to a style's own caption box: `width` = the box without its padding, `ls` = its letter
+    spacing in em. Returns (html, px). Use it when the box is narrower than the default one ctx_parts fits for.
+    In 9:16 the text is at most CAP_ROOM px high (two lines at 44 px): the small print stands right below it."""
+    text = fit.as_text(p.get("line", ""), " ")
+    high = max_px * 1.3 * lines
+    if X.portrait:
+        high = min(high, CAP_ROOM)
+    f = fit.fit_text(text, width, high, max_px, min_px, lh=1.3, max_lines=lines, ls=ls)
+    html = "<br>".join(X.rich(l) for l in f.lines)
+    return html, f.px
+
+
+def _mark_page(X, cid, p):
+    """classes on the page frame of this beat: own = the effect sets its own headline (full_page), over3d = its
+    picture is a 3D scene, so the small print needs help to stay readable, cap-timed = no caption on this page."""
+    names = ""
+    if full_page(p):
+        names += " own"
+    if scene3d(X, cid, p):
+        names += " over3d"
+    if p.get("caption") is False:
+        names += " cap-timed"
+    low = _ink_on(X, p, p["_low"]) if p.get("_low") else {}
+    if low:                                              # the source line stands on the effect's sheet, not on the page
+        names += " low"
+    if not names:
+        return
+    for i in range(len(X.els) - 1, -1, -1):
+        if f'id="{cid}c"' in X.els[i][:200]:
+            X.els[i] = X.els[i].replace('class="clip ctx', 'class="clip ctx' + names, 1)
+            if low:
+                own = f'--lo-fg:{low["fg"]};--lo-muted:{low["muted"]};--lo-accent:{low["accent"]};'
+                X.els[i] = X.els[i].replace('style="', 'style="' + own, 1)
+            break
+
+
+def _timed_slot(X, cid, t, d, p, photo):
+    """a style's own effect page (FX_FRAME) while the film draws its timed subtitle pages: exactly one caption shows —
+    the timed one. The frame's own caption is hidden, and the timed pages of this beat go where the frame keeps its
+    caption, in colours that read on this page: STYLE["fx_cap"] = {"v": {"pos": css, "color": css}, "h": {…}}; in
+    "color", {fg} {bg} {accent} {muted} {halo} {em} are the page's colours (_page_colours). "photo" adds css over a photo. A style whose timed caption already sits right needs
+    no entry."""
+    for i in range(len(X.els) - 1, -1, -1):
+        if f'id="{cid}c"' in X.els[i][:200]:
+            X.els[i] = X.els[i].replace('class="clip ctx', 'class="clip ctx cap-timed', 1)
+            break
+    slot = (X.S.get("fx_cap") or {}).get("v" if X.frame[1] > X.frame[0] else "h") or {}      # captions belong to the whole picture
+    colours = _page_colours(X, p, photo)
+    css = slot.get("color", "")
+    if photo:
+        css += slot.get("photo", "")
+    for key in ("fg", "bg", "accent", "muted", "halo", "em"):
+        css = css.replace("{" + key + "}", str(colours.get(key, "")))
+    if slot:
+        X.__dict__.setdefault("caption_slots", []).append((t, t + d, slot.get("pos", ""), css))
 
 
 def _context(X, cid, t, d, p):
     """the page around an effect, so a preview reads like a frame of a real 口播: header (show · topic · effect id),
     the spoken line as a caption with its keyword marked, and the effect's popularity as the footnote.
-    A style can draw its own page with FX_FRAME(X, cid, t, d, p, parts) (parts = ctx_parts); it then owns the clip
-    "<cid>c" and its caption entrance. Styles that only restyle the default page override .ctx rules in their css."""
-    if not p.get("line"): return
+    A beat without a spoken line has no frame; a style whose layers would lie over such a page clears them in
+    FX_BARE(X, cid, t, d, p).
+    A style can draw its own page with FX_FRAME(X, cid, t, d, p, parts) (parts = ctx_parts + "timed"); it then owns the
+    clip "<cid>c" and its caption entrance (left out when the film has timed subtitle pages, see _timed_slot). Styles
+    that only restyle the default page override .ctx rules in their css."""
+    if getattr(X, "alpha", False): return      # alpha build (scripts/alpha.py): no page frame, caption pill or host sticker
+    if not p.get("line"):
+        bare = getattr(X.S.get("_mod"), "FX_BARE", None)
+        if bare:
+            bare(X, cid, t, d, p)
+        if _timed_caps(X, p):                            # the words stand where a framed page keeps them, clear of the effect
+            _timed_slot(X, cid, t, d, _for_page(p), over_photo(X, p))
+        return
     X.css("aefx-ctx", CTX_CSS)
+    p = _for_page(p)
     k = ctx_parts(X, p)
     frame = getattr(X.S.get("_mod"), "FX_FRAME", None)
+    timed = _timed_caps(X, p)         # the film's own subtitle pages already show this line: no second caption on the page
     if frame:
+        k["timed"] = timed
+        k["colours"] = _page_colours(X, p, k["photo"])
         frame(X, cid, t, d, p, k)
+        if timed:
+            _timed_slot(X, cid, t, d, p, k["photo"])
     else:
-        timed = _timed_caps(X, p)     # the film's own subtitle pages already show this line: no second caption on the page
-        cap = "" if timed else f'<div class="cap"><span style="font-size:{k["cap_px"]}px">{k["cap"]}</span></div>'
+        cap = "" if timed or p.get("caption") is False else f'<div class="cap"><span style="font-size:{k["cap_px"]}px">{k["cap"]}</span></div>'
         inner = (('<div class="scrim"></div>' if k["photo"] else "")
                  + f'<div class="hd"><div><b>{X.rich(X.channel)}</b><span>{k["topic"]}</span></div><div class="fxid">{k["fxid"]}</div></div>'
                  + cap + f'<div class="ft"><div>{k["foot"]}</div><div>{k["src"]}</div></div>')
-        X.clip(f"{cid}c", t, d, inner, f"ctx{' photo' if k['photo'] else ''}", 30, track=20, sty=k["sty"])
+        X.clip(f"{cid}c", t, d, inner, "ctx photo" if k["photo"] else "ctx dp", 30, track=20, sty=k["sty"])
+        if timed and X.S.get("fx_cap"):
+            _timed_slot(X, cid, t, d, p, k["photo"])
         if cap:
             X.tw(f'tl.from("#{cid}c .cap > span", {{y:16, opacity:0, duration:0.3, ease:"power3.out"}}, {t + 0.05:.3f});')
+    _mark_page(X, cid, p)
     host_on = p.get("host") == "force" or (p.get("host") and core.fx_host_ok(X.S, X.v.get("meta")))
     if host_on:    # the talking host in the corner, as a presenter would be (never in a no-host style unless "force")
         src = X.v.get("meta", {}).get("host_video")
@@ -181,8 +511,11 @@ def _context(X, cid, t, d, p):
 
 
 def _cap_clear(X, p):
-    """px from the bottom edge that the caption pill of `line` occupies (16:9 only; in 9:16 it sits at 1330 px)."""
-    if not p.get("line") or X.portrait: return 0
+    """px from the bottom edge that the caption pill of `line`, or the film's timed subtitle line, occupies (16:9 only;
+    in 9:16 it sits at 1330 px)."""
+    if X.portrait: return 0
+    if not p.get("line"):
+        return _timed_clear(X) if _timed_caps(X, p) else 0
     cf = fit.fit_text(fit.as_text(p["line"], " "), X.W * 0.8 - 48, 40 * 1.3 * 2, 40, 28, lh=1.3, max_lines=2)
     return 66 + cf.n * cf.px * 1.3 + 18 + 24
 
@@ -190,7 +523,9 @@ def _cap_clear(X, p):
 def _clip(X, cid, t, d, inner, p, extra_cls="", transparent=False):
     """transparent=True when a moving picture sits under the clip (fit.media video layers are root siblings)."""
     X.css("aefx", CSS)
-    tag = "" if p.get("line") else _tag(X, p)
+    tag = "" if p.get("line") else _tag(X, _for_page(p))
+    if transparent:
+        extra_cls = f"fx-clear {extra_cls}"                 # a style that lays paper or foil on effect pages leaves this one open
     X.clip(cid, t, d, inner + tag, f"scene fx {extra_cls}", 3, sty=_theme_style(p, paint=not transparent))
     _context(X, cid, t, d, p)
 
@@ -200,6 +535,7 @@ def _vm(X, v): return min(X.W, X.H) * v / 100
 
 
 SAFE_R = 120     # 9:16: platform buttons sit in the right 120 px of the lower half — centred text keeps that margin on both sides
+CAP_ROOM = 118   # 9:16: how high the text of an effect page's caption may stand (two lines at 44 px) before it reaches the small print under it
 
 
 def _fit(X, text, box=(0.84, 0.46), max_vmin=15, min_vmin=4.2, max_lines=3, mono=False, lh=1.12, ls=0.0):
@@ -221,7 +557,11 @@ def _big(X, p, key="text", mode="br", cls="big", style="", dflt="", **kw):
 
 
 def _sub(X, p, key="sub"):
-    return f'<div class="sub">{X.rich(p[key])}</div>' if p.get(key) else ""
+    """the small line under a headline; Chinese takes the upright body face (the Latin face is an italic serif)."""
+    if not p.get(key):
+        return ""
+    chinese = any("\u3400" <= ch <= "\u9fff" for ch in str(p[key]))
+    return f'<div class="sub{" sub-zh" if chinese else ""}">{X.rich(p[key])}</div>'
 
 
 def _nglyph(f): return max(1, sum(1 for l in f.lines for c in fit.plain(l) if c.strip()))
@@ -235,11 +575,16 @@ def _st(d, n, each, share=0.45):
 # ------------------------------------------------------------------ text
 def pop(X, cid, t, d, p):
     """逐字弹出 (Animation Composer 'Pop' / Bounce): scale 0 → 1.18 → 1, 1 frame stagger, back ease."""
-    big, f = _big(X, p, mode="chars")
+    big, f = _big(X, p, mode="chars", max_vmin=19)
     _clip(X, cid, t, d, f'<div class="col">{big}{_sub(X, p)}</div>', p)
     X.tw(f'tl.from("#{cid} .big .c", {{scale:0, y:"0.2em", duration:0.42, ease:"back.out(2.6)", stagger:{_st(d, _nglyph(f), 0.035):.4f}}}, {t + 0.1:.3f});')
     X.tw(f'tl.from("#{cid} .sub", {{opacity:0, y:14, duration:0.6, ease:"power3.out"}}, {t + 0.45:.3f});')
     X.sfx(t + 0.1, "pop")
+
+
+def leaves(X):
+    """True when a page may play an exit of its own: not when the next beat names its transition, which takes the page away"""
+    return (getattr(X, "beat", None) or {}).get("own_out", True)
 
 
 def mask_up(X, cid, t, d, p):
@@ -248,7 +593,7 @@ def mask_up(X, cid, t, d, p):
     _clip(X, cid, t, d, f'<div class="col">{big}{_sub(X, p)}</div>', p)
     X.tw(f'tl.from("#{cid} .ln .w", {{yPercent:115, duration:0.85, ease:"expo.out", stagger:{_st(d, f.n, 0.12, 0.3):.3f}}}, {t + 0.1:.3f});')
     if p.get("sub"): X.tw(f'tl.from("#{cid} .sub", {{yPercent:100, opacity:0, duration:0.6, ease:"expo.out"}}, {t + 0.5:.3f});')
-    if d >= 1.8:      # the exit only when the beat is long enough to read the line first
+    if d >= 1.8 and leaves(X):      # the exit only when the beat is long enough to read the line first
         X.tw(f'tl.to("#{cid} .ln .w", {{yPercent:-115, duration:0.45, ease:"power3.in", stagger:0.06}}, {t + d - 0.55:.3f});')
     X.sfx(t + 0.1, "enter")
 
@@ -268,16 +613,53 @@ def tracking(X, cid, t, d, p):
     X.sfx(t, "whoosh_soft")
 
 
+def _word_spans(X, line):
+    """one fitted line as <i class=w> words; the spaces are the text's own (none between Chinese words), *强调* stays marked."""
+    out = []
+    for k, part in enumerate(str(line).split("*")):
+        for tk in fit.tokens(part):
+            if tk.isspace():
+                out.append(" ")
+            else:
+                out.append(f"<i class=w>{X.rich('*' + tk + '*' if k % 2 else tk)}</i>")
+    return "".join(out)
+
+
+def _far_lights(X, cid, f, n=13):
+    """small lights far behind the words, spread between the text block and the edges of the frame: (html, drift x, drift y)"""
+    rnd = random.Random(f"{cid}-lights")
+    half_w = max(fit.width(fit.plain(l)) for l in f.lines) * f.px / 2
+    half_h = len(f.lines) * f.px * 0.56
+    html, dx, dy = [], [], []
+    for k in range(n):
+        angle = 2 * math.pi * (k + rnd.uniform(-0.3, 0.3)) / n
+        size = _vm(X, rnd.choice((9, 13, 18, 24)))
+        c, s = math.cos(angle), math.sin(angle)
+        near = 1 / math.hypot(c / (half_w + size * 0.4), s / (half_h + size * 0.4))
+        edge = min(X.W / 2 / max(abs(c), 0.01), X.H / 2 / max(abs(s), 0.01))
+        far = near + max(0, edge - near) * rnd.uniform(0.1, 0.95)
+        x, y = X.W / 2 + far * c - size / 2, X.H / 2 + far * s - size / 2
+        tone = "var(--fg)" if k % 3 == 2 else "var(--accent)"
+        html.append(f'<b style="left:{x:.0f}px; top:{y:.0f}px; width:{size:.0f}px; height:{size:.0f}px; --c:{tone}"></b>')
+        dx.append(round(_vm(X, rnd.uniform(-3.5, 3.5))))
+        dy.append(round(_vm(X, rnd.uniform(-4.5, -1))))
+    return f'<div class="bfl" data-layout-allow-overflow>{"".join(html)}</div>', dx, dy
+
+
 def blur_focus(X, cid, t, d, p):
-    """模糊聚焦 (Don't quit 式): words arrive out of a heavy blur at different times, then lock sharp."""
-    f = _fit(X, p.get("text", ""))
-    rows = []
-    for l in f.lines:
-        ws = l.split(" ") if " " in fit.plain(l) else fit.tokens(fit.plain(l)) if "*" not in l else [l]
-        rows.append(" ".join(f"<i class=w>{X.rich(w)}</i>" for w in ws if w))
+    """模糊聚焦 (Don't quit 式): the lens pulls from the lights far behind to the words. The words arrive out of a heavy blur
+    at different times and lock sharp while the lights bloom from sharp points into large soft discs, then drift.
+    "lights": false leaves the lights out."""
+    f = _fit(X, p.get("text", ""), max_vmin=19)
+    rows = [_word_spans(X, l) for l in f.lines]
     n = sum(r.count("<i class=w>") for r in rows)
     rank = fit.seeded_order(n, X.rand)
-    _clip(X, cid, t, d, f'<div class="big" style="font-size:{f.px}px">{"<br>".join(rows)}</div>', p)
+    lights, dx, dy = _far_lights(X, cid, f) if p.get("lights", True) else ("", [], [])
+    X.css("aefx-bf", ".fx .bfl { position:absolute; inset:0; overflow:hidden; } .fx .bfl b { position:absolute; border-radius:50%; background:radial-gradient(circle, color-mix(in srgb, var(--c) 58%, transparent) 0 56%, var(--c) 64%, transparent 70%); }")
+    _clip(X, cid, t, d, f'{lights}<div class="big" style="font-size:{f.px}px; position:relative; z-index:1">{"<br>".join(rows)}</div>', p)
+    if lights:
+        X.tw(f'tl.fromTo("#{cid} .bfl b", {{scale:0.07, opacity:0.95}}, {{scale:1, opacity:0.24, duration:{min(1.5, d * 0.45):.2f}, ease:"power2.inOut", stagger:0.03}}, {t:.3f});')
+        X.tw(f'tl.to("#{cid} .bfl b", {{x:(i)=>{json.dumps(dx)}[i], y:(i)=>{json.dumps(dy)}[i], duration:{d:.2f}, ease:"none"}}, {t:.3f});')
     each = _st(d, n, 0.22, 0.4)
     X.tw(f'tl.from("#{cid} .w", {{opacity:0, filter:"blur(28px)", scale:1.25, duration:0.9, ease:"power2.out", stagger:(i)=>[{",".join(map(str, rank))}][i]*{each:.3f}}}, {t + 0.1:.3f});')
     X.sfx(t + 0.1, "whoosh_soft")
@@ -331,15 +713,15 @@ def write_on(X, cid, t, d, p):
 
 def flip3d(X, cid, t, d, p):
     """逐字三维翻转 (3D Flip per character): rotateX from -100°, transform-origin bottom, perspective on the line."""
-    big, f = _big(X, p, mode="chars", cls="big f3", style="perspective:900px")
+    big, f = _big(X, p, mode="chars", cls="big flip3", style="perspective:900px")
     _clip(X, cid, t, d, big, p)
-    X.tw(f'tl.from("#{cid} .f3 .c", {{rotationX:-100, opacity:0, transformOrigin:"50% 100% -20px", duration:0.7, ease:"back.out(1.5)", stagger:{_st(d, _nglyph(f), 0.05):.4f}}}, {t + 0.1:.3f});')
+    X.tw(f'tl.from("#{cid} .flip3 .c", {{rotationX:-100, opacity:0, transformOrigin:"50% 100% -20px", duration:0.7, ease:"back.out(1.5)", stagger:{_st(d, _nglyph(f), 0.05):.4f}}}, {t + 0.1:.3f});')
     X.sfx(t + 0.1, "enter")
 
 
 def slice_text(X, cid, t, d, p):
     """斜切分割 (Slice / Split text): the word is cut diagonally; the halves slide apart and snap back."""
-    f = _fit(X, p.get("text", ""))
+    f = _fit(X, p.get("text", ""), max_vmin=30)
     s = _lines(X, f); fs = f"font-size:{f.px}px;"
     _clip(X, cid, t, d, f'<div class="sl" data-layout-allow-overlap style="position:relative"><div class="big a" style="{fs}clip-path:polygon(0 0,100% 0,100% 38%,0 62%)">{s}</div>'
                         f'<div class="big b" style="{fs}position:absolute;inset:0;clip-path:polygon(0 62%,100% 38%,100% 100%,0 100%)">{s}</div></div>', p)
@@ -383,19 +765,18 @@ def ghost_type(X, cid, t, d, p):
     _clip(X, cid, t, d, f'<div class="gh" data-layout-allow-overlap data-layout-allow-overflow style="font-size:{gpx:.0f}px">{X.rich(ghost)}</div><div class="fg col">{big}{_sub(X, p)}</div>', p)
     X.css("aefx-gh", ".fx .gh { position:absolute; left:-5%; top:50%; transform:translateY(-50%); font-family:var(--f-display); font-weight:900; font-size:52vmin; line-height:1; color:color-mix(in srgb, var(--fg) 5%, transparent); -webkit-text-stroke:2px color-mix(in srgb, var(--fg) 24%, transparent); white-space:nowrap; } .fx .fg { position:relative; }")
     X.tw(f'tl.fromTo("#{cid} .gh", {{xPercent:6, opacity:0}}, {{xPercent:-8, opacity:1, duration:{d:.2f}, ease:"none"}}, {t:.3f});')
-    X.tw(f'tl.set("#{cid} .gh", {{opacity:1}}, {t + 0.6:.3f});')
     X.tw(f'tl.from("#{cid} .fg .big", {{y:40, opacity:0, duration:0.7, ease:"expo.out"}}, {t + 0.3:.3f});')
     X.tw(f'tl.from("#{cid} .fg .sub", {{opacity:0, duration:0.6}}, {t + 0.6:.3f});')
 
 
 def lockup(X, cid, t, d, p):
     """中英双语锁定 + 注释引线 (type specimen lockup): headline, latin line, 0–4 leader-line annotations."""
-    notes = [str(n) for n in fit.as_list(p.get("notes", ["字体 · 思源宋体", "Latin · EB Garamond"]))][:4]
+    notes = [str(n) for n in fit.as_list(p.get("notes"))][:4]
     big, f = _big(X, p, box=(0.56 if not X.portrait else 0.84, 0.36), max_lines=2)
-    an = "".join(f'<div class="an a{k + 1}" data-layout-allow-overflow><i></i><span>{X.rich(n)}</span></div>' for k, n in enumerate(notes))
+    an = "".join(f'<div class="an an-{k + 1}" data-layout-allow-overflow><i></i><span>{X.rich(n)}</span></div>' for k, n in enumerate(notes))
     _clip(X, cid, t, d, f'<div class="lk">{big}{_sub(X, p)}{an}</div>', p)
     X.css("aefx-lk", ".fx .lk { position:relative; display:flex; flex-direction:column; align-items:center; } .fx .an { position:absolute; display:flex; align-items:center; gap:1vmin; font:400 1.7vmin var(--f-mono, monospace); color:var(--muted); white-space:nowrap; } .fx .an i { display:block; width:9vmin; height:1px; background:var(--muted); transform-origin:0 50%; }"
-          " .fx .a1 { right:100%; top:18%; margin-right:2vmin; flex-direction:row-reverse; } .fx .a2 { left:100%; bottom:12%; margin-left:2vmin; } .fx .a3 { left:100%; top:18%; margin-left:2vmin; } .fx .a4 { right:100%; bottom:12%; margin-right:2vmin; flex-direction:row-reverse; }"
+          " .fx .an-1 { right:100%; top:18%; margin-right:2vmin; flex-direction:row-reverse; } .fx .an-2 { left:100%; bottom:12%; margin-left:2vmin; } .fx .an-3 { left:100%; top:18%; margin-left:2vmin; } .fx .an-4 { right:100%; bottom:12%; margin-right:2vmin; flex-direction:row-reverse; }"
           " #root.v .fx .an { position:relative; left:auto; right:auto; top:auto; bottom:auto; margin:1.6vmin 0 0; flex-direction:row; font-size:2.2vmin; } #root.v .fx .an i { width:6vmin; }")
     X.tw(f'tl.from("#{cid} .lk .big", {{opacity:0, scale:0.92, duration:0.7, ease:"expo.out"}}, {t + 0.1:.3f});')
     X.tw(f'tl.from("#{cid} .lk .sub", {{opacity:0, y:12, duration:0.5}}, {t + 0.45:.3f});')
@@ -404,27 +785,74 @@ def lockup(X, cid, t, d, p):
         X.tw(f'tl.from("#{cid} .an span", {{opacity:0, x:8, duration:0.4, stagger:{_st(d, len(notes), 0.2, 0.3):.3f}}}, {t + 1.1:.3f});')
 
 
+def _wheels_wide(X, value):
+    """the width of a row of number wheels in em: a wheel is as wide as the widest figure of the style's number font"""
+    faces = X.S.get("fonts") or {}
+    role = faces.get("num") or faces.get("display")
+    figures = [fonts.advance(role, str(n)) for n in range(10)]
+    total = 0.0
+    for ch in value:
+        if ch.isdigit() and None not in figures:
+            total += max(figures)
+        else:
+            total += (fonts.advance(role, ch) if ch.isascii() else None) or fit.width(ch)
+    return total
+
+
 def odometer(X, cid, t, d, p):
     """数字滚轮 (Odometer / number wheel): each digit column spins down to its value, staggered.
-    value: 46479 | "46,479" | -3.5 | "97.5" | 1.2e9 (numbers get thousands separators; zh:true → 万/亿)."""
+    value: 46479 | "46,479" | -3.5 | "97.5" | 1.2e9 (numbers get thousands separators; zh:true → 万/亿).
+    at: "@词" or seconds into the beat = the last wheel stops there (without it: about 1.5 s after the cut).
+    title: one line above the figure, for words that lead into it ("每月不得超过"); sub: one line below it."""
     v = p.get("value", 0)
     v = fit.fmt_num(v, zh=bool(p.get("zh"))) if isinstance(v, (int, float)) else str(v)
     unit = str(p.get("unit", ""))
-    px = min(_vm(X, 15), X.W * 0.84 * 0.96 / max(fit.width(v) + 0.4 * fit.width(unit), 1), X.H * 0.42)
+    # the number is the picture: as wide as the frame allows, up to a good third of its short side
+    wide = _wheels_wide(X, v) + 0.4 * fit.width(unit) + 0.05
+    px = round(min(_vm(X, 38 if X.portrait else 36), X.W * (0.76 if X.portrait else 0.67) / max(wide, 1)))
+    stop = p.get("at")
+    if stop is not None:
+        stop = X.T(stop, t) if isinstance(stop, str) else t + float(stop)
+        stop = max(t + 1.0, min(stop, t + d - 0.3))
+    turns = 1 if stop is None else max(1, round((stop - t) / 1.2))                      # a long roll turns more than once
+    steps = 10 * turns - 1
+    pad = math.ceil(X.H / 2 / (1.05 * px)) + 1                                             # rows of the wheel above and below the window
+    rows = 2 * pad + 1
+    band = 100 / rows
+    title = fit.as_text(p.get("title") or "")
+    head = 0.62 if title else 0                                                             # rows of the wall that the line above needs
+    fade = (f"linear-gradient(to bottom, rgba(0,0,0,.35) 0, #000 {(pad - 1 - head) * band:.2f}%, #000 {(pad - 0.12 - head) * band:.2f}%, transparent {(pad - head) * band:.2f}%, "
+            f"transparent {(pad + 1.5 if p.get('sub') else pad + 1) * band:.2f}%, #000 {(pad + 1.75 if p.get('sub') else pad + 1.12) * band:.2f}%, rgba(0,0,0,.35) 100%)")
     cols, k = [], 0
     for ch in v:
         if ch.isdigit():
-            seq = "".join(f"<i>{(int(ch) + j) % 10}</i>" for j in range(10, -1, -1))   # ends on ch
-            cols.append(f'<span class="od" data-k="{k}" data-layout-allow-overflow><span class="rl">{seq}</span></span>'); k += 1
+            seq = "".join(f"<i>{(int(ch) + j) % 10}</i>" for j in range(steps, -1, -1))   # ends on ch; its first figure is another one
+            wall = "".join(f"<i>{(int(ch) + steps + pad - r) % 10}</i>" for r in range(steps + rows))
+            cols.append(f'<span class="odc" data-k="{k}"><span class="odg" data-safe="ignore" aria-hidden="true" data-layout-allow-overlap data-layout-allow-overflow '
+                        f'style="top:{-1.05 * pad:.2f}em; height:{1.05 * rows:.2f}em; -webkit-mask-image:{fade}; mask-image:{fade}"><span class="rg">{wall}</span></span>'
+                        f'<span class="od" data-k="{k}" data-layout-allow-overflow><span class="rl">{seq}</span></span></span>'); k += 1
         else:
             cols.append(f'<span class="od0">{X.rich(ch)}</span>')
     X.used_text.update("0123456789,.-" + unit)
-    _clip(X, cid, t, d, f'<div class="col"><div class="big odm" style="font-size:{px:.0f}px">{"".join(cols)}<small>{X.rich(unit)}</small></div>{_sub(X, p)}</div>', p)
-    X.css("aefx-od", ".fx .odm { display:flex; align-items:flex-end; font-variant-numeric:tabular-nums; font-family:var(--f-num, var(--f-display)); } .fx .od { display:inline-block; height:1.05em; overflow:hidden; } .fx .od .rl { display:flex; flex-direction:column; } .fx .od i { display:block; height:1.05em; font-style:normal; } .fx .odm small { font-size:.4em; margin:0 0 .18em .08em; color:var(--accent); }")
+    word = re.sub(r'["<>&]', "", v)                                                        # what the pictures of digits say
+    above = ""
+    if title:
+        tf = fit.fit_text(title, X.W * 0.78, _vm(X, 16), _vm(X, 6.4 if X.portrait else 5.4), _vm(X, 4), max_lines=2, lh=1.25)
+        above = f'<div class="odt" style="font-size:{tf.px}px">{"<br>".join(X.rich(line) for line in tf.lines)}</div>'
+    _clip(X, cid, t, d, f'<div class="col">{above}<div class="big odm" data-word="{word}" style="font-size:{px:.0f}px">{"".join(cols)}<small>{X.rich(unit)}</small></div>{_sub(X, p)}</div>', p, "odp")
+    X.css("aefx-od", ".fx .odt { position:relative; z-index:1; font-family:var(--f-display); font-weight:900; line-height:1.25; margin-bottom:2.4vmin; color:var(--fg); } .fx.odp .sub { font-family:var(--f-body); font-size:4vmin; font-weight:700; letter-spacing:.06em; text-transform:none; line-height:1.35; margin-top:2.6vmin; } "
+          ".fx .odc { position:relative; display:block; height:1.05em; } .fx .odg { position:absolute; left:0; right:0; z-index:-1; overflow:hidden; color:color-mix(in srgb, var(--fg) 9%, transparent); } "
+          ".fx .odg .rg { display:flex; flex-direction:column; } .fx .odg i { display:block; height:1.05em; font-style:normal; } .fx.odp .sub { position:relative; z-index:1; } "
+          ".fx .odm { position:relative; z-index:0; display:flex; align-items:flex-end; font-variant-numeric:tabular-nums; font-family:var(--f-num, var(--f-display)); } .fx .od { display:block; height:1.05em; overflow:hidden; } .fx .od .rl { display:flex; flex-direction:column; } .fx .od i { display:block; height:1.05em; font-style:normal; } .fx .odm small { font-size:.4em; margin:0 0 .28em .08em; color:var(--accent); }")
     step = _st(d - 1.3, k, 0.25, 0.5)
+    last = 1.2 + (k - 1) * step if stop is None else stop - t - 0.05                      # seconds until the last wheel stands
     for j in range(k):
-        X.tw(f'tl.fromTo("#{cid} .od[data-k=\'{j}\'] .rl", {{yPercent:0}}, {{yPercent:{-100 * 10 / 11:.3f}, duration:{1.2 + j * step:.2f}, ease:"power3.out"}}, {t + 0.1:.3f});')
+        roll = last - (k - 1 - j) * min(step, last * 0.4 / max(k, 1))
+        X.tw(f'tl.fromTo("#{cid} .od[data-k=\'{j}\'] .rl", {{yPercent:0}}, {{yPercent:{-100 * steps / (steps + 1):.3f}, duration:{roll:.2f}, ease:"power3.out"}}, {t + 0.05:.3f});')
+        X.tw(f'tl.fromTo("#{cid} .odc[data-k=\'{j}\'] .rg", {{y:0}}, {{y:{-1.05 * px * steps:.1f}, duration:{roll:.2f}, ease:"power3.out"}}, {t + 0.05:.3f});')
     X.tw(f'tl.from("#{cid} .sub", {{opacity:0, duration:0.5}}, {t + 0.8:.3f});')
+    if title:
+        X.tw(f'tl.from("#{cid} .odt", {{opacity:0, y:"2vmin", duration:0.45, ease:"power3.out"}}, {t + 0.12:.3f});')
     X.sfx(t + 0.1, "count")
 
 
@@ -469,16 +897,16 @@ def gooey(X, cid, t, d, p):
     lpx = 0
     if lab:
         lpx = min(_vm(X, 4.4), _vm(X, 30) / max(max(fit.width(x) for x in lab), 1))
-    labs = "".join(f'<b class="gl{k + 1}" style="font-size:{lpx:.0f}px">{X.rich(x)}</b>' for k, x in enumerate(lab))
+    labs = "".join(f'<b class="gol-{k + 1}" style="font-size:{lpx:.0f}px">{X.rich(x)}</b>' for k, x in enumerate(lab))
     _clip(X, cid, t, d, '<svg width="0" height="0" style="position:absolute"><filter id="goo-%s"><feGaussianBlur in="SourceGraphic" stdDeviation="18"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 28 -12"/></filter></svg>'
-          '<div class="gw"><div class="go" style="filter:url(#goo-%s)"><i class="b1"></i><i class="b2"></i></div><div class="gol">%s</div></div>' % (cid, cid, labs), p)
-    X.css("aefx-go", ".fx .gw { position:relative; width:80vmin; height:40vmin; } .fx .go { position:absolute; inset:0; } .fx .go i { position:absolute; top:50%; width:16vmin; height:16vmin; margin-top:-8vmin; border-radius:50%; background:var(--accent); } .fx .b1 { left:10%; } .fx .b2 { right:10%; background:var(--fg) !important; }"
-          " .fx .gol b { position:absolute; top:calc(50% + 10vmin); width:30vmin; text-align:center; font-family:var(--f-display); font-weight:900; color:var(--fg); white-space:nowrap; } .fx .gl1 { left:calc(10% + 8vmin - 15vmin); } .fx .gl2 { right:calc(10% + 8vmin - 15vmin); }")
-    X.tw(f'tl.to("#{cid} .b1, #{cid} .gl1", {{x:"22vmin", duration:0.7, ease:"power2.in"}}, {t + 0.2:.3f});')
-    X.tw(f'tl.to("#{cid} .b2, #{cid} .gl2", {{x:"-22vmin", duration:0.7, ease:"power2.in"}}, {t + 0.2:.3f});')
+          '<div class="gw"><div class="go" style="filter:url(#goo-%s)"><i class="go-1"></i><i class="go-2"></i></div><div class="gol">%s</div></div>' % (cid, cid, labs), p)
+    X.css("aefx-go", ".fx .gw { position:relative; width:80vmin; height:40vmin; } .fx .go { position:absolute; inset:0; } .fx .go i { position:absolute; top:50%; width:16vmin; height:16vmin; margin-top:-8vmin; border-radius:50%; background:var(--accent); } .fx .go-1 { left:10%; } .fx .go-2 { right:10%; background:var(--fg) !important; }"
+          " .fx .gol b { position:absolute; top:calc(50% + 10vmin); width:30vmin; text-align:center; font-family:var(--f-display); font-weight:900; color:var(--fg); white-space:nowrap; } .fx .gol-1 { left:calc(10% + 8vmin - 15vmin); } .fx .gol-2 { right:calc(10% + 8vmin - 15vmin); }")
+    X.tw(f'tl.to("#{cid} .go-1, #{cid} .gol-1", {{x:"22vmin", duration:0.7, ease:"power2.in"}}, {t + 0.2:.3f});')
+    X.tw(f'tl.to("#{cid} .go-2, #{cid} .gol-2", {{x:"-22vmin", duration:0.7, ease:"power2.in"}}, {t + 0.2:.3f});')
     X.tw(f'tl.to("#{cid} .go i", {{scaleX:1.25, scaleY:0.8, duration:0.12, yoyo:true, repeat:1}}, {t + 0.85:.3f});')
-    X.tw(f'tl.to("#{cid} .b1, #{cid} .gl1", {{x:"-4vmin", duration:0.9, ease:"elastic.out(1,0.45)"}}, {t + 1.1:.3f});')
-    X.tw(f'tl.to("#{cid} .b2, #{cid} .gl2", {{x:"4vmin", duration:0.9, ease:"elastic.out(1,0.45)"}}, {t + 1.1:.3f});')
+    X.tw(f'tl.to("#{cid} .go-1, #{cid} .gol-1", {{x:"-4vmin", duration:0.9, ease:"elastic.out(1,0.45)"}}, {t + 1.1:.3f});')
+    X.tw(f'tl.to("#{cid} .go-2, #{cid} .gol-2", {{x:"4vmin", duration:0.9, ease:"elastic.out(1,0.45)"}}, {t + 1.1:.3f});')
     if lab: X.tw(f'tl.from("#{cid} .gol b", {{opacity:0, y:12, duration:0.4, stagger:0.1}}, {t + 0.1:.3f});')
     X.sfx(t + 0.85, "boing")
 
@@ -500,17 +928,19 @@ def callout(X, cid, t, d, p):
         lbx = "right:19vmin;" if left else "left:19vmin;"
         lby = "top:9vmin;" if down else "top:-13vmin;"
         al = "align-items:flex-end;" if left else ""
+        small = f'<span>{X.rich(q["sub"])}</span>' if q.get("sub") else ""
         html.append(f'<div class="co" data-k="{k}" style="left:{x}%;top:{y}%"><i class="dt"></i><i class="ld" style="transform:rotate({rot}deg)"></i>'
-                    f'<div class="lb" style="{lbx}{lby}{al}"><b style="font-size:{lpx:.0f}px">{X.rich(q.get("text", ""))}</b><span>{X.rich(q.get("sub", ""))}</span></div></div>')
+                    f'<div class="lb" style="{lbx}{lby}{al}"><b style="font-size:{lpx:.0f}px">{X.rich(q.get("text", ""))}</b>{small}</div></div>')
     _clip(X, cid, t, d, mh + "".join(html), p, transparent=bool(src) and fit.is_video(src))
-    X.css("aefx-co", ".fx .cimg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; } .fx .co { position:absolute; } .fx .dt { position:absolute; width:2.2vmin; height:2.2vmin; margin:-1.1vmin; border-radius:50%; background:var(--accent); box-shadow:0 0 0 0.8vmin color-mix(in srgb, var(--accent) 35%, transparent); } .fx .ld { position:absolute; left:0; top:0; width:22vmin; height:2px; background:var(--fg); transform-origin:0 50%; transform:rotate(-28deg); } .fx .lb { position:absolute; left:19vmin; top:-13vmin; white-space:nowrap; display:flex; flex-direction:column; gap:.6vmin; } .fx .lb b { font:800 4.4vmin var(--f-display); color:var(--fg); background:color-mix(in srgb, var(--bg) 70%, transparent); padding:.4vmin 1.4vmin; } .fx .lb span { font:500 1.8vmin var(--f-mono, monospace); color:var(--fg); letter-spacing:.14em; padding-left:1.4vmin; }")
+    X.css("aefx-co", ".fx .cimg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; } .fx .co { position:absolute; } .fx .dt { position:absolute; width:2.2vmin; height:2.2vmin; margin:-1.1vmin; border-radius:50%; background:var(--accent); box-shadow:0 0 0 0.8vmin color-mix(in srgb, var(--accent) 35%, transparent); } .fx .ld { position:absolute; left:0; top:0; width:22vmin; height:2px; background:var(--fg); transform-origin:0 50%; transform:rotate(-28deg); } .fx .lb { position:absolute; left:19vmin; top:-13vmin; white-space:nowrap; display:flex; flex-direction:column; align-items:flex-start; gap:.4vmin; } .fx .lb b { font:800 4.4vmin var(--f-display); color:var(--fg); background:color-mix(in srgb, var(--bg) 70%, transparent); padding:.4vmin 1.4vmin; } .fx .lb span { font:600 2vmin var(--f-mono, monospace); color:var(--fg); background:color-mix(in srgb, var(--bg) 70%, transparent); letter-spacing:.1em; padding:.4vmin 1.4vmin; }")
     for k in range(len(pts)):
         tk = t + 0.3 + k * _st(d - 1.4, len(pts), 0.5, 0.6)
         q = f'#{cid} .co[data-k=\'{k}\']'
         X.tw(f'tl.from("{q} .dt", {{scale:0, duration:0.4, ease:"back.out(3)"}}, {tk:.3f});')
         X.tw(f'tl.from("{q} .ld", {{scaleX:0, duration:0.45, ease:"power3.out"}}, {tk + 0.25:.3f});')
         X.tw(f'tl.from("{q} .lb b", {{clipPath:"inset(0 100% 0 0)", duration:0.5, ease:"power3.out"}}, {tk + 0.6:.3f});')
-        X.tw(f'tl.from("{q} .lb span", {{opacity:0, x:-10, duration:0.4}}, {tk + 0.9:.3f});')
+        if pts[k].get("sub"):
+            X.tw(f'tl.from("{q} .lb span", {{opacity:0, x:-10, duration:0.4}}, {tk + 0.9:.3f});')
         X.sfx(tk, "pop")
     if sel: X.camera(sel, t, d, "push")
 
@@ -532,16 +962,16 @@ def triple(X, cid, t, d, p):
     isz = min(12.0, avail / _vm(X, 1) / (n * 1.9))          # icon size in vmin
     gap = min(12.0, (avail / _vm(X, 1) - n * isz) / max(n - 1, 1))
     lpx = min(_vm(X, 2.6), _vm(X, isz * 1.6) / max(max(fit.width(l) for l in lbl), 1))
-    items = "".join(f'<div class="ti"><i class="rg"></i><svg viewBox="0 0 24 24">{TRI_ICONS[idx[k % len(idx)]]}</svg><span style="font-size:{lpx:.0f}px">{X.rich(l)}</span></div>' for k, l in enumerate(lbl))
+    items = "".join(f'<div class="tri-one"><i class="rg"></i><svg viewBox="0 0 24 24">{TRI_ICONS[idx[k % len(idx)]]}</svg><span style="font-size:{lpx:.0f}px">{X.rich(l)}</span></div>' for k, l in enumerate(lbl))
     _clip(X, cid, t, d, f'<div class="tri" style="gap:{gap:.1f}vmin; --isz:{isz:.1f}vmin">{items}</div>', p)
-    X.css("aefx-tri", ".fx .tri { display:flex; gap:12vmin; } .fx .ti { position:relative; display:flex; flex-direction:column; align-items:center; gap:2vmin; } .fx .ti svg { width:var(--isz, 12vmin); height:var(--isz, 12vmin); fill:none; stroke:var(--fg); stroke-width:1.6; stroke-linejoin:round; } .fx .ti span { font:600 2.6vmin var(--f-body); color:var(--fg); letter-spacing:.2em; white-space:nowrap; } .fx .ti .rg { position:absolute; top:calc(var(--isz, 12vmin) / 2); left:50%; width:var(--isz, 12vmin); height:var(--isz, 12vmin); margin:calc(var(--isz, 12vmin) / -2); border-radius:50%; border:0.6vmin solid var(--accent); opacity:0; }")
+    X.css("aefx-tri", ".fx .tri { display:flex; gap:12vmin; } .fx .tri-one { position:relative; display:flex; flex-direction:column; align-items:center; gap:2vmin; } .fx .tri-one svg { width:var(--isz, 12vmin); height:var(--isz, 12vmin); fill:none; stroke:var(--fg); stroke-width:1.6; stroke-linejoin:round; } .fx .tri-one span { font:600 2.6vmin var(--f-body); color:var(--fg); letter-spacing:.2em; white-space:nowrap; } .fx .tri-one .rg { position:absolute; top:calc(var(--isz, 12vmin) / 2); left:50%; width:var(--isz, 12vmin); height:var(--isz, 12vmin); margin:calc(var(--isz, 12vmin) / -2); border-radius:50%; border:0.6vmin solid var(--accent); opacity:0; }")
     each = _st(d - 0.8, n, 0.35, 0.6)
     for k in range(n):
         tk = t + 0.2 + k * each
-        X.tw(f'tl.from("#{cid} .ti:nth-child({k + 1}) svg", {{scale:0, rotation:-25, duration:0.45, ease:"back.out(3)"}}, {tk:.3f});')
-        X.tw(f'tl.to("#{cid} .ti:nth-child({k + 1}) svg", {{fill:"var(--accent)", stroke:"var(--accent)", duration:0.2}}, {tk + 0.25:.3f});')
-        X.tw(f'tl.fromTo("#{cid} .ti:nth-child({k + 1}) .rg", {{scale:0.4, opacity:1}}, {{scale:1.9, opacity:0, duration:0.5, ease:"power2.out"}}, {tk + 0.25:.3f});')
-        X.tw(f'tl.from("#{cid} .ti:nth-child({k + 1}) span", {{opacity:0, y:10, duration:0.3}}, {tk + 0.2:.3f});')
+        X.tw(f'tl.from("#{cid} .tri-one:nth-child({k + 1}) svg", {{scale:0, rotation:-25, duration:0.45, ease:"back.out(3)"}}, {tk:.3f});')
+        X.tw(f'tl.to("#{cid} .tri-one:nth-child({k + 1}) svg", {{fill:"var(--accent)", stroke:"var(--accent)", duration:0.2}}, {tk + 0.25:.3f});')
+        X.tw(f'tl.fromTo("#{cid} .tri-one:nth-child({k + 1}) .rg", {{scale:0.4, opacity:1}}, {{scale:1.9, opacity:0, duration:0.5, ease:"power2.out"}}, {tk + 0.25:.3f});')
+        X.tw(f'tl.from("#{cid} .tri-one:nth-child({k + 1}) span", {{opacity:0, y:10, duration:0.3}}, {tk + 0.2:.3f});')
         X.sfx(tk + 0.25, "pop")
 
 
@@ -667,13 +1097,13 @@ def cartoon(X, cid, t, d, p):
                     for a in [2 * math.pi * k / 28 + X.rand.uniform(-.05, .05) for k in range(28)])
     star = " ".join(f"{500 + (300 if k % 2 == 0 else 150) * math.cos(math.pi * k / 9):.0f},{500 + (300 if k % 2 == 0 else 150) * math.sin(math.pi * k / 9):.0f}" for k in range(18))
     puffs = "".join(f'<circle class="pf" cx="{500 + 260 * math.cos(a):.0f}" cy="{500 + 260 * math.sin(a):.0f}" r="70"/>' for a in [k * 1.05 for k in range(6)])
-    txt = fit.plain(fit.as_text(p.get("text", "啪！"), " ")) or "啪！"
+    txt = fit.plain(fit.as_text(p["text"], " "))
     f = fit.fit_text(txt, 760, 420, 170, 70, lh=1.0, max_lines=2)
     y0 = 560 - (f.n - 1) * f.px * 0.5
     spans = "".join(f'<tspan x="500" y="{y0 + k * f.px:.0f}">{X.rich(l)}</tspan>' for k, l in enumerate(f.lines))
     _clip(X, cid, t, d, f'<svg class="ct" viewBox="0 0 1000 1000"><g class="spd">{lines}</g>{puffs}<polygon class="star" points="{star}"/>'
-                        f'<text text-anchor="middle" class="pow" style="font-size:{f.px}px">{spans}</text></svg>', p)
-    X.css("aefx-ct", ".fx .ct { width:80vmin; height:80vmin; overflow:visible; } .fx .spd line { stroke:var(--fg); stroke-width:6; stroke-linecap:round; } .fx .star { fill:var(--accent); stroke:var(--fg); stroke-width:10; stroke-linejoin:round; } .fx .pf { fill:var(--fg); opacity:.9; } .fx .pow { font-family:var(--f-display); font-weight:900; font-size:170px; fill:var(--fg); stroke:#000; stroke-width:8; paint-order:stroke; }")
+                        f'<text text-anchor="middle" class="pow" style="font-size:{f.px}px; stroke-width:{max(10, f.px * 0.13):.0f}px">{spans}</text></svg>', p)
+    X.css("aefx-ct", ".fx .ct { width:80vmin; height:80vmin; overflow:visible; } .fx .spd line { stroke:var(--fg); stroke-width:6; stroke-linecap:round; } .fx .star { fill:var(--accent); stroke:var(--fg); stroke-width:10; stroke-linejoin:round; } .fx .pf { fill:var(--fg); opacity:.9; } .fx .pow { font-family:var(--f-display); font-weight:900; font-size:170px; fill:#fffdf5; stroke:#111; stroke-linejoin:round; paint-order:stroke; }")
     X.tw(f'tl.from("#{cid} .star", {{scale:0, rotation:-30, transformOrigin:"50% 50%", duration:0.25, ease:"steps(3)"}}, {t + 0.1:.3f});')
     X.tw(f'tl.from("#{cid} .pow", {{scale:2.2, transformOrigin:"50% 50%", duration:0.2, ease:"steps(3)"}}, {t + 0.12:.3f});')
     X.tw(f'tl.fromTo("#{cid} .spd", {{scale:0.6, opacity:1, transformOrigin:"50% 50%"}}, {{scale:1.3, opacity:0, duration:0.5, ease:"steps(6)"}}, {t + 0.12:.3f});')
@@ -719,9 +1149,15 @@ def portal(X, cid, t, d, p):
 
 def neon(X, cid, t, d, p):
     """霓虹点亮 (#12, Neon Sign Kit 1万份): tube text stutters on (stepped flicker pattern), then holds with a steady glow."""
-    big, f = _big(X, p, cls="big ne", box=(0.84, 0.44))
-    _clip(X, cid, t, d, big, p)
     col = p.get("color", "#ff4fd8")
+    ground = (THEMES.get(p.get("theme")) or X.S.get("tokens") or {}).get("bg", "#121212")
+    day = ""
+    if (_lum(ground) or 0) > 0.35:                        # on a light page a white tube is not seen: the letters take the colour
+        ink = _toward(col, "#000000", ground, 3.6)
+        day = (f"color:{ink}; text-shadow:0 0 .08em color-mix(in srgb, {col} 70%, transparent), "
+               f"0 0 .3em color-mix(in srgb, {col} 50%, transparent), 0 0 .7em color-mix(in srgb, {col} 35%, transparent);")
+    big, f = _big(X, p, cls="big ne", style=day, box=(0.84, 0.44))
+    _clip(X, cid, t, d, big, p)
     X.css("aefx-ne", f".fx .ne {{ color:#fff3fd; font-weight:400; text-shadow:0 0 .04em #fff, 0 0 .12em {col}, 0 0 .3em {col}, 0 0 .6em {col}; }}")
     pat = [0, 1, 0, 0.2, 1, 0, 1, 0.5, 1]
     for k, o in enumerate(pat):
@@ -737,7 +1173,7 @@ def notify(X, cid, t, d, p):
     items = fit.as_pairs(p.get("items")) or [("小红书", "有人收藏了你的笔记"), ("抖音", "你的视频播放量破 10 万"), ("B站", "新增 128 个粉丝")]
     items = items[:6]
     n = len(items)
-    ctx_v = X.portrait and p.get("line")                     # 9:16 with a caption at 1330 px: keep the stack inside 260–1300
+    ctx_v = X.portrait and captioned(X, p)                   # 9:16 with a caption at 1330 px: keep the stack inside 260–1300
     avail = 1000 if ctx_v else X.H * (0.56 if X.portrait else 0.66)
     need = n * _vm(X, 12.6)
     ns = min(1.0, avail / need)
@@ -758,11 +1194,11 @@ def lower3(X, cid, t, d, p):
     rf = _fit(X, p.get("sub", ""), box=(0.7, 0.08), max_vmin=2.6, min_vmin=1.8, max_lines=2, ls=0.18) if p.get("sub") else None
     role = f'<div class="rl"><span style="font-size:{rf.px}px">{_lines(X, rf)}</span></div>' if rf else ""
     lift = max(0, _cap_clear(X, p) - _vm(X, 14))             # clear a two-line caption
-    _clip(X, cid, t, d, f'<div class="l3" style="margin-bottom:{lift:.0f}px"><i class="bar"></i><div class="nm"><span style="font-size:{nf.px}px">{_lines(X, nf)}</span></div>{role}</div>', p, "fx-l3")
-    X.css("aefx-l3", ".fx-l3 > .stage { align-items:flex-end !important; justify-content:flex-start !important; padding:0 0 14vmin 10vmin; } #root.v .fx-l3 > .stage { padding:0 0 620px 10vmin; } .fx .l3 { position:relative; padding-left:3vmin; max-width:80%; } .fx .l3 .bar { position:absolute; left:0; top:0; bottom:0; width:.9vmin; background:var(--accent); transform-origin:50% 100%; } .fx .l3 .nm, .fx .l3 .rl { overflow:hidden; } .fx .l3 .nm span { display:block; font:800 7vmin var(--f-display); color:var(--fg); white-space:nowrap; } .fx .l3 .rl span { display:block; font:500 2.6vmin var(--f-mono, monospace); color:var(--muted); letter-spacing:.18em; margin-top:1vmin; line-height:1.4; }")
-    X.tw(f'tl.from("#{cid} .l3 .bar", {{scaleY:0, duration:0.4, ease:"power3.out"}}, {t + 0.1:.3f});')
-    X.tw(f'tl.from("#{cid} .l3 .nm span", {{xPercent:-105, duration:0.6, ease:"expo.out"}}, {t + 0.3:.3f});')
-    X.tw(f'tl.from("#{cid} .l3 .rl span", {{yPercent:110, duration:0.5, ease:"expo.out"}}, {t + 0.55:.3f});')
+    _clip(X, cid, t, d, f'<div class="l3-root" style="margin-bottom:{lift:.0f}px"><i class="bar"></i><div class="nm"><span style="font-size:{nf.px}px">{_lines(X, nf)}</span></div>{role}</div>', p, "fx-l3")
+    X.css("aefx-l3", ".fx-l3 > .stage { align-items:flex-end !important; justify-content:flex-start !important; padding:0 0 14vmin 10vmin; } #root.v .fx-l3 > .stage { padding:0 0 620px 10vmin; } .fx .l3-root { position:relative; padding-left:3vmin; max-width:80%; } .fx .l3-root .bar { position:absolute; left:0; top:0; bottom:0; width:.9vmin; background:var(--accent); transform-origin:50% 100%; } .fx .l3-root .nm, .fx .l3-root .rl { overflow:hidden; } .fx .l3-root .nm span { display:block; font:800 7vmin var(--f-display); color:var(--fg); white-space:nowrap; } .fx .l3-root .rl span { display:block; font:500 2.6vmin var(--f-mono, monospace); color:var(--muted); letter-spacing:.18em; margin-top:1vmin; line-height:1.4; }")
+    X.tw(f'tl.from("#{cid} .l3-root .bar", {{scaleY:0, duration:0.4, ease:"power3.out"}}, {t + 0.1:.3f});')
+    X.tw(f'tl.from("#{cid} .l3-root .nm span", {{xPercent:-105, duration:0.6, ease:"expo.out"}}, {t + 0.3:.3f});')
+    X.tw(f'tl.from("#{cid} .l3-root .rl span", {{yPercent:110, duration:0.5, ease:"expo.out"}}, {t + 0.55:.3f});')
 
 
 def collage(X, cid, t, d, p):
@@ -796,11 +1232,15 @@ def collage(X, cid, t, d, p):
     pieces = "".join(f'<div class="cp" style="left:{x}%;top:{y}%;width:{w}%;transform:rotate({rot}deg)"><div class="ph" style="clip-path:{clips[i % 3]}">'
                      f'{face(i)}</div><i class="tp"></i></div>'
                      for i, (x, y, w, rot) in enumerate(pos) if i < len(srcs))
-    note = fit.as_text(p.get("text", "这张才对"), " ")
+    note = fit.as_text(p.get("text"), " ")
     nf = fit.fit_text(note, X.W * 0.3, X.H * 0.14, _vm(X, 6), _vm(X, 3.2), lh=1.1, max_lines=2)
     nx, ny = (50, 63) if X.portrait else (66, 72)      # 9:16: above the caption and clear of the platform's bottom bar
-    body = (f'<div class="cbg"></div>{pieces}<svg class="arw" viewBox="0 0 300 200" style="left:{nx - 10}%;top:{ny - 16}%"><path d="M20 160 C 90 40, 200 30, 270 80 M270 80 l-34 -6 M270 80 l-14 30"/></svg>'
-            f'<div class="cnote" style="left:{nx}%;top:{ny}%;font-size:{nf.px}px">{"<br>".join(X.rich(l) for l in nf.lines)}</div>')
+    if X.portrait and len(nf.lines) > 1: ny = 58.8     # a second line needs the room under it
+    body = f'<div class="cbg"></div>{pieces}'
+    if note:
+        body += (f'<svg class="arw" viewBox="0 0 300 200" style="left:{nx - 10}%;top:{ny - 16}%"><path d="M20 160 C 90 40, 200 30, 270 80 M270 80 l-34 -6 M270 80 l-14 30"/></svg>'
+                 f'<div class="cnote" style="left:{nx}%;top:{ny}%;font-size:{nf.px}px">{"<br>".join(X.rich(l) for l in nf.lines)}</div>')
+    p = {**p, "_under": "#ece6da"}                             # the paper the pieces lie on: the page prints on it
     if play:
         _clip(X, cid, t, d, "", p)
         M.stage(X, cid, t, d, body, _theme_style(p, paint=False))
@@ -811,8 +1251,9 @@ def collage(X, cid, t, d, p):
     each = _st(d - 1.2, max(len(srcs), 1), 0.33, 0.55)
     X.tw(f'tl.from("{R} .cp", {{y:"-30vmin", rotation:"+=18", opacity:0, duration:0.33, ease:"steps(4)", stagger:{each:.3f}}}, {t + 0.1:.3f});')
     ta = t + 0.1 + each * max(len(srcs) - 1, 0) + 0.45
-    X.tw(f'tl.fromTo("{R} .arw path", {{strokeDasharray:600, strokeDashoffset:600}}, {{strokeDashoffset:0, duration:0.5, ease:"steps(6)"}}, {min(ta, t + d - 0.9):.3f});')
-    X.tw(f'tl.from("{R} .cnote", {{opacity:0, scale:0.6, duration:0.25, ease:"steps(3)"}}, {min(ta + 0.4, t + d - 0.5):.3f});')
+    if note:
+        X.tw(f'tl.fromTo("{R} .arw path", {{strokeDasharray:600, strokeDashoffset:600}}, {{strokeDashoffset:0, duration:0.5, ease:"steps(6)"}}, {min(ta, t + d - 0.9):.3f});')
+        X.tw(f'tl.from("{R} .cnote", {{opacity:0, scale:0.6, duration:0.25, ease:"steps(3)"}}, {min(ta + 0.4, t + d - 0.5):.3f});')
     for k in range(min(len(srcs), 4)): X.sfx(t + 0.1 + k * each, "paper")
 
 
@@ -878,16 +1319,37 @@ def dual(X, cid, t, d, p):
     ih, iv = p.get("img_h") or p.get("image") or p.get("img_v"), p.get("img_v") or p.get("image") or p.get("img_h")
     fc = fit.focus_css(p.get("focus"))
     tf = _fit(X, p.get("text", ""), box=(0.8, 0.08), max_vmin=5, min_vmin=2.6, max_lines=1) if p.get("text") else None
-    _clip(X, cid, t, d, f'<div class="du"><div class="dh"><img src="{X.asset(ih)}" alt="" style="object-position:{fc}"><span>16:9</span></div><div class="dv"><img src="{X.asset(iv)}" alt="" style="object-position:{fc}"><span>9:16</span></div></div>'
+    vm = _vm(X, 1)
+    if X.portrait:              # one under the other, between the text line and the caption band
+        top = 330 + tf.px * 1.3 + 36 if tf else 300
+        room = (1316 if captioned(X, p) else 1400) - top
+        both = 66 * 9 / 16 + 3 + 26 * 16 / 9                      # their height in vmin at the design size
+        k = min(1.16, room / (both * vm))
+        sizes = f"--dh:{66 * k:.2f}vmin; --dv:{26 * k:.2f}vmin; "
+        shift = f"transform:translateY({(top + room / 2 - X.H / 2):.0f}px)"
+    else:                       # from the topic row down to the text (or the caption band): the tall screen takes the height
+        low = max(_vm(X, 9), _cap_clear(X, p)) + tf.px * 1.3 if tf else max(_vm(X, 7), _cap_clear(X, p))
+        room = X.H - low - _vm(X, 11)
+        tall = min(room - _vm(X, 3), _vm(X, 66)) / vm
+        sizes = f"--dv:{tall * 9 / 16:.2f}vmin; --dh:{min(tall * 0.88 * 16 / 9, 104):.2f}vmin; "
+        shift = f"transform:translateY({(_vm(X, 11) + room / 2 - X.H / 2):.0f}px)"
+    _clip(X, cid, t, d, f'<div class="du" style="{sizes}{shift}"><div class="dh"><img src="{X.asset(ih)}" alt="" style="object-position:{fc}"><span>16:9</span></div><div class="dv"><img src="{X.asset(iv)}" alt="" style="object-position:{fc}"><span>9:16</span></div></div>'
                         + (f'<div class="dut" style="font-size:{tf.px}px; bottom:{max(_vm(X, 9), _cap_clear(X, p)):.0f}px">{_lines(X, tf)}</div>' if tf else ""), p)
-    X.css("aefx-du", ".fx .du { display:flex; align-items:center; gap:5vmin; } #root.v .fx .du { flex-direction:column; gap:4vmin; } .fx .dh, .fx .dv { position:relative; border-radius:2vmin; overflow:hidden; box-shadow:0 0 0 .6vmin #2a2826, 0 3vmin 8vmin rgba(0,0,0,.6); } .fx .dh { width:62vmin; aspect-ratio:16/9; } .fx .dv { width:22vmin; aspect-ratio:9/16; border-radius:3vmin; } #root.v .fx .dh { width:66vmin; } #root.v .fx .dv { width:26vmin; } #root.v .fx .du { gap:3vmin; } #root.v .fx .dut { bottom:auto; top:330px; } .fx .du img { width:100%; height:100%; object-fit:cover; display:block; } .fx .du span { position:absolute; left:1.4vmin; bottom:1.2vmin; font:600 2vmin var(--f-mono, monospace); color:#fff; background:rgba(0,0,0,.55); padding:.3vmin 1vmin; border-radius:.6vmin; } .fx .dut { position:absolute; left:0; right:0; bottom:9vmin; text-align:center; font:800 5vmin var(--f-display); color:var(--fg); white-space:nowrap; }")
+    X.css("aefx-du", ".fx .du { display:flex; align-items:center; gap:5vmin; } #root.v .fx .du { flex-direction:column; gap:4vmin; } .fx .dh, .fx .dv { position:relative; border-radius:2vmin; overflow:hidden; box-shadow:0 0 0 .6vmin #2a2826, 0 3vmin 8vmin rgba(0,0,0,.6); } .fx .dh { width:var(--dh, 62vmin); aspect-ratio:16/9; } .fx .dv { width:var(--dv, 22vmin); aspect-ratio:9/16; border-radius:3vmin; } #root.v .fx .dh { width:var(--dh, 66vmin); } #root.v .fx .dv { width:var(--dv, 26vmin); } #root.v .fx .du { gap:3vmin; } #root.v .fx .dut { bottom:auto; top:330px; } .fx .du img { width:100%; height:100%; object-fit:cover; display:block; } .fx .du span { position:absolute; left:1.4vmin; bottom:1.2vmin; font:600 2.6vmin var(--f-mono, monospace); color:#fff; background:rgba(0,0,0,.55); padding:.3vmin 1.1vmin; border-radius:.6vmin; } .fx .dut { position:absolute; left:0; right:0; bottom:9vmin; text-align:center; font:800 5vmin var(--f-display); color:var(--fg); white-space:nowrap; }")
     X.tw(f'tl.from("#{cid} .dh", {{x:"-30vmin", opacity:0, rotationY:25, duration:0.7, ease:"expo.out"}}, {t + 0.05:.3f});')
     X.tw(f'tl.from("#{cid} .dv", {{x:"30vmin", opacity:0, rotationY:-25, duration:0.7, ease:"expo.out"}}, {t + 0.15:.3f});')
     X.tw(f'tl.from("#{cid} .dut", {{opacity:0, y:20, duration:0.5}}, {t + 0.5:.3f});')
     X.sfx(t + 0.05, "whoosh_soft")
 
 
-FX = {k: v for k, v in globals().items() if callable(v) and not k.startswith("_") and k not in ("math", "fit")}
+def _is_effect(name, thing):
+    """an effect takes (X, cid, t, d, p); the other functions of this file are helpers"""
+    if name.startswith("_") or not inspect.isfunction(thing):
+        return False
+    return list(inspect.signature(thing).parameters)[:5] == ["X", "cid", "t", "d", "p"]
+
+
+FX = {k: v for k, v in list(globals().items()) if _is_effect(k, v)}
 
 
 def _plugins():
@@ -903,3 +1365,16 @@ def _plugins():
 
 
 _plugins()
+
+
+def effect(name):
+    """the effect of this name; a misspelt name stops the build and is told the nearest ones"""
+    if name in FX:
+        return FX[name]
+    asked = str(name).strip().lower().replace("-", "_").replace(" ", "_")
+    near = difflib.get_close_matches(asked, sorted(FX), n=3, cutoff=0.55)
+    for known in sorted(FX):
+        if len(asked) >= 3 and (asked in known or known in asked) and known not in near and len(near) < 6:
+            near.append(known)
+    hint = "，最接近的是 " + "、".join(near) if near else ""
+    raise SystemExit(f"没有叫 {name!r} 的效果{hint}。列出全部效果，或者按意思找：hat9.py fx，hat9.py fx 价格")

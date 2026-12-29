@@ -42,6 +42,8 @@ STYLE = {
         "cap-shadow": "none", "cap-bottom": "190px", "cap-em": "#8a2a37",
         "punch-top": "68%", "punch-size": "72px",
     },
+    # effect pages: where the film's timed subtitle pages sit (this style's FX_FRAME caption slot) and their colours there
+    "fx_cap": {"h": {"pos": "top:auto; bottom:70px; padding-left:200px; padding-right:200px"}},
     "fonts": {"display": "noto-serif-sc", "body": "noto-serif-sc", "num": ["abril-fatface", "noto-serif-sc"], "serif": "noto-serif-sc",
               "cap": "noto-serif-sc", "hand": "lxgw-wenkai", "mono": "jetbrains-mono", "latin": ["abril-fatface", "noto-serif-sc"]},
     "motion": {"ease": "power2.out", "dur": 0.45, "stagger": 0.1, "cut": "hard", "transition": "dip", "em": "static", "camera": "none"},
@@ -257,7 +259,8 @@ def cartouche(X, x, y, w, h, head, sub):
 
 
 def foot_plate(X, x, y, w, h, gnd, src):
-    """the product-label plate: a ticket with notched sides and a gold double rule; an ivory strip at its foot carries the source."""
+    """the product-label plate: a ticket with notched sides and a gold double rule, where the subtitle stands; an ivory strip at
+    its foot carries the source. Beside a speaker the subtitle stands under the page: only the strip is drawn."""
     G = GROUNDS[gnd]
     r = 26
     d = (f"M14,0 H{w - 14} Q{w},0 {w},14 V{h / 2 - r} A{r},{r} 0 0 0 {w},{h / 2 + r} V{h - 14} Q{w},{h} {w - 14},{h} "
@@ -266,9 +269,12 @@ def foot_plate(X, x, y, w, h, gnd, src):
     strip_y = sy - y - 8
     strip = f'<rect x="{sx - x - 22}" y="{strip_y}" width="{sw + 44}" height="52" rx="6" fill="{IVORY}"/>' if src else ""
     X.used_text.update(src)
+    plate = (f'<path d="{d}" fill="{G["plate"]}"/><path d="{d}" fill="none" stroke="{GOLD}" stroke-width="2" '
+             f'transform="translate(9 9) scale({(w - 18) / w:.4f} {(h - 18) / h:.4f})"/>')
+    if X.beside:
+        plate = ""
     return (f'<div class="foot" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px"><svg viewBox="0 0 {w} {h}">'
-            f'<path d="{d}" fill="{G["plate"]}"/><path d="{d}" fill="none" stroke="{GOLD}" stroke-width="2" transform="translate(9 9) scale({(w - 18) / w:.4f} {(h - 18) / h:.4f})"/>'
-            f'{strip}</svg></div>'
+            f'{plate}{strip}</svg></div>'
             + (f'<div class="src" style="left:{sx}px;top:{sy - 1}px;max-width:{sw}px">{X.rich(src)}</div>' if src else ""))
 
 
@@ -387,7 +393,7 @@ def page(X, b, cid, t, d, gnd, win, ovr="", kind="circle", note=None, opening=Fa
             f'{border(W, H, cid)}{ageing(X, cid)}</div>')
     html = f'<div class="yfw">{face}<div class="yf-back" style="--gn:{GROUNDS[nxt]["bg"]}"></div></div>'
     D = X.duration or (t + d)
-    last = i + 1 >= n
+    last = i + 1 >= n or not X.beat["own_out"]             # no flip: the film ends, or the next beat names its transition
     ext = d if last else min(d + 0.4, max(d, D - t))       # stay over the next card while it flips away
     X.clip(cid, t, ext, html, "scene", 40 - i, track=1 + i % 2, attrs="data-layout-allow-overflow")
     s = f"#{cid}"
@@ -583,7 +589,7 @@ def bottles(b, X, t, d, cid):
 def tinlid(b, X, t, d, cid):
     """占比 = 俯视的圆铁盒盖：盖沿上那一段上了桃粉珐琅（从 12 点顺时针，按真实比例）；盖心的数字由上一年那页撕掉露出。"""
     gnd = ground(X)
-    pct = max(0.5, min(99.5, float(b.get("pct", 50))))
+    pct = max(0.5, min(99.5, float(b["pct"])))
     cx, cy, R = 380, 340, 292
     rr = (R + 236) / 2          # enamel band centre radius
     bw = R - 236
@@ -617,6 +623,7 @@ def tinlid(b, X, t, d, cid):
     s = page(X, b, cid, t, d, gnd, win, ovr, "circle", b.get("note"))
     draw_keys(X, f"{s} .win .art", t + 0.4)
     register(X, f"{s} .win .art .cl", t + 0.65)
+    X.tw(f'tl.set("{s} .leaf", {{visibility:"hidden"}}, 0); tl.set("{s} .leaf", {{visibility:"visible"}}, {t + 0.45:.3f});')
     X.tw(f'tl.from("{s} .leaf", {{y:-500, rotation:5, duration:0.45, ease:"power3.out"}}, {t + 0.45:.3f});')
     th = T(X, b, "at_hot", t, t + 1.4)
     X.tw(f'tl.fromTo("{s} .en", {{opacity:0, x:6, y:-4}}, {{opacity:1, x:0, y:0, duration:0.3, ease:"power2.out"}}, {th - 0.3:.3f});')
@@ -765,6 +772,7 @@ def statement(b, X, t, d, cid):
     s = page(X, b, cid, t, d, gnd, win, ovr, "circle", b.get("note"))
     draw_keys(X, f"{s} .win .art", t + 0.4)
     register(X, f"{s} .win .art .cl", t + 0.6)
+    X.tw(f'tl.set("{s} .leaf", {{visibility:"hidden"}}, 0); tl.set("{s} .leaf", {{visibility:"visible"}}, {t + 0.3:.3f});')
     X.tw(f'tl.from("{s} .leaf", {{y:-700, rotation:4, duration:0.45, ease:"power3.out"}}, {t + 0.3:.3f});')
     tt = T(X, b, "at_tear", t, t + 1.4)
     tear(X, f"{s} .leaf", tt)
@@ -823,19 +831,20 @@ FX_CSS = r"""
 .st-yuefen .fx .col > .sub { background:var(--card); color:var(--card-fg); padding:.6vmin 2vmin .8vmin; letter-spacing:.2em; border-radius:4px; box-shadow:inset 0 0 0 2px #b8923a; }
 /* the page around an effect (FX_FRAME): gold double border, stepped corners, cartouche header, foot plate caption */
 .ctx.yfx .yf-bd { position:absolute; left:0; top:0; }
-.ctx.yfx .hd { left:120px; right:120px; top:56px; height:auto; border:none; display:flex; justify-content:center; }
-.ctx.yfx .hd .ct { background:#f4ecd6; color:#2f6f62; font-family:var(--f-display); font-weight:900; font-size:46px; letter-spacing:.08em; padding:12px 56px 14px;
-  text-shadow:3px 3px 0 #6b1f2a; clip-path:polygon(16px 0, calc(100% - 16px) 0, calc(100% - 16px) 10px, 100% 10px, 100% calc(100% - 10px), calc(100% - 16px) calc(100% - 10px), calc(100% - 16px) 100%, 16px 100%, 16px calc(100% - 10px), 0 calc(100% - 10px), 0 10px, 16px 10px);
+.ctx.yfx .hd { left:120px; right:120px; top:17px; height:auto; border:none; display:flex; justify-content:center; }      /* 16:9: a plaque on the gold border, above the effect's headline */
+.ctx.yfx .hd .ct { background:#f4ecd6; color:#2f6f62; font-family:var(--f-display); font-weight:900; font-size:30px; letter-spacing:.08em; padding:6px 44px 8px; line-height:1.25;
+  text-shadow:2px 2px 0 #6b1f2a; clip-path:polygon(16px 0, calc(100% - 16px) 0, calc(100% - 16px) 10px, 100% 10px, 100% calc(100% - 10px), calc(100% - 16px) calc(100% - 10px), calc(100% - 16px) 100%, 16px 100%, 16px calc(100% - 10px), 0 calc(100% - 10px), 0 10px, 16px 10px);
   white-space:nowrap; }
 .ctx.yfx .cap { bottom:70px; padding:0 200px; }
 .ctx.yfx .cap > span { background:#f4ecd6; color:#6b1f2a; font-family:var(--f-cap); font-weight:800; border-radius:6px; padding:10px 54px 12px;
   box-shadow:0 0 0 10px var(--yf-plate), 0 0 0 12px #b8923a; position:relative; }
 .ctx.yfx .cap .em .emt { background:#f2b8a2; color:#6b1f2a; padding:0 .12em; } .ctx.yfx .cap .em .emb { display:none; }
 .ctx.yfx .ft { left:120px; right:120px; bottom:24px; opacity:1; color:var(--fg); font-size:22px; }
-#root.v .ctx.yfx .hd { top:226px; }
+#root.h .ctx.yfx .ft { left:200px; right:200px; bottom:21px; font-size:20px; } #root.h .ctx.yfx .ft > div { background:#f4ecd6; color:#3a2a1c; padding:3px 16px 4px; } #root.h .ctx.yfx .ft > div:empty { display:none; }      /* small ivory labels set into the gold border */
+#root.v .ctx.yfx .hd { top:192px; } #root.v .ctx.yfx .hd .ct { font-size:36px; padding:7px 44px 9px; }      /* ends above y 262, where effects begin */
 #root.v .ctx.yfx .cap { top:1300px; bottom:auto; padding:0 140px; }
-#root.v .ctx.yfx .cap .em .emt { background:#f2b8a2; color:#6b1f2a; padding:0 .12em; } .ctx.yfx .cap .em .emb { display:none; }
-.ctx.yfx .ft { left:120px; right:120px; top:1452px; bottom:auto; font-size:22px; flex-direction:column; align-items:flex-start; gap:4px; }
+#root.v .ctx.yfx.own .hd { display:none; }   /* the effect sets its own headline in this place */
+#root.v .ctx.yfx .ft { left:120px; right:120px; top:1452px; bottom:auto; font-size:22px; flex-direction:column; align-items:flex-start; gap:4px; }
 """
 STYLE["css"] = FX_CSS.replace("__STIP__", STIP).replace("__MOTTLE__", MOTTLE_FX)
 
@@ -846,9 +855,11 @@ def FX_FRAME(X, cid, t, d, p, parts):
     th = p.get("theme") if p.get("theme") in STYLE["fx_themes"] else "paper"
     sty = parts["sty"] + f";--yf-plate:{PLATE_OF[th]}"
     src = f'<div>{parts["src"]}</div>' if parts["src"] else ""
+    from h9 import aefx
+    cap, cpx = aefx.cap_fit(X, p, 680 if X.portrait else 1090, 44 if X.portrait else 40, 30, 3 if X.portrait else 2)
     inner = (('<div class="scrim"></div>' if parts["photo"] else "") + border(X.W, X.H, cid)
              + f'<div class="hd"><div class="ct">{parts["topic"] or X.rich(X.channel)}</div></div>'
-             + f'<div class="cap"><span style="font-size:{max(38, parts["cap_px"])}px">{parts["cap"]}</span></div>'
+             + f'<div class="cap"><span style="font-size:{cpx}px">{cap}</span></div>'
              + f'<div class="ft"><div>{parts["foot"]}</div>{src}</div>')
     X.used_text.update(X.channel)
     X.clip(f"{cid}c", t, d, inner, f"ctx yfx{' photo' if parts['photo'] else ''}", 30, track=20, sty=sty)

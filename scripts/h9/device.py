@@ -254,6 +254,26 @@ def skin_for(style):
 
 
 # ------------------------------------------------------------------ geometry
+MODE_PX = 26           # the camera's mode names: letter size
+RAIL = 112             # 16:9: the shutter's centre, px from the right edge
+RAIL_GAP = 64          # 16:9: from the shutter's centre to the end of the mode names
+
+
+def mode_px(name):
+    return text_px(name, MODE_PX) + 0.06 * MODE_PX * len(name)
+
+
+def widest_mode(X):
+    """16:9 camera: how many px the longest mode name of the film takes beside the shutter."""
+    widest = 0.0
+    spec = device_spec(X.v.get("meta") or {})
+    for b in X.v.get("beats") or []:
+        ch = b.get("chapter")
+        if isinstance(ch, dict) and (ch.get("device") or spec["kind"]) == "camera":
+            widest = max(widest, mode_px(str(ch.get("sub") or ch.get("label") or "")))
+    return widest
+
+
 def content_box(X, kind, captions, nav=False):
     """(left, top, right, bottom) px where the presenter and the beat's graphics may go: clear of the device chrome,
     the platform's top bar (9:16) and the caption band. nav=True (the beat shows the meta.nav step navigator or a
@@ -279,7 +299,7 @@ def content_box(X, kind, captions, nav=False):
     top = tops.get(kind, 84)
     right = W - 72
     if kind == "camera":
-        right = W - 220
+        right = min(W - 220, round(W - RAIL - RAIL_GAP - widest_mode(X) - 24))
     bottom = H - 176 if captions else H - 72
     if nav:
         row_y = 62                            # nav.py: the row of chips y 62–130 (under the device's top chrome when there is one)
@@ -475,7 +495,7 @@ def camera(X, cid, group, t0, t1, chs):
     H = X.H
     P = X.portrait
     spec = chs["spec"]
-    brand = str(spec.get("brand") or (X.v.get("meta") or {}).get("show") or "hat9")
+    brand = str(spec.get("brand") or (X.v.get("meta") or {}).get("show") or (X.v.get("meta") or {}).get("channel") or "")
     fps = int(X.fps)
     small = f"{X.aspect} · {fps}P"
     skin_br = int(chs["skin"]["bracket"])
@@ -523,11 +543,10 @@ def camera(X, cid, group, t0, t1, chs):
     for ch in every:
         names.append(mode_name(ch))
     gap = 64
-    px = 26
     centres = []
     x = 0.0
     for j, nm in enumerate(names):
-        w = text_px(nm, px) + 0.06 * px * len(nm)
+        w = mode_px(nm)
         if j:
             x += gap
         centres.append(x + w / 2)
@@ -544,7 +563,7 @@ def camera(X, cid, group, t0, t1, chs):
         modes_x = W / 2
         parts.append(f'<div class="modes" style="left:{modes_x:.0f}px; top:{row_y}px">{"".join(spans)}</div>')
     else:
-        rail_x = W - 112
+        rail_x = W - RAIL
         shut_c = (rail_x, H / 2)
         shut_r = 44
         thumb = (rail_x, H / 2 + 190, 64)
@@ -553,7 +572,7 @@ def camera(X, cid, group, t0, t1, chs):
         vspans = []
         for j, nm in enumerate(names):
             vspans.append(f'<span data-k="{every[j]["k"]}" style="right:0; top:{j * 52}px">{X.rich(nm)}</span>')
-        parts.append(f'<div class="modes vrt" style="right:{W - rail_x + 76}px; top:{H / 2 - 16:.0f}px; width:220px">{"".join(vspans)}</div>')
+        parts.append(f'<div class="modes vrt" style="right:{RAIL + RAIL_GAP}px; top:{H / 2 - 16:.0f}px; width:220px">{"".join(vspans)}</div>')
     parts.append(f'<div class="shut" style="left:{shut_c[0] - shut_r:.0f}px; top:{shut_c[1] - shut_r:.0f}px; width:{2 * shut_r}px; height:{2 * shut_r}px"><i></i></div>')
     parts.append(f'<div class="thumb" style="left:{thumb[0] - thumb[2] / 2:.0f}px; top:{thumb[1] - thumb[2] / 2:.0f}px; width:{thumb[2]}px; height:{thumb[2]}px"><i style="background:{group[0]["bg"]}"></i></div>')
     parts.append(f'<div class="flip" style="left:{flip[0] - flip[2] / 2:.0f}px; top:{flip[1] - flip[2] / 2:.0f}px; width:{flip[2]}px; height:{flip[2]}px">{FLIP_SVG}</div>')

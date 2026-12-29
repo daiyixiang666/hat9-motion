@@ -32,7 +32,7 @@ def beats(X, p, t, d):
             f = X.src / "beats" / (Path(meta["music"]).name + ".json")
             if f.exists():
                 try:
-                    j = json.loads(f.read_text())
+                    j = json.loads(f.read_text(encoding="utf-8-sig"))
                     bs = [float(b.get("time", b) if isinstance(b, dict) else b) for b in j.get("beats", j)]
                 except (ValueError, TypeError, AttributeError):
                     bs = []

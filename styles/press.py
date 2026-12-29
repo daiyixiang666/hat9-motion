@@ -196,7 +196,7 @@ def furn(X, b, extra="", fy=1690, fx=56, fw=968, tone="", right=False, src_at=No
     X.css("press", CSS)
     i, n = X.beat["i"], X.beat["n"]
     meta = X.v.get("meta", {})
-    sec = meta.get("section", "商业拆解"); case = meta.get("case", "")
+    sec = meta.get("section", ""); case = meta.get("case", "")
     src = b.get("src", meta.get("src", ""))
     pg = "".join(f'<i class="{"on" if k <= i else ""}"></i>' for k in range(n))
     X.used_text.update(sec + case + src + "0123456789/来源：·")
@@ -229,6 +229,10 @@ def strap(X, t, mode="bar", top=None):
     import json
     tk = X.S["tokens"]
     ink, white, lemon = tk.get("ink", "#111"), tk.get("white", "#fbfaf6"), tk.get("lemon", "#f5d63d")
+    if X.beside:                     # the line stands on the picture beside the speaker, not on this page: marker or the plain ink plate
+        top = None
+        if mode != "marker":
+            return
     if mode == "marker":
         v = {"--pr-cap-bg": f"linear-gradient(180deg, transparent 18%, {lemon} 18%, {lemon} 94%, transparent 94%)", "--pr-cap-fg": ink, "--pr-cap-em": ink,
              "--pr-cap-ul": tk.get("red", "#d21f1f"), "--pr-cap-disp": "inline", "--pr-cap-pad": "0px 10px 0px 10px", "--pr-cap-pl": "46px", "--pr-cap-pr": "140px"}
@@ -356,9 +360,9 @@ def hook(b, X, t, d, cid):
 #root.v .pr-hook .big .u small { margin:0; color:var(--ink); }
 #root.v .pr-hook .rule { left:56px; right:56px; top:1264px; height:6px; } #root.v .pr-hook .sub { left:56px; top:1286px; font-weight:900; line-height:1.3; }
 """)
-    c = str(b.get("price", "¥4"))
-    val = b.get("value", 44.5); vs = fit.fmt_num(val, zh=False, dec=decs(val)) if isinstance(val, (int, float)) else str(val)
-    u, u2 = str(b.get("unit", "亿")), str(b.get("unit2", "元"))
+    c = str(b.get("price", ""))
+    val = b["value"]; vs = fit.fmt_num(val, zh=False, dec=decs(val)) if isinstance(val, (int, float)) else str(val)
+    u, u2 = str(b.get("unit", "")), str(b.get("unit2", ""))
     P = X.portrait
     if P:      # 9:16: the figure spans ~90 % of the text width; the unit is stacked small against its cap height
         colw = X.W - 150          # the figure's right edge stays clear of the platform's button column (x > 960 in the lower half)
@@ -370,11 +374,13 @@ def hook(b, X, t, d, cid):
         upx = min(150, colw * 0.34 / max(fit.width(u) + 0.43 * fit.width(u2), 0.5))
         u2r = 0.43
         npx = min(420, (colw - upx * (fit.width(u) + 0.43 * fit.width(u2)) - 14) / numw(vs))
-    bpx = min(140 if P else 118, (228 if P else 190) / numw(c))
+    bpx = min(140 if P else 118, (228 if P else 190) / max(numw(c), 0.1))
     ipx, il = fs(b.get("item", ""), 520 if P else 640, 56 if P else 46, 26, lines=2)
     spx, sl = fs(b.get("sub", ""), colw, 46 if P else 36, 24, lines=2)
+    price = (f'<div class="bst">{burst()}<div class="p"><b style="font-size:{bpx:.0f}px">{X.rich(c)}</b><small>{X.rich(b.get("price_sub", ""))}</small></div></div>'
+             if c else "")
     inner = (f'<div class="pr pr-hook"><div class="cam"><div class="panel"></div>{"<div class=base></div>" if P else ""}<div class="cup">{CUP}</div>'
-             f'<div class="bst">{burst()}<div class="p"><b style="font-size:{bpx:.0f}px">{X.rich(c)}</b><small>{X.rich(b.get("price_sub", "一杯"))}</small></div></div>'
+             f'{price}'
              f'<div class="tag"><b style="font-size:{ipx}px">{"<br>".join(X.rich(l) for l in il)}</b><span>{X.rich(b.get("item_en", ""))}</span></div>'
              f'<div class="kick">{X.rich(b.get("kicker", ""))}</div>'
              f'<div class="big"><span class="num n" style="font-size:{npx:.0f}px">0</span><span class="u" style="font-size:{upx:.0f}px">{X.rich(u)}<small style="font-size:{upx * u2r:.0f}px">{X.rich(u2)}</small></span></div>'
@@ -389,9 +395,10 @@ def hook(b, X, t, d, cid):
     X.tw(f'tl.from("{s} .cup", {{y:140, rotation:-8, opacity:0, duration:0.8, ease:"expo.out"}}, {t + 0.12:.3f});')
     X.tw(f'tl.fromTo("{s} .cup", {{y:0}}, {{y:-14, duration:{d:.2f}, ease:"sine.inOut"}}, {t + 0.95:.3f});')
     X.tw(f'tl.from("{s} .tag > *", {{yPercent:100, opacity:0, duration:0.5, ease:"expo.out", stagger:0.08}}, {t + 0.35:.3f});')
-    X.tw(f'tl.from("{s} .bst", {{scale:0, rotation:-70, duration:0.55, ease:"back.out(2.2)"}}, {tp - 0.25:.3f});')
-    X.tw(f'tl.fromTo("{s} .bst svg", {{rotation:0}}, {{rotation:24, duration:{d:.2f}, ease:"none"}}, {t:.3f});')
-    X.sfx(tp - 0.1, "pop")
+    if price:
+        X.tw(f'tl.from("{s} .bst", {{scale:0, rotation:-70, duration:0.55, ease:"back.out(2.2)"}}, {tp - 0.25:.3f});')
+        X.tw(f'tl.fromTo("{s} .bst svg", {{rotation:0}}, {{rotation:24, duration:{d:.2f}, ease:"none"}}, {t:.3f});')
+        X.sfx(tp - 0.1, "pop")
     X.tw(f'tl.from("{s} .kick", {{x:-30, opacity:0, duration:0.5, ease:"expo.out"}}, {t + 0.3:.3f});')
     t_in = (t + 0.25) if P else (tn - 0.45)        # 9:16: the figure is the page's headline — it is there from the first second and counts up to its word
     X.tw(f'tl.from("{s} .big", {{y:60, opacity:0, duration:0.6, ease:"expo.out"}}, {t_in:.3f});')
@@ -459,9 +466,9 @@ def stores(b, X, t, d, cid):
     bx = x0 if big_is_a else (x0 if P else x0 + ba + sp)
     by = (top_a if big_is_a else top_b) + lab_h + (8 if P else 14) + rows * gap - 2
     da = f'left:{bx + (cbig - xc) * gap}px; top:{by}px; width:{max(xc * gap - (gap - dot), dot)}px'
-    unit = b.get("unit", "家")
-    diff = b.get("diff") if b.get("diff") is not None else (f"+{fit.fmt_num(abs(an - bn), zh=False)} {unit}" if an != bn else "")
-    legend = b.get("legend") or f"= {fit.fmt_num(per, zh=False)} {b.get('per_label', '家门店')}"
+    unit = b.get("unit", "")
+    diff = b.get("diff") if b.get("diff") is not None else (f"+{fit.fmt_num(abs(an - bn), zh=False)} {unit}".rstrip() if an != bn else "")
+    legend = b.get("legend") or f"= {fit.fmt_num(per, zh=False)} {b.get('per_label') or ('家门店' if unit == '家' else unit)}".rstrip()
     hpx, hl_ = fs(b.get("title", ""), X.W - (112 if P else 192), 76 if P else 84, 40, lines=1)   # one line: the blocks sit right under it
     def lab(name, n, cls):
         ns = f"{float(n):,.{decs(n)}f}"   # (fit.fmt_num drops the last group of a 7-digit figure)
@@ -489,7 +496,7 @@ def stores(b, X, t, d, cid):
     lift(X, f"{s} .hl .ln > span", tb - 0.1)
     X.sfx(tb, "enter")
     tx = tb + 0.3
-    X.tw(f'tl.to("{s} .dots i.x", {{backgroundColor:"{X.S['tokens'].get('lemon', '#f5d63d')}", boxShadow:"0 0 0 2.5px {X.S['tokens'].get('ink', '#111')}", duration:0.25, stagger:{{each:0.006, from:"start"}}}}, {tx:.3f});')
+    X.tw(f'tl.to("{s} .dots i.x", {{backgroundColor:"{X.S["tokens"].get("lemon", "#f5d63d")}", boxShadow:"0 0 0 2.5px {X.S["tokens"].get("ink", "#111")}", duration:0.25, stagger:{{each:0.006, from:"start"}}}}, {tx:.3f});')
     X.tw(f'tl.fromTo("{s} .dots i.x", {{scale:1}}, {{keyframes:[{{scale:1.6, duration:0.12}}, {{scale:1, duration:0.3, ease:"back.out(3)"}}], stagger:{{each:0.006, from:"start"}}, immediateRender:false}}, {tx:.3f});')
     X.tw(f'tl.from("{s} .diff .br", {{scaleY:0, opacity:0, duration:0.3}}, {tx + 0.2:.3f});')
     X.tw(f'tl.from("{s} .diff b", {{y:-14, opacity:0, duration:0.4, ease:"back.out(2)"}}, {tx + 0.3:.3f});')
@@ -547,15 +554,21 @@ def stores_v(b, X, t, d, cid, A, B, an, bn, per, na, nb):
                 f'<span class="num {cls}" style="font-size:{npx:.0f}px">0</span></div>'
                 f'<div class="col {L} st" style="left:{x}px; top:0"><div class="stk" style="left:0; top:{top:.0f}px; width:{cols * g:.1f}px; height:{base - top:.0f}px">{dots}</div></div>')
     big_is_a = na >= nb
-    unit = b.get("unit", "家")
-    diff = b.get("diff") if b.get("diff") is not None else (f"+{fit.fmt_num(abs(an - bn), zh=False)} {unit}" if an != bn else "")
-    legend = b.get("legend") or f"= {fit.fmt_num(per, zh=False)} {b.get('per_label', '家门店')}"
+    unit = b.get("unit", "")
+    diff = b.get("diff") if b.get("diff") is not None else (f"+{fit.fmt_num(abs(an - bn), zh=False)} {unit}".rstrip() if an != bn else "")
+    legend = b.get("legend") or f"= {fit.fmt_num(per, zh=False)} {b.get('per_label') or ('家门店' if unit == '家' else unit)}".rstrip()
     X.used_text.update(legend + diff)
     lead_top = min(top_a, top_b)
     other_top = max(top_a, top_b)
     dx = (568 + 8) if big_is_a else (56 + 8)
-    dy = (lead_top + other_top) / 2 - 36
-    diff_html = (f'<div class="diff" style="left:{dx}px; top:{dy - 40:.0f}px; {"" if big_is_a else "flex-direction:row-reverse;"}"><i class="ar"{"" if big_is_a else " style=transform:scaleX(-1)"}></i><b>{X.rich(diff)}</b></div>') if diff and na != nb else ""
+    # the tag stands in the smaller company's column, between its count and its stack of dots
+    less = B if big_is_a else A
+    less_n = f"{float(less['n']):,.{decs(less['n'])}f}"
+    less_px = min(200, cw * 0.9 / numw(less_n))
+    under = 492 + min(40, cw / max(fit.width(less["name"]), 1)) * 1.2 + 14 + less_px * (0.94 if "," in less_n else 0.8)
+    tag_px = max(32, min(48, (other_top - under - 28) / 1.2))
+    dy = max(under + 8, min((lead_top + other_top) / 2 - 76, other_top - tag_px * 1.2 - 20))
+    diff_html = (f'<div class="diff" style="left:{dx}px; top:{dy:.0f}px; {"" if big_is_a else "flex-direction:row-reverse;"}"><i class="ar"{"" if big_is_a else " style=transform:scaleX(-1)"}></i><b style="font-size:{tag_px:.0f}px">{X.rich(diff)}</b></div>') if diff and na != nb else ""
     inner = (f'<div class="pr pr-sv pr-stores"><div class="cam"><div class="kick">{X.rich(b.get("kicker", ""))}</div>'
              f'<div class="hl" style="font-size:{hpx}px">{"".join(f"<span class=ln><span>{X.rich(l)}</span></span>" for l in hl_)}</div>'
              f'<i class="trl" style="top:{300 + len(hl_) * hpx * 1.2 + 14:.0f}px"></i><i class="vrl" style="top:492px; height:{base - 492}px"></i>'
@@ -638,7 +651,7 @@ def turn(b, X, t, d, cid):
 
 def split(b, X, t, d, cid):
     """revenue structure as one long bar; then the camera dives into the 2.5% sliver and it becomes the page."""
-    p = float(b.get("pct", 97.5))
+    p = float(b["pct"])
     if X.portrait:
         return split_v(b, X, t, d, cid, p)
     X.css("pr-split", """
@@ -682,7 +695,7 @@ def split(b, X, t, d, cid):
 """)
     P = X.portrait
     p = min(99.9, max(0.1, p))
-    dp, dr = decs(b.get("pct", 97.5)), max(decs(b.get("pct", 97.5)), 1 if (100 - p) % 1 else 0)
+    dp, dr = decs(b["pct"]), max(decs(b["pct"]), 1 if (100 - p) % 1 else 0)
     items = [(it if isinstance(it, (list, tuple)) else ("box", it)) for it in fit.as_list(b.get("items", []))][:5]
     icons = [k if k in ICONS else "box" for k, _ in items]
     cw_ = (X.W - 120) if P else (X.W - 192 - 420)            # room for the chip row
@@ -789,7 +802,7 @@ def split_v(b, X, t, d, cid, p):
 """)
     W = X.W
     p = min(99.9, max(0.1, p))
-    dp, dr = decs(b.get("pct", 97.5)), max(decs(b.get("pct", 97.5)), 1 if (100 - p) % 1 else 0)
+    dp, dr = decs(b["pct"]), max(decs(b["pct"]), 1 if (100 - p) % 1 else 0)
     items = [(it if isinstance(it, (list, tuple)) else ("box", it)) for it in fit.as_list(b.get("items", []))][:5]
     icons = [k if k in ICONS else "box" for k, _ in items]
     z2 = b.get("small", {})
@@ -997,7 +1010,7 @@ def chain(b, X, t, d, cid):
     X.tw(f'tl.to("{s} .c1", {{opacity:0, duration:0.15}}, {ty + 1.2:.3f});')
     X.sfx(ty, "click")
     # the franchisee buys the chain: node goes red, hot rail floods along the goods side, boxes run it
-    X.tw(f'tl.to("{s} .nd[data-k=\'{hk}\'] .o", {{backgroundColor:"{X.S['tokens'].get('red', '#d21f1f')}", color:"{X.S['tokens'].get('white', '#fbfaf6')}", scale:1.12, duration:0.35, ease:"back.out(2)"}}, {tst:.3f});')
+    X.tw(f'tl.to("{s} .nd[data-k=\'{hk}\'] .o", {{backgroundColor:"{X.S["tokens"].get("red", "#d21f1f")}", color:"{X.S["tokens"].get("white", "#fbfaf6")}", scale:1.12, duration:0.35, ease:"back.out(2)"}}, {tst:.3f});')
     X.sfx(tst, "pop")
     X.tw(f'tl.from("{s} .hotrail", {{{sc}:0, duration:0.9, ease:"power2.inOut"}}, {tst + 0.15:.3f});')
     (bx0, by0), (bx1, by1) = at(0, "g"), at(hk, "g")
@@ -1006,7 +1019,7 @@ def chain(b, X, t, d, cid):
         X.tw(f'tl.fromTo("{s} .{cls}", {{x:{bx0}, y:{by0}, opacity:1}}, {{x:{bx1}, y:{by1}, duration:1.6, ease:"none", repeat:2}}, {st0:.3f});')
     X.tw(f'tl.fromTo("{s} .c2", {{x:{nx}, y:{ny}, opacity:1}}, {{x:{at(1, "m")[0]}, y:{at(1, "m")[1]}, duration:1.4, ease:"none", repeat:2}}, {tst + 0.5:.3f});')
     for k in range(hk + 1):
-        X.tw(f'tl.to("{s} .nd[data-k=\'{k}\'] .o", {{borderColor:"{X.S['tokens'].get('red', '#d21f1f')}", duration:0.2}}, {tst + 0.15 + k * 0.2:.3f});')
+        X.tw(f'tl.to("{s} .nd[data-k=\'{k}\'] .o", {{borderColor:"{X.S["tokens"].get("red", "#d21f1f")}", duration:0.2}}, {tst + 0.15 + k * 0.2:.3f});')
     # the bracket
     X.tw(f'tl.from("{s} .brk", {{{"scaleX" if P else "scaleY"}:0, opacity:0, duration:0.4, ease:"expo.out"}}, {tc - 0.2:.3f});')
     X.tw(f'tl.from("{s} .brl", {{{ax}:{-20 if not P else -20}, opacity:0, duration:0.5, ease:"expo.out"}}, {tc:.3f});')
@@ -1018,7 +1031,7 @@ def chain(b, X, t, d, cid):
 def wheel(b, X, t, d, cid):
     """the flywheel: four stations on a ring, a red comet runs it and lights each station on its word."""
     import math
-    st = [str(x) for x in fit.as_list(b.get("stations"))][:6] or ["价格更低", "卖得更多", "原料走量", "采购更便宜"]
+    st = [str(x) for x in fit.as_list(b["stations"])][:6]
     n = len(st)
     X.css("pr-wheel", """
 .pr-wheel .kick { left:96px; top:136px; }
@@ -1067,11 +1080,11 @@ def wheel(b, X, t, d, cid):
         x, y = cx + R * math.sin(a), cy - R * math.cos(a)
         stn += f'<div class="stn" data-k="{k}" style="left:{x:.0f}px; top:{y:.0f}px; font-size:{spx:.0f}px">{X.rich(w)}<span class="hot">{X.rich(w)}</span></div>'
     orb = f'<div class="orb" style="left:{cx - R}px; top:{cy - R}px; width:{2 * R}px; height:{2 * R}px"><i></i></div>'
-    cpx = min(64, R * 0.9 / max(fit.width(b.get("center", "飞轮")), 1))
+    cpx = min(64, R * 0.9 / max(fit.width(b.get("center", "")), 1))
     if not X.portrait: bpx, bl = fs(b.get("big", ""), 780, 180, 70, lines=2, lh=1.05)
     qpx, _ = fs(b.get("q", ""), (X.W - 104) if X.portrait else 780, 80 if X.portrait else 64, 30)
     sumpx, sl = fs(b.get("sum", ""), 700, 28, 18, lines=4, lh=1.7)
-    ctr = f'<div class="ctr" style="left:{cx}px; top:{cy}px"><b style="font-size:{cpx:.0f}px">{X.rich(b.get("center", "飞轮"))}</b><span>{X.rich(b.get("center_en", "FLYWHEEL"))}</span></div>'
+    ctr = f'<div class="ctr" style="left:{cx}px; top:{cy}px"><b style="font-size:{cpx:.0f}px">{X.rich(b.get("center", ""))}</b><span>{X.rich(b.get("center_en", ""))}</span></div>'
     blk = f'<div class="blk" style="height:{470 + bpx * 0.62:.0f}px"></div>' if X.portrait else ""
     inner = (f'<div class="pr pr-wheel"><div class="cam">{blk}<div class="kick">{X.rich(b.get("kicker", ""))}</div><div class="q" style="font-size:{qpx}px">{X.rich(b.get("q", ""))}</div>'
              f'<div class="big" style="font-size:{bpx}px">{"<br>".join(X.rich(l, split="chars") for l in bl)}</div><div class="sum" style="font-size:{sumpx}px; top:{max(640, 380 + len(bl) * bpx * 1.05 + 36):.0f}px">{"<br>".join(X.rich(l) for l in sl)}</div>'
@@ -1086,8 +1099,10 @@ def wheel(b, X, t, d, cid):
     X.tw(f'tl.from("{s} .kick, {s} .q", {{x:-24, opacity:0, duration:0.5, ease:"expo.out", stagger:0.08}}, {t:.3f});')
     X.tw(f'tl.from("{s} .big .c", {{yPercent:40, opacity:0, duration:0.5, ease:"expo.out", stagger:0.05}}, {t + 0.2:.3f});')
     X.tw(f'tl.from("{s} .ring", {{scale:0.6, opacity:0, duration:0.7, ease:"expo.out"}}, {t + 0.05:.3f});')
-    X.tw(f'tl.from("{s} .ring2", {{scale:1.2, opacity:0, duration:0.9, ease:"expo.out"}}, {t + 0.1:.3f});')
-    X.tw(f'tl.fromTo("{s} .ring2", {{rotation:0}}, {{rotation:40, duration:{d:.2f}, ease:"none"}}, {t:.3f});')
+    # explicit states, set once and never taken back: a from() would undo the turning whenever the renderer starts here
+    X.tw(f'tl.set("{s} .ring2", {{scale:1.2, opacity:0}}, {t:.3f});')
+    X.tw(f'tl.fromTo("{s} .ring2", {{rotation:0}}, {{rotation:40, duration:{d:.2f}, ease:"none", immediateRender:false}}, {t:.3f});')
+    X.tw(f'tl.fromTo("{s} .ring2", {{scale:1.2, opacity:0}}, {{scale:1, opacity:1, duration:0.9, ease:"expo.out", immediateRender:false}}, {t + 0.1:.3f});')
     X.tw(f'tl.from("{s} .stn", {{scale:0, duration:0.45, ease:"back.out(2)", stagger:0.08}}, {t + 0.25:.3f});')
     X.tw(f'tl.from("{s} .arw, {s} .ctr", {{opacity:0, duration:0.4, stagger:0.05}}, {t + 0.5:.3f});')
     X.tw(f'tl.from("{s} .sum", {{opacity:0, y:20, duration:0.5}}, {t + 0.8:.3f});')

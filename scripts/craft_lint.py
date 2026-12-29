@@ -12,9 +12,10 @@ P0 = must fix · P1 = should fix · P2 = worth a look. Python standard library o
 import argparse, colorsys, json, re, sys
 from html.parser import HTMLParser
 from pathlib import Path
+import h9  # noqa: E402,F401  (UTF-8 on Windows too)
 
 SKILL = Path(__file__).resolve().parent.parent
-REG = json.loads((SKILL / "assets" / "fonts.json").read_text())
+REG = json.loads((SKILL / "assets" / "fonts.json").read_text(encoding="utf-8-sig"))
 
 # Tailwind's default indigo / violet / purple: the textbook "AI accent"
 INDIGO = {"#6366f1", "#4f46e5", "#4338ca", "#3730a3", "#8b5cf6", "#7c3aed", "#a855f7"}
@@ -80,6 +81,10 @@ class Page(HTMLParser):
         cc[0].update((a.get("class") or "").split())
         if a.get("style"): cc[1].append(a["style"])
         if self.kids: self.kids[-1].append((tag, a.get("class", "")))
+        anc = [x[1].get("id") for x in self.stack if x[1].get("id")]
+        if a.get("id"): anc.append(a["id"])
+        self.els = getattr(self, "els", [])
+        self.els.append((frozenset((a.get("class") or "").split()), anc))
         if tag in self.VOID: return
         self.stack.append((tag, a, clip)); self.kids.append([])
 
@@ -200,6 +205,7 @@ def lint(index):
             add("P2", "ease-monoculture", f"{share:.0%} 的动作都用 {top}：换几种缓动，像换字重一样区分角色")
     if zero: add("P2", "starts-at-zero", f"{zero} 个入场从第 0 帧开始：第一个动作晚 0.1–0.3 秒，开场不会像跳切")
     studio_rules(html, p, css, js, add)
+    motion_rules(Path(index), p, css, js, add)
     return out
 
 
@@ -359,6 +365,178 @@ def studio_rules(html, p, css, js, add):
             if GENERIC.fullmatch(t) or ((NUMBERED.fullmatch(t) or WEAK.fullmatch(t)) and len(real) < 2):
                 add("P1", "generic-label", f"「{t}」是模板占位标签：写成这一屏真正的内容", cid)
                 break
+
+
+# ---------------------------------------------------------------- motion rules (P1, read from the build's timeline)
+def _tweens(js):
+    """every tl.from / tl.to / tl.fromTo with a literal selector → dicts {kind, sel, a (from vars), b (to vars), at}."""
+    out = []
+    for m in re.finditer(r'tl\.(from|to|fromTo)\("([^"]*)",\s*\{', js):
+        kind, sel = m.group(1), m.group(2)
+        a, e = _obj(js, m.end() - 1)
+        A = _keys(a)
+        B = A
+        if kind == "fromTo":
+            nb = js.find("{", e)
+            if nb < 0 or js[e:nb].strip() != ",":
+                continue
+            bb, e = _obj(js, nb)
+            B = _keys(bb)
+        mt = re.match(r"\s*,\s*([\d.]+)\s*\)", js[e:e + 40])
+        if not mt:
+            continue
+        out.append({"kind": kind, "sel": sel, "a": A if kind != "to" else {}, "b": B, "at": float(mt.group(1))})
+    return out
+
+
+def _num(v, dflt=None):
+    try:
+        return float(str(v).strip().strip('"'))
+    except (TypeError, ValueError):
+        return dflt
+
+
+def _beats(index):
+    """[(i, t, d, fx)] from the build's timeline.json (next to index.html); [] when there is none."""
+    f = index.parent / "timeline.json"
+    if not f.exists():
+        return []
+    try:
+        tl = json.loads(f.read_text(encoding="utf-8-sig"))
+    except ValueError:
+        return []
+    out = []
+    for b in tl.get("beats", []):
+        out.append((int(b.get("i", len(out))), float(b.get("t", 0)), float(b.get("d", 0) or 0), b.get("fx") or b.get("scene") or ""))
+    return out
+
+
+def _beat_of(beats, at):
+    for b in beats:
+        if b[1] - 0.001 <= at < b[1] + b[2]:
+            return b
+    return None
+
+
+def _where(b):
+    return f"第 {b[0] + 1} 拍（{b[3]}，{b[1]:.1f} 秒起）" if b else ""
+
+
+def _matches(p, sel):
+    """how many elements a selector like '#s3_scr .row' reaches (ancestor id + the classes of its last compound)."""
+    parts = sel.split(",")
+    n = 0
+    for part in parts:
+        part = part.strip()
+        ids = re.findall(r"#([\w-]+)", part)
+        last = re.split(r"[\s>+~]+", part)[-1]
+        cls = set(re.findall(r"\.([\w-]+)", last))
+        if not cls:
+            n += 1
+            continue
+        for c, anc in getattr(p, "els", []):
+            if cls <= c and all(i in anc for i in ids):
+                n += 1
+    return max(1, n)
+
+
+CHROME = re.compile(r"^#s\d+c\b|\.cap\b|\.ctx\b|\.nv-|\.sub-|captions?")
+
+
+def motion_rules(index, p, css, js, add):
+    """five motion tells, each only where the timeline data shows it for sure:
+    1 more than 60 % of the film's entrances are the same fade-up (opacity + a small upward y, nothing else);
+    2 something enters from scale < 0.5 with no transform origin set (it grows out of nowhere instead of its trigger);
+    3 one element's entrance and exit have the same duration and the same ease (exits should be quicker, accelerating);
+    4 more than one endlessly looping decorative tween in one beat;
+    5 more than 8 staggered entrances in the first second of a beat."""
+    tws = [w for w in _tweens(js) if not CHROME.search(w["sel"])]
+    beats = _beats(index)
+    origin_css = set()
+    for sel, body in rules(css):
+        if "transform-origin" in body:
+            for part in sel.split(","):
+                origin_css.update(re.findall(r"\.([\w-]+)", re.split(r"[\s>+~]+", part.strip())[-1]))
+    ents = []
+    for w in tws:
+        if w["kind"] == "to":
+            continue
+        if str(w["a"].get("opacity", "")).strip() not in ("0", "0.0"):
+            continue
+        if "repeat" in w["b"] or "keyframes" in w["b"]:
+            continue
+        ents.append(w)
+    # 1 · fade-up monoculture
+    meta = {"duration", "ease", "stagger", "immediateRender", "delay", "overwrite"}
+    fade_up = []
+    for w in ents:
+        keys = set(w["a"]) - meta - {"opacity"}
+        y = _num(w["a"].get("y"), 0)
+        if keys == {"y"} and y is not None and 0 < y <= 60:
+            fade_up.append(w)
+    if len(ents) >= 12 and len(fade_up) / len(ents) > 0.6:
+        per = {}
+        for w in fade_up:
+            b = _beat_of(beats, w["at"])
+            if b:
+                per[b] = per.get(b, 0) + 1
+        top = sorted(per.items(), key=lambda kv: -kv[1])[:3]
+        add("P1", "fade-up-sameness", f"{len(fade_up)}/{len(ents)}（{len(fade_up) / len(ents):.0%}）的入场是同一种「淡入 + 往上移一点」：主角换成从触发它的地方长出来、"
+            "遮罩、推入或形变，淡入上移只留给次要元素" + (f"；最多的是{'、'.join(_where(b) for b, _n in top)}" if top else ""))
+    # 2 · grows from (almost) nothing with no origin (one finding per beat)
+    tiny = {}
+    for w in ents + [x for x in tws if x["kind"] == "from" and x not in ents]:
+        sc = _num(w["a"].get("scale"), None)
+        if sc is None or sc >= 0.5:
+            continue
+        if "transformOrigin" in w["a"] or "transformOrigin" in w["b"]:
+            continue
+        last = re.split(r"[\s>+~]+", w["sel"].split(",")[0].strip())[-1]
+        if set(re.findall(r"\.([\w-]+)", last)) & origin_css:
+            continue
+        tiny.setdefault(_beat_of(beats, w["at"]), []).append((w["sel"], sc))
+    for b, hits in tiny.items():
+        sel0, sc0 = hits[0]
+        more = f"等 {len(hits)} 处" if len(hits) > 1 else ""
+        add("P1", "scale-from-nothing", f"「{sel0[-40:]}」{more}从 {sc0:g} 倍大小长出来、没写从哪里长（transformOrigin）：让它从触发它的按钮 / 位置出来，"
+            "起始缩放不低于 0.9（或写明 transformOrigin）", _where(b))
+    # 3 · entrance and exit alike
+    seen = set()
+    for w in ents:
+        dur_in = w["b"].get("duration", "0.5")
+        ease_in = w["b"].get("ease", "")
+        for x in tws:
+            if x["kind"] != "to" or x["sel"] != w["sel"] or x["at"] <= w["at"]:
+                continue
+            if str(x["b"].get("opacity", "")).strip() not in ("0", "0.0"):
+                continue
+            if x["b"].get("duration", "0.5") == dur_in and x["b"].get("ease", "") == ease_in and w["sel"] not in seen:
+                seen.add(w["sel"])
+                b = _beat_of(beats, w["at"])
+                add("P1", "exit-like-entrance", f"「{w['sel'][-40:]}」进场和退场一样长（{dur_in} 秒）、用同一条缓动：退场改成进场时长的 60–70%，"
+                    "用加速的曲线（ease-in）离开", _where(b))
+            break
+    # 4 · endless decorative loops per beat
+    loops = {}
+    for w in tws:
+        rp = _num(w["b"].get("repeat"), 0)
+        if rp is not None and (rp < 0 or rp >= 20):
+            b = _beat_of(beats, w["at"])
+            if b:
+                loops.setdefault(b, []).append(w["sel"])
+    for b, sels in loops.items():
+        if len(sels) > 1:
+            add("P1", "many-loops", f"{len(sels)} 个一直循环的装饰动画挤在同一拍：留一个（或干脆让画面静下来），其余停掉", _where(b))
+    # 5 · stagger flood in the first second of a beat
+    if beats:
+        for b in beats:
+            n = 0
+            for w in ents:
+                if b[1] - 0.001 <= w["at"] < b[1] + 1.0:
+                    n += _matches(p, w["sel"]) if "stagger" in w["b"] else 1
+            if n > 8:
+                add("P1", "stagger-flood", f"开头 1 秒里有 {n} 个元素依次入场：先让主角一个人进场，其余的晚一点、成组进，或者直接在场",
+                    _where(b))
 
 
 def _obj(s, i):

@@ -1,8 +1,8 @@
-# `breather` · 
+# `breather` · 留白呼吸页 · Breather
 
 <img src="../../assets/previews/fx/breather.webp" width="480" alt="breather 横屏"> <img src="../../assets/previews/fx/breather_v.webp" width="160" alt="breather 竖屏">
 
-**怎么动**：
+**怎么动**：金句停在屏幕上，镜头缓缓推近，字距微微张开，一道光扫过，浮尘飘动，句下细线慢慢画出，一排停顿圆点随静默逐个填满。
 
 | 项 | 内容 |
 |---|---|

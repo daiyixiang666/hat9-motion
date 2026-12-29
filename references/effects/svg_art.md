@@ -1,8 +1,8 @@
-# `svg_art` · 
+# `svg_art` · SVG 矢量插画 · SVG Draw-on
 
 <img src="../../assets/previews/fx/svg_art.webp" width="480" alt="svg_art 横屏"> <img src="../../assets/previews/fx/svg_art_v.webp" width="160" alt="svg_art 竖屏">
 
-**怎么动**：
+**怎么动**：矢量插画的线条先一笔笔描出，颜色随后填上并自动贴合页面的配色，中途还可以整套换成另一种色调。
 
 | 项 | 内容 |
 |---|---|

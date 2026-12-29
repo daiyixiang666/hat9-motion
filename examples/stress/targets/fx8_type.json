@@ -1,0 +1,18 @@
+{
+ "base": ".",
+ "note": "fx8 type：glass_type / foil_balloon — 最少参数、典型、最长文字、单位、媒体、颜色",
+ "beat": 6,
+ "beats": [
+  {"fx": "glass_type", "text": "光", "line": "最少参数：一个字。"},
+  {"fx": "glass_type", "text": "玻璃", "label": "看见每一面", "line": "典型：两个字加说明。"},
+  {"fx": "glass_type", "text": "看得见", "label": "一条非常非常长的说明，用来测试它会不会换行、会不会撞到下面的玻璃字", "line": "三个字，说明很长。"},
+  {"fx": "glass_type", "text": "看见本质", "tint": "#3a7bd5", "line": "四个字，自定颜色。"},
+  {"fx": "glass_type", "text": "1280", "unit": "万", "label": "数字加单位", "cue": 0.1, "line": "数字加单位，时刻太早会被推迟。"},
+  {"fx": "glass_type", "text": "999999", "unit": "个用户", "line": "最长数字、最长单位。"},
+  {"fx": "foil_balloon", "text": "7", "line": "最少参数：一个数字。"},
+  {"fx": "foil_balloon", "text": "100", "label": "第一百天", "color": "gold", "line": "典型：三位数字。"},
+  {"fx": "foil_balloon", "text": "发财", "color": "rose", "line": "两个汉字。"},
+  {"fx": "foil_balloon", "text": "新年快乐", "color": "accent", "label": "一条非常非常长的说明，用来测试它会不会换行、会不会撞到气球", "line": "四个汉字，说明很长。"},
+  {"fx": "foil_balloon", "text": "202612", "color": "#3a7bd5", "cue": 0.2, "line": "最长数字、自定颜色、时刻太早。"}
+ ]
+}

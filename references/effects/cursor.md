@@ -1,8 +1,8 @@
-# `cursor` · 
+# `cursor` · 光标演示 · Cursor Demo
 
 <img src="../../assets/previews/fx/cursor.webp" width="480" alt="cursor 横屏"> <img src="../../assets/previews/fx/cursor_v.webp" width="160" alt="cursor 竖屏">
 
-**怎么动**：
+**怎么动**：在截图或录屏上，一个指针按讲解移动、点击荡开水波、悬停弹出标签、拖动带着虚影、或在小框里打字，镜头可以跟着它推近。
 
 | 项 | 内容 |
 |---|---|
@@ -27,21 +27,21 @@
  "path": [
   {
    "act": "hover",
-   "x": 113,
-   "y": 252,
-   "label": "5 条成片"
+   "x": 136,
+   "y": 305,
+   "label": "26 种风格"
   },
   {
    "act": "click",
-   "x": 569,
-   "y": 252,
+   "x": 388,
+   "y": 511,
    "label": "切到地图纪录"
   },
   {
    "act": "click",
-   "x": 40,
-   "y": 752,
-   "label": "播放"
+   "x": 272,
+   "y": 53,
+   "label": "从这里安装"
   }
  ],
  "t": "@关键词"

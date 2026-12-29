@@ -17,10 +17,10 @@
 | 参数 | 说明 |
 |---|---|
 | `subject` | 主体（图片 / 视频）；没有时用 one 文字卡 |
-| `one` | 没有主体时卡上的字，默认「你」 |
+| `one` | 没有 `subject` 时卡上的字，如「你」；两个至少写一个 |
 | `subject_label` | 主体名字条 |
 | `count` | 小格数量，6–200 |
-| `kind` | terminal | card | avatar | image |
+| `kind` | terminal / card / avatar / image |
 | `items / folder` | kind image 用的图 |
 | `names` | 小格标题 |
 | `lines` | terminal / card 小格的文字池 |

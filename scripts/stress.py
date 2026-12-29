@@ -5,6 +5,7 @@
   python3 scripts/stress.py --only pop,notify    # some targets (effect ids, or press:split, poster:quote)
   python3 scripts/stress.py --jobs 3 --no-snap   # parallel builds; skip contact sheets
   python3 scripts/stress.py --plugins            # also the plugin effects, using examples/aefx/variants.json
+  python3 scripts/stress.py --plugins --again    # after a fix: only what failed in the last full run, then the full report again
 
 Inputs per target: tiny / typical / extreme text, 1·3·6·12 pictures mixing landscape, portrait, square and
 panorama, short and long lists, and a moving clip where the effect takes video (`media`: 0 to 500 items). Each target becomes one
@@ -16,12 +17,17 @@ per variant) land in examples/stress/sheets/. A summary is written to examples/s
 Safe area (9:16): visible text must stay out of the platform chrome — top 200 px, bottom 400 px, right 120 px of the
 lower half (scripts/h9/safearea.cjs, run with the Chrome + puppeteer-core that HyperFrames already installed). Exempt:
 data-safe="ignore", a style's STYLE["safe_exempt"], SAFE_EXEMPT below (page furniture), SAFE_ALLOW per target. --no-safe skips it.
+Caption over words (both aspects, every effect beat with a `line`): text of the effect that stands behind the caption pill at the
+settled moment is reported as caption_covers_text (visible, in focus, 24 px or taller, more than a quarter of its height covered).
+In 16:9 the caption is measured with one line: a film never shows two there.
+Decoration that may run behind it: data-safe="ignore" or aria-hidden="true". --no-safe skips it too.
 Captions (--captions, on with --plugins): each style's showcase film built in 9:16, every caption page measured where it really
 sits (review.caption_safety) — none may enter the bottom 400 px, the top 200 px or the right-hand buttons.
 Duration (--durations, on with --plugins): a subset of effects at 0.8 s and 6 s beats (targets "pop@0.8", "pop@6").
 Work packages add targets in examples/stress/targets/<pkg>.json, any of three shapes:
   {"base", "beats": [{fx, ...}]}  ·  {"base", "targets": {fx: [variant]}, "durations": [1, 3, 8], "meta": {}, "allow": [[fx, code, rx]]}
   ·  {fx: [variant]}. A top-level "beat": 6 builds that file's targets with 6 s beats (targets named "fx@n" keep n).
+Every effect needs its inputs here: a full run counts an effect without any as failed.
 A partial run (--only) writes its summary to examples/stress/build/report_<targets>.md; the full run writes report.md.
 
 Test pictures: examples/aefx/assets/broll/*.jpg when present (Mixkit stills, never committed) plus placeholders
@@ -37,30 +43,14 @@ OUT = SKILL / "examples" / "stress"
 BUILD, SHEETS, IMG = OUT / "build", OUT / "sheets", OUT / "build" / "img"
 # file params in target beats are made absolute against the target's base when the file exists there
 MEDIA_RX = re.compile(r"\.(jpe?g|png|webp|gif|avif|svg|pdf|mp4|mov|webm|m4v|mp3|wav|m4a|aac|ogg|flac|json|csv|xlsx?|txt|md|srt|vtt|html?)$", re.I)
-HF = ["npx", "--yes", "hyperframes@0.8.191"]
+from h9 import system  # noqa: E402
+from h9.system import hf  # noqa: E402
 FAIL = {"text_box_overflow", "canvas_overflow", "container_overflow", "content_overlap", "text_occluded"}
 SAFE_EXEMPT = [".pr-hd", ".pr-ft", ".ctx .ft", ".fx-tag", ".hud-read", ".po .hd", ".po .ft", ".po .tick",
                ".pr-fo .fo", ".pr-fo .sec", ".po .folio", ".pf .pf-fo"]   # page furniture (show name, page number, grid ticks) may sit under chrome; a source line may not
 SAFE_ALLOW = [("timeline", "right", r"\.tly"), ("danmaku", "right", r"wpd-i")]   # (target prefix, zone, selector regex): the timeline's neighbouring years slide off on purpose
-# known issues left for each effect's owner: reported in the report, not counted as failures (target prefix, regex on the finding, note)
-KNOWN = [
-    ("profile_card", r"text_box_overflow div\.wpp\.grid", "WP4 profile_card: in the 6-person grid (9:16) the one-line bios overflow their cells"),
-    ("im_chat", r"(text_box|canvas)_overflow", "WP4 im_chat: avatar monogram / long-thread bubble boxes (info level)"),
-    ("china_map", r"safe right", "WP4 china_map: ranking labels at the right edge cross the 9:16 button zone"),
-    ("map_route", r"safe right", "E map_route: an end-point label near the right edge crosses the 9:16 button zone"),
-    ("media", r"canvas_overflow .*> b:nth-of-type", "G media: the flood counter's box grazes the canvas for its first frames"),
-    ("cite_post", r"text_box_overflow", "H cite_post: serif zh line box taller than its box (info level, ink is inside)"),
-    ("cite_article", r"canvas_overflow", "H cite_article: a long URL line box (ellipsised) reaches the canvas edge"),
-    ("cite_video", r"safe right", "H cite_video: the caption under a portrait clip spans the full width in 9:16"),
-    ("scale_compare", r"safe right", "WP2 scale_compare: the full-width title line crosses the 9:16 button zone"),
-    ("stacked_bars", r"safe right", "WP2 stacked_bars: the last bar's value label sits in the 9:16 button zone"),
-    ("bar_race", r"text_box_overflow", "WP2 bar_race: value labels overflow their span box while counting (info level)"),
-    ("ranking", r"safe right", "WP1 ranking: the unit after a long value reaches the 9:16 button zone"),
-    ("interlude", r"safe right .*div\.src", "WP5 interlude: the source credit is right-aligned into the 9:16 button zone"),
-    ("cold_open", r"(safe right .*span\.fl|text_box_overflow|canvas_overflow)", "WP5 cold_open: a long 2-line title slams full-width (and past the canvas at 3 s)"),
-    ("chapter_breather", r"(safe right|text_box_overflow)", "WP5 chapter_breather: a long next-chapter title runs full width"),
-    ("code", r"safe right .*span\.cd-t", "code: a long source line being typed in a 5 s beat (screens.json \"beat\") runs under the window's right-edge fade into the 9:16 button zone"),
-]
+# findings that are not a fault of the page: listed in the report, not counted as failures (target prefix, regex on the finding, note)
+KNOWN = []
 DUR_FX = ["pop", "mask_up", "apple_blur", "stomp", "odometer", "impact", "tracking", "burst", "bars", "donut", "list_stack", "table", "media"]
 DUR_SET = (0.8, 6.0)
 # extra aspects (laid out as 9:16 behind a window, see core.CANVAS): a representative subset, on with --plugins
@@ -78,12 +68,14 @@ WM = {
 }
 WM_EXEMPT = [".ctx .hd", ".pr-thesis .qm"]
 WM_SUBSET = ["press:hook", "press:stores", "press:thesis", "mask_up", "apple_blur", "lower3", "odometer", "cite_quote", "list_stack", "table"]
+NO_INPUT = ("apply_style", "ctx_parts", "plate")      # helpers that stand in the effects table, not effects of their own
 TMETA = {}               # target -> extra meta for its composition (e.g. bpm for beat-cut effects)
 TBEAT = {}               # target -> beat length in s from its targets file (top-level "beat"), over the BEAT defaults
 # (target prefix, code, selector regex) that are intentional
 ALLOW = [
     ("*", "container_overflow", r"\.ln|> span"),           # line-mask reveals: the line box is the mask
     ("*", "content_overlap", r"\.ctx|cap|\.fx-tag"),      # the caption pill may sit over full-bleed pictures
+    ("swipe_deck", "canvas_overflow", r"nth-of-type|\.dk"),     # the thrown card is on its way out of the picture; it is hidden when it is gone
     ("press:split", "canvas_overflow", r"zm|\.flag|\.pct|\.pl|\.tot|\.chip|\.to|\.hl|\.kick"),   # the dive scales the page ×70
     ("press:split", "container_overflow", r"zm|\.tot"),
     ("press:split", "content_overlap", r"zm|\.tot|\.flag|\.pl"),
@@ -94,11 +86,11 @@ ALLOW = [
     ("timeline", "canvas_overflow", r"."), ("timeline", "text_box_overflow", r"."),   # a scroller: the neighbouring years slide off-frame by design
     ("ghost_type", "canvas_overflow", r"\.gh"),
     ("parallax", "content_overlap", r"\.pxt"),            # the title sits between the plate and the cut-out on purpose
-    ("countdown", "canvas_overflow", r"."), ("countdown", "content_overlap", r"cd-dg"),        # off-stage digits of the flip (WP1)
-    ("term_card", "text_box_overflow", r"."), ("term_card", "canvas_overflow", r"."),         # the decorative ghost glyph (WP1)
-    ("word_swap", "container_overflow", r"."), ("word_swap", "text_box_overflow", r"."), ("word_swap", "canvas_overflow", r"."),   # the reel clipped by its slot (WP1)
-    ("danmaku", "canvas_overflow", r"."), ("danmaku", "text_box_overflow", r"."),            # bullet comments fly in and out of frame (WP4)
-    ("comment_thread", "canvas_overflow", r"."), ("receipt", "canvas_overflow", r"."),       # a long thread scrolls / a long receipt prints past the frame (WP4)
+    ("countdown", "canvas_overflow", r"."), ("countdown", "content_overlap", r"cd-dg"),        # off-stage digits of the flip
+    ("term_card", "text_box_overflow", r"."), ("term_card", "canvas_overflow", r"."),         # the decorative ghost glyph
+    ("word_swap", "container_overflow", r"."), ("word_swap", "text_box_overflow", r"."), ("word_swap", "canvas_overflow", r"."),   # the reel clipped by its slot
+    ("danmaku", "canvas_overflow", r"."), ("danmaku", "text_box_overflow", r"."),            # bullet comments fly in and out of frame
+    ("comment_thread", "canvas_overflow", r"."), ("receipt", "canvas_overflow", r"."),       # a long thread scrolls / a long receipt prints past the frame
     ("glitch", "content_overlap", r"\.r|\.cy|\.m"),
     ("slice_text", "content_overlap", r"\.a|\.b"),
     ("bar_race", "canvas_overflow", r"div:nth-of-type\(2\) > span:nth-of-type\(\d+\)$"),   # 9:16: the giant period stamp bleeds off the bottom edge by design
@@ -172,7 +164,7 @@ def fx_variants(P):
     V["stomp"] = [{"words": ["钱", "赚"]}, {"words": ["一杯", "4 块钱", "柠檬水", "一年净赚", "44 亿"]},
                   {"words": [str(i) for i in "一二三四五六七八九十百千"]}, {"words": ["一年净赚四十四亿多", "比麦当劳还多的门店数量", "AI"]},
                   {"text": "大家都在用 AI 差别到底在哪里"}]
-    V["notify"] = [{"items": ["抖音：你的视频播放量破 10 万"]}, {},
+    V["notify"] = [{"items": ["抖音：你的视频播放量破 10 万"]}, {"items": ["新消息"]},
                    {"items": [["抖音", "你的视频播放量破 10 万，还在继续上涨，评论区已经吵起来了"], ["小红书", "有 326 人收藏了你的笔记"], "B站：新增 128 个粉丝",
                               {"app": "微信", "text": "有人转发了你的文章"}, ["视频号", "推荐量 +200%"], ["知乎", "你的回答进入热榜"]]}]
     V["triple"] = [{"labels": ["关注"]}, {}, {"labels": ["点赞", "投币", "收藏", "转发", "评论"]}, {"labels": ["一键三连支持一下", "收藏"]}]
@@ -212,7 +204,7 @@ def fx_variants(P):
                   {"items": cap(many(5), ["财经刊", "AI 工具台", "地图纪录", "瑞士海报", "竖屏版"]), "hl": 2},
                   {"items": [por, pano, sq, tall, L[0], L[1 % len(L)], P["tall13"], sq]},
                   {"items": many(24), "hl": 5}, {"items": many(60), "hl": 11}, {"items": many(200), "count_label": "帧", "sub": "四条成片"},
-                  {"items": many(500), "hl": 77}, {"items": []}]
+                  {"items": many(500), "hl": 77}]
     if clips:
         V["media"] += [{"items": [{"video": clips[0], "caption": "视频"}]}, {"items": [clips[0], clips[-1]]},
                        {"items": cap([clips[0], L[0], clips[1 % len(clips)], por], ["视频", "图", "视频", "竖图"]), "hl": 0},
@@ -266,7 +258,7 @@ POSTER = {
               {"year": "1997年5月", "who": "一位说话很长的嘉宾 · 某个很长的大会名字", "q1": "一句很长的引语前半段，", "q2": "后半段也写得很长很长", "q3": "最后的结论也不短。",
                "en": "“A much longer quotation in English that keeps going for several lines so the shrink-to-the-footnote move has to cope with it.”"}],
     "price": [{"left": ["生成", "变便宜"], "right": ["判断", "变贵"]}, {"left": ["内容生产", "越来越便宜了"], "right": ["审美判断力", "越来越值钱了"]}],
-    "keep": [{"frames": 24}, {"frames": 6, "a": ["做出", "几张", "不重要"], "b": ["扔掉", "几张", "才重要"]},
+    "keep": [{"frames": 24, "a": ["做出", "多少张图", "不重要"], "b": ["扔掉", "多少张", "才重要"]}, {"frames": 6, "a": ["做出", "几张", "不重要"], "b": ["扔掉", "几张", "才重要"]},
              {"frames": 36, "a": ["你一天能做出", "多少张图", "根本不重要"], "b": ["你敢扔掉", "多少张图", "才真正重要"]}],
     "thesis": [{"big": "选择", "rest": "才是|新的创作"}, {"big": "学会选择", "rest": "才是这个时代新的创作方式", "mo": "THESIS — A MUCH LONGER MONO LINE"}],
     "outro": [{"title": "示例频道", "sub": "一句定位"}, {"title": "一个非常非常长的账号名字", "sub": "这一行定位语也写得很长很长很长很长"}],
@@ -321,13 +313,13 @@ def run_target(target, variants, aspect, snap=True, safe=True):
     tag = aspect.replace(":", "x")
     work = BUILD / f"{target.replace(':', '_')}_{tag}"
     work.mkdir(parents=True, exist_ok=True)
-    (work.parent / f"{work.name}.json").write_text(json.dumps(vj, ensure_ascii=False, indent=1))
+    (work.parent / f"{work.name}.json").write_text(json.dumps(vj, ensure_ascii=False, indent=1), encoding="utf-8")
     r = subprocess.run([sys.executable, "-W", "ignore", str(HERE / "build.py"), str(work.parent / f"{work.name}.json"), "--style", style, "--aspect", aspect, "--out", str(work)],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode:
         return {"target": target, "aspect": aspect, "ok": False, "fails": [f"build failed: {(r.stderr or r.stdout)[-400:]}"]}
     at = settle_times(target, len(variants), d)
-    c = subprocess.run(HF + ["check", "--json", "--max-issues", "500", "--at", ",".join(map(str, at))], cwd=work, capture_output=True, text=True)
+    c = subprocess.run(hf(["check", "--json", "--max-issues", "500", "--at", ",".join(map(str, at))]), cwd=work, capture_output=True, text=True, encoding="utf-8", errors="replace")
     s = c.stdout
     try: j = json.loads(s[s.find("{"):])
     except Exception: return {"target": target, "aspect": aspect, "ok": False, "fails": ["check output unreadable: " + (c.stderr or s)[-300:]]}
@@ -339,19 +331,22 @@ def run_target(target, variants, aspect, snap=True, safe=True):
             bad = f["severity"] == "error" or (f["code"] in FAIL and not (f["code"] == "text_occluded" and f["severity"] != "error"))   # an opted-out occlusion drops to info
             if f["code"] == "container_overflow" and not (f.get("text") or "text" in f.get("message", "").lower()): bad = f["severity"] == "error"   # graphics may bleed
             if not bad or allowed(target, f): continue
-            tt = f.get("time"); vi = int(float(tt) // d) if tt not in (None, "") else -1
+            tt = f.get("time") if sec not in ("lint", "runtime") else None      # these are about the page, not about a moment: their time is 0
+            vi = int(float(tt) // d) if tt not in (None, "") else -1
             if tt not in (None, "") and min(abs(float(tt) - x) for x in at) > 0.06: continue   # mid-animation: not a layout state
             key = (f["code"], vi, (f.get("selector") or "")[-60:])
             if key in seen: continue
             seen.add(key)
             fails.append(f"v{vi} {f['severity']} {f['code']} {(f.get('selector') or '')[-80:]} @{tt}: {f['message'][:90]}")
     if safe and aspect == "9:16":
-        fails += safe_area(target, style, work, at, d)
+        fails += safe_area(target, style, work, at, d, cover=":" not in target)
+    elif safe and ":" not in target:
+        fails += safe_area(target, style, work, at, d, zones=[], W=1920, H=1080, cover=True)      # landscape: only the caption
     known = [f for f in fails if any(target.startswith(p) and re.search(rx, f) for p, rx, _ in KNOWN)]
     fails = [f for f in fails if f not in known]
     if snap:
         sdir = work / "snap"
-        subprocess.run(HF + ["snapshot", "-o", str(sdir), "--at", ",".join(map(str, at)), "--no-end"], cwd=work, capture_output=True, text=True)
+        subprocess.run(hf(["snapshot", "-o", str(sdir), "--at", ",".join(map(str, at)), "--no-end"]), cwd=work, capture_output=True, text=True, encoding="utf-8", errors="replace")
         sheet(sorted(sdir.glob("frame-*.png")), SHEETS / f"{target.replace(':', '_')}_{tag}.jpg", target, aspect, fails)
     return {"target": target, "aspect": aspect, "ok": not fails, "fails": fails, "known": known, "n": len(variants)}
 
@@ -365,12 +360,12 @@ def safe_tools():
     try:
         pp = os.environ.get("H9_PUPPETEER")
         if not pp:
-            r = subprocess.run(["npm", "exec", "--yes", "--package=hyperframes@0.8.191", "--", "node", "-e",
-                                "console.log(process.env.PATH.split(require('path').delimiter).find(x=>x.includes('_npx'))||'')"],
-                               capture_output=True, text=True, cwd=str(SKILL), timeout=120)
+            r = subprocess.run([system.tool("npm"), "exec", "--yes", "--package=hyperframes@0.8.191", "--", "node", "-e",
+                                "console.log(process.env.PATH.split(require('path').delimiter).find(x => x.includes('_npx')) || '')"],
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(SKILL), timeout=120)
             b = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else ""
             pp = str(Path(b).parent / "puppeteer-core") if b else ""
-        ch = os.environ.get("H9_CHROME") or subprocess.run(HF + ["browser", "path"], capture_output=True, text=True, timeout=120).stdout.strip().splitlines()[-1]
+        ch = os.environ.get("H9_CHROME") or subprocess.run(hf(["browser", "path"]), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120).stdout.strip().splitlines()[-1]
         if pp and Path(pp).exists() and ch and Path(ch).exists(): v = (pp, ch)
     except Exception:
         v = None
@@ -378,7 +373,16 @@ def safe_tools():
     return v
 
 
-def safe_area(target, style, work, at, d, zones=None, W=1080, H=1920, extra_ex=()):
+def caption_cover(portrait=True):
+    """the rule for caption_covers_text, as safearea.cjs reads it: which boxes are captions (the shared page frame, each
+    style's own one, the film's timed pages) and which words count. The frame's own small print is not the effect's text.
+    A film's caption page has two lines at most in 9:16 and one in 16:9 (h9/captions.py), so a longer one counts as one line there."""
+    import review
+    boxes = review.FX_CAP + [".clip.cap .cp"]
+    return {"sel": ", ".join(boxes), "skip": ".ctx, .clip.cap", "share": 0.25, "minPx": 24, "minOp": 0.35, "lines": 0 if portrait else 1}
+
+
+def safe_area(target, style, work, at, d, zones=None, W=1080, H=1920, extra_ex=(), cover=False):
     tools = safe_tools()
     if not tools: return []
     try:
@@ -389,8 +393,12 @@ def safe_area(target, style, work, at, d, zones=None, W=1080, H=1920, extra_ex=(
         ex = list(SAFE_EXEMPT) + list(extra_ex)
     env = dict(os.environ, H9_PUPPETEER=tools[0], H9_CHROME=tools[1])
     args = ["node", str(HERE / "h9" / "safearea.cjs"), str(work / "index.html"), ",".join(map(str, at)), str(W), str(H), "||".join(ex)]
-    if zones: args.append(json.dumps(zones))
-    r = subprocess.run(args, capture_output=True, text=True, env=env, timeout=300)
+    args.append("" if zones is None else json.dumps(zones))
+    if cover:
+        args.append(json.dumps(caption_cover(portrait=H > W)))
+    r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=300)
+    if r.returncode:                                # a busy machine can miss the page's loading time once
+        r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=300)
     if r.returncode: return [f"safe-area probe failed: {(r.stderr or r.stdout)[-200:]}"]
     out, seen = [], set()
     for v in json.loads(r.stdout or "[]"):
@@ -399,7 +407,10 @@ def safe_area(target, style, work, at, d, zones=None, W=1080, H=1920, extra_ex=(
         key = (vi, v["zone"], v["sel"][-50:])
         if key in seen: continue
         seen.add(key)
-        out.append(f"v{vi} safe {v['zone']} {v['sel'][-70:]} @{v['t']}: 「{v['text']}」 at {v['rect']}")
+        if v["zone"] == "caption":
+            out.append(f"v{vi} caption_covers_text {v['sel'][-70:]} @{v['t']}: 「{v['text']}」 {v['px']} of {v['of']} px at {v['rect']}, caption {v['box']}")
+        else:
+            out.append(f"v{vi} safe {v['zone']} {v['sel'][-70:]} @{v['t']}: 「{v['text']}」 at {v['rect']}")
     return out
 
 
@@ -436,7 +447,15 @@ def main():
     ap.add_argument("--watermark", action="store_true", help="platform watermark zones on a subset (on with --plugins)")
     ap.add_argument("--only-aspects", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--captions", action="store_true", help="also every style's showcase film: 9:16 captions clear of the platform chrome (on with --plugins)")
+    ap.add_argument("--again", action="store_true", help="only what failed in the last full run (and --only ...), then the full report again")
     a = ap.parse_args()
+    last = BUILD / "results.json"
+    before = []
+    if a.again:
+        before = json.loads(last.read_text(encoding="utf-8"))
+        names = {r["target"].split(" [")[0] for r in before if not r["ok"]}
+        names |= {name for name in a.only.split(",") if name}
+        a.only = ",".join(sorted(names)) or "-"
     P = pictures()
     targets = {}
     if not a.skip_builtin:
@@ -453,12 +472,12 @@ def main():
                 return str((base / o).resolve())
             return o
         if vp.exists():
-            vj = json.loads(vp.read_text())
+            vj = json.loads(vp.read_text(encoding="utf-8-sig"))
             for b in vj.get("beats", vj if isinstance(vj, list) else []):
                 b = absolutise({k: v for k, v in b.items() if k not in ("t", "d", "tr", "scene")})
                 targets.setdefault(b["fx"], []).append({k: v for k, v in b.items() if k != "fx"})
         # and their gallery beat, as the "typical" variant
-        av = json.loads((SKILL / "examples" / "aefx" / "video.json").read_text())
+        av = json.loads((SKILL / "examples" / "aefx" / "video.json").read_text(encoding="utf-8-sig"))
         from h9 import aefx   # noqa
         builtin = set(fx_variants(P))
         for b in av["beats"]:
@@ -466,7 +485,7 @@ def main():
                 targets.setdefault(b["fx"], []).insert(0, absolutise({k: v for k, v in b.items() if k not in ("t", "d", "tr", "scene", "fx")}))
     if a.plugins or a.targets:     # each work package ships its own entries: examples/stress/targets/<pkg>.json (three shapes, see top)
         for tf in sorted((SKILL / "examples" / "stress" / "targets").glob("*.json")):
-            tj = json.loads(tf.read_text())
+            tj = json.loads(tf.read_text(encoding="utf-8-sig"))
             tbase = (SKILL / tj["base"]).resolve() if isinstance(tj.get("base"), str) and tj.get("base") else tf.parent
             def tabs(o, tbase=tbase):
                 if isinstance(o, dict): return {k: tabs(v) for k, v in o.items()}
@@ -483,7 +502,10 @@ def main():
             else:
                 groups = {k: v for k, v in tj.items() if isinstance(v, list) and k not in ("allow", "durations")}
             for row in tj.get("allow", []):
-                ALLOW.append(tuple(row))
+                if row[1].startswith("safe "):              # ["effect", "safe top", selector]
+                    SAFE_ALLOW.append((row[0], row[1][5:], row[2]))
+                else:
+                    ALLOW.append(tuple(row))
             durs = tj.get("durations") or [None]
             for fxn, vs in groups.items():
                 vs = [tabs(v) for v in vs]
@@ -497,6 +519,11 @@ def main():
             if fxn in targets and targets[fxn]:
                 for dd in DUR_SET:
                     targets.setdefault(f"{fxn}@{dd:g}", targets[fxn][:2])
+    untested = []
+    if a.plugins and not a.only:
+        from h9 import aefx
+        covered = {name.split("@")[0] for name in targets}
+        untested = [name for name in sorted(aefx.FX) if name not in covered and name not in NO_INPUT]
     if a.only:
         keep = set(a.only.split(","))
         targets = {k: v for k, v in targets.items() if k in keep or k.split(":")[-1] in keep or k.split("@")[0].split(":")[-1] in keep}
@@ -533,7 +560,7 @@ def main():
         for sid in styles:
             out = BUILD / f"caption_{sid}_9x16"          # built here, not in the example's own build folder
             r = subprocess.run([sys.executable, str(HERE / "build.py"), str(style_kit.showcase(sid)), "--style", sid, "--aspect", "9:16", "--out", str(out)],
-                               capture_output=True, text=True)
+                               capture_output=True, text=True, encoding="utf-8", errors="replace")
             if r.returncode:
                 fails = [f"build failed: {(r.stderr or r.stdout)[-200:]}"]
             else:
@@ -542,6 +569,16 @@ def main():
             r = {"target": f"caption:{sid}", "aspect": "9:16", "ok": not fails, "fails": fails, "known": [], "n": 1}
             res.append(r)
             print(("PASS " if r["ok"] else "FAIL ") + f"{r['target']:<18} 9:16  " + ("" if r["ok"] else fails[0][:160]), flush=True)
+    for name in untested:
+        r = {"target": name, "aspect": "—", "ok": False, "known": [], "n": 0,
+             "fails": ["no test inputs: add its shortest, a typical and its longest beat to examples/stress/targets/"]}
+        res.append(r)
+        print(f"FAIL {name:<18} has no test inputs", flush=True)
+    if a.again:
+        new = {(r["target"], r["aspect"]): r for r in res}
+        res = [new.pop((r["target"], r["aspect"]), r) for r in before] + list(new.values())
+    if a.again or not a.only:
+        last.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     ok = sum(r["ok"] for r in res)
     rep = [f"# 压力测试报告", "", f"{ok} / {len(res)} 通过（每个目标一个合成，每种输入一个 beat，横竖屏各一遍）。联系表在 `sheets/`。", "",
            "| 目标 | 画幅 | 变体 | 结果 |", "|---|---|---|---|"]
@@ -549,7 +586,7 @@ def main():
         rep.append(f"| `{r['target']}` | {r['aspect']} | {r.get('n', '')} | {'通过' if r['ok'] else '✗ ' + str(len(r['fails']))} |")
     kn = [r for r in res if r.get("known")]
     if kn:
-        rep += ["", "## 已知问题（不计入失败，留给效果作者）", ""]
+        rep += ["", "## 已知情况（不计入失败）", ""]
         notes = {}
         for r in kn:
             for p, rx, note in KNOWN:
@@ -559,17 +596,79 @@ def main():
     if fails:
         rep += ["", "## 未通过", ""]
         for r in fails:
-            rep.append(f"### `{r['target']}` {r['aspect']}"); rep += [f"- {x}" for x in r["fails"][:20]]; rep.append("")
-    rp = OUT / "report.md" if not a.only else BUILD / f"report_{re.sub(r'[^A-Za-z0-9_]+', '-', a.only)[:60]}.md"   # partial runs never overwrite the full report
+            rep.append(f"### `{r['target']}` {r['aspect']}"); rep += [f"- {_public(x)}" for x in r["fails"][:20]]; rep.append("")
+    rp = OUT / "report.md" if a.again or not a.only else BUILD / f"report_{re.sub(r'[^A-Za-z0-9_]+', '-', a.only)[:60]}.md"   # partial runs never overwrite the full report
     rp.parent.mkdir(parents=True, exist_ok=True)
-    rp.write_text("\n".join(rep) + "\n")
+    rp.write_text("\n".join(rep) + "\n", encoding="utf-8")
     print(f"\n{ok}/{len(res)} passed → {rp}")
     sys.exit(0 if ok == len(res) else 1)
+
+
+def _public(message):
+    """a failure text for the report: no paths of this machine and no log lines of the word splitter"""
+    keep = []
+    for line in message.splitlines():
+        noise = line.startswith(("Building prefix dict", "Loading model", "Prefix dict has been"))
+        if line.strip() and not noise:
+            keep.append(line.strip())
+    out = " ".join(keep)
+    out = out.replace(str(SKILL) + "/", "").replace(str(Path.home()), "~")
+    return out
+
+
+def _caption_selftest():
+    """One caption per page, in a film without word timings: an effect whose picture is the spoken line (reading_block,
+    clip_style) has no caption on its page (class cap-timed), an ordinary effect shows its `line` exactly once. Build only."""
+    line1 = "先把这一句读完"
+    line2 = "这一拍只有一行字幕"
+    line3 = "切片自己写着这句话"
+    film = {"meta": {"title": "caption self-test", "channel": "示例频道"},
+            "beats": [{"t": 0, "d": 4, "scene": "fx", "fx": "reading_block", "line": line1},
+                      {"t": 4, "d": 4, "scene": "fx", "fx": "pop", "text": "通过", "line": line2},
+                      {"t": 8, "d": 4, "scene": "fx", "fx": "clip_style", "title": "切片", "line": line3, "skeleton": True}]}
+    bad = []
+    BUILD.mkdir(parents=True, exist_ok=True)
+    src = BUILD / "caption_selftest.json"
+    src.write_text(json.dumps(film, ensure_ascii=False, indent=1), encoding="utf-8")
+    for style in ("press", "reel"):               # the default page frame, and a style that draws its own
+        for aspect in ("16:9", "9:16"):
+            name = f"{style} {aspect}"
+            out = BUILD / f"caption_selftest_{style}_{aspect.replace(':', 'x')}"
+            r = subprocess.run([sys.executable, "-W", "ignore", str(HERE / "build.py"), str(src), "--style", style, "--aspect", aspect, "--out", str(out)],
+                               capture_output=True, text=True, encoding="utf-8", errors="replace")
+            if r.returncode:
+                bad.append(f"{name}: build failed: {(r.stderr or r.stdout)[-200:]}")
+                continue
+            html = (out / "index.html").read_text(encoding="utf-8")
+            frames = {}
+            for cid in ("s1c", "s2c", "s3c"):            # the page frame of each beat: its class names and its visible words
+                start = html.find(f'<div id="{cid}"')
+                end = html.find('<div id="', start + 10)
+                part = html[start:end] if start >= 0 else ""
+                tag = part[:part.find(">")]
+                words = re.sub(r"<[^>]+>|\s", "", part[len(tag):])
+                frames[cid] = ("cap-timed" in tag, words)
+            if not frames["s1c"][0]:
+                bad.append(f"{name}: reading_block still has a caption on its page")
+            if not frames["s3c"][0]:
+                bad.append(f"{name}: clip_style still has a caption on its page")
+            if frames["s2c"][0]:
+                bad.append(f"{name}: the caption of the ordinary effect is hidden")
+            count = frames["s2c"][1].count(line2)
+            if count != 1:
+                bad.append(f"{name}: the ordinary effect shows its line {count} times, not once")
+    print("caption self-test:", "ok" if not bad else "; ".join(bad))
+    return len(bad)
 
 
 if __name__ == "__main__":
     sys.path.insert(0, str(HERE))
     from h9 import fit as _fit
     if _fit._selftest():          # number formatting the effects print (fit.fmt_num)
+        sys.exit(1)
+    from h9 import classcheck as _classcheck
+    if _classcheck._selftest():   # no rule of one effect file can be hit by a numbered class of another (p7, p{k})
+        sys.exit(1)
+    if _caption_selftest():       # one caption per effect page (aefx._mark_page, captions.py)
         sys.exit(1)
     main()

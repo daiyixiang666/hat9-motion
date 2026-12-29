@@ -55,7 +55,7 @@ def manifest():
     global _MAN
     if _MAN is None:
         p = SFX / "manifest.json"
-        _MAN = json.loads(p.read_text()) if p.exists() else {}
+        _MAN = json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else {}
         for w in sorted(SFX.glob("*.wav")):
             if w.stem not in _MAN:
                 m = _measure(w)
@@ -82,7 +82,7 @@ def _measure(path):
     def loud(hp):
         r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-af",
                             hp + "apad=pad_dur=0.5,ebur128=metadata=1,ametadata=print:key=lavfi.r128.M:file=-", "-f", "null", "-"],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
         ms = [float(x) for x in re.findall(r"lavfi\.r128\.M=(-?[\d.]+)", r.stdout)]
         return max(ms) if ms else None
     lp = loud("highpass=f=150:p=2,")
@@ -484,7 +484,7 @@ def voice_ref(path):
     vals = []
     for hp in ("highpass=f=150:p=2,", ""):
         r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-af", hp + "ebur128", "-f", "null", "-"],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
         m = re.findall(r"I:\s+(-?[\d.]+) LUFS", r.stderr)
         if not m: return None
         vals.append(float(m[-1]))

@@ -26,7 +26,8 @@ def resolve(X, path):
     if pth.is_absolute(): return pth
     for root in (pathlib.Path(X.src), HERE.parents[2]):
         if (root / pth).exists(): return root / pth
-    raise SystemExit(f"file not found: {path} (looked next to the video.json and in the skill folder)")
+    from h9.core import not_there
+    raise SystemExit(not_there(pathlib.Path(X.src) / pth))
 
 
 def box(X):
@@ -97,16 +98,16 @@ def rand(p, salt=0): return random.Random(int(p.get("seed", 9)) * 7919 + salt)
 
 # ---------------------------------------------------------------- shared look
 CSS = r"""
-.fx .w3 { position:absolute; inset:0; }
-.fx .w3 .w3t { position:absolute; font-family:var(--f-display); font-weight:900; color:var(--fg); line-height:1.12; letter-spacing:-.01em; }
-.fx .w3 .w3t .fl { display:block; white-space:nowrap; }
-.fx .w3 .w3n { position:absolute; font:500 20px/1.4 var(--f-mono, monospace); color:var(--muted); letter-spacing:.04em; white-space:nowrap; }
-.fx .w3 .w3k { font-family:var(--f-num, var(--f-display)); font-weight:900; font-variant-numeric:tabular-nums; letter-spacing:-.02em; line-height:1; }
-.fx .w3 .w3tag { display:inline-block; font:700 18px var(--f-body); color:var(--bg); background:var(--fg); padding:3px 10px; border-radius:4px; white-space:nowrap; }
-.fx .w3 .w3mock { position:absolute; font:700 18px var(--f-body); color:var(--bg); background:var(--muted); padding:3px 10px; border-radius:4px; }
-.fx .w3 svg.w3s { position:absolute; left:0; top:0; overflow:visible; }
-.fx .w3 .w3lab { position:absolute; font-family:var(--f-body); font-weight:700; color:var(--fg); white-space:nowrap; line-height:1.15; }
-.fx .w3 .w3lab small { display:block; font-weight:500; color:var(--muted); font-size:.72em; margin-top:2px; }
+.fx .w3-root { position:absolute; inset:0; }
+.fx .w3-root .w3t { position:absolute; font-family:var(--f-display); font-weight:900; color:var(--fg); line-height:1.12; letter-spacing:-.01em; }
+.fx .w3-root .w3t .fl { display:block; white-space:nowrap; }
+.fx .w3-root .w3n { position:absolute; font:500 20px/1.4 var(--f-mono, monospace); color:var(--muted); letter-spacing:.04em; white-space:nowrap; }
+.fx .w3-root .w3k { font-family:var(--f-num, var(--f-display)); font-weight:900; font-variant-numeric:tabular-nums; letter-spacing:-.02em; line-height:1; }
+.fx .w3-root .w3tag { display:inline-block; font:700 18px var(--f-body); color:var(--bg); background:var(--fg); padding:3px 10px; border-radius:4px; white-space:nowrap; }
+.fx .w3-root .w3mock { position:absolute; font:700 18px var(--f-body); color:var(--bg); background:var(--muted); padding:3px 10px; border-radius:4px; }
+.fx .w3-root svg.w3s { position:absolute; left:0; top:0; overflow:visible; }
+.fx .w3-root .w3lab { position:absolute; font-family:var(--f-body); font-weight:700; color:var(--fg); white-space:nowrap; line-height:1.15; }
+.fx .w3-root .w3lab small { display:block; font-weight:500; color:var(--muted); font-size:.72em; margin-top:2px; }
 """
 
 
@@ -118,7 +119,7 @@ def head(X, p, x0, y0, w, max_px=None):
     """title + note block at (x0, y0); returns (html, height_px)."""
     title, note = p.get("title", ""), p.get("note", "")
     if not title and not note: return "", (44 if p.get("mock") else 0)     # keep the 示意 tag's corner clear
-    if p.get("mock"): w -= 90
+    w -= mock_room(p)
     mp = max_px or (56 if X.portrait else 50)
     s, ls = fit_px(X, title, w, mp * 2.3, mp, 26, 2) if title else (0, [])
     h = s * 1.12 * len(ls)
@@ -129,9 +130,17 @@ def head(X, p, x0, y0, w, max_px=None):
     return out, h + 18
 
 
+def mock_room(p):
+    """what the 示意 tag takes from the right end of a heading's line (0 without one)."""
+    if not p.get("mock"): return 0
+    lab = p["mock"] if isinstance(p["mock"], str) else "示意"
+    return 54 + round(18 * F.em(lab))
+
+
 def mock_tag(X, p, x, y):
     if not p.get("mock"): return ""
     lab = p["mock"] if isinstance(p["mock"], str) else "示意"
+    x -= mock_room(p) - 90                               # a longer label grows to the left, never over the margin
     return f'<div class="w3mock" style="left:{x}px; top:{y}px">{X.rich(lab)}</div>'
 
 
@@ -145,19 +154,23 @@ def head_in(X, s, t, p):
 
 
 # ---------------------------------------------------------------- icons (24×24 line icons, our own)
-ICONS = {
+ICONS = {                                            # filled shapes, no strokes: they also stand alone in one colour
     "person": '<circle cx="12" cy="7" r="4"/><path d="M4 22c0-4.4 3.6-8 8-8s8 3.6 8 8z"/>',
-    "cup": '<path d="M6 7h12l-1.4 15H7.4z"/><path d="M5 7h14M13 7l2-5"/>',
-    "store": '<path d="M4 10v11h16V10"/><path d="M3 10l2-6h14l2 6z"/><path d="M10 21v-6h4v6"/>',
-    "car": '<path d="M3 16v-4l2-5h14l2 5v4z"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/>',
-    "phone": '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
-    "house": '<path d="M3 11l9-8 9 8v10H3z"/><path d="M10 21v-6h4v6"/>',
-    "coin": '<circle cx="12" cy="12" r="9"/><path d="M9 8l3 4 3-4M12 12v5M9 13h6M9 16h6"/>',
-    "box": '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
-    "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    "cup": '<path d="M6.2 8.2h11.6L16.4 22H7.6z"/><path d="M5 5.2h14v2H5z"/><path d="M12.2 5.2l1.5-4 1.5.5-1.3 3.5z"/>',
+    "store": '<path d="M4.6 3h14.8l2.1 6.2h-19z"/><path d="M4 10.2h16V21h-6.2v-5.8h-3.6V21H4z"/>',
+    "car": '<path fill-rule="evenodd" d="M2.6 16.6v-4.4l2.6-5.6h13.6l2.6 5.6v4.4zM6.4 8.2l-1.6 3.6h14.4l-1.6-3.6z"/><circle cx="7.2" cy="17.4" r="2.3"/><circle cx="16.8" cy="17.4" r="2.3"/>',
+    "phone": '<path fill-rule="evenodd" d="M8.6 1.6h6.8a2 2 0 0 1 2 2v16.8a2 2 0 0 1-2 2H8.6a2 2 0 0 1-2-2V3.6a2 2 0 0 1 2-2zM8.2 4.4v13.4h7.6V4.4z"/>',
+    "house": '<path d="M12 2.4l10 8.8h-2.4V21h-5.4v-6h-4.4v6H4.4v-9.8H2z"/>',
+    "coin": '<path fill-rule="evenodd" d="M12 2.4a9.6 9.6 0 1 0 0 19.2a9.6 9.6 0 0 0 0-19.2zM8 7.2h1.9l2.1 3.6 2.1-3.6H16l-2.6 4.3h2v1.3h-2.5v1h2.5v1.3h-2.5v2.1h-1.8v-2.1H8.6v-1.3h2.5v-1H8.6v-1.3h2z"/>',
+    "box": '<path d="M12 2.2l9 4-9 4-9-4z"/><path d="M2.6 7.8l8.7 3.9v10L2.6 17.8z"/><path d="M21.4 7.8l-8.7 3.9v10l8.7-3.9z"/>',
+    "video": '<path fill-rule="evenodd" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM10 8.2v7.6l6-3.8z"/>',
+    "page": '<path fill-rule="evenodd" d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM7.5 10.5v1.6h8v-1.6zM7.5 14v1.6h8V14zM7.5 17.5v1.6h5v-1.6z"/>',
+    "day": '<path fill-rule="evenodd" d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zM5 9.2V20h14V9.2z"/>',
+    "clock": '<path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20zM11 6.5h2v5.1l3.6 2.1-1 1.7L11 12.7z"/>',
+    "globe": '<path d="M2.53 11.3A9.5 9.5 0 0 1 9.2 2.92C7.6 5.2 6.8 8 6.7 11.3zM8.1 11.3C8.2 7.6 9.4 4.4 11.3 2.6L11.3 11.3zM2.53 12.7A9.5 9.5 0 0 0 9.2 21.08C7.6 18.8 6.8 16 6.7 12.7zM8.1 12.7C8.2 16.4 9.4 19.6 11.3 21.4L11.3 12.7zM21.47 11.3A9.5 9.5 0 0 0 14.8 2.92C16.4 5.2 17.2 8 17.3 11.3zM15.9 11.3C15.8 7.6 14.6 4.4 12.7 2.6L12.7 11.3zM21.47 12.7A9.5 9.5 0 0 1 14.8 21.08C16.4 18.8 17.2 16 17.3 12.7zM15.9 12.7C15.8 16.4 14.6 19.6 12.7 21.4L12.7 12.7z"/>',
     "bolt": '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
     "heart": '<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"/>',
-    "chip": '<rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+    "chip": '<path fill-rule="evenodd" d="M7 5.6h10A1.4 1.4 0 0 1 18.4 7v10A1.4 1.4 0 0 1 17 18.4H7A1.4 1.4 0 0 1 5.6 17V7A1.4 1.4 0 0 1 7 5.6zM9 9v6h6V9z"/><path d="M8.2 1.8h1.6v3H8.2zM8.2 19.2h1.6v3H8.2zM1.8 8.2h3v1.6h-3zM19.2 8.2h3v1.6h-3zM11.2 1.8h1.6v3H11.2zM11.2 19.2h1.6v3H11.2zM1.8 11.2h3v1.6h-3zM19.2 11.2h3v1.6h-3zM14.2 1.8h1.6v3H14.2zM14.2 19.2h1.6v3H14.2zM1.8 14.2h3v1.6h-3zM19.2 14.2h3v1.6h-3z"/>',
     "check": '<path d="M5 12l5 5 9-10"/>',
     "cross": '<path d="M6 6l12 12M18 6L6 18"/>',
 }
@@ -172,7 +185,7 @@ def icon_svg(name, cls="w3ic"):
 # ---------------------------------------------------------------- geo
 def topo(path, obj=None):
     """decode a TopoJSON file -> list of features {props, polys: [[ring, hole...], ...]} in lon/lat."""
-    t = json.loads(pathlib.Path(path).read_text())
+    t = json.loads(pathlib.Path(path).read_text(encoding="utf-8-sig"))
     tr = t.get("transform")
     arcs = []
     for a in t["arcs"]:

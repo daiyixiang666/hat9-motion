@@ -19,6 +19,7 @@ Premiere Pro reads FCP 7 XML, not FCPXML: use the same four files + captions.srt
 """
 import argparse, html, re, shutil, subprocess
 from pathlib import Path
+import h9  # noqa: E402,F401  (UTF-8 on Windows too)
 
 AUDIO = re.compile(r'<audio id="([^"]+)" class="clip" src="([^"]+)" data-start="([\d.]+)" data-duration="([\d.]+)"(?: data-media-start="([\d.]+)")?[^>]*?data-volume="([\d.]+)"([^>]*)>')
 
@@ -39,7 +40,7 @@ def stem(build, clips, D, dst):
         fx += f",adelay={int(st * 1000)}|{int(st * 1000)}[a{k}]"
         f.append(fx)
     f.append("".join(f"[a{k}]" for k in range(len(clips))) + f"amix=inputs={len(clips)}:normalize=0:dropout_transition=0,apad,atrim=duration={D:.3f}[o]")
-    script = dst.with_suffix(".filter.txt"); script.write_text(";".join(f))
+    script = dst.with_suffix(".filter.txt"); script.write_text(";".join(f), encoding="utf-8")
     run("ffmpeg", "-v", "error", "-y", *inp, "-filter_complex_script", str(script), "-map", "[o]", str(dst))
     script.unlink()
 
@@ -83,7 +84,7 @@ def main():
     ap.add_argument("build"); ap.add_argument("--render", required=True); ap.add_argument("--out", required=True)
     a = ap.parse_args()
     build, out = Path(a.build), Path(a.out); out.mkdir(parents=True, exist_ok=True)
-    page = (build / "index.html").read_text()
+    page = (build / "index.html").read_text(encoding="utf-8")
     D = float(re.search(r'id="root"[^>]*data-duration="([\d.]+)"', page).group(1))
     W = int(re.search(r'data-width="(\d+)"', page).group(1)); H = int(re.search(r'data-height="(\d+)"', page).group(1))
     title = re.search(r"<title>(.*?)</title>", page).group(1)

@@ -3,9 +3,10 @@
 about while the rest dims; `diff` strikes the removed lines red and wipes the added ones in green; `terminal` types a
 command and streams its output.
 
-p: code (text) | file ("path#L10-L40", relative to video.json or the skill) · lang (python | js | bash | json | css | html;
+p: code (text) | file ("path#name_of_a_function" or "path#L10-L40", relative to video.json or the skill) · lang (python | js | bash | json | css | html;
    default from the file) · title (file name) · mode ("type" | "lines" | "diff" | "terminal"; default type, lines for long code)
-   · hl (line numbers: [3, 4] or "3-5") · at_hl · cmd / output (terminal) · prompt ("$")
+   · hl (line numbers: [3, 4] or "3-5"; or words from the
+   code: "if px < min_px", "from this line .. to that line") · at_hl · cmd / output (terminal) · prompt ("$")
 Adapts: 1–60+ lines (font solved for the window; past ~32 lines the view scrolls with the caret), lines up to ~110
 characters (longer ones run under a fade), any title length; 16:9 and 9:16 windows sized separately.
 """
@@ -66,19 +67,71 @@ def _source(X, p):
     if p.get("code") is not None:
         return str(p["code"]).replace("\t", "    ").rstrip("\n").split("\n"), p.get("lang", "python"), p.get("title", "")
     spec = str(p.get("file") or p.get("path") or "")
-    if not spec: raise SystemExit("code needs `code` (text) or `file` (\"path#L10-L40\")")
+    if not spec: raise SystemExit("code needs `code` (text) or `file` (\"path#function\" or \"path#L10-L40\")")
     path, _, rng = spec.partition("#")
     f = pathlib.Path(path)
     if not f.is_absolute():
         f = (X.src / path) if (X.src / path).exists() else (SKILL / path)
-    lines = f.read_text().replace("\t", "    ").split("\n")
-    m = re.match(r"L(\d+)(?:-L?(\d+))?", rng)
+    lines = f.read_text(encoding="utf-8").replace("\t", "    ").split("\n")
+    m = re.fullmatch(r"L(\d+)(?:-L?(\d+))?", rng)
     first = 1
     if m:
         a, b = int(m.group(1)), int(m.group(2) or m.group(1)); first = a
         lines = lines[a - 1:b]
+    elif rng:
+        first, last = _named(lines, rng, path)
+        lines = lines[first - 1:last]
     while lines and not lines[-1].strip(): lines.pop()
     return lines, p.get("lang", EXT.get(f.suffix, "python")), p.get("title", f.name), first
+
+
+def _named(lines, name, path):
+    """the first and the last line (from 1) of the function or class called `name`: it stays right when lines are added above"""
+    start = None
+    for i, line in enumerate(lines):
+        if re.match(rf"\s*(?:export\s+|default\s+|async\s+)*(?:def|class|function\*?|const|let|var)\s+{re.escape(name)}\b", line):
+            start = i
+            break
+    if start is None:
+        raise SystemExit(f"code：{path} 里没有叫「{name}」的函数或类；`file` 写成 路径#函数名 或 路径#L10-L40")
+    indent = len(lines[start]) - len(lines[start].lstrip())
+    last = start
+    for i in range(start + 1, len(lines)):
+        text = lines[i].strip()
+        if text and len(lines[i]) - len(lines[i].lstrip()) <= indent:
+            if text[0] not in ")]}":
+                break
+            last = i                                 # its closing bracket; "):" and "} else {" only close a part of it
+            if text[-1] not in ":{(,":
+                break
+        elif text:
+            last = i
+    return start + 1, last + 1
+
+
+def _marked(v, lines, first):
+    """the numbers of the lines to light: `hl` as numbers, or as words from the code"""
+    if not v:
+        return set()
+    entries = v if isinstance(v, (list, tuple)) else [v]
+    out = set()
+    for entry in entries:
+        entry = str(entry).strip()
+        if re.fullmatch(r"[\d\s,，-]+", entry):
+            out |= _hl_set(entry.replace("，", ","))
+            continue
+        begin, _, end = entry.partition(" .. ")
+        found = [i for i, line in enumerate(lines) if begin.strip() in line]
+        if not found:
+            raise SystemExit(f"code：`hl` 的「{begin.strip()}」不在这段代码里")
+        if end:
+            until = [i for i, line in enumerate(lines) if end.strip() in line and i >= found[0]]
+            if not until:
+                raise SystemExit(f"code：`hl` 的「{end.strip()}」不在「{begin.strip()}」后面")
+            found = range(found[0], until[0] + 1)
+        for i in found:
+            out.add(first + i)
+    return out
 
 
 def _hl_set(v):
@@ -126,7 +179,12 @@ def code(X, cid, t, d, p):
     ww = max(ww, min(maxw, 760 if not P else 640))
     wh = min(maxh, bar + 2 * padv + min(n, vis) * lh)
     wx, wy = x0 + (aw - ww) / 2, y0 + (ah - wh) / 2
-    hl = _hl_set(p.get("hl"))
+    view = f"padding:{padv}px {padh}px"
+    if P:
+        wx = max(28, min(wx, X.W - 124 + padh - ww))
+        if L > 110 and not diff:
+            view = f"right:{padh}px; padding:{padv}px 0 {padv}px {padh}px"
+    hl = _marked(p.get("hl"), lines, first)
     rows = []
     for i, l in enumerate(lines):
         num = first + i
@@ -144,7 +202,7 @@ def code(X, cid, t, d, p):
     head = f'<div class="cd-bar"><div class="scr-dots"><i></i><i></i><i></i></div><span class="cd-title">{X.rich(title)}</span>{"<em>" + esc(lang) + "</em>" if not term else ""}</div>'
     caret = '<i class="cd-caret"></i>' if mode in ("type", "terminal") else ""
     body = (f'<div class="cd-win{" term" if term else ""}" style="left:{wx:.0f}px; top:{wy:.0f}px; width:{ww:.0f}px; height:{wh:.0f}px; font-size:{px:.1f}px; --g:{max(digits, 1)}">{head}'
-            f'<div class="cd-view" style="top:{bar}px; padding:{padv}px {padh}px"><div class="cd-code" data-layout-allow-overflow>{"".join(rows)}{caret}</div>'
+            f'<div class="cd-view" style="top:{bar}px; {view}"><div class="cd-code" data-layout-allow-overflow>{"".join(rows)}{caret}</div>'
             f'{"<i class=cd-fade></i>" if L > 110 else ""}</div></div>')
     X.css("fx-code", """
 .cd-win { position:absolute; border-radius:14px; background:#0f1218; color:#d9d4c7; box-shadow:0 0 0 1px rgba(255,255,255,.08), 0 30px 80px rgba(0,0,0,.4); overflow:hidden; }

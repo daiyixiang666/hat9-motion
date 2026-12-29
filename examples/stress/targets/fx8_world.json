@@ -1,0 +1,25 @@
+{
+ "base": ".",
+ "note": "fx8 world：gallery_walk / popup_book / monolith / infinity_room / time_tunnel / paper_plane / sea_mirror — 最少参数、典型、极长文字、最多项、各种场景",
+ "beat": 14,
+ "beats": [
+  {"fx": "gallery_walk", "items": [{"media": "assets/previews/editorial_9x16.jpg", "title": "一"}, {"media": "assets/previews/doc_16x9.jpg", "title": "二"}, {"media": "assets/previews/riso_16x9.jpg", "title": "三"}], "line": "最少参数：三件作品，没有说明。"},
+  {"fx": "gallery_walk", "items": [{"media": "assets/previews/editorial_9x16.jpg", "title": "十个字的作品名字很长", "note": "一段很长很长很长很长很长很长很长很长的说明文字"}, {"media": "assets/previews/doc_16x9.jpg", "title": "Mixed 中英 2024", "note": "说明 12,345"}, {"media": "broll/archive/refinery-steam_prelinger-insidest1946-512.mp4", "title": "会动的一件", "note": "视频也能挂上墙"}, {"media": "assets/previews/riso_9x16.jpg", "title": "第四件", "note": "短说明"}, {"media": "assets/previews/doc_9x16.jpg", "title": "第五件"}, {"media": "assets/previews/riso_16x9.jpg", "title": "第六件", "note": "最后一件"}], "walls": ["#1f3a3a", "#5a2320"], "line": "六件、最长文字、一段视频、自定墙色。"},
+  {"fx": "popup_book", "title": "一本书", "spreads": [{"title": "第一页", "scene": "火箭"}, {"title": "第二页", "scene": "舞台"}], "line": "最少参数：两页。"},
+  {"fx": "popup_book", "title": "十个字的书名放在封面", "spreads": [{"scene": "城市", "title": "五个字标题", "text": "十二个字的话放在纸面上看"}, {"scene": "月面", "title": "开场", "text": "短句"}, {"scene": "家", "title": "回家", "text": "ABC 12,345"}, {"scene": "山海", "title": "山与海", "text": "最后一页"}], "line": "四页、最长文字、四种场景。"},
+  {"fx": "monolith", "text": "时间", "line": "最少参数。"},
+  {"fx": "monolith", "text": "十六个字的一句话要刻在一块石碑上", "key": "石碑", "setting": "snow", "line": "极长文字、雪原。"},
+  {"fx": "monolith", "text": "时间会给出答案", "key": "答案", "setting": "fog", "line": "典型：雾。"},
+  {"fx": "monolith", "text": "海浪退去以后", "key": "以后", "setting": "sea", "line": "海边。"},
+  {"fx": "infinity_room", "text": "无限", "line": "最少参数：文字。"},
+  {"fx": "infinity_room", "from": 1200, "to": "3,000", "label": "每天多出来的步数", "line": "典型：数字变化。"},
+  {"fx": "infinity_room", "from": 99.9, "to": 0.1, "unit": "%", "label": "十四个字的说明文字放在数字下", "colors": ["#bcd4ff", "#ff7a4a"], "line": "下降、小数、最长说明、自定颜色。"},
+  {"fx": "time_tunnel", "items": [{"year": 1969, "text": "第一道门"}, {"year": 1989, "text": "第二道门"}, {"year": 2007, "text": "第三道门"}], "line": "最少参数：三道门。"},
+  {"fx": "time_tunnel", "items": [{"year": "前221", "text": "十八个字的一句话写在门板上会换成两行"}, {"year": 105, "text": "纸"}, {"year": 618, "text": "唐"}, {"year": 960, "text": "宋"}, {"year": 1271, "text": "元"}, {"year": 1368, "text": "明"}, {"year": 1636, "text": "清"}, {"year": 1912, "text": "一九一二", "media": "assets/previews/doc_16x9.jpg"}], "line": "八道门、公元前、带图。"},
+  {"fx": "paper_plane", "letter": "你好", "stops": ["灯塔", "雪山"], "end": "到了", "line": "最少参数。"},
+  {"fx": "paper_plane", "letter": "二十个字的一句话写在信纸上看看放不放得下", "stops": [{"label": "八个字的站名长吗", "shape": "city"}, "热气球", "森林", "古塔", "小船"], "end": "六个字的终点", "time": "dusk", "line": "五站、最长文字、黄昏。"},
+  {"fx": "sea_mirror", "text": "海", "line": "最少参数：一个字。"},
+  {"fx": "sea_mirror", "text": "八个字立在海面上", "sub": "十四个字的第二行小字从水里来", "time": "dawn", "line": "最长文字、清晨。"},
+  {"fx": "sea_mirror", "text": "NEW DAY", "sub": "2027", "time": "night", "line": "拉丁字母、夜晚。"}
+ ]
+}

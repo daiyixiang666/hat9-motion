@@ -1,8 +1,8 @@
-# `gantt` · 
+# `gantt` · 阶段进度 / 甘特图 · Gantt
 
 <img src="../../assets/previews/fx/gantt.webp" width="480" alt="gantt 横屏"> <img src="../../assets/previews/fx/gantt_v.webp" width="160" alt="gantt 竖屏">
 
-**怎么动**：
+**怎么动**：时间轴先画出，各项任务的长条按顺序从起点长到终点，里程碑菱形落下，最后一条「现在」线扫到当前位置，点亮已完成部分。
 
 | 项 | 内容 |
 |---|---|

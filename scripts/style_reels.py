@@ -9,6 +9,7 @@ rewritten so they still resolve. Effects not listed stay in their original reel 
 """
 import json, os, sys
 from pathlib import Path
+import h9  # noqa: E402,F401  (UTF-8 on Windows too)
 
 HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent
@@ -70,7 +71,7 @@ def main():
     for ex in REELS:
         vj = ex / "video.json"
         if not vj.exists(): continue
-        v = json.loads(vj.read_text())
+        v = json.loads(vj.read_text(encoding="utf-8-sig"))
         if v.get("meta", {}).get("words"): continue          # narration-timed reels (pacing) keep their own render
         for b in v["beats"]:
             if b.get("scene") != "fx" or b.get("fx") == "plate": continue
@@ -91,7 +92,7 @@ def main():
             beats.append(nb); t += d
         video = {"meta": {"title": f"动效 · {sid} 风格", "aspect": "16:9", "style": sid, "duration": round(t, 3), "host_video": host},
                  "beats": beats}
-        (out / "video.json").write_text(json.dumps(video, ensure_ascii=False, indent=1) + "\n")
+        (out / "video.json").write_text(json.dumps(video, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(f"{sid:9s} {len(beats):2d} effects  {t:5.1f} s  -> {out.relative_to(SKILL)}/video.json")
     missing = sorted(set(STYLE_OF) - seen)
     if missing: print("not found in any demo reel:", " ".join(missing))

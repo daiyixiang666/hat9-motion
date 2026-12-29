@@ -1,8 +1,8 @@
-# `relation_graph` · 
+# `relation_graph` · 关系图 · Relation Graph
 
 <img src="../../assets/previews/fx/relation_graph.webp" width="480" alt="relation_graph 横屏"> <img src="../../assets/previews/fx/relation_graph_v.webp" width="160" alt="relation_graph 竖屏">
 
-**怎么动**：
+**怎么动**：公司和人物卡片自动排开，带金额的箭头连线逐条画出，金额越大线越粗，竞争或合作画成虚线，最后只留一条路径高亮，其余变暗。
 
 | 项 | 内容 |
 |---|---|

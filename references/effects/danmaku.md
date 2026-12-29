@@ -1,8 +1,8 @@
-# `danmaku` · 
+# `danmaku` · 弹幕 · Danmaku
 
 <img src="../../assets/previews/fx/danmaku.webp" width="480" alt="danmaku 横屏"> <img src="../../assets/previews/fx/danmaku_v.webp" width="160" alt="danmaku 竖屏">
 
-**怎么动**：
+**怎么动**：一条条评论从右向左匀速飞过，彼此不重叠，重点的更大并带颜色；到关键处弹幕铺满屏幕，「前方高能」横幅砸入。
 
 | 项 | 内容 |
 |---|---|

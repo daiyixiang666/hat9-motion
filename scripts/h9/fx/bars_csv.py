@@ -21,7 +21,7 @@ def bars_csv(X, cid, t, d, p):
     if p.get("limit"): rows = rows[: int(p["limit"])] if "bars" == "bars" else rows[-int(p["limit"]):]
     q = {k_: v for k_, v in p.items() if k_ not in ("csv", "x", "y", "sort", "limit", "scale")}
     q["items"] = rows or [["—", 0]]
-    q["fxid"] = p.get("fxid", "bars_csv")
+    q["_name"] = "bars_csv"
     if sort == "desc" and "hl" not in p: q["hl"] = 0      # the leader; no growth chip on a ranking
     aefx.FX["bars"](X, cid, t, d, q)
 

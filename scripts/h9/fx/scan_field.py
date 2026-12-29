@@ -10,6 +10,7 @@ import importlib.util
 import pathlib
 import random
 import sys
+from h9 import fit
 from h9.aefx import _clip
 
 
@@ -125,7 +126,8 @@ def scan_field(X, cid, t, d, p):
     val_s = str(p.get("value", 0))
     steps = [(t, val_s)]
     num_html, sufs = M.stepper_html(X, steps)
-    n_px = min(ih * 0.5, iw / max(1.0, len(val_s) * 0.62), 220)
+    parts_n = (1 if p.get("kicker") else 0) + (1 if p.get("unit") else 0)
+    n_px = min(ih * (0.5, 0.45, 0.39)[parts_n], iw / max(1.0, len(val_s) * 0.62), 220)
     kick = p.get("kicker", "")
     unit = p.get("unit", "")
     k_html = ""
@@ -161,6 +163,19 @@ def scan_field(X, cid, t, d, p):
     X.tw(f'tl.to("{s} .sf-scan", {{opacity:0, duration:0.25}}, {t_e:.3f});')
     if tag:
         X.tw(f'tl.from("{s} .sf-tag", {{y:20, opacity:0, duration:0.35, ease:"back.out(2)"}}, {t_s:.3f});')
+        # the label rides beside the line; at the panel's edge it stops there and the line runs on alone
+        wide = fit.width(tag) * 26 * 1.04 + 48
+        if rtl:
+            stop = wide + 26
+            over = max(0.0, stop - x_b)
+        else:
+            stop = pw - wide - 26
+            over = max(0.0, x_b - stop)
+        if over > 1:
+            share = min(1.0, over / max(1.0, abs(x_b - x_a)))
+            t_stop = t_e - (t_e - t_s) * share
+            shift = over if rtl else -over
+            X.tw(f'tl.fromTo("{s} .sf-tag", {{x:0}}, {{x:{shift:.1f}, duration:{t_e - t_stop:.2f}, ease:"none", immediateRender:false}}, {t_stop:.3f});')
     for k in range(K):
         kk = (K - 1 - k) if rtl else k
         frac = (kk + 0.5) / K

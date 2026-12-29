@@ -7,6 +7,7 @@ area fills to it), huge values (auto 万 / 亿 or K / M / B via "compact"), any 
 p: points [[label, value], ...] · unit · dec · title · note · compact
 """
 import json
+import math
 from h9.aefx import _clip
 import importlib.util, pathlib, sys
 if "h9fx__fit" not in sys.modules:
@@ -22,7 +23,7 @@ def line_draw(X, cid, t, d, p):
     div, suf = F.compact(max(abs(v) for v in vals), p.get("compact", "cn"))
     unit = (suf + p.get("unit", "")) if div != 1 else p.get("unit", "")
     dec = int(p.get("dec", 1 if div != 1 or any(v != int(v) for v in vals) else 0))
-    W, H = (960, 560) if not X.portrait else (900, 760)
+    W, H = (1400, 580) if not X.portrait else (900, 760)
     lo, hi = F.series_range(vals, 1.18)
     sv = lambda v: (v - lo) / (hi - lo)
     pl, pr, pt, pb = 30, 70, 110, 80
@@ -46,11 +47,11 @@ def line_draw(X, cid, t, d, p):
         show.add(n - 1)
     r = 11 if n <= 8 else 8 if n <= 12 else 6
     X.css("fx-line", """
-.fx .lc { position:absolute; left:50%; top:48%; width:min(100vmin, 86vw); transform:translate(-50%,-50%); }
+.fx .lc { position:absolute; left:50%; top:48%; width:min(146vmin, 86vw); transform:translate(-50%,-50%); }
 #root.v .fx .lc { top:41%; width:90vw; }
 .fx .lc svg { width:100%; height:auto; overflow:visible; display:block; }
 .fx .lc .lct { font:900 4.4vmin var(--f-display); color:var(--fg); margin-bottom:1vmin; white-space:nowrap; }
-.fx .lc .lct small { font:500 2vmin var(--f-mono, monospace); color:var(--muted); margin-left:1.6vmin; letter-spacing:.06em; }
+.fx .lc .lct small { font:500 2.6vmin var(--f-body); color:var(--muted); margin-left:2vmin; letter-spacing:.02em; }
 .fx .lc .lcg { stroke:color-mix(in srgb, var(--fg) 13%, transparent); stroke-width:1.5; }
 .fx .lc .lcax { stroke:var(--fg); stroke-width:3; }
 .fx .lc .lcz { stroke:var(--fg); stroke-width:2; stroke-dasharray:8 6; opacity:.7; }
@@ -88,9 +89,13 @@ function draw(k){{L.style.strokeDasharray=len; L.style.strokeDashoffset=len*(1-k
 hd.setAttribute("cx",q.x); hd.setAttribute("cy",q.y); hg.setAttribute("cx",q.x); hg.setAttribute("cy",q.y); tg.setAttribute("transform",`translate(${{q.x}},${{q.y}})`);
 tx.textContent=f(val(q.x)); const on=k>0.001; hd.style.opacity=on?1:0; hg.style.opacity=on?.25:0; tg.style.opacity=on&&k<0.999?1:0;}}
 draw(0); const o={{k:0}}; tl.to(o,{{k:1,duration:{dr:.2f},ease:"power1.inOut",onUpdate:()=>draw(o.k)}},{t0:.3f});}})();''')
-    for i, (x, _) in enumerate(xy):
-        ti = t0 + dr * (x - pl) / (W - pl - pr) * 0.97
-        X.tw(f'tl.from("{s} .lcp[data-i=\'{i}\']", {{scale:0, transformOrigin:"50% 50%", transformBox:"fill-box", duration:0.3, ease:"back.out(3)"}}, {ti:.3f});')
+    walked = [0.0]                                   # how far along the line each point lies
+    for a, b in zip(xy, xy[1:]):
+        walked.append(walked[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+    for i in range(n):
+        share = walked[i] / walked[-1] if walked[-1] else 0
+        ti = t0 + dr * (math.sqrt(share / 2) if share < 0.5 else 1 - math.sqrt((1 - share) / 2))      # the drawing's ease, inverted
+        X.tw(f'tl.from("{s} .lcp[data-i=\'{i}\']", {{scale:0, transformOrigin:"50% 50%", duration:0.3, ease:"back.out(3)"}}, {ti:.3f});')
         if n <= 8 or i % 3 == 0: X.sfx(ti, "tick")
     X.tw(f'tl.from("{s} .lca", {{opacity:0, duration:0.6}}, {t0 + dr * 0.6:.3f});')
     X.tw(f'tl.from("{s} .lce", {{y:20, opacity:0, duration:0.45, ease:"back.out(2)"}}, {t0 + dr:.3f});')

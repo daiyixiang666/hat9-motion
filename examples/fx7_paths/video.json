@@ -1,0 +1,198 @@
+{
+ "meta": {
+  "title": "路径和空间：六个镜头路径效果",
+  "aspect": "16:9",
+  "style": "minimal",
+  "silent": true,
+  "words": "assets/audio/words.json",
+  "duration": 38.0,
+  "channel": "示例频道",
+  "mascot_mode": "off",
+  "caption_preset": "xiaohongshu"
+ },
+ "beats": [
+  {
+   "scene": "fx",
+   "t": 0,
+   "d": 6.0,
+   "fx": "vertigo",
+   "subject": "回头一看，全变了",
+   "label": "0.22.0 版 · 26 种风格",
+   "at": "@243",
+   "value": "243",
+   "unit": "个效果"
+  },
+  {
+   "scene": "fx",
+   "t": 6.0,
+   "d": 6.0,
+   "fx": "orbit_select",
+   "center": "26",
+   "unit": "种风格",
+   "label": "内置风格",
+   "items": [
+    {
+     "text": "极简讲述",
+     "media": "../../assets/previews/minimal_16x9.jpg"
+    },
+    {
+     "text": "孔版印刷",
+     "media": "../../assets/previews/riso_16x9.jpg"
+    },
+    {
+     "text": "手绘白板",
+     "media": "../../assets/previews/sketch_16x9.jpg"
+    },
+    {
+     "text": "动效库",
+     "media": "../../assets/previews/reel_16x9.jpg"
+    },
+    {
+     "text": "水墨国风",
+     "media": "../../assets/previews/ink_16x9.jpg"
+    },
+    {
+     "text": "像素复古",
+     "media": "../../assets/previews/pixel_16x9.jpg"
+    },
+    {
+     "text": "层叠剪纸",
+     "media": "../../assets/previews/papercut_16x9.jpg"
+    },
+    {
+     "text": "暗场仪表盘",
+     "media": "../../assets/previews/hud_16x9.jpg"
+    }
+   ],
+   "pick": 4,
+   "at": "@动效库"
+  },
+  {
+   "scene": "fx",
+   "t": 12.0,
+   "d": 6.0,
+   "fx": "spiral_gather",
+   "images": [
+    "../../assets/previews/atlas_16x9.jpg",
+    "../../assets/previews/bauhaus_16x9.jpg",
+    "../../assets/previews/chrome3d_16x9.jpg",
+    "../../assets/previews/clay_16x9.jpg",
+    "../../assets/previews/doc_16x9.jpg",
+    "../../assets/previews/editorial_16x9.jpg",
+    "../../assets/previews/flat_16x9.jpg",
+    "../../assets/previews/hud_16x9.jpg",
+    "../../assets/previews/ink_16x9.jpg",
+    "../../assets/previews/iso3d_16x9.jpg",
+    "../../assets/previews/minimal_16x9.jpg",
+    "../../assets/previews/papercut_16x9.jpg",
+    "../../assets/previews/pixel_16x9.jpg",
+    "../../assets/previews/poster_16x9.jpg",
+    "../../assets/previews/reel_16x9.jpg",
+    "../../assets/previews/riso_16x9.jpg",
+    "../../assets/previews/screen_16x9.jpg",
+    "../../assets/previews/sketch_16x9.jpg",
+    "../../assets/previews/studio_16x9.jpg",
+    "../../assets/previews/teleshop_16x9.jpg",
+    "../../assets/previews/thread_16x9.jpg",
+    "../../assets/previews/title_16x9.jpg",
+    "../../assets/previews/vapor_16x9.jpg",
+    "../../assets/previews/yuefen_16x9.jpg",
+    "../../assets/previews/zine_16x9.jpg"
+   ],
+   "count": 25,
+   "hero": {
+    "text": "README 首图：16 种风格同时在播",
+    "media": "../../assets/previews/wall.webp"
+   },
+   "at": "@首图"
+  },
+  {
+   "scene": "fx",
+   "t": 18.0,
+   "d": 6.0,
+   "fx": "curve_conveyor",
+   "curve": "s",
+   "items": [
+    "先定口播",
+    "需求单",
+    "分镜",
+    "配音",
+    "静帧板",
+    "小样",
+    "整片",
+    "交付前自检"
+   ],
+   "hl": 5,
+   "at": "@静帧板"
+  },
+  {
+   "scene": "fx",
+   "t": 24.0,
+   "d": 6.5,
+   "fx": "ring_to_path",
+   "items": [
+    {
+     "text": "镜头空间",
+     "value": "1423 行"
+    },
+    {
+     "text": "开场钩子",
+     "value": "1831 行"
+    },
+    {
+     "text": "光影质感",
+     "value": "2221 行"
+    },
+    {
+     "text": "物理",
+     "value": "1867 行"
+    },
+    {
+     "text": "内容转场",
+     "value": "1834 行"
+    },
+    {
+     "text": "跟口播的字",
+     "value": "2544 行"
+    }
+   ],
+   "order": [
+    6,
+    3,
+    4,
+    5,
+    2,
+    1
+   ],
+   "at": "@排个序"
+  },
+  {
+   "scene": "fx",
+   "t": 30.5,
+   "d": 7.5,
+   "fx": "squeeze_strips",
+   "items": [
+    {
+     "title": "极简讲述",
+     "image": "../../assets/previews/minimal_16x9.jpg",
+     "sub": "观点 · 心理 · 认知"
+    },
+    {
+     "title": "孔版印刷",
+     "image": "../../assets/previews/riso_16x9.jpg",
+     "sub": "消费 · 商业拆解"
+    },
+    {
+     "title": "手绘白板",
+     "image": "../../assets/previews/sketch_16x9.jpg",
+     "sub": "讲原理"
+    },
+    {
+     "title": "瑞士海报",
+     "image": "../../assets/previews/poster_16x9.jpg",
+     "sub": "观点 · 金句"
+    }
+   ]
+  }
+ ]
+}

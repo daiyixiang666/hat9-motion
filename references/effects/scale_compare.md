@@ -1,8 +1,8 @@
-# `scale_compare` · 
+# `scale_compare` · 尺度换算 · Scale Compare
 
 <img src="../../assets/previews/fx/scale_compare.webp" width="480" alt="scale_compare 横屏"> <img src="../../assets/previews/fx/scale_compare_v.webp" width="160" alt="scale_compare 竖屏">
 
-**怎么动**：
+**怎么动**：大数字按倍数变成看得见的画面：线绕地球一圈圈缠上去，或参照物一个个复制成阵，或小方块长成大方块，最后倍数放大弹出。
 
 | 项 | 内容 |
 |---|---|

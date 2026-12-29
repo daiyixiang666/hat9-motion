@@ -1,0 +1,114 @@
+{
+ "meta": {
+  "title": "阿波罗 11 号：六种光学表面",
+  "aspect": "16:9",
+  "style": "reel",
+  "silent": true,
+  "caption_len": 16,
+  "caption_mode": "reading",
+  "words": "assets/audio/words.json",
+  "duration": 38.5,
+  "channel": "示例频道",
+  "mascot_mode": "off"
+ },
+ "beats": [
+  {
+   "scene": "fx",
+   "fx": "wind_poster",
+   "t": 0,
+   "d": 6.0,
+   "image": "$H9_MEDIA/demo/img/apollo11_launch.jpg",
+   "text": "阿波罗 11 号|发射",
+   "kicker": "1969.07.16",
+   "sub": "肯尼迪航天中心 · 土星五号",
+   "at": "@发射",
+   "line": "1969年7月16日，阿波罗11号发射。",
+   "src": "NASA · Commons: Apollo 11 Launch (GPN-2000-000630)",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "reeded_glass",
+   "t": 6.0,
+   "d": 6.5,
+   "image": "$H9_MEDIA/demo/img/lss_apollo_mcc.jpg",
+   "text": "7 月 20 日|登月",
+   "sub": "休斯敦任务控制中心",
+   "hl": "登月",
+   "at": "@屏幕",
+   "line": "7月20日登月那天，休斯敦的人都盯着屏幕。",
+   "src": "Commons: Mission Control, Apollo 11 EVA (S69-39593)",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "lenticular",
+   "t": 12.5,
+   "d": 7.0,
+   "a": {
+    "image": "$H9_MEDIA/demo/img/armstrong_portrait.jpg",
+    "text": "这是|阿姆斯特朗？",
+    "fy": 0.25
+   },
+   "b": {
+    "image": "$H9_MEDIA/demo/img/aldrin_moon.jpg",
+    "text": "是奥尔德林",
+    "sub": "按快门的才是阿姆斯特朗",
+    "fy": 0.06
+   },
+   "at": "@奥尔德林",
+   "line": "月面上这张照片，主角是谁？是奥尔德林，拍照的是阿姆斯特朗。",
+   "src": "Commons: Aldrin Apollo 11 original.jpg（摄影：Armstrong）",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "moire_lens",
+   "t": 19.5,
+   "d": 6.5,
+   "text": "21.5",
+   "title": "带回地球的月球样本",
+   "label": "公斤",
+   "at": "@21.5",
+   "line": "他们从月面带回了21.5公斤月球样本。",
+   "src": "Wikipedia: Apollo 11 · 21.5 kg lunar material",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "photo_ripple",
+   "t": 26.0,
+   "d": 6.5,
+   "image": "$H9_MEDIA/demo/img/lss_apollo_crew.jpg",
+   "x": 0.66,
+   "y": 0.12,
+   "subject": {
+    "x": 0.48,
+    "y": 0.2
+   },
+   "focus": {
+    "x": 0.5,
+    "y": 0.3
+   },
+   "value": "2",
+   "unit": "人",
+   "label": "走上月面|柯林斯（中）留在轨道",
+   "at": "@飞",
+   "line": "三个人飞过去，只有两个人走上月面，柯林斯留在轨道上。",
+   "src": "Commons: Apollo 11 Crew.jpg · Wikipedia: Apollo 11",
+   "anchor": false
+  },
+  {
+   "scene": "fx",
+   "fx": "silver_ribbon",
+   "t": 32.5,
+   "d": 6.0,
+   "text": "7 月 24 日|三个人全部|安全返回",
+   "hl": "安全返回",
+   "at": "@返回",
+   "line": "7月24日，三个人全部安全返回。",
+   "src": "NASA: Apollo 11 · splashdown 1969-07-24",
+   "anchor": false
+  }
+ ]
+}

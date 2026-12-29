@@ -9,6 +9,7 @@
   meta.zones   {id: {poly}} · meta.lines {id: {coords, label?}} · meta.seas [{ll, name, en, show:[beat ids]}] · meta.center_lon
   beat: camera(box | {fit:[...]} | "world") · moves · pins · draw · zones · cut · highlight · lines · detail · dim · clear · labels
         card(stat | bars | line | list | images | text) · title · thesis · outro · src
+  beat 写 "scene": "fx", "fx": 名称 = 效果库里的任何一个效果，整页盖在地图上；翻过去之后镜头已经停在下一站
 底图：Natural Earth 中国视角（world-chn-50m，公有领域）+ 南海断续线（10 段）；航线网络：searoute（Apache-2.0）。
 """
 import os, json, math
@@ -32,6 +33,8 @@ def _lib(rel, required=True):
 
 STYLE = {
     "name": "地图纪录", "en": "Atlas", "benchmarks": ["Vox 地图段落", "Johnny Harris", "回形针 PaperClip", "Kurzgesagt"],
+    # 9:16, timed subtitle on an effect's page: up at the page's own caption line, clear of its foot + source rows (y 1458 on)
+    "fx_cap": {"v": {"pos": "top:1352px; bottom:auto"}},
     "tokens": {
         "bg": "#0f2733", "fg": "#f4efe3", "muted": "#a9bcc1", "accent": "#ffb02e", "accent2": "#ff5b3a", "alert": "#ff4a3d",
         "line": "#2b4652", "paper": "#ebe3cf", "ink": "#0f2733", "card": "#0b1d26", "card-fg": "#f4efe3",
@@ -202,7 +205,7 @@ def sea_route(a, b, avoid=()):
     avoid: redsea | suez | panama | malacca | hormuz | gibraltar | bosporus; Arctic passages are off unless 'allow_arctic'."""
     import heapq
     if not _NET:
-        g = json.loads(_lib("shipping/marnet_searoute-py.geojson").read_text())
+        g = json.loads(_lib("shipping/marnet_searoute-py.geojson").read_text(encoding="utf-8-sig"))
         adj = {}
         key = lambda p: (round(p[0], 4), round(p[1], 4))
         for f in g["features"]:
@@ -240,7 +243,7 @@ def sea_route(a, b, avoid=()):
 
 def dashline(P):
     """南海断续线: Natural Earth's 9 segments + the segment east of Taiwan (2013 standard map), placed by hand."""
-    g = json.loads(_lib("naturalearth/ne_10m_admin_0_boundary_lines_maritime_indicator_chn.geojson").read_text())
+    g = json.loads(_lib("naturalearth/ne_10m_admin_0_boundary_lines_maritime_indicator_chn.geojson").read_text(encoding="utf-8-sig"))
     segs = [f["geometry"]["coordinates"] for f in g["features"] if f["geometry"]["type"] == "LineString"]
     segs.append([(122.55, 23.5), (122.75, 24.55)])
     return "".join(d_of(P.line(s)) for s in segs)
@@ -253,7 +256,7 @@ def detail(P, box):
     """10 m coastlines clipped to a lon/lat box, for close-ups (the 50 m data is too coarse below ~200 km)."""
     if "g" not in _DET:
         f = _lib("ne_10m_admin_0_countries_chn.geojson", required=False)
-        _DET["g"] = json.loads(f.read_text()) if f else {"features": []}     # without the 13 MB 10 m file, close-ups use the 50 m map
+        _DET["g"] = json.loads(f.read_text(encoding="utf-8-sig")) if f else {"features": []}     # without the 13 MB 10 m file, close-ups use the 50 m map
     x0, y0, x1, y1 = box; out = []
     for f in _DET["g"]["features"]:
         geo = f["geometry"]
@@ -399,8 +402,9 @@ CSS = r"""
 
 # ================================================================ the engine
 class Atlas:
-    def __init__(self, beats, times, X, D):
+    def __init__(self, beats, times, X, D, order=None):
         self.X, self.D, self.beats, self.times = X, D, beats, times
+        self.order = order or list(range(len(beats)))        # each beat's place in the film (effect pages are drawn elsewhere)
         self.meta = X.v.get("meta", {})
         self.P = Proj(self.meta.get("center_lon", 60))
         self.V = X.portrait
@@ -487,12 +491,15 @@ class Atlas:
     # ---------------------------------------------------- the map layer
     def build_map(self):
         X, P, meta = self.X, self.P, self.meta
-        tex = X.asset(str(next(p for p in _TEX if p.exists())))
+        paper = next((p for p in _TEX if p.exists()), None)      # missing after unpacking the single text file: plain land then
+        texture = ""
+        if paper:
+            texture = f'<image class="tex" href="{X.asset(str(paper))}" x="0" y="0" width="{PW}" height="{PH}" preserveAspectRatio="xMidYMid slice" clip-path="url(#landclip)"/>'
         svg = [f'<svg id="mapsvg" width="{PW}" height="{PH}" viewBox="0 0 {PW} {PH}" xmlns="http://www.w3.org/2000/svg">',
                '<defs><pattern id="hatch" width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.6" height="1.6" fill="rgba(255,74,61,.10)"/><rect width=".55" height="1.6" fill="rgba(255,74,61,.55)"/></pattern>',
                '<clipPath id="landclip"><use href="#countries"/></clipPath><!--HATCH--></defs>',
                '<path class="grat" id="grat"/><g id="countries"></g>',
-               f'<image class="tex" href="{tex}" x="0" y="0" width="{PW}" height="{PH}" preserveAspectRatio="xMidYMid slice" clip-path="url(#landclip)"/>']
+               texture]
         self.details = {bi["i"] for bi in self.beat_info if bi["b"].get("detail")}
         svg.append("<!--DETAIL-->")
         svg.append(f'<path class="dash" d="{dashline(P)}"/>')
@@ -557,7 +564,7 @@ class Atlas:
         self.pin_slot = len(html); html.append("")
         self.map_html = html
         L0 = P.L0
-        self.script = ("<script>(function(){var T=" + _lib("world-chn-50m.topo.json").read_text() + ";"
+        self.script = ("<script>(function(){var T=" + _lib("world-chn-50m.topo.json").read_text(encoding="utf-8") + ";"
                        f"var pr=d3.geoNaturalEarth1().rotate([{-L0},0]).scale({K}).translate([{TX},{TY}]);var pa=d3.geoPath(pr);if(pa.digits)pa.digits(1);"
                        "var fc=topojson.feature(T,T.objects.countries),h='';"
                        "fc.features.forEach(function(f){var a=f.properties.ADM0_A3,c=(a==='HKG'||a==='MAC')?'CHN':a,d=pa(f);if(d)h+='<path class=\"c c-'+c+'\" id=\"c-'+a+'\" d=\"'+d+'\"/>';});"
@@ -723,9 +730,24 @@ class Atlas:
                          f'<rect width="{u:.3f}" height="{u:.3f}" fill="rgba(255,74,61,.10)"/><rect width="{u * 0.34:.3f}" height="{u:.3f}" fill="rgba(255,74,61,.55)"/></pattern>')
         self.map_html[0] = self.map_html[0].replace("<!--DETAIL-->", "".join(parts)).replace("<!--HATCH-->", "".join(hatch))
 
+    def sea_free(self, sea, bi):
+        """False when the name of this sea would lie under the caption, the header or the card of the beat"""
+        if not getattr(self, "cam_moves", None):
+            return True
+        s, x, y = self.cam_at(bi["t"] + bi["d"] * 0.7)
+        px, py = self.P(*sea["ll"])
+        px, py = x + s * px, y + s * py
+        half = max(sum(_unit(c) for c in sea.get("name", "")) * 26 * 1.5, sum(_unit(c) for c in sea.get("en", "")) * 20 * 1.3) / 2
+        rect = (px - half, py - 32, px + half, py + 32)
+        for other in self.obstacles(bi):
+            if _hit(rect, other):
+                return False
+        return True
+
     def build_seas(self):
         for i, s_ in enumerate(self.meta.get("seas", [])):
-            wins = [(bi["t"], bi["t"] + bi["d"]) for bi in self.beat_info if bi["b"].get("id") in s_.get("show", []) or bi["i"] in s_.get("show", [])]
+            wins = [(bi["t"], bi["t"] + bi["d"]) for bi in self.beat_info
+                    if (bi["b"].get("id") in s_.get("show", []) or self.order[bi["i"]] in s_.get("show", [])) and self.sea_free(s_, bi)]
             spans = []
             for a0, a1 in sorted(wins):
                 if spans and a0 - spans[-1][1] < 0.2: spans[-1][1] = a1
@@ -841,10 +863,11 @@ class Atlas:
     def img_layout(self, c, w):
         """justified rows: any number of images of any aspect; returns (boxes, height)."""
         from PIL import Image
+        from h9 import core
         ims = []
         for im in c.get("images", []):
             src = im if isinstance(im, str) else im["src"]
-            p = Path(src) if Path(src).is_absolute() else self.X.src / src
+            p = self.X.src / core.local_path(src)
             try:
                 with Image.open(p) as I: a = I.width / max(I.height, 1)
             except Exception: a = 1.5
@@ -904,7 +927,8 @@ class Atlas:
         for k, (tk, mv, s, x, y, lat, box) in enumerate(self.cam_moves):
             t_end = self.cam_moves[k + 1][0] if k + 1 < len(self.cam_moves) else self.D
             arrive = tk + mv
-            bi = max((b_ for b_ in self.beat_info if b_["t"] <= arrive + 0.01), key=lambda b_: b_["t"])
+            bi = max((b_ for b_ in self.beat_info if b_["t"] <= arrive + 0.01), key=lambda b_: b_["t"],
+                     default=self.beat_info[0])       # an effect page opens the film: the camera stands ready before the first map beat
             segs.append((tk, arrive, t_end, s, x, y, bi))
         for tk, arrive, t_end, s, x, y, bi in segs:
             vis = [pid for pid in order if shown[pid] <= t_end - 0.2]
@@ -1003,7 +1027,7 @@ class Atlas:
                 for dr in b.get("draw", []):
                     if isinstance(dr, dict) and dr.get("dist"):
                         t0 = self.T(dr.get("at"), bi["t"], bi["t"] + 0.2)
-                        dist = {"value": dr["dist"], "unit": dr.get("unit", "海里"), "t0": t0, "dur": float(dr.get("dur") or max(1.2, bi["t"] + bi["d"] - t0 - 0.35))}
+                        dist = {"value": dr["dist"], "unit": dr.get("unit", ""), "t0": t0, "dur": float(dr.get("dur") or max(1.2, bi["t"] + bi["d"] - t0 - 0.35))}
                         break
             elif "t0" not in dist:
                 dist = dict(dist); dist["t0"] = self.T(dist.get("at"), bi["t"], bi["t"] + 0.3); dist["dur"] = float(dist.get("dur", 1.4))
@@ -1314,4 +1338,9 @@ def _hit(a, b):
 
 
 def WORLD(beats, times, X, D):
-    Atlas(beats, times, X, D).run()
+    from h9 import worldpages
+    order = {id(b): i for i, b in enumerate(beats)}
+    beats, times, pages = worldpages.split(beats, times)
+    if beats:
+        Atlas(beats, times, X, D, [order[id(b)] for b in beats]).run()
+    worldpages.draw(X, pages)

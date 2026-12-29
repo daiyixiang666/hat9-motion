@@ -19,6 +19,7 @@ clicked, typed, submitted or logged into. Beats reference captured files only, a
 """
 import argparse, json, os, re, subprocess, sys
 from pathlib import Path
+import h9  # noqa: E402,F401  (UTF-8 on Windows too)
 
 HERE = Path(__file__).resolve().parent
 KIND_ZH = {"hero": "首屏", "nav": "导航", "cta": "按钮", "cards": "卡片组", "card": "卡片", "pricing": "价格表", "plan": "套餐",
@@ -57,10 +58,10 @@ def capture(a, out):
             "scale": 2, "mobile": a.mobile, "dark": a.dark, "wait": a.wait, "max": a.max, "maxHeight": a.max_height}
     js = f"import({json.dumps((HERE / 'webpage.mjs').as_uri())}).then((m) => m.captureUI(JSON.parse(process.argv[1])))" \
          ".then(() => process.exit(0), (e) => { console.error(String(e && e.message || e)); process.exit(1); })"
-    r = subprocess.run(["node", "-e", js, json.dumps(opts)], capture_output=True, text=True)
+    r = subprocess.run(["node", "-e", js, json.dumps(opts)], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode:
         sys.exit(f"ui_capture: could not capture {a.url}\n{r.stderr.strip()[-1500:]}")
-    return json.loads((out / "raw.json").read_text())
+    return json.loads((out / "raw.json").read_text(encoding="utf-8-sig"))
 
 
 def beats_for(comps, raw, url, portrait, rel):
@@ -173,7 +174,7 @@ def main():
     pre = re.sub(r"[^\w-]+", "-", out.name).strip("-") or "ui"      # every file carries the capture's name: two sites never collide
     for c in raw["components"]:
         if c.get("file") and (out / c["file"]).exists():
-            (out / c["file"]).rename(out / f"{pre}-{c['file']}"); c["file"] = f"{pre}-{c['file']}"
+            (out / c["file"]).replace(out / f"{pre}-{c['file']}"); c["file"] = f"{pre}-{c['file']}"
     k = raw["scale"]                                           # component captures: CSS px -> capture px
     # the page as a JPEG, capped in width: kp = CSS px -> page image px
     page_f, screen_f = f"{pre}-page.jpg", f"{pre}-screen.jpg"
@@ -204,15 +205,15 @@ def main():
     page = {"url": a.url, "title": raw["title"], "description": raw.get("description", ""), "site": raw.get("site", ""),
             "width": page_w, "height": raw["page_h"], "scale": round(kp, 4),
             "headings": [S(h) for h in raw.get("headings", [])], "boxes": [], "paragraphs": []}
-    (out / page_f).with_suffix(".json").write_text(json.dumps(page, ensure_ascii=False, indent=1))
+    (out / page_f).with_suffix(".json").write_text(json.dumps(page, ensure_ascii=False, indent=1), encoding="utf-8")
     ui = {"url": a.url, "title": raw["title"], "site": raw.get("site", ""), "aspect": a.aspect, "page": page_f, "screen": screen_f,
           "page_size": [page_w, raw["page_h"]], "page_scale": round(kp, 4), "scale": k, "components": comps, "missing": missing}
-    (out / "ui.json").write_text(json.dumps(ui, ensure_ascii=False, indent=1))
+    (out / "ui.json").write_text(json.dumps(ui, ensure_ascii=False, indent=1), encoding="utf-8")
     (out / "raw.json").unlink(missing_ok=True)
     vdir = Path(a.video_dir) if a.video_dir else out.parent
     rel = lambda name: os.path.relpath(out / name, vdir).replace(os.sep, "/")
     beats = beats_for(comps, raw, a.url, portrait, rel)
-    (out / "beats.json").write_text(json.dumps(beats, ensure_ascii=False, indent=1))
+    (out / "beats.json").write_text(json.dumps(beats, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{out / page_f}  {page_w}×{raw['page_h']}")
     for c in comps:
         print(f"  {c['file']:<16} {c['kind_zh']:<4} {c['size'][0]}×{c['size'][1]}  {len(c['hot'])} 可点  {short(c['head'] or c['text'], 28)}")

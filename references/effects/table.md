@@ -1,8 +1,8 @@
-# `table` · 
+# `table` · 表格聚焦 · Table Focus
 
 <img src="../../assets/previews/fx/table.webp" width="480" alt="table 横屏"> <img src="../../assets/previews/fx/table_v.webp" width="160" alt="table 竖屏">
 
-**怎么动**：
+**怎么动**：表头线先画出，各行一格格依次落入、数字滚动，随后某一行、列或单元格被强调色带扫过提起，其余变暗，镜头凑近。
 
 | 项 | 内容 |
 |---|---|

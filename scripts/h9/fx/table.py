@@ -162,13 +162,14 @@ def table(X, cid, t, d, p):
     X.tw(f'tl.from("{s} .dtt-c[data-r=\'h\']", {{yPercent:60, opacity:0, duration:0.45, ease:"expo.out", stagger:0.04}}, {t + 0.2:.3f});')
     budget = max(0.8, min(d * 0.45, 2.2))
     st = min(0.16, budget / max(nr, 1))
+    across = min(0.035, 0.3 / max(len(cw) - 1, 1))       # from cell to cell in a row
     for i in range(nr):
         ti = t + 0.4 + i * st
         X.tw(f'tl.from("{s} .dtt-r[data-r=\'{i}\'], {s} .dtt-z[data-r=\'{i}\']", {{scaleX:0, transformOrigin:"0 50%", duration:0.5, ease:"expo.out"}}, {ti:.3f});')
-        X.tw(f'tl.from("{s} .dtt-c[data-r=\'{i}\']", {{yPercent:70, opacity:0, duration:0.45, ease:"expo.out", stagger:0.035}}, {ti:.3f});')
+        X.tw(f'tl.from("{s} .dtt-c[data-r=\'{i}\']", {{yPercent:70, opacity:0, duration:0.45, ease:"expo.out", stagger:{across:.4f}}}, {ti:.3f});')
         if nr <= 8 or i % 2 == 0: X.sfx(ti, "tick")
     for i, c, val, dec in counters:
-        U.count(X, f'{s} .dtt-c[data-r=\'{i}\'][data-c=\'{c}\'] .nv', t + 0.42 + i * st + c * 0.035, 0, val, 0.75, dec, p.get("paren", False))
+        U.count(X, f'{s} .dtt-c[data-r=\'{i}\'][data-c=\'{c}\'] .nv', t + 0.42 + i * st + c * across, 0, val, 0.75, dec, p.get("paren", False))
     if more: X.tw(f'tl.from("{s} .dtt-c.more", {{opacity:0, duration:0.4}}, {t + 0.4 + nr * st:.3f});')
     rows_done = t + 0.4 + nr * st + 0.6
     th = U.cue(X, p, "t_hl", t, min(rows_done + 0.2, t + d - 1.0))
@@ -185,7 +186,8 @@ def table(X, cid, t, d, p):
         else:
             X.tw(f'tl.from("{s} .dtt-ring", {{scale:1.6, opacity:0, duration:0.45, ease:"back.out(2)"}}, {th:.3f});')
             dim = f'{s} .dtt-c:not([data-r=\'{int(cell[0])}\'][data-c=\'{int(cell[1])}\']):not([data-r=\'h\'])'
-        X.tw(f'tl.to("{dim}", {{opacity:0.3, duration:0.4, ease:"power2.out"}}, {th + 0.05:.3f});')
+        there = t + 0.4 + (nr - 1) * st + 0.45 + across * (len(cw) - 1)      # the last cell has come in: only then do they step back
+        X.tw(f'tl.to("{dim}", {{opacity:0.3, duration:0.4, ease:"power2.out"}}, {max(th + 0.05, min(there, t + d - 0.45)):.3f});')
         X.sfx(th, "hit")
     # camera: settle-in drift, then lean toward the highlight
     ox, oy = org[0] / bw * 100, org[1] / bh * 100

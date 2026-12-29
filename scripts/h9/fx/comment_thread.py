@@ -26,7 +26,7 @@ SO = _load("_social")
 def comment_thread(X, cid, t, d, p):
     SO.base_css(X)
     rows = SO.items(p.get("items") or p.get("comments") or [])
-    if not rows: rows = [{"name": "观众", "text": p.get("text", "说得太对了")}]
+    if not rows: rows = [{"name": "观众", "text": p["text"]}]
     rows = rows[:20]
     P = X.portrait
     pw = 92.0 if P else 100.0                              # panel width, vmin
@@ -114,14 +114,19 @@ def comment_thread(X, cid, t, d, p):
     t0 = t + 0.35
     span = max(0.4, (min(th, t + d - 0.6) - 0.35) - t0)
     step = min(0.45, span / max(len(rows), 1))
+    moves = []                                   # (when, how far the list has gone up): one ends before the next begins
     for i, (top, bot) in enumerate(tops):
         ti = t0 + i * step
         X.tw(f'tl.from("{s} .wpc-r[data-i=\'{i}\']", {{x:-30, opacity:0, scale:0.94, duration:0.42, ease:"back.out(1.6)"}}, {ti:.3f});')
         X.tw(f'(()=>{{const el=document.querySelector("{s} .wpc-r[data-i=\'{i}\'] .wpc-c"); if(!el) return; const v=+el.dataset.v; if(!v) return; const o={{v:0}};'
              f' tl.to(o, {{v:v, duration:{min(0.8, step * 1.6):.2f}, ease:"power2.out", onUpdate:()=>{{el.textContent = v>=1e4 ? (o.v/1e4).toFixed(1).replace(/\\.0$/,"")+"万" : String(Math.round(o.v));}}}}, {ti + 0.1:.3f});}})();')
         if scroll and bot > view_h:
-            X.tw(f'tl.to("{s} .wpc-l", {{y:"{-(bot - view_h + 1):.2f}vmin", duration:0.45, ease:"power2.inOut"}}, {ti - 0.05:.3f});')
+            moves.append((ti - 0.05, bot - view_h + 1))
         if i < 6: X.sfx(ti, "pop")
+    for i, (when, far) in enumerate(moves):
+        each = min(0.45, moves[i + 1][0] - when) if i + 1 < len(moves) else step
+        glide = "power2.inOut" if each >= 0.3 else "none"        # many comments: the list runs, it does not stutter
+        X.tw(f'tl.to("{s} .wpc-l", {{y:"{-far:.2f}vmin", duration:{each:.3f}, ease:"{glide}"}}, {when:.3f});')
     if hot is not None and 0 <= hot < len(rows):
         top, bot = tops[hot]
         if scroll:

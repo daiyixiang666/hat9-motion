@@ -1,8 +1,8 @@
-# `callout` · 标注引线 (Callout title)
+# `callout` · 引线标注 · Line Callout
 
 <img src="../../assets/previews/fx/callout.webp" width="480" alt="callout 横屏"> <img src="../../assets/previews/fx/callout_v.webp" width="160" alt="callout 竖屏">
 
-**怎么动**：a dot pops on the subject, the leader line draws out, the label slides along it. image | video (+focus) as the ground; one point (x, y, text, sub) or points: [{x, y, text, sub}, …] up to 4. Labels turn left when the point is on the right third, and drop below when it is near the top.
+**怎么动**：主体上弹出一个点，引线画出去，标签沿着线滑出来。底图用 `image` 或 `video`（可配 `focus`）。标一个点写 `x`、`y`、`text`、`sub`；多个点写 `points: [{x, y, text, sub}, …]`，最多 4 个。点在画面右边三分之一时，标签转向左边；靠近顶部时，标签放到下方。
 
 | 项 | 内容 |
 |---|---|

@@ -1,0 +1,273 @@
+{
+ "meta": {
+  "title": "物体承载的六种转场 · 这个仓库的几个数",
+  "aspect": "9:16",
+  "style": "poster",
+  "silent": true,
+  "caption_len": 16,
+  "caption_mode": "reading",
+  "duration": 38.0,
+  "channel": "示例频道",
+  "mascot_mode": "off"
+ },
+ "beats": [
+  {
+   "scene": "title",
+   "title": "仓库自己的数",
+   "sub": "hat9-motion 0.22.0",
+   "line": "这个仓库自己的几个数。",
+   "src": "SKILL.md metadata.version = 0.22.0",
+   "t": 0.0,
+   "d": 2.0
+  },
+  {
+   "scene": "fx",
+   "fx": "glass_number",
+   "value": 243,
+   "from": 0,
+   "unit": "个",
+   "label": "登记的动效和转场",
+   "kicker": "SKILL.md",
+   "line": "一共243个动效和转场。",
+   "src": "SKILL.md description（0.22.0）",
+   "anchor": false,
+   "t": 2.0,
+   "d": 3.2,
+   "tr": "field_cascade"
+  },
+  {
+   "scene": "fx",
+   "fx": "icon_unit",
+   "total": 26,
+   "groups": [
+    [
+     "这条片里出现的 14 种",
+     14
+    ]
+   ],
+   "icon": "chip",
+   "legend": "1 格 = 1 种内置风格",
+   "text": "26 种内置风格",
+   "line": "内置26种风格，这条片里出现14种。",
+   "src": "SKILL.md「内置 26 种风格」；第 4 拍 6 种 + 第 10 拍 8 种",
+   "t": 5.2,
+   "d": 3.2,
+   "tr": "cube_turn"
+  },
+  {
+   "scene": "fx",
+   "fx": "logo_wall",
+   "logos": [
+    "press",
+    "reel",
+    "poster",
+    "ink",
+    "pixel",
+    "clay"
+   ],
+   "title": "其中 6 种",
+   "names": false,
+   "tr": "parade_push",
+   "line": "这里是其中6种。",
+   "src": "styles/press.py reel.py poster.py ink.py pixel.py clay.py",
+   "t": 8.4,
+   "d": 3.2
+  },
+  {
+   "scene": "fx",
+   "fx": "donut",
+   "segments": [
+    [
+     "fx.py 内置",
+     12
+    ],
+    [
+     "fx2",
+     4
+    ],
+    [
+     "fx3",
+     1
+    ],
+    [
+     "fx5",
+     8
+    ]
+   ],
+   "text": "25 种转场",
+   "sub": "0.22.0 · 按定义它们的文件",
+   "line": "转场有25种，分在四个文件里。",
+   "src": "CHANGELOG 0.20.0「17 种转场」+ 0.22.0「新转场 8 种」",
+   "t": 11.6,
+   "d": 3.2,
+   "tr": "clock_wipe"
+  },
+  {
+   "scene": "fx",
+   "fx": "im_chat",
+   "messages": [
+    [
+     "对方",
+     "效果长什么样？"
+    ],
+    [
+     "我",
+     "每个都有预览图"
+    ],
+    [
+     "对方",
+     "发我看看"
+    ]
+   ],
+   "title": "示意对话",
+   "mock": true,
+   "tr": "occluder_pass",
+   "line": "每个效果都有预览图。",
+   "src": "示意对话（不是真实聊天）",
+   "t": 14.8,
+   "d": 3.2
+  },
+  {
+   "scene": "fx",
+   "fx": "media",
+   "items": [
+    {
+     "src": "../fx4/assets/fx/receipt.jpg",
+     "caption": "receipt"
+    },
+    {
+     "src": "../fx4/assets/fx/parallax.jpg",
+     "caption": "parallax"
+    },
+    {
+     "src": "../fx4/assets/fx/halftone.jpg",
+     "caption": "halftone"
+    }
+   ],
+   "sub": "examples/fx4 里的效果预览帧",
+   "tr": "out_of_screen",
+   "line": "比如这三张。",
+   "src": "examples/fx4/assets/fx/receipt.jpg parallax.jpg halftone.jpg",
+   "t": 18.0,
+   "d": 3.2
+  },
+  {
+   "scene": "fx",
+   "fx": "glass_number",
+   "value": 222,
+   "from": 0,
+   "unit": "张",
+   "label": "效果配方卡",
+   "kicker": "references/effects",
+   "line": "每个效果都有配方卡，一共222张。",
+   "anchor": false,
+   "t": 21.2,
+   "d": 2.8,
+   "tr": "occluder_pass",
+   "src": "git ls-tree HEAD references/effects/ = 222（0.22.0）"
+  },
+  {
+   "scene": "fx",
+   "fx": "icon_unit",
+   "total": 57,
+   "groups": [
+    [
+     "tick · pop · key · hit · click 各 4 个",
+     20
+    ]
+   ],
+   "icon": "bolt",
+   "legend": "1 格 = 1 个音效文件",
+   "text": "57 个音效文件",
+   "line": "57个音效文件，有5类各有4个变体。",
+   "t": 24.0,
+   "d": 2.8,
+   "tr": "field_cascade",
+   "src": "git ls-tree HEAD assets/sfx/：57 个文件；tick/pop/key/hit/click 各 4 个"
+  },
+  {
+   "scene": "fx",
+   "fx": "logo_wall",
+   "logos": [
+    "editorial",
+    "minimal",
+    "zine",
+    "riso",
+    "vapor",
+    "hud",
+    "sketch",
+    "papercut"
+   ],
+   "title": "另外 8 种风格",
+   "names": false,
+   "tr": "parade_push",
+   "line": "再看另外8种风格。",
+   "t": 26.8,
+   "d": 2.8,
+   "src": "styles/*.py"
+  },
+  {
+   "scene": "fx",
+   "fx": "im_chat",
+   "messages": [
+    [
+     "对方",
+     "竖屏横屏要做两遍吗？"
+    ],
+    [
+     "我",
+     "同一份 video.json"
+    ],
+    [
+     "我",
+     "换个 --aspect 就行"
+    ]
+   ],
+   "title": "示意对话",
+   "mock": true,
+   "tr": "cube_turn",
+   "line": "横竖屏是同一份文件。",
+   "t": 29.6,
+   "d": 2.8,
+   "src": "示意对话；做法见 AGENTS.md 第 3 条"
+  },
+  {
+   "scene": "fx",
+   "fx": "media",
+   "items": [
+    {
+     "src": "../fx4/assets/fx/glass.jpg",
+     "caption": "glass"
+    },
+    {
+     "src": "../fx4/assets/fx/mosaic.jpg",
+     "caption": "mosaic"
+    },
+    {
+     "src": "../fx4/assets/fx/spotlight.jpg",
+     "caption": "spotlight"
+    }
+   ],
+   "sub": "同一批预览帧里的另外三张",
+   "tr": "out_of_screen",
+   "line": "再看三张。",
+   "t": 32.4,
+   "d": 2.8,
+   "src": "examples/fx4/assets/fx/glass.jpg mosaic.jpg spotlight.jpg"
+  },
+  {
+   "scene": "fx",
+   "fx": "shatter_swap",
+   "from": "188",
+   "to": "218",
+   "label": "仓库里登记的效果",
+   "from_label": "0.20.0",
+   "to_label": "0.22.0",
+   "line": "0.22.0这一版，新加了30个效果。",
+   "t": 35.2,
+   "d": 2.8,
+   "tr": "clock_wipe",
+   "src": "CHANGELOG.md 0.20.0「188 个效果」· 0.22.0「新效果 30 个」"
+  }
+ ]
+}

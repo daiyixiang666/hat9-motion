@@ -120,7 +120,7 @@ def gantt(X, cid, t, d, p):
 .fx .gt .gtlgs { position:absolute; display:flex; gap:24px; } .fx .gt .gtlg { display:flex; align-items:center; gap:10px; font:700 20px var(--f-body); color:var(--muted); }
 .fx .gt .gtlg i { width:18px; height:18px; border-radius:4px; }
 """)
-    inner = (f'<div class="w3 gt">{hh}{"".join(els)}<div class="gtlgs" style="left:{ax0:.0f}px; top:{y1 - 24:.0f}px">{legend}</div>'
+    inner = (f'<div class="w3-root gt">{hh}{"".join(els)}<div class="gtlgs" style="left:{ax0:.0f}px; top:{y1 - 24:.0f}px">{legend}</div>'
              f'{W.mock_tag(X, p, x1 - 70, y0)}</div>')
     X.used_text.update("0123456789.月年")
     _clip(X, cid, t, d, inner, p)
@@ -143,7 +143,8 @@ def gantt(X, cid, t, d, p):
         X.tw(f'tl.to("{s} .gtn", {{x:{X_(now) - X_(lo):.1f}, duration:{min(1.4, d * 0.25):.2f}, ease:"power2.inOut"}}, {te + 0.1:.3f});')
         late = [i for i in range(n) if tasks[i]["a"] > now]
         if late:
-            X.tw(f'tl.to("{", ".join(f"{s} .gtb[data-i=\'{i}\']" for i in late)}", {{opacity:0.35, duration:0.4}}, {te + 0.6:.3f});')
+            later = ", ".join(f"{s} .gtb[data-i='{i}']" for i in late)
+            X.tw(f'tl.to("{later}", {{opacity:0.35, duration:0.4}}, {te + 0.6:.3f});')
     if 0 <= hl < n:
         X.tw(f'tl.fromTo("{s} .gtb.hl", {{scaleY:1}}, {{keyframes:[{{scaleY:1.35, duration:0.12}}, {{scaleY:1, duration:0.3, ease:"back.out(3)"}}], immediateRender:false}}, {te + 0.3:.3f});')
         X.sfx(te + 0.3, "hit")

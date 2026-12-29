@@ -21,10 +21,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from h9 import core  # noqa: E402
+from h9 import core, filmfile  # noqa: E402
 from h9 import voicesync  # noqa: E402
 
-HF = ["npx", "--yes", "hyperframes@0.8.191"]
+from h9.system import hf  # noqa: E402
 
 
 def probe(p):
@@ -65,13 +65,13 @@ def main():
     ap.add_argument("--no-render", action="store_true")
     a = ap.parse_args()
     vp = Path(a.video).resolve(); src = vp.parent
-    v = json.loads(vp.read_text()); meta = v["meta"]
+    v = filmfile.read(vp); meta = v.setdefault("meta", {})
     style = a.style or meta.get("style", "press"); aspect = a.aspect or meta.get("aspect", "16:9")
     out = Path(a.out) if a.out else src / "long"; out.mkdir(parents=True, exist_ok=True)
     X = core.Ctx(v, {"motion": {}}, out, src, aspect)
     wpath = voicesync.resolve(vp, meta)       # with a voice: word times measured on that recording
     if wpath: X.load_words(wpath)
-    words = json.loads(wpath.read_text()) if wpath else []
+    words = json.loads(wpath.read_text(encoding="utf-8-sig")) if wpath else []
     words = [w for x in words for w in (x["words"] if isinstance(x, dict) and "words" in x else [x])]
     voice = src / meta["voice"] if meta.get("voice") else None
     D = probe(voice) + float(meta.get("tail", 0.6)) if voice else float(meta.get("duration", 0))
@@ -102,7 +102,7 @@ def main():
             cm["voice"] = "assets/voice.wav"; cm["tail"] = 0.0 if i1 < len(beats) else float(meta.get("tail", 0.6))
         if words:
             cw = [dict(w, s=round(w["s"] - t0, 3), e=round(w["e"] - t0, 3)) for w in words if t0 - 1e-3 <= w["s"] < t1]
-            (d / "assets" / "words.json").write_text(json.dumps(cw, ensure_ascii=False)); cm["words"] = "assets/words.json"
+            (d / "assets" / "words.json").write_text(json.dumps(cw, ensure_ascii=False), encoding="utf-8"); cm["words"] = "assets/words.json"
         if meta.get("music"):
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t0:.3f}", "-t", f"{t1 - t0:.3f}", "-i", str(src / os.path.expandvars(meta["music"])), str(d / "assets" / "music.wav")], check=True)
             cm["music"] = "assets/music.wav"
@@ -119,7 +119,7 @@ def main():
         head = beats[i0]
         cst = head.get("style") or (head["chapter"].get("style") if isinstance(head.get("chapter"), dict) else None) or style
         cm["style"] = cst
-        (d / "video.json").write_text(json.dumps({"meta": cm, "beats": cb}, ensure_ascii=False, indent=1))
+        (d / "video.json").write_text(json.dumps({"meta": cm, "beats": cb}, ensure_ascii=False, indent=1), encoding="utf-8")
         chapters.append((k + 1, d, t0, t1, cst))
         print(f"chapter {k + 1}: beats {i0}–{i1 - 1}  {t0:.2f}–{t1:.2f} s  style={chapters[-1][4]}")
 
@@ -130,12 +130,12 @@ def main():
                        capture_output=True)
         if a.no_render: return None
         mp4 = d / f"ch{n:02d}.mp4"
-        subprocess.run(HF + ["render", "--quality", a.quality, "--output", str(mp4.resolve())], cwd=b, check=True, capture_output=True)
+        subprocess.run(hf(["render", "--quality", a.quality, "--output", str(mp4.resolve())]), cwd=b, check=True, capture_output=True)
         return mp4
     with ThreadPoolExecutor(max_workers=a.jobs) as ex:
         mp4s = list(ex.map(job, chapters))
     if a.no_render: print("built", len(chapters), "chapters (no render)"); return
-    lst = out / "concat.txt"; lst.write_text("".join(f"file '{m.resolve()}'\n" for m in mp4s))
+    lst = out / "concat.txt"; lst.write_text("".join(f"file '{m.resolve()}'\n" for m in mp4s), encoding="utf-8")
     final = out / f"{vp.stem}_{aspect.replace(':', 'x')}.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(final)], check=True)
     print(f"→ {final}  {probe(final):.2f} s (story {D:.2f} s, {len(chapters)} chapters)")

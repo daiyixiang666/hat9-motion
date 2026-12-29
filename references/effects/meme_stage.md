@@ -1,8 +1,8 @@
-# `meme_stage` · 
+# `meme_stage` · 梗图舞台 · Meme Stage
 
 <img src="../../assets/previews/fx/meme_stage.webp" width="480" alt="meme_stage 横屏"> <img src="../../assets/previews/fx/meme_stage_v.webp" width="160" alt="meme_stage 竖屏">
 
-**怎么动**：
+**怎么动**：每说到一句，一张图像贴纸一样拍到台上，镜头跟着一震；前面的图留在后面叠成堆，或被新图换掉，可配大字说明。
 
 | 项 | 内容 |
 |---|---|

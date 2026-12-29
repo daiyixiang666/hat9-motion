@@ -127,7 +127,7 @@ def svg_art(X, cid, t, d, p):
     pdx, pdy = sw * 0.07 + 20, sh * 0.06 + 20                    # the swap panel: a card behind the art, not the whole page
     swap_bg = (f'<i class="sv-swap" style="left:{sx - pdx:.0f}px; top:{sy - pdy:.0f}px; width:{sw + 2 * pdx:.0f}px; height:{sh + 2 * pdy:.0f}px; background:{swap["bg"]}"></i>'
                f'<i class="sv-panel" style="left:{sx - pdx:.0f}px; top:{sy - pdy:.0f}px; width:{sw + 2 * pdx:.0f}px; height:{sh + 2 * pdy:.0f}px"></i>') if swap else ""
-    _clip(X, cid, t, d, f'<div class="d2 sv">{swap_bg}{art}{head}{cap}</div>', p)
+    _clip(X, cid, t, d, f'<div class="d2-root sv">{swap_bg}{art}{head}{cap}</div>', p)
     S = f"#{cid}"
     n_s = svg.count("sv-s"); n_f = svg.count("sv-f")
     if p.get("draw", True) and n_s:

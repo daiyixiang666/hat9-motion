@@ -47,7 +47,7 @@ def countdown(X, cid, t, d, p):
             f'<circle class="arc" r="{R - sw / 2:.1f}" stroke="{AC}" stroke-width="{sw:.1f}" stroke-linecap="round" transform="rotate(-90)" stroke-dasharray="{C:.1f}" stroke-dashoffset="{C:.1f}"/></svg>')
     dpx = R * (1.05 if max(len(str(v)) for v in seq) == 1 else 0.8)
     digits = "".join(f'<span data-k="{k}" style="font-size:{dpx:.0f}px">{v}</span>' for k, v in enumerate(seq))
-    html = [ring, f'<div class="cd-dg" style="left:{cx - R:.0f}px; top:{cy - R:.0f}px; width:{2 * R:.0f}px; height:{2 * R:.0f}px">{digits}</div>']
+    html = [ring, f'<div class="cd-dg" data-layout-allow-overflow style="left:{cx - R:.0f}px; top:{cy - R:.0f}px; width:{2 * R:.0f}px; height:{2 * R:.0f}px">{digits}</div>']
     if lf: html.append(f'<div class="cd-l" style="top:{y:.0f}px; font-size:{lf.px}px">{S.lines(X, lf)}</div>')
     if reveal:
         rf = fit.fit_text(reveal, w * 0.9, R * 1.2, S.vm(X, 13), S.vm(X, 4), max_lines=2)
@@ -66,8 +66,10 @@ def countdown(X, cid, t, d, p):
     for k in range(n):
         tk = t + 0.35 + k * tick
         sp = f"{s} .cd-dg span[data-k='{k}']"
-        X.tw(f'tl.to("{sp}", {{yPercent:0, duration:0.32, ease:"back.out(1.6)"}}, {tk:.3f});')
-        if k > 0: X.tw(f'tl.to("{s} .cd-dg span[data-k=\'{k - 1}\']", {{yPercent:-100, duration:0.28, ease:"power3.in"}}, {tk - 0.02:.3f});')
+        come = min(0.32, max(0.08, tick - 0.03))           # it stands before the next one pushes it out
+        roll = f'duration:{come:.3f}, ease:"back.out(1.6)"'  # one drum: the old number leaves exactly as the new one comes, never on top of it
+        X.tw(f'tl.to("{sp}", {{yPercent:0, {roll}}}, {tk:.3f});')
+        if k > 0: X.tw(f'tl.to("{s} .cd-dg span[data-k=\'{k - 1}\']", {{yPercent:-100, {roll}}}, {tk:.3f});')
         X.tw(f'tl.fromTo("{s} .arc", {{strokeDashoffset:{C:.1f}}}, {{strokeDashoffset:0, duration:{max(0.2, tick * 0.92):.2f}, ease:"none", immediateRender:false}}, {tk:.3f});')
         X.tw(f'tl.fromTo("{s}", {{x:0}}, {{keyframes:[{{x:-8, duration:0.04}}, {{x:6, duration:0.04}}, {{x:0, duration:0.05}}], immediateRender:false}}, {tk:.3f});')
         X.sfx(tk, "tick")

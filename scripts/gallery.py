@@ -6,6 +6,7 @@
 """
 import html, importlib.util, json, re
 from pathlib import Path
+import h9  # noqa: E402,F401  (UTF-8 on Windows too)
 
 SKILL = Path(__file__).resolve().parent.parent
 PV = SKILL / "assets" / "previews"
@@ -50,7 +51,7 @@ def load(sid):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    tpl = (SKILL / "scripts" / "gallery_template.html").read_text()
+    tpl = (SKILL / "scripts" / "gallery_template.html").read_text(encoding="utf-8")
     cards, files = [], {}
     for sid in ORDER:
         st, doc = load(sid)
@@ -73,7 +74,7 @@ def main():
     <p class="fit"><b>适合</b>{html.escape(fit.strip().rstrip('。'))}</p>
   </div>
 </article>""")
-    log = (SKILL / "CHANGELOG.md").read_text()
+    log = (SKILL / "CHANGELOG.md").read_text(encoding="utf-8")
     log_html = "".join(f"<li>{html.escape(l[2:])}</li>" for l in log.splitlines() if l.startswith("- "))
     if len(cards) == 1:
         kick, h1 = "九帽动效 v0.2 · 样板", "先把一种风格做到位"
@@ -84,8 +85,8 @@ def main():
         lede = "每种风格一条示例片，横屏 16:9。每种风格都<b>对标真实的顶级创作者</b>，有自己的场景、组件和动作语言。点开带声音看。"
     page = (tpl.replace("{{CARDS}}", "".join(cards)).replace("{{CHANGELOG}}", log_html).replace("{{KICK}}", kick).replace("{{H1}}", h1)
             .replace("{{LEDE}}", lede).replace("{{SOLO}}", " solo" if len(cards) == 1 else ""))
-    (OUT / "index.html").write_text(page)
-    (OUT / "files.json").write_text(json.dumps(files, indent=1))
+    (OUT / "index.html").write_text(page, encoding="utf-8")
+    (OUT / "files.json").write_text(json.dumps(files, indent=1), encoding="utf-8")
     print(OUT / "index.html", len(cards), "styles")
 
 

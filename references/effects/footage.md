@@ -1,8 +1,8 @@
-# `footage` · 
+# `footage` · 带字幕素材 · Subtitled Footage
 
 <img src="../../assets/previews/fx/footage.webp" width="480" alt="footage 横屏"> <img src="../../assets/previews/fx/footage_v.webp" width="160" alt="footage 竖屏">
 
-**怎么动**：
+**怎么动**：自带字幕的视频铺满画面缓缓推近，这一段里新加的字幕自动挪开，避开原片字幕所在的区域，两者不叠在一起。
 
 | 项 | 内容 |
 |---|---|

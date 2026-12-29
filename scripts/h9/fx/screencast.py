@@ -7,7 +7,7 @@ p: video (a real recording; an image works as a still) · start (seconds into th
    (0–1 of the frame, or source px), zoom, label}] — or `clicks_json` (the record.mjs json: same shape) · cursor (true) ·
    steps (list of 0–8 lines, step i lights on click i) · hl: [{box:[x,y,w,h], at, until}] key areas
 Adapts: landscape or portrait recordings, 0–12 clicks (0 = a slow push), any step count/length (fitted), clips shorter
-than the beat (holds the last frame).
+than the beat (holds the last frame). The picture of a whole page shows one screen of it and scrolls to every click.
 """
 import importlib.util, json, pathlib, sys
 from h9 import fit
@@ -36,8 +36,10 @@ def screencast(X, cid, t, d, p):
     start = float(p.get("start", 0))
     clicks = list(fit.as_list(p.get("clicks")))
     if not clicks and p.get("clicks_json"):
-        clicks = json.loads(fit._abs(X, p["clicks_json"]).read_text()).get("clicks", [])
-    kind = p.get("frame") or ("phone" if ar < 0.8 else "browser")
+        clicks = json.loads(fit._abs(X, p["clicks_json"]).read_text(encoding="utf-8-sig")).get("clicks", [])
+    page = S.is_page(src, sw, sh)
+    kind = p.get("frame") or (S.page_kind(X, src, sw) if page else "phone" if ar < 0.8 else "browser")
+    if page: ar = S.window(kind, P)
     steps = [str(x) for x in fit.as_list(p.get("steps"))]
     x0, y0, x1, y1 = S.area(X, p)
     aw, ah = x1 - x0, y1 - y0
@@ -51,7 +53,8 @@ def screencast(X, cid, t, d, p):
     else: fx_, fy_ = (x0 if side else x0 + (aw - g["w"]) / 2), y0 + (ah - g["h"]) / 2
     vw, vh = g["vw"], g["vh"]
     k = vw / sw
-    pic = S.vtag(X, src, t, d, vw, vh, start=start) if is_vid else f'<img src="{S.prep(X, src)[0]}" alt="" style="width:{vw:.0f}px; height:{vh:.0f}px; object-fit:cover">'
+    ph = sh * k if page else vh                      # the picture's height
+    pic = S.vtag(X, src, t, d, vw, vh, start=start) if is_vid else f'<img src="{S.prep(X, src)[0]}" alt="" style="width:{vw:.0f}px; height:{ph:.0f}px; object-fit:cover">'
     # click points in viewport px + their times
     pts = []
     for i, c in enumerate(clicks):
@@ -68,11 +71,21 @@ def screencast(X, cid, t, d, p):
         ta = S.cue(X, h.get("at") if isinstance(h, dict) else None, t, t + d * 0.5)
         tu = S.cue(X, h.get("until") if isinstance(h, dict) else None, t, ta + 1.6)
         hls.append((bx * k, by * k, bw_ * k, bh_ * k, ta, tu))
+    scrolls = []                                     # (when, how far) for the picture of a whole page
+    off = 0.0
+    targets = [(q["t"], q["y"], q["y"], q) for q in pts] + [(h[4], h[1], h[1] + h[3], {}) for h in hls]
+    targets.sort(key=lambda x: x[0])
+    for when, lo, hi, q in targets:
+        new = S.scrolled(off, lo, hi, vh, ph) if page else 0.0
+        if new != off: scrolls.append((when, new))
+        off = q["off"] = new
     cur = S.CURSOR if p.get("cursor", True) else ""
     rips = "".join(f'<i class="scr-rip" data-i="{i}" style="transform:translate({q["x"]:.0f}px,{q["y"]:.0f}px)"></i>' for i, q in enumerate(pts))
     hlh = "".join(f'<div class="sc-hole" data-j="{j}" style="left:{a:.0f}px; top:{b:.0f}px; width:{c:.0f}px; height:{e:.0f}px"></div>'
                   f'<div class="scr-hl" data-j="{j}" style="left:{a:.0f}px; top:{b:.0f}px; width:{c:.0f}px; height:{e:.0f}px"></div>' for j, (a, b, c, e, _, _) in enumerate(hls))
-    zoom = f'<div class="scr-zoom sc-zoom" data-layout-allow-overflow style="width:{vw:.0f}px; height:{vh:.0f}px">{pic}{hlh}{rips}{cur}</div>'
+    sheet = f"{pic}{hlh}{rips}"
+    if page: sheet = f'<div class="scr-page sc-page" style="width:{vw:.0f}px; height:{ph:.0f}px">{sheet}</div>'
+    zoom = f'<div class="scr-zoom sc-zoom" data-layout-allow-overflow style="width:{vw:.0f}px; height:{vh:.0f}px">{sheet}{cur}</div>'
     fr = S.frame(X, kind, g, fx_, fy_, zoom, url=p.get("url", ""), tab=p.get("tab", ""), cls="sc-fr")
     # step list
     lst = ""
@@ -106,14 +119,22 @@ def screencast(X, cid, t, d, p):
     # cursor + zoom choreography: ease in on each click, follow to the next, pull out at the end
     zsel = f"{s} .sc-zoom"
     if cur: X.tw(f'tl.set("{s} .scr-cur", {{x:{vw * 0.62:.0f}, y:{vh * 0.7:.0f}}}, {t:.3f});')
-    if not pts:
+    done = t
+    for when, far in scrolls:
+        s0 = max(when - 0.95, done)
+        sd = max(0.3, min(0.9, when - 0.05 - s0))
+        X.tw(f'tl.to("{s} .sc-page", {{y:{-far:.0f}, duration:{sd:.2f}, ease:"power2.inOut"}}, {s0:.3f});')
+        done = when + 0.25
+    if page and not targets:
+        X.tw(f'tl.fromTo("{s} .sc-page", {{y:0}}, {{y:{-min(ph - vh, vh * 0.8):.0f}, duration:{d:.2f}, ease:"none"}}, {t:.3f});')
+    elif not pts:
         X.tw(f'tl.fromTo("{zsel}", {{scale:1, x:0, y:0}}, {{scale:1.08, x:{-vw * 0.04:.0f}, y:{-vh * 0.04:.0f}, duration:{d:.2f}, ease:"none"}}, {t:.3f});')
     px, py = vw * 0.62, vh * 0.7
     zoomed = False
     for i, q in enumerate(pts):
         mv = 0.55
-        if cur: X.tw(f'tl.to("{s} .scr-cur", {{x:{q["x"]:.0f}, y:{q["y"]:.0f}, duration:{mv}, ease:"power2.inOut"}}, {q["t"] - mv:.3f});')
-        zx, zy = S.zoom_xy(vw, vh, q["z"], q["x"], q["y"])
+        if cur: X.tw(f'tl.to("{s} .scr-cur", {{x:{q["x"]:.0f}, y:{q["y"] - q["off"]:.0f}, duration:{mv}, ease:"power2.inOut"}}, {q["t"] - mv:.3f});')
+        zx, zy = S.zoom_xy(vw, vh, q["z"], q["x"], q["y"] - q["off"])
         X.tw(f'tl.to("{zsel}", {{scale:{q["z"]:.3f}, x:{zx:.0f}, y:{zy:.0f}, duration:{0.8 if not zoomed else 0.7}, ease:"power3.inOut"}}, {q["t"] - 0.75:.3f});')
         zoomed = True
         X.tw(f'tl.fromTo("{s} .scr-rip[data-i=\'{i}\']", {{scale:0.2, opacity:1}}, {{scale:1.3, opacity:0, duration:0.55, ease:"power2.out", immediateRender:false}}, {q["t"]:.3f});')

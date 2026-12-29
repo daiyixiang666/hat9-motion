@@ -1,8 +1,8 @@
-# `scanline` · 
+# `scanline` · 扫描线逐块标注 · Scanline
 
 <img src="../../assets/previews/fx/scanline.webp" width="480" alt="scanline 横屏"> <img src="../../assets/previews/fx/scanline_v.webp" width="160" alt="scanline 竖屏">
 
-**怎么动**：
+**怎么动**：发光扫描线扫过文件或图片，扫过处露出淡淡网格，线一碰到目标区块，四角框扣上、标签弹出读数，其余部分略微变暗。
 
 | 项 | 内容 |
 |---|---|

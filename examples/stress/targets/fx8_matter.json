@@ -1,0 +1,27 @@
+{
+ "base": ".",
+ "note": "fx8 matter：liquid_metal / fur_type / ice_melt / neon_tube / brick_type — 最少参数、典型、混排、最长文字、颜色、时刻太早",
+ "beat": 6,
+ "beats": [
+  {"fx": "liquid_metal", "text": "省", "line": "最少参数：一个字。"},
+  {"fx": "liquid_metal", "text": "流动", "label": "钱要动起来", "line": "典型：两个字加说明。"},
+  {"fx": "liquid_metal", "text": "GPT-4o", "tint": "#e8b04a", "label": "一条非常非常长的说明，用来测试它会不会换行、会不会撞到下面的金属字", "line": "字母混排，说明很长。"},
+  {"fx": "liquid_metal", "text": "现金流量", "cue": 0.1, "line": "四个字，时刻太早会被推迟。"},
+  {"fx": "fur_type", "text": "软", "line": "最少参数：一个字。"},
+  {"fx": "fur_type", "text": "更柔软", "stroke": "柔软", "label": "摸一下就知道", "line": "典型：抚过其中两个字。"},
+  {"fx": "fur_type", "text": "97.5%", "color": "#3a7bd5", "color2": "#ffd166", "line": "小数和百分号，自定颜色。"},
+  {"fx": "fur_type", "text": "毛绒绒的", "cue": 0.2, "label": "一条非常非常长的说明，用来测试它会不会换行、会不会撞到毛绒字", "line": "四个字，说明很长。"},
+  {"fx": "ice_melt", "from": 100, "to": 30, "unit": "%", "line": "典型：剩下百分之三十。"},
+  {"fx": "ice_melt", "from": 2590, "to": 1295, "unit": "人", "label": "还在用的人", "line": "只剩一半。"},
+  {"fx": "ice_melt", "from": 12, "to": 0, "unit": "万元", "label": "一条非常非常长的说明，用来测试它会不会换行、会不会撞到冰里的数字", "line": "全部融化。"},
+  {"fx": "ice_melt", "from": "99,999", "to": "93,000", "cue": 0.2, "line": "最长数字，只少一点，时刻太早。"},
+  {"fx": "neon_tube", "text": "开", "line": "最少参数：一个字。"},
+  {"fx": "neon_tube", "text": "营业", "sub": "24 小时", "label": "晚上十一点", "line": "典型：两个字加小字。"},
+  {"fx": "neon_tube", "text": "09:30", "surface": "tile", "colors": ["#ff3d7f", "#ffe14d"], "sub": "OPEN DAILY", "line": "时间，瓷砖墙，两种颜色。"},
+  {"fx": "neon_tube", "text": "流量变现", "surface": "concrete", "cue": 0.1, "label": "一条非常非常长的说明，用来测试它会不会换行、会不会撞到霓虹灯管", "line": "四个字，水泥墙，说明很长。"},
+  {"fx": "brick_type", "text": "7", "line": "最少参数：一个数字。"},
+  {"fx": "brick_type", "text": "2180", "unit_value": 10, "unit": "单", "label": "一块一块搭出来", "line": "典型：每块代表十单。"},
+  {"fx": "brick_type", "text": "流量变现", "colors": ["#e4572e", "#f2b134", "#2a9d6f", "#2f6fde"], "line": "四个字，每个字一种颜色。"},
+  {"fx": "brick_type", "text": "GPT-4o", "cue": 0.2, "label": "一条非常非常长的说明，用来测试它会不会换行、会不会撞到积木字", "line": "字母混排，时刻太早，说明很长。"}
+ ]
+}

@@ -1,5 +1,110 @@
 # 更新记录
 
+## 0.23.0 · 2026-12-29
+
+- 新效果 116 个、新转场 11 种，横屏竖屏各自构图。新效果的配方卡都写了「必填」和「最小写法」，照抄就能出画面。
+- **真 3D**：40 个效果和 5 种转场，真的几何体、玻璃、布料、水和火，有灯光、影子和景深，不用装三维软件。画廊里有单独的「真 3D」按钮；渲染比平面效果慢，一条片子里一两次。
+  - 数字做成实物：`liquid_tubes` 液柱对比 · `data_terrain` 数据山脉 · `night_city` 数据夜城 · `globe_flow` 地球飞线 · `real_volume` 真实体积 · `core_sample` 岩芯占比 · `million_dots` 百万个点。
+  - 机器和设备：`device_hero` 设备亮相 · `vault_open` 金库开门 · `gear_train` 齿轮传动 · `number_wheels` 机械滚轮 · `cube_solve` 魔方还原 · `prism_split` 棱镜分光 · `explode_view` 爆炸图。
+  - 一个词做成实物：`liquid_metal` 液态金属字 · `fur_type` 绒毛字 · `ice_melt` 冰融数字 · `neon_tube` 霓虹灯管 · `brick_type` 积木拼字 · `glass_type` 玻璃大字 · `foil_balloon` 铝膜气球字。
+  - 细小的东西聚成一个：`snow_globe` 水晶球 · `thread_weave` 万缕成线 · `paper_burn` 纸张燃烧 · `ink_drop` 墨入清水 · `photo_cloud` 照片点云 · `swarm_morph` 粒子聚形。
+  - 揭晓、打破、装满：`silk_unveil` 丝绸揭幕 · `slab_shatter` 子弹时间 · `ball_pour` 万球成字 · `domino_run` 多米诺 · `ferrofluid` 磁流体 · `jelly_drop` 果冻字。
+  - 走进一个地方：`gallery_walk` 美术馆长廊 · `popup_book` 立体书 · `monolith` 巨碑 · `paper_plane` 纸飞机 · `sea_mirror` 海上立字 · `infinity_room` 无限镜屋 · `time_tunnel` 时间隧道。
+  - 转场：`silk_sweep` 丝绸掠过 · `ball_flood` 彩球淹没 · `blast_doors` 机械闸门 · `paper_storm` 纸片风暴 · `ring_portal` 圆环穿越。
+- 界面演示（讲产品、讲操作时，画面上真的点一下、滑一下、拖一下）：`tap_press` 点按换数 · `sheet_rise` 行展开成面板 · `list_insert` 插入排行 · `toggle_flow` 开关连锁 · `card_expand` 卡片展开 · `swipe_deck` 左右滑卡 · `type_search` 边打边筛 · `drag_reorder` 拖动排序 · `notif_stack` 通知堆叠 · `step_form` 分步表单 · `pull_refresh` 下拉刷新 · `cursor_tour` 指认界面。
+- AI · 智能体（讲 AI 怎么干活）：`agent_trace` 智能体运行日志 · `gen_develop` 生成显影 · `placeholder_pop` 占位成形 · `voice_orb` 语音球 · `multi_cursor` 多人同屏 · `seg_flood` 智能抠图。
+- 科普图解（讲原理、讲先后和循环）：`sequence_lanes` 时序泳道 · `loop_flow` 回环流程 · `gravity_lens` 引力透镜 · `wave_interference` 波的叠加 · `paper_puppet` 纸偶表演 · `voxel_resolve` 体素成形。
+- 度量 · 地图（用真实数值量长短、比省份、看门槛）：`cut_line` 斩杀线 · `signal_trace` 实时波形 · `arc_progress` 日弧进度 · `phase_disc` 月相比例 · `cluster_zoom` 缩放聚散 · `hex_cartogram` 六边形地图 · `voronoi_split` 势力划分。
+- 卡片编排（几张并列的卡片怎么摆、怎么收成一个结论）：`fan_deal` 扇形发牌 · `cover_flow` 环形轮播 · `stack_cover` 叠卡覆盖 · `shuffle_deck` 洗牌 · `filter_collapse` 筛选合拢 · `pack_up` 打包收纳 · `condense_card` 色块凝卡。
+- 镜头 · 空间（一堆东西沿着路径走、镜头带着看）：`vertigo` 滑动变焦 · `orbit_select` 环绕选中 · `spiral_gather` 旋涡收集 · `curve_conveyor` 弹性画带 · `ring_to_path` 散点成序 · `squeeze_strips` 压缩展开。
+- 照片（一张照片怎么出现、怎么看细节）：`slit_time` 狭缝时间 · `spiral_engrave` 螺旋刻线 · `cinemagraph` 动态照片 · `ascii_pass` 字符画 · `divider_reveal` 分割线揭示 · `redact_lift` 涂黑揭开。
+- 光学表面（数字或标题透过玻璃、镜片、水面看）：`reeded_glass` 条纹玻璃 · `lenticular` 光栅双面 · `wind_poster` 柔性海报 · `silver_ribbon` 流银缎带 · `moire_lens` 摩尔纹透镜 · `photo_ripple` 照片涟漪。
+- 环境背景（一句话停住时的安静背景，一章最多用一次）：`aurora_band` 极光带 · `constellation_form` 星点连线成形 · `rising_dust` 浮尘上升 · `geo_drift` 几何慢转 · `marble_flow` 流体大理石 · `orb_tunnel` 光球穿层。
+- 字效（字自己动起来讲意思）：`text_ring_3d` 文字环 · `stretch_word` 拉伸字 · `cross_tape` 交叉胶带 · `path_text` 路径文字 · `phrase_fill` 文字成像 · `center_build` 居中生长 · `reading_block` 逐行高亮块。
+- 物理（达成、赚到、消失、定下来）：`sand_away` 化沙消散 · `confetti_fall` 彩纸飘落 · `badge_unlock` 成就解锁 · `arc_collect` 飞入计数 · `pinball_path` 弹球接力 · `coin_spin_settle` 尘埃落定 · `vinyl_drop` 黑胶落针。
+- 带东西过去的转场（换话题、换地点、过了一段时间）：`field_cascade` 色场接替 · `occluder_pass` 前景掠过 · `out_of_screen` 冲出屏幕 · `parade_push` 队列推出 · `cube_turn` 立方体转面 · `clock_wipe` 时钟擦除。参数见 `references/video-json.md`。
+- `references/sentence-to-visual.md` 新增「一句话对一个效果」：什么句型用哪个效果、必填哪些字段。
+- 审片台 `hat9.py studio 片子目录`：在浏览器里看片，点画面留标记，AI 助手用 `hat9.py notes` 逐条读、逐条关；数字、颜色、开关、短文字可以自己改，新值构建不过就不写入，⌘Z 撤销。说明见 `references/studio.md`。
+- 版本：`hat9.py snap` 存一版，`hat9.py versions` 列出、对比（`--diff`）、恢复（`--restore`）；恢复之前会先把现在的状态存一版。
+- 透明背景导出 `hat9.py alpha 片子目录 --beat N`：单个效果出 ProRes 4444 / VP9 / PNG 序列，放进剪映、达芬奇、Premiere、Final Cut 叠在自己的视频上；可选衬底、末帧停留、单独的音效文件。真 3D 里有单独主体的效果也能导出，玻璃是真透明的。哪些效果不能透明导出见 `references/alpha.md`。
+- 修正：片子有逐字时间的字幕时，各风格的效果页同时出现两条一样的字幕，现在只留跟着声音走的那一条；效果页上的双语字幕两行排在一起。
+- 修正：竖屏的柱状图 `bars` 和环形图 `donut` 挤在上半屏、下半屏空着，现在按竖屏重新排版，铺到下半屏。
+- 修正：`studio` 三维影棚风格里用效果（`"scene": "fx"`）时画面上看不到效果；`atlas` `iso3d` `chrome3d` 的效果页同样处理，效果出现时背后的三维场景不再画。
+- 修正：有些字没进字体文件，退回系统字体后同一个词里粗细不一，封面上也有；现在页面上出现的每个字都会放进字体文件。
+- 修正：`screen` 风格竖屏里的效果被整体缩小，字太小，现在保持原大小；`reel` 竖屏里效果自带标题时，页面标签移到底部，不再和标题抢位置；情绪底色不再盖住效果。
+- 修正：效果自带标题时，各风格自己的页眉、名牌、胶带和装饰图形让开，不再压在标题上；三维画面上的小字加深、加粗，看得清。
+- 修正：效果页的字幕按各风格字幕框的真实宽度分行，不再断出只有一两个字的行；写了 `"caption": false` 的拍不再出现字幕；片子没有逐字时间时，跟读类和字效类效果不再把同一句话画两遍。
+- 修正：`title` 风格里奖章、唱片、硬币这类圆的东西不再变成方的；`bars` 和 `timeline` 的数据行写成对象也能用。
+- 修正：不同系列的效果放进同一条片子时，内部样式名会相撞，个别字跳到别的位置上（例如 `agent_trace` 和照片类效果同片）；现在各用各的名字，自检里加了一道检查。
+- 修正：**截图类效果的标记对准目标**。截图宽于 1600 像素时，`spotlight` `scroll_shot` 按像素给的框会偏；`spotlight` 铺满全屏、`scroll_shot` 在竖屏里放横图时也会偏，现在都落在目标上。整页长截图用在 `cursor` `spotlight` `screencast` 里不再缩成一条细线，而是显示一屏、滚到每个目标。
+- 修正：`poster` 风格的引语页不写人名也能建；`choose_one` 的长标题不再被「示意」角标压住；`decision_tree` 的长文字放得下；`screen` 风格竖屏里来源不再被截断。
+- 修正：抓整页截图时，卡片很多的网页能认出全部小标题。
+- 修正：**渲染前的检查不再误拦**。以前动画里有字被卡片短暂经过、对比度差一点点，整条片子就不渲染，约四分之一的效果会碰到；现在只有脚本报错、素材缺失才拦，其余列成提示，成片照样过出片后的自检。3D 画面在检查时只用草稿画质，最重的 `liquid_metal` 从两分多钟降到 10 秒；检查真的超时也不再当成错误。六个手机界面效果（`sheet_rise` `list_insert` `toggle_flow` `card_expand` `swipe_deck` `type_search`）的写法会被检查当成错误，已改，画面不变，移动更平滑。
+- 修正：`quick` 和 `plan` 遇到很短的第一句，开场是一页纯文字，成片自检会判「像 PPT」；现在开场有画面，两秒内也能放完。
+- 画廊在手机上重新排过：分类一行滑动，竖屏预览两个一排；字体慢的时候先显示内容。
+- 修正：不到两秒的短拍会整体加速，`stack_build` `card_wall` `side_stat` 这类效果的画面、还有实拍和照片，因此提前消失，拍尾露出空页；现在画面留到这一拍结束。
+- 修正：字幕不再挡住效果里的字。横屏和竖屏每个效果都量过，被挡的二十来个（筛选卡片的「淘汰」标签、多人光标的名字牌、天平的结论等）已经挪开；压力测试加了这道检查 `caption_covers_text`。
+- 修正：**真人口播和图形同屏**（小窗、分屏、卡片、圆形头像）时，约三分之一的效果会被切掉一块字，横屏分屏时超过三分之二。现在每个效果先按整页排好，再缩小放进人让出来的那块，每个效果在每种布局里都量过，不再丢字。各风格自己的画面、底纹、字幕和转场在人旁边也逐个看过：字幕移到图形和人之间，不盖脸，颜色按露出来的底色配；带着两页走的转场只在图形那块里发生，人不动。整片一个场景的六种风格放不下真人，构建时会说明。说明见 `references/presenter.md`。
+- 修正：平台字幕预设 `caption_preset`（抖音、视频号、小红书、B 站、YouTube）在每种风格里都是完整的一套，不再混进风格自己的颜色和底板；双语字幕的两行、逐字高亮、多人对话的名牌在每种风格里都照常，用录音对时以后说话人也不会丢；`pixel` 的效果页有字幕了，翻译、逐字高亮和说话人的名字、头像都画在它的对话框里；没写 `line` 的效果页上，字幕不再压住图。
+- 修正：断行不再拆开词、日期、人名、数字和单位，用 `*…*` 标出来的短语也保持完整；字幕、标题、清单和三维场景里的字用同一套规则。
+- 修正：字幕里「46,479」这样的数字不再被拆到两屏；几种风格里，字幕不再压住画面底部的小字。
+- 修正：标题和正文太长时先缩小、再多排一行，不再用「…」截掉；算字数时两个英文字母算一个汉字。
+- 英文口播：停顿按英文标点算，字幕和标题按英文单词的真实宽度分行。
+- 修正：内容转场和立体转场之后，下一拍露出来时标题和卡片已经就位，不再当着观众重播一遍入场，也不会晚一两秒再响一声入场音效；数字照样在画面露出来之后才开始数。
+- 修正：`chrome3d` 和 `hud` 里有一处动画每次打开顺序都不同，分段渲染时可能闪一下，现在固定；`clip_style` 的那句话在六种风格的竖屏里出现两遍，现在只有一遍。
+- 修正：`marks` 写错格式时，构建会指出第几拍、哪一项、正确写法，不再只报一行程序错误。
+- 修正：`reel` 竖屏页脚里，来源和说明挤在一行时来源会被截掉半截，现在来源始终写全，放不下的时候缩短说明。
+- 转场名写错时构建会停下，指出第几拍并给出最接近的名字（之前会悄悄变成硬切）。
+- 修正：beat 上写了转场名，就只走这个转场，不再叠上风格自己的切法；以前 `flat` `papercut` `pixel` `riso` `teleshop` `yuefen` 里会悄悄变成硬切。前后两拍接不上、转场画不了时，构建会说明原因。
+- 修正：**实拍视频**现在跟着自己那一拍一起被切开、翻走、带走；以前转场时实拍会盖住整个画面，或者到切点才出来。
+- 修正：`through_glyph` `out_of_screen` `parade_push` 挑的是整个数字、整个词、整个标题，不再是半个字或背景里的淡色大字，飞出来的东西不出画面；转场结束后，图上的标签不再缺；在预览里往回拖，转场也是对的。
+- 修正：`bauhaus` `papercut` `flat` `screen` `thread` `yuefen` 几种风格，以及 `bar_race` `magnet_sort` `timeline` `media`，开头会先闪一下最终的样子再重新入场，现在直接从入场开始。
+- 新检查（`craft_lint`，只提醒、不拦）：入场全是同一种淡入上移 `fade-up-sameness`、从零放大又没写从哪里长 `scale-from-nothing`、进场退场一模一样 `exit-like-entrance`、一拍里循环装饰太多 `many-loops`、开头一秒元素太多 `stagger-flood`。`review` 数剪辑间隔时，擦除和溶解这类渐变转场也算一次切换。
+- 修正：**几个效果放进同一条片子**时会互相改对方的样子（两百来对，例如「通知」加「下期预告」），有五对会丢掉一整页的排版；`clay` `thread` 里标题会滑出画面。现在每个效果只管自己那一拍，两页 `handwrite` 也可以用不同的笔迹。
+- 修正：**每个效果在 26 种风格里都量了一遍**，看不看得清。浅色卡片配深色底的风格（`bauhaus` `papercut` `yuefen` `vapor` `teleshop`）和各风格的红色页面上，卡片里有些小字、数字和标记跟卡片一个颜色，现在按卡片的颜色配；照片或深色画面铺满时，页眉、字幕和来源换成浅色字，背后加一层柔和的压暗；划线和高亮块不再和底色一样。评分、核对结果这类红绿标记在深色卡片上也看得清。
+- 修正：**片子里不再出现没人写过的字**。以前有的效果会在角上印出自己的代号，漏写内容时会印出示例里的公司名和数字；现在代号只在写了 `fxid` 时出现，漏写内容时构建会停下，说明是第几段、哪个效果、还缺哪个字段。
+- 写错时给一句看得懂的话：JSON 少了逗号或括号、必填字段没写、效果、场景或风格的名字拼错，都会指出在第几段、该改什么，名字拼错时给出最接近的那个。
+- 修正：横屏的效果页上，`bauhaus` `iso3d` `teleshop` `yuefen` `clay` `thread` `doc` 的页眉、字幕和来源不再压住效果的标题和图上的标签；`thread` 的深色页面不再蒙着一层灰；效果自带底色时，页眉和来源跟着换字色。
+- 修正：各风格自己的画面里，被卡片、贴纸、印章压住的字都让开了（`flat` 的钱包和台阶、`papercut` 的票根、`zine` 的印章、`ink` 的挂轴、`title` 的胶片、`minimal` 的年份、`screen` 的价格卡）；特别长的数字和价格不再伸出自己的框（`pixel` `screen` `sketch` `teleshop`）。
+- 修正：`pixel` 风格里的屏幕、文件和照片不再被马赛克糊掉；`one_to_many` 的人群墙在有纸纹的风格里不再看不见；`title` 风格里用三连效果 `triple` 时构建不再停下来。
+- 修正：自动补停顿（`meta.gaps`）不再切断一个词；字幕不再把书名、片名从《》中间拆开。
+- 修正：`teleshop` `clay` 的效果页上实拍画面被底色盖住；`screen` 的效果页上实拍和字不出来，横屏时实拍和窗口对不齐，竖屏窗口现在一直铺到底边；`doc` 竖屏的页眉不再压住标题；`flat` 深色页的数字和星星看得见；`interlude` 没有画面时在浅色风格里也读得清。
+- 修正：尺寸小、比例特别的视频在 `media` `match_cut` `mosaic` `collage` `device_spin` 里现在铺满画框；写了 `"caption": false` 的拍不再印出「False」；切片类转场里电影黑边和颗粒不再消失。
+- 修正：横屏和竖屏同时构建、或者同一个目录里两条片子一起构建时，不再偶尔停下，也不会用错对方的字幕时间。
+- 修正：`host_point` 的小字保持大小；清单的序号不再单独占一行；`teleshop` 里带重点词的两行字幕不再变得很小；`teleshop` `yuefen` `clay` 竖屏的名牌不再压住效果的第一行。
+- 修正：`strike_fix` 的改正词比划掉的词长时不再冲出画面；横屏没有主体时字更大，改正词落下那一刻页边整栏变成强调色。`teleshop` 的英文和数字换成同风格的窄体粗字，不再换错行、压到字幕。
+- 修正：没有人声、只有零星音效的片子，第一下音效的峰值不再过高。
+- 修正：分镜检查把按自己的 `cue` / `at` 落在口播词上的大字误报成「画面早」，现在按效果真正落定的时刻比；报出来时会写明该改哪个参数。
+- 新命令 `hat9.py fonts`：看缺哪些字体、多大、什么许可；`--get` 从官方仓库自动下载，核对校验值以后才用。四款核心字体 44 MB，放在 `~/.cache/hat9-motion/fonts`，更新 skill 不会丢。缺字体的提示里直接给出这条命令；只能去官网下载的几款没装时，先用思源黑体代替，`chrome3d`、`iso3d` 不再停下来。
+- `hat9.py quick` / `plan` 的自动分镜重写：有数字用数字类画面，列举用清单，先后用步骤，「不是…是…」用对比，提问用搜索框，剩下的句子跟着声音走，整句大字最多占四分之一。以前几乎每句都是一屏大字，还会被自己的渲染前检查拦下。
+  - 数字：「每 100 个里有 78 个」「10 家店里只有 3 家」「三分之二」画成数得出来的图标；一句话里有几个数字时逐个翻页；「以前…现在…」画出变化；历年数字用柱状图或真 3D 液柱。汉字写的数字、英文句子里的数字都能读；单位、万 / 亿、「不到」「不得超过」一直跟着数字。
+  - 一连串年份用时间隧道或时间线；「第一…第二…第三…」合成一页清单，念到哪条出哪条。
+  - 合适的句子直接放真 3D 场景。录音留的时间不够、或者字太多放不下时，构建自动换成备用画面（beat 里的 `least` + `else`，自己写分镜也能用）。不想要真 3D 加 `--no-3d`。
+  - `quick` 先出配音再按它对时间，真 3D 用预览画质渲染，出片更快；`plan --style` 可以直接选风格。
+- 修正：英文和中英混排的字幕、跟读类效果保留单词之间的空格（以前「Claude Code」会变成「ClaudeCode」），一个英文名字也不会再被拆到两屏。
+- 修正：片子用逐字字幕、这一拍又没写 `line` 时，部分效果会伸到字幕下面；现在都给字幕留出位置。
+- 31 个老效果以前没有压力测试输入，这次全部补上，横屏竖屏、极短极长的内容都测过，修好了发现的问题：`action_card` 长网址完整显示、印章不压字；`handwrite` 长句自动换行，字更大；`odometer` 数字放大；`pour_fill` 高水位时数字不再被水面切开；`dial` `strike_fix` `chip_cycle` `word_mosaic` `scan_field` 重新排版；`one_to_many` 的计数不再挡住中间那个人的脸，竖屏开头不再压着字幕。
+- `number_pages` 重新设计：整句写在顶上，念到哪个数字，哪个数字放大成一张卡，每页最多三个；「加盟收入 6.2 亿元，占 2.5%」这样后一个数字没有名字的，卡上写「加盟收入占比」。`icon_unit` 可以按个数亮（10 家店亮 3 家），图标重画，新增视频、页面、日期、时钟。`odometer` 新增 `title` 和 `at`，数字背后是一整面跟着滚的淡数字。`bars` 只在柱子是年份、月份时标增长，下跌时箭头朝下；不想标写 `"growth": false`。
+- 新字段：`caption_until: "@词"` 让字幕只出到这个词之前，后半句由画面自己写出来；`reaction` 的 `"fit": "whole"` 把横图整张放进竖屏，`text_at` 决定花字在上还是在下；`code` 的 `file` 可以写成 `路径#函数名`，只显示那个函数，`hl` 可以直接写代码里的词。
+- 修正：竖屏下半屏的长字不再伸进平台右侧的按钮区（`ranking` `china_map` `stacked_bars` `scale_compare` `cite_video` `map_route` `code` `interlude` `cold_open` `chapter_breather` `cite_stack`）；`media` 放大靠边的一张图时，图和说明不再滑出画面。压力测试报告里不再有「已知问题」一栏。
+- 修正：`receipt_zoom` 的长名目会冲出画面右边，现在分成两行；`word_ride` `echo_words` 的大字不再扫过顶部的话题行，占满整行的字两头不再淡掉；`price_tag_flip` 的物品名和备注不再碰到话题行和价签；`interview` 主持人的名牌不再被视频小窗压住；`podcast` `audio_quote` 换句时前后两句不再叠在一起；报纸风 `stores` 竖屏的差额标签不再压住数字。
+- 修正：长视频是分成几段同时渲染再拼起来的，有些效果在两段的接缝处会跳一下，因为每一段是从中间开始画的。全部效果按这种方式查了一遍，修好了 `think_loop` `hud_lock` `seat_swarm` `comment_thread` `topple` `steps` `countdown` `loading` `table` `number_pages` 和报纸风 `wheel`。
+- 修正：`pair_check` 两边都放图片时，这一拍后半段的动画会停住。现在任何一条动画找不到对象，都不再影响同一条片子里的其他动画。
+- 修正：`list_stack` `steps` `number_pages` `icon_unit` 背后的淡色大数字，念到第一条之前会全部叠在一起；`countdown` 换数时新旧两个数字会重叠，现在像滚筒一样一个推走另一个。
+- 修正：`breather` `myth_bust` 和几款海报风画面的断行，不会再有一行以逗号开头；`combo` 的单位跟在数字旁边；`review_card` 的大分数、`suspense` 竖屏的倒数、海报风 `hundred` 的百分数不再超出自己的框；`cartoon` `neon` 放在浅色页面上也看得清，`callout` 的小字有了自己的底；`search_box` 的联想词让开字幕；`converge` 的合计数字在短拍里也能数完。
+- 说明补全：108 个老效果补了中文名和适合的句子，84 个老效果的「怎么动」改成中文。
+- 九个以前没有配方卡的效果补上了：`blur_focus` `reaction` `think_loop` `pop` `chapter_breather` `line_csv` `loading` `slice_text` `dual`，示例 `examples/fx8_rhythm`。
+- `hat9.py fx 名字` 给出每个效果的说明、参数和可以直接复制的写法；`hat9.py fx 价格` 按一个词找效果。
+- 修正：`hat9.py plan` 出的分镜直接构建会停下来，说缺逐字时间；现在分镜里带着全文 `meta.script`，没有录音时按字数估时间，出静音版，以后加录音再按录音对时。
+- 修正：压缩包和单文件版里缺 `atlas` 风格要用的国界、航线和纸纹数据，单文件版还缺安全区检查的脚本和第三方许可证；单文件版把说明和风格排在最前面，只能聊天的助手先读到有用的部分。
+- 轻量装法：不下载画廊的预览图，约 60 MB，做法见 README「安装」。
+- 修正：Python 3.9、3.10、3.11 构建时报语法错误（0.16.0 起），现在 3.9 以上都能用。
+- 修正：中文 Windows 默认按 GBK 读写文件，第一条命令就会报错；现在所有脚本固定用 UTF-8，`npx` 在 Windows 上也能启动，提示里的命令写成 `python`；PowerShell 写出来的 JSON（开头带 BOM）也能读。
+- 修正：截网页的 `url_brief` 和 `ui_capture` 在 Windows 上、在没装 Chrome 的电脑上找不到浏览器；现在直接用渲染器自带的那个。
+- 连不上 jsDelivr 或 Google 的网络（国内常见）也能出片：页面脚本自动换 npmmirror 镜像，渲染器自己的浏览器下载不了就用电脑里的 Chrome 或 Edge；`doctor` 会写明用的是哪一个。
+- 缺 Python 包时只说缺哪个、怎么装，不再是一屏报错；`doctor` 把 fonttools、pillow、numpy 列为必需。用 zip 安装包重做示例片时，会说明录音和照片要到完整仓库里拿。
+- 示例：`examples/fx6_ui`、`examples/fx7_*` 和 `examples/fx8_*`，数字出处见各自的 `SOURCES.md`。
+
 ## 0.22.0 · 2026-11-22
 - 新效果 30 个、新转场 8 种，每个都有配方卡和横竖屏预览，横屏和竖屏各自构图；表示数值的长度、面积、角度、高度都按真实数值算。
 - 开场钩子（画廊分类「钩子」）：`versus_slam` 两相对撞 · `myth_bust` 破除误解 · `tiny_vs_giant` 以小见大 · `price_tag_flip` 价签翻面 · `blank_fill` 填空揭晓 · `receipt_zoom` 单据放大，给片子的前 3 秒用。

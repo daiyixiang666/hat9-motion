@@ -10,6 +10,7 @@ stops, the page's own description and first paragraph become the card text, so e
 """
 import argparse, json, subprocess, sys
 from pathlib import Path
+import h9  # noqa: E402,F401  (UTF-8 on Windows too)
 
 HERE = Path(__file__).resolve().parent
 
@@ -28,10 +29,10 @@ def main():
     if a.mobile: cmd += ["--mobile"]
     if a.width: cmd += ["--width", str(a.width)]
     for f in a.find: cmd += ["--find", f]
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode:
         sys.exit(f"url_brief: could not capture {a.url}\n{r.stderr.strip()}")
-    page = json.loads(js.read_text())
+    page = json.loads(js.read_text(encoding="utf-8-sig"))
     heads = [h for h in page.get("headings", []) if h.get("level", 2) <= 2 and h.get("y", 0) > 200]
     if len(heads) > a.stops:                       # spread the stops over the page instead of taking the first few
         step = len(heads) / a.stops
@@ -47,7 +48,7 @@ def main():
         {"scene": "fx", "fx": "cite_article", "outlet": page.get("site", ""), "headline": page.get("title", ""), "dek": page.get("description", ""),
          "excerpt": excerpt, "url": a.url, "image": str(png.name), "line": "（写这一句口播）", "src": a.url},
     ]
-    (out / "beats.json").write_text(json.dumps(beats, ensure_ascii=False, indent=1))
+    (out / "beats.json").write_text(json.dumps(beats, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{png}  {page['width']}×{page['height']}  {len(stops)} stops · {out / 'beats.json'}")
 
 

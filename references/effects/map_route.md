@@ -1,8 +1,8 @@
-# `map_route` · 
+# `map_route` · 地图路线 · Map Route
 
 <img src="../../assets/previews/fx/map_route.webp" width="480" alt="map_route 横屏"> <img src="../../assets/previews/fx/map_route_v.webp" width="160" alt="map_route 竖屏">
 
-**怎么动**：
+**怎么动**：地图上从起点沿弧线向终点画出路线，发光端点带着交通工具前进，起终点图钉弹出并标名，行程数字以小标签依次跳入。
 
 | 项 | 内容 |
 |---|---|

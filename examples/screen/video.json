@@ -28,6 +28,9 @@
  "beats": [
   {
    "scene": "dash",
+   "title": "weekly_active_users",
+   "series_unit": "M",
+   "donut_tag": "PAID",
    "t": 0,
    "at_num": "@八亿",
    "at_paid": "@百分之五",
@@ -64,6 +67,9 @@
   },
   {
    "scene": "api",
+   "rate_title": "tokens / min",
+   "log_unit": "tok",
+   "endpoints": ["/v1/responses", "/v1/chat/completions", "/v1/embeddings", "/v1/responses", "/v1/realtime", "/v1/images", "/v1/responses"],
    "t": "@现在它",
    "at_num": "@六十亿",
    "label": "API 每分钟处理的 token",

@@ -1,8 +1,8 @@
-# `handwrite` · 
+# `handwrite` · 手写笔记 · Handwriting
 
 <img src="../../assets/previews/fx/handwrite.webp" width="480" alt="handwrite 横屏"> <img src="../../assets/previews/fx/handwrite_v.webp" width="160" alt="handwrite 竖屏">
 
-**怎么动**：
+**怎么动**：一张贴着胶带的本子纸上，笔尖一行行写出笔记，墨迹跟着笔走，写完后重点词被手绘下划线或圆圈标出。
 
 | 项 | 内容 |
 |---|---|

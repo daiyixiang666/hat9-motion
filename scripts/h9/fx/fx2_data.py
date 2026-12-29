@@ -14,30 +14,30 @@ A = sys.modules["h9fx__fx2"]
 K = A.K
 
 CSS = r"""
-.f2 .zs-bar { position:absolute; transform-origin:50% 100%; border-radius:var(--k-rs) var(--k-rs) 0 0; }
-.f2 .zs-a { background:var(--fg); } .f2 .zs-b { background:var(--accent); }
-.f2 .zs-dot { position:absolute; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%; background:var(--fg); opacity:0; }
-.f2 .zs-ring { position:absolute; width:120px; height:120px; margin:-60px 0 0 -60px; border-radius:50%; border:4px solid var(--fg); opacity:0; }
-.f2 .zs-gl { position:absolute; height:3px; background:color-mix(in srgb, var(--fg) 24%, transparent); }
-.f2 .zs-gt { position:absolute; font:700 28px var(--f-mono, monospace); color:var(--muted); white-space:nowrap; transform:translateY(-120%); }
-.f2 .zs-lab { position:absolute; white-space:nowrap; }
-.f2 .zs-lab .n { display:block; font:800 38px var(--f-body); color:var(--muted); }
-.f2 .zs-lab .v { display:block; font-family:var(--f-num, var(--f-display)); font-weight:900; line-height:1.05; }
-.f2 .zs-ro { position:absolute; white-space:nowrap; font:900 46px var(--f-display); color:var(--accent); text-align:center; }
-.f2 .zs-top { position:absolute; height:120px; background:linear-gradient(180deg, var(--bg), transparent); pointer-events:none; }
-.f2 .zs-base { position:absolute; height:6px; background:var(--fg); }
-.f2 .zs-over { position:absolute; text-align:center; opacity:0; }
-.f2 .zs-over b { display:inline-block; font:900 36px var(--f-body); color:var(--k-on); white-space:nowrap; }
-.f2 .sm-c { position:absolute; border-radius:var(--k-r); background:color-mix(in srgb, var(--fg) 5%, var(--bg)); outline:2px solid color-mix(in srgb, var(--fg) 14%, transparent); outline-offset:-2px; }
-.f2 .sm-c.hl { outline:5px solid var(--accent); outline-offset:-5px; }
-.f2 .sm-n { position:absolute; left:16px; top:12px; font:800 34px var(--f-body); color:var(--fg); white-space:nowrap; }
-.f2 .sm-s { position:absolute; right:16px; top:18px; font:700 26px var(--f-mono, monospace); color:var(--muted); white-space:nowrap; }
-.f2 .sm-c.hl .sm-n { color:var(--accent); }
-.f2 .sm-b { position:absolute; bottom:0; transform-origin:50% 100%; background:color-mix(in srgb, var(--fg) 70%, var(--bg)); border-radius:3px 3px 0 0; }
-.f2 .sm-c.hl .sm-b, .f2 .sm-big .sm-b { background:var(--accent); }
-.f2 .sm-tr { position:absolute; height:3px; background:color-mix(in srgb, var(--fg) 22%, transparent); }
-.f2 .sm-big { position:absolute; }
-.f2 .sm-bx { position:absolute; font:700 26px var(--f-mono, monospace); color:var(--muted); white-space:nowrap; }
+.f2-root .zs-bar { position:absolute; transform-origin:50% 100%; border-radius:var(--k-rs) var(--k-rs) 0 0; }
+.f2-root .zs-a { background:var(--fg); } .f2-root .zs-b { background:var(--accent); }
+.f2-root .zs-dot { position:absolute; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%; background:var(--fg); opacity:0; }
+.f2-root .zs-ring { position:absolute; width:120px; height:120px; margin:-60px 0 0 -60px; border-radius:50%; border:4px solid var(--fg); opacity:0; }
+.f2-root .zs-gl { position:absolute; height:3px; background:color-mix(in srgb, var(--fg) 24%, transparent); }
+.f2-root .zs-gt { position:absolute; font:700 28px var(--f-mono, monospace); color:var(--muted); white-space:nowrap; transform:translateY(-120%); }
+.f2-root .zs-lab { position:absolute; white-space:nowrap; }
+.f2-root .zs-lab .n { display:block; font:800 38px var(--f-body); color:var(--muted); }
+.f2-root .zs-lab .v { display:block; font-family:var(--f-num, var(--f-display)); font-weight:900; line-height:1.05; }
+.f2-root .zs-ro { position:absolute; white-space:nowrap; font:900 46px var(--f-display); color:var(--accent); text-align:center; }
+.f2-root .zs-top { position:absolute; height:120px; background:linear-gradient(180deg, var(--bg), transparent); pointer-events:none; }
+.f2-root .zs-base { position:absolute; height:6px; background:var(--fg); }
+.f2-root .zs-over { position:absolute; text-align:center; opacity:0; }
+.f2-root .zs-over b { display:inline-block; font:900 36px var(--f-body); color:var(--k-on); white-space:nowrap; }
+.f2-root .sm-c { position:absolute; border-radius:var(--k-r); background:color-mix(in srgb, var(--fg) 5%, var(--bg)); outline:2px solid color-mix(in srgb, var(--fg) 14%, transparent); outline-offset:-2px; }
+.f2-root .sm-c.hl { outline:5px solid var(--accent); outline-offset:-5px; }
+.f2-root .sm-n { position:absolute; left:16px; top:12px; font:800 34px var(--f-body); color:var(--fg); white-space:nowrap; }
+.f2-root .sm-s { position:absolute; right:16px; top:18px; font:700 26px var(--f-mono, monospace); color:var(--muted); white-space:nowrap; }
+.f2-root .sm-c.hl .sm-n { color:var(--accent); }
+.f2-root .sm-b { position:absolute; bottom:0; transform-origin:50% 100%; background:color-mix(in srgb, var(--fg) 70%, var(--bg)); border-radius:3px 3px 0 0; }
+.f2-root .sm-c.hl .sm-b, .f2-root .sm-big .sm-b { background:var(--accent); }
+.f2-root .sm-tr { position:absolute; height:3px; background:color-mix(in srgb, var(--fg) 22%, transparent); }
+.f2-root .sm-big { position:absolute; }
+.f2-root .sm-bx { position:absolute; font:700 26px var(--f-mono, monospace); color:var(--muted); white-space:nowrap; }
 """
 
 
@@ -90,7 +90,7 @@ def zoom_scale(X, cid, t, d, p):
     lab_top = G["y0"] + hh + 6
     lab_h = 150 if P else 120
     py = lab_top + lab_h + (110 if P else 70)
-    yb = G["floor"] - 6
+    yb = G["floor"] - (6 if P else 40)          # 16:9: above the source row
     Hp = yb - py
     ka = math.ceil(math.log10(va) + 1e-9)
     if va / 10 ** ka > 0.62:
@@ -156,6 +156,21 @@ def zoom_scale(X, cid, t, d, p):
 
 
 # ------------------------------------------------------------------------------------------------ small_multiples
+def _grid_cols(n, w, h, gap, most):
+    """columns for n small charts: no half-empty last row if it can be helped, cells a little wider than tall"""
+    best = None
+    for cols in range(1, min(most, n) + 1):
+        rows = math.ceil(n / cols)
+        cw = (w - (cols - 1) * gap) / cols
+        ch = (h - (rows - 1) * gap) / rows
+        empty = cols * rows - n
+        shape = abs(math.log(cw / ch / 1.5))
+        score = 3.0 * empty / n + shape
+        if best is None or score < best[0]:
+            best = (score, cols)
+    return best[1]
+
+
 def small_multiples(X, cid, t, d, p):
     """小倍数图 Small Multiples: up to twelve mini-charts on one shared scale in a 3 × 4 grid, drawing one after another in
     reading order; then one is singled out — outlined in the accent and, in 9:16, lifted into a full-width version
@@ -190,11 +205,11 @@ def small_multiples(X, cid, t, d, p):
     head = ""
     if p.get("title") or p.get("note"):
         head, hh = A.head(X, p, G["x0"], G["y0"], G["w"])
-    cols = 3 if P else 4
-    nrow = math.ceil(n / cols)
     gap = 18 if P else 20
     top = G["y0"] + hh + 6
-    cw = (G["w"] - (cols - 1) * gap) / cols
+    cols = _grid_cols(n, G["tx1"] - G["x0"], G["y1"] - top, gap, 3 if P else 5)
+    nrow = math.ceil(n / cols)
+    cw = (G["tx1"] - G["x0"] - (cols - 1) * gap) / cols
     ch = (G["y1"] - top - (nrow - 1) * gap) / nrow
     vmax = max(max(r["values"]) for r in rows_) or 1.0
     html = [head]
@@ -203,10 +218,17 @@ def small_multiples(X, cid, t, d, p):
         c_, r_ = i % cols, i // cols
         x = G["x0"] + c_ * (cw + gap)
         y = top + r_ * (ch + gap)
-        npx, nl = A.fit_px(r["name"], cw * 0.6, 44, 34, 22, max_lines=1)
+        note_px = 26.0
+        note_w = 0.0
+        if r["note"]:
+            note_w = A.FT.width(r["note"], mono=True) * note_px
+            if note_w > cw * 0.42:
+                note_px = max(18.0, note_px * cw * 0.42 / note_w)
+                note_w = A.FT.width(r["note"], mono=True) * note_px
+        npx, nl = A.fit_px(r["name"], cw - 32 - (note_w + 12 if note_w else 0), 44, 34, 20, max_lines=1)
         inner = f'<span class="sm-n" style="font-size:{npx:.0f}px">{X.rich(nl[0])}</span>'
         if r["note"]:
-            inner += f'<span class="sm-s">{X.rich(r["note"])}</span>'
+            inner += f'<span class="sm-s" style="font-size:{note_px:.0f}px">{X.rich(r["note"])}</span>'
         px0, px1 = 16, cw - 16
         cy0, cy1 = 64, ch - 16
         m = len(r["values"])

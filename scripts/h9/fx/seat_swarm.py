@@ -118,9 +118,11 @@ def seat_swarm(X, cid, t, d, p):
     ring_r = dd * 0.62
     ring = (f'<svg class="ss-ring" style="left:{tx - ring_r - 6:.1f}px; top:{ty - ring_r - 6:.1f}px" width="{2 * ring_r + 12:.0f}" height="{2 * ring_r + 12:.0f}">'
             f'<circle cx="{ring_r + 6:.1f}" cy="{ring_r + 6:.1f}" r="{ring_r:.1f}" style="stroke-width:{max(3, dd * 0.05):.1f}px"/></svg>')
-    lab = p.get("seat_label", "1 个空位")
+    lab = str(p.get("seat_label") or "")
     X.used_text.update(lab)
-    lab_html = f'<div class="mt-pill ss-lab" style="left:{tx:.0f}px; top:{ty - ring_r - 18:.0f}px">{X.rich(lab)}</div>'
+    lab_html = ""
+    if lab:
+        lab_html = f'<div class="mt-pill ss-lab" style="left:{tx:.0f}px; top:{ty - ring_r - 18:.0f}px">{X.rich(lab)}</div>'
     # the swarm: dots in waves, one wave per anchor, in proportion to the step
     n = int(p.get("dots", 130))
     pal = M.swarm_palette(X, p, sk)
@@ -173,7 +175,8 @@ def seat_swarm(X, cid, t, d, p):
     ih = iy1 - iy0
     num_html, sufs = M.stepper_html(X, steps)
     longest = max(len(v) for _, v in steps)
-    n_px = min(ih * 0.5, iw / max(1.0, longest * 0.62), 240 if not P else 270)
+    parts_n = (1 if p.get("kicker") else 0) + (1 if p.get("unit") else 0)
+    n_px = min(ih * (0.5, 0.45, 0.39)[parts_n], iw / max(1.0, longest * 0.62), 240 if not P else 270)
     kick = p.get("kicker", "")
     unit = p.get("unit", "")
     k_html = ""
@@ -198,10 +201,12 @@ def seat_swarm(X, cid, t, d, p):
     X.sfx(t + 0.05, "whoosh_soft")
     # 2 · the empty seat is marked
     t_mark = t + 0.6
-    X.tw(f'tl.from("{s} .ss-ring", {{scale:2.2, opacity:0, duration:0.5, ease:"expo.out"}}, {t_mark:.3f});')
+    # explicit states, set once and never taken back: a from() would undo the turning whenever the renderer starts here
+    X.tw(f'tl.set("{s} .ss-ring", {{scale:2.2, opacity:0}}, {t:.3f});')
+    X.tw(f'tl.fromTo("{s} .ss-ring", {{scale:2.2, opacity:0}}, {{scale:1, opacity:1, duration:0.5, ease:"expo.out", immediateRender:false}}, {t_mark:.3f});')
     X.tw(f'tl.fromTo("{s} .ss-ring", {{rotation:0}}, {{rotation:200, duration:{d:.2f}, ease:"none", immediateRender:false}}, {t:.3f});')
-    X.tw(f'tl.set("{s} .ss-lab", {{xPercent:-50, yPercent:-100}}, 0);')   # centring through GSAP, so its y tweens keep it
-    X.tw(f'tl.from("{s} .ss-lab", {{y:20, scale:0.6, opacity:0, duration:0.4, ease:"back.out(2.4)"}}, {t_mark + 0.15:.3f});')
+    if lab: X.tw(f'tl.set("{s} .ss-lab", {{xPercent:-50, yPercent:-100}}, 0);')   # centring through GSAP, so its y tweens keep it
+    if lab: X.tw(f'tl.from("{s} .ss-lab", {{y:20, scale:0.6, opacity:0, duration:0.4, ease:"back.out(2.4)"}}, {t_mark + 0.15:.3f});')
     X.sfx(t_mark, "pop")
     # 3 · the swarm, one wave per step, circling the seat
     X.tw(f'tl.fromTo("{s} .ss-orb", {{rotation:0}}, {{rotation:150, duration:{d:.2f}, ease:"none"}}, {t:.3f});')
@@ -213,7 +218,7 @@ def seat_swarm(X, cid, t, d, p):
         X.tw(f'tl.fromTo("{s} .ss-ring", {{scale:1}}, {{keyframes:[{{scale:1.12, duration:0.1}}, {{scale:1, duration:0.35, ease:"back.out(3)"}}], immediateRender:false}}, {when + 0.4:.3f});')
     M.stepper(X, f"{s} .ss-num", steps, sufs)
     # hold: the label nudges, the hall drifts
-    X.tw(f'tl.to("{s} .ss-lab", {{y:-8, duration:0.5, ease:"sine.inOut", yoyo:true, repeat:{max(1, int((d - 1.5) / 0.5))}}}, {t_mark + 0.6:.3f});')
+    if lab: X.tw(f'tl.to("{s} .ss-lab", {{y:-8, duration:0.5, ease:"sine.inOut", yoyo:true, repeat:{max(1, int((d - 1.5) / 0.5))}}}, {t_mark + 0.6:.3f});')
 
 
 FX = {"seat_swarm": seat_swarm}

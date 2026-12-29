@@ -1,0 +1,30 @@
+{
+ "base": ".",
+ "note": "fx7 toys：sand_away / confetti_fall / badge_unlock / arc_collect / pinball_path / coin_spin_settle / vinyl_drop — 最少参数、典型、极长文字、参数超界",
+ "beat": 6,
+ "beats": [
+  {"fx": "sand_away", "text": "流量红利", "line": "最少参数：一句话化沙。"},
+  {"fx": "sand_away", "title": "收入来源", "items": [{"label": "平台补贴", "value": "¥4,000"}, {"label": "带货佣金", "value": "¥2,600"}, {"label": "广告", "value": "¥900"}], "target": 1, "line": "典型：三行清单，第一行化沙，合计跟着减。"},
+  {"fx": "sand_away", "title": "一个非常非常长的标题用来测试换行会不会出画面", "items": [{"label": "一个非常非常长的行名用来测试换行和省略", "value": 123456}, {"label": "第二行", "value": 2}, {"label": "第三行", "value": 3}, {"label": "第四行", "value": 4}], "target": "第二行", "dur": 9, "dir": "up", "note": "剩下的", "line": "极长、四行、dur 超界、向上吹。"},
+  {"fx": "confetti_fall", "value": 12000, "line": "最少参数：一个数。"},
+  {"fx": "confetti_fall", "title": "第一个月", "value": 12000, "unit": "元", "label": "回本了", "goal": 10000, "line": "典型：结果 ÷ 目标决定彩纸数。"},
+  {"fx": "confetti_fall", "title": "一个非常非常长的标题用来测试换行", "value": "¥1,234,567", "label": "一个非常非常长的标签，用来测试两行之内能不能放下", "count": 999, "colors": ["#ff0066", "#00aaff", "#ffcc00", "#22cc88", "#999999"], "line": "极长、count 超界、颜色超过 4 个。"},
+  {"fx": "confetti_fall", "text": "他回本了", "goal": 100, "line": "只有一句话（没有 value 时按 0 算，彩纸 12 片）。"},
+  {"fx": "badge_unlock", "value": 30, "line": "最少参数：一个数。"},
+  {"fx": "badge_unlock", "title": "被动收入", "value": 30, "unit": "天", "sub": "坚持到第 30 天", "line": "典型：30 天，一格一天。"},
+  {"fx": "badge_unlock", "title": "还没到", "value": 18, "goal": 30, "unit": "天", "icon": "flame", "line": "没达到目标：不解锁，说还差几天。"},
+  {"fx": "badge_unlock", "title": "一个非常非常长的标题", "value": 5000, "goal": 5000, "unit": "单", "sub": "一个非常非常长的副标题，用来测试两行", "icon": "M10 10 H90 V90 H10 Z", "line": "大数（一格多单）、SVG 图标。"},
+  {"fx": "arc_collect", "items": [300], "line": "最少参数：一笔。"},
+  {"fx": "arc_collect", "title": "每卖一单", "label": "本月收入", "items": ["¥300", "¥300", "¥450", "¥300", "¥600"], "line": "典型：五笔进账。"},
+  {"fx": "arc_collect", "title": "一个非常非常长的标题用来测试", "label": "一个非常长的计数器名字", "start": 1000000, "items": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "line": "十二笔、极大起点。"},
+  {"fx": "pinball_path", "nodes": ["发视频", "涨粉"], "result": "接到广告", "line": "最少参数：两个环节一句结果。"},
+  {"fx": "pinball_path", "title": "环环相扣", "nodes": [{"label": "曝光", "value": 10000}, {"label": "点击", "value": 800}, {"label": "下单", "value": 60}, {"label": "复购", "value": 20}], "result": {"value": "20 人", "label": "最后留下的回头客"}, "line": "典型：四个环节，大小按数值。"},
+  {"fx": "pinball_path", "title": "一个非常非常长的标题用来测试", "nodes": [{"label": "一个非常非常长的环节名字用来测试"}, {"label": "二"}, {"label": "三"}, {"label": "四"}, {"label": "五"}], "result": {"value": "123,456,789", "label": "一个非常长的结果说明用来测试两行"}, "line": "五个环节、极长。"},
+  {"fx": "coin_spin_settle", "face": "243", "line": "最少参数：硬币正面一个数。"},
+  {"fx": "coin_spin_settle", "title": "吵了半年", "label": "这件事终于定了", "face": "MIT", "face_sub": "许可证", "note": "谁都能用", "material": "silver", "line": "典型：银币。"},
+  {"fx": "coin_spin_settle", "title": "一个非常非常长的标题用来测试", "face": "999999", "material": "accent", "line": "长数字、强调色材质。"},
+  {"fx": "vinyl_drop", "title": "那首歌又火了", "line": "最少参数：只有标题。"},
+  {"fx": "vinyl_drop", "title": "十年后突然又火了", "value": 10, "unit": "年", "label": "这首歌发行到翻红", "sub": "B 面", "line": "典型：标题 + 数字。"},
+  {"fx": "vinyl_drop", "title": "一个非常非常长的标题用来测试换行", "value": "123456", "label": "一个非常非常长的标签", "rpm": 45, "line": "长数字、45 转。"}
+ ]
+}

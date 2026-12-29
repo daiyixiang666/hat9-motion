@@ -360,9 +360,11 @@ BUILD.pile = (m, cx, first) => {
   box(crane, 1.4, 0.9, 1.4, PAL.ink, 0, 0, 0, 0.2);
   const tag = new THREE.Group(); tag.position.set(-6.4, 10.2, 0); tag.scale.setScalar(1.35); crane.add(tag);
   cyl(tag, 0.045, 1.6, PAL.ink, 0, -1.6, 0, 6);
-  const tw = Math.max(3.2, textWidth(m.tag || "¥8") * 1.5 + 1.2);
-  box(tag, tw, 2.1, 0.28, PAL.card, 0, -3.7, 0, 0.32);
-  const yen = text3(tag, m.tag || "¥8", { size: 1.5, depth: 0.18, color: PAL.coral, face: false }); yen.position.set(0, -2.62, 0.2);
+  if (m.tag) {
+    const tw = Math.max(3.2, textWidth(m.tag) * 1.5 + 1.2);
+    box(tag, tw, 2.1, 0.28, PAL.card, 0, -3.7, 0, 0.32);
+    const yen = text3(tag, m.tag, { size: 1.5, depth: 0.18, color: PAL.coral, face: false }); yen.position.set(0, -2.62, 0.2);
+  }
   const tagT = m.at_tag || m.t + 1.8;
   tl.from(tag.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.55, ease: "back.out(2.2)" }, at(tagT - 0.3));
   streams.push((t) => { const k = Math.max(0, t - tagT); tag.rotation.z = Math.sin(k * 3.2) * 0.22 * Math.exp(-k * 1.2) + Math.sin(t * 1.1) * 0.02; tag.rotation.y = 0.75 + Math.sin(t * 0.7) * 0.05; });
@@ -398,7 +400,7 @@ BUILD.city = (m, cx, first) => {
     for (let i = 0; i < N; i++) { const [x, z] = along(i / N + t * 0.05); setInst(im, i, x, 0.47, z, 0, on); }
     im.instanceMatrix.needsUpdate = true; });
   const who = person(g, PAL.coral, 4.0, 6.0, 1.7); kids.push(who);
-  const cnt = Math.max(1, Math.min(400, Math.round(m.count || 124))); const stack = parcels(g, cnt);
+  const cnt = Math.max(1, Math.min(400, Math.round(m.count))); const stack = parcels(g, cnt);
   const sx = 5.6, sz = 4.9, t0 = m.at_cap || m.t + 1.4;
   streams.push((t) => { const k = easeIO((t - t0) / 1.25) * cnt;
     for (let i = 0; i < cnt; i++) { const c = i % 5, r = Math.floor(i / 5) % 5, l = Math.floor(i / 25);
@@ -577,7 +579,7 @@ BUILD.coins = (m, cx, first) => {
 BUILD.scale = (m) => {
   const g = new THREE.Group(); world.add(g);
   const holder = new THREE.Group(); g.add(holder);
-  const word = text3(holder, m.word || "规模", { size: 1, depth: 0.16, color: PAL.coral });
+  const word = text3(holder, m.word, { size: 1, depth: 0.16, color: PAL.coral });
   const rows = m.floats || [];                         // the card's rows hang under the word on a floating white board, in the word's own scale
   if (rows.length) {
     const pl = new THREE.Group(); pl.rotation.y = Q; holder.add(pl);
@@ -613,7 +615,7 @@ BUILD.scale = (m) => {
     }
     const size = [100, 14, 50];
     const view = viewFor(size, REG, AZ0) * ZOOM, ww = (view * W) / H;
-    const s = ((PORTRAIT ? 0.62 : 0.34) * ww) / Math.max(0.5, textWidth(m.word || "规模"));
+    const s = ((PORTRAIT ? 0.62 : 0.34) * ww) / Math.max(0.5, textWidth(m.word));
     const wy = 4 + view * (PORTRAIT ? 0.07 : 0.06);
     holder.scale.setScalar(s); holder.position.set(fx, wy, 0);
     streams.push((t) => { holder.position.y = wy + Math.sin(t * 1.3) * view * 0.006; });
@@ -695,6 +697,7 @@ composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), CFG.bloom ?? 0.12,
 composer.addPass(new OutputPass());
 
 function renderAt(t) {
+  if (t > 0 && (CFG.pages || []).some((p) => t >= p[0] && t < p[1])) return;      // an effect page is up: the world is hidden, not drawn
   tl.seek(at(t), false);
   for (const f of streams) f(t);
   let tx = cam.tx, tz = cam.tz;
